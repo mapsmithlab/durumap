@@ -19,7 +19,9 @@ def floor2level(v):
         if re.fullmatch(r'-\d+',x):out.append(x);continue
         if re.fullmatch(r'\d+',x) and int(x)>0:out.append(str(int(x)))
     return ';'.join(out) or None
+NAT_DROP={'peninsula','bay','strait','cape','valley','ridge','mountain_range','plateau','plain','isthmus','coastline','arete','saddle'}
 def props(t,i):
+    if t.get('natural') in NAT_DROP or (t.get('place') and not t.get('building')):return None
     q={k:v for k,v in t.items() if k in KEEP}
     if not q:return None
     if 'level' not in q and 'addr:floor' in t:
