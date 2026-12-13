@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>신촌캠 지도</title>
+<meta name="claude:search" content="연세대학교 신촌캠퍼스 비공식 실내·실외 지도 프로토타입. OpenStreetMap 데이터로 건물, 실내 공간, 통로, 계단, 엘리베이터, 출입구와 식당·카페·편의점·화장실 같은 편의시설을 보여준다. 장소 검색, 편의시설 태그 필터, 층 선택을 할 수 있는 캠퍼스 길찾기 앱 형태의 지도.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1626);--ink:light-dark(#101828,#eef2f8);--sub:light-dark(#5b6576,#9aa6b8);--blue:#003876;--sky:light-dark(#e8eef8,#1b2a44);--line:light-dark(#e3e7ee,#24324a);--acc:#e8a33d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans KR",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--blue);color:#fff;padding:10px 14px 12px}
+.top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+h1{font-size:22px;line-height:1.1;margin:0;font-weight:700}
+.tag{font-size:13px;opacity:.8}
+.sbox{position:relative;margin-top:10px}
+#q{width:100%;height:44px;border:0;border-radius:10px;padding:0 14px;font-size:16px;background:#fff;color:#101828}
+#res{position:absolute;left:0;right:0;top:48px;background:var(--bg);color:var(--ink);border-radius:10px;box-shadow:0 8px 24px #0004;max-height:50vh;overflow:auto;z-index:1000;display:none}
+#res button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 14px;border-bottom:1px solid var(--line);min-height:44px}
+#res small{color:var(--sub);margin-left:6px}
+</style>
+<header>
+<div class="top"><h1>신촌캠 지도</h1><span class="tag">비공식 프로토타입 · OSM 데이터</span></div>
+<div class="sbox"><input id="q" type="search" placeholder="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" autocomplete="off"><div id="res"></div></div>
+</header>
+<style>
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg);scrollbar-width:none}
+.chips button{flex:none;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:0 14px;height:38px;font-size:14px;display:flex;align-items:center;gap:6px}
+.chips button i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.chips button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+</style>
+<nav class="chips" id="chips" aria-label="편의시설 필터"></nav>
+<style>
+main{position:relative;flex:1}
+#map{position:absolute;inset:0;background:#f3f1ec}
+.lv{position:absolute;right:10px;top:10px;z-index:900;display:flex;flex-direction:column;background:#fff;border-radius:10px;box-shadow:0 2px 10px #0003;overflow:hidden}
+.lv b{font-size:11px;color:#5b6576;text-align:center;padding:4px 0 0}
+.lv button{border:0;background:#fff;color:#101828;width:46px;height:40px;font-size:14px;border-top:1px solid #eee}
+.lv button[aria-pressed=true]{background:var(--blue);color:#fff;font-weight:700}
+.tog{position:absolute;left:10px;top:10px;z-index:900;background:#fff;color:#101828;border:0;border-radius:10px;box-shadow:0 2px 10px #0003;height:40px;padding:0 12px;font-size:14px}
+.tog[aria-pressed=true]{background:var(--blue);color:#fff}
+.lbl{font-size:12px;font-weight:700;color:#1d2b45;white-space:nowrap;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;pointer-events:none;transform:translate(-50%,-50%);width:auto!important;height:auto!important}
+.leaflet-container{font-family:inherit}
+.leaflet-control-attribution{font-size:11px}
+.legend{position:absolute;left:10px;bottom:22px;z-index:900;background:#fffffff0;color:#101828;border-radius:10px;box-shadow:0 2px 10px #0003;padding:8px 10px;font-size:12px;line-height:1.7}
+.legend span{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+#cnt{position:absolute;right:10px;bottom:22px;z-index:900;background:var(--blue);color:#fff;border-radius:999px;padding:6px 12px;font-size:13px;display:none}
+</style>
+<main>
+<div id="map" role="application" aria-label="캠퍼스 지도"></div>
+<button class="tog" id="indoor" aria-pressed="true">실내 구조 표시</button>
+<div class="lv" id="lv"></div>
+<div class="legend"><div><span style="border-color:#2f6fd6;border-top-style:dashed"></span>실내 통로</div><div><span style="border-color:#c0583c;border-top-style:dotted"></span>계단</div><div><span style="border-color:#8a94a6"></span>보행로</div></div>
+<div id="cnt"></div>
+</main>
+<style>
+#sheet{background:var(--bg);border-top:1px solid var(--line);padding:12px 16px 14px;display:none;max-height:40vh;overflow:auto}
+#sheet h2{font-size:20px;line-height:1.2;margin:0 0 4px}
+#sheet p{margin:2px 0;color:var(--sub);font-size:14px}
+#sheet .x{float:right;border:0;background:var(--sky);border-radius:8px;width:44px;height:36px}
+#load{position:absolute;inset:0;display:grid;place-items:center;z-index:2000;background:#f3f1ecdd;color:#1d2b45;font-size:15px}
+</style>
+<section id="sheet" aria-live="polite"></section>
+<div id="load">지도 데이터 불러오는 중…</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CATS=[
+ {k:'food',n:'식당',c:'#e4572e',t:p=>['restaurant','fast_food','food_court'].includes(p.amenity)},
+ {k:'cafe',n:'카페',c:'#8c5a3c',t:p=>p.amenity==='cafe'},
+ {k:'conv',n:'편의점',c:'#17a589',t:p=>p.shop==='convenience'},
+ {k:'wc',n:'화장실',c:'#2e86de',t:p=>p.amenity==='toilets'},
+ {k:'lib',n:'도서관',c:'#6c3fb5',t:p=>p.amenity==='library'},
+ {k:'elev',n:'엘리베이터',c:'#b0399b',t:p=>p.highway==='elevator'},
+ {k:'ent',n:'출입구',c:'#e8a33d',t:p=>!!p.entrance},
+ {k:'vend',n:'자판기',c:'#3d9970',t:p=>p.amenity==='vending_machine'},
+ {k:'atm',n:'ATM·은행',c:'#1f4e79',t:p=>['atm','bank'].includes(p.amenity)},
+ {k:'smoke',n:'흡연구역',c:'#7f8c8d',t:p=>p.amenity==='smoking_area'},
+ {k:'bike',n:'따릉이',c:'#2ecc71',t:p=>p.amenity==='bicycle_rental'},
+ {k:'bus',n:'버스정류장',c:'#0b6e4f',t:p=>p.highway==='bus_stop'}
+];
+const KO={restaurant:'식당',fast_food:'패스트푸드',cafe:'카페',toilets:'화장실',library:'도서관',vending_machine:'자판기',atm:'ATM',bank:'은행',smoking_area:'흡연구역',bicycle_rental:'자전거 대여',pharmacy:'약국',parking:'주차장',bench:'벤치',university:'대학',theatre:'공연장',post_office:'우체국',convenience:'편의점',elevator:'엘리베이터',steps:'계단',corridor:'실내 통로',footway:'보행로',bus_stop:'버스정류장',hospital:'병원',dormitory:'기숙사',bakery:'베이커리',hairdresser:'미용실'};
+const catOf=p=>CATS.find(c=>c.t(p));
+const nm=p=>p['name:ko']||p.name||'';
+const levels=p=>p.level==null?null:String(p.level).split(';').map(s=>s.trim());
+
+let sel=null,lvl='all',showIn=true,data=null,layer=null,labels=null,hl=null;
+const map=L.map('map',{zoomControl:false,minZoom:15,maxZoom:21,preferCanvas:true,attributionControl:true});
+map.attributionControl.setPrefix(false).addAttribution('지도 데이터 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 (ODbL)');
+L.control.zoom({position:'bottomright'}).addTo(map);
+map.fitBounds([[37.5612,126.9335],[37.5672,126.9418]]);
+const rend=L.canvas({tolerance:6});
+
+function style(f){
+ const p=f.properties,h=p.highway,tun=p.tunnel==='yes'||+p.layer<0;
+ if(p.indoor==='yes'||p.indoor==='room')return{color:'#7a9cc6',weight:1,fillColor:'#ffffff',fillOpacity:.85};
+ if(p.building)return{color:'#9aa3b5',weight:1,fillColor:p.building==='university'||p.building==='school'?'#d6deec':'#e2e0dc',fillOpacity:1};
+ if(p.natural==='water')return{color:'#7fb3d5',weight:1,fillColor:'#a9d1ec',fillOpacity:1};
+ if(p.natural==='wood'||p.landuse==='forest')return{stroke:false,fillColor:'#b9d8a8',fillOpacity:.9};
+ if(p.landuse==='grass'||p.leisure==='park'||p.leisure==='garden')return{stroke:false,fillColor:'#d3e9c4',fillOpacity:.9};
+ if(p.leisure==='pitch'||p.leisure==='track'||p.leisure==='stadium')return{color:'#9cc58a',weight:1,fillColor:'#c3e2b0',fillOpacity:1};
+ if(p.landuse)return{stroke:false,fillColor:'#ebe8e2',fillOpacity:.6};
+ if(h==='corridor')return{color:'#2f6fd6',weight:2.5,dashArray:'6 4'};
+ if(h==='steps')return{color:'#c0583c',weight:3,dashArray:'2 3'};
+ if(['footway','path','pedestrian','living_street'].includes(h))return{color:'#8a94a6',weight:2,opacity:tun?.5:.9,dashArray:tun?'4 4':null};
+ if(['primary','primary_link','secondary','tertiary','busway'].includes(h))return{color:'#ffffff',weight:7,opacity:1};
+ if(h)return{color:'#ffffff',weight:4};
+ if(p.barrier)return{color:'#b5a99a',weight:1};
+ return{color:'#c8c3bb',weight:1,fillOpacity:.2};
+}
+function keep(f){
+ const p=f.properties,g=f.geometry.type;
+ const ls=levels(p);
+ if(lvl!=='all'&&ls&&!ls.includes(lvl))return false;
+ if(!showIn&&(p.indoor||p.highway==='corridor'))return false;
+ if(g==='Point'){
+  const c=catOf(p);
+  if(sel)return c&&c.k===sel;
+  return !!c&&c.k!=='bus';
+ }
+ return true;
+}
+function point(f,ll){
+ const c=catOf(f.properties)||{c:'#555'};
+ return L.circleMarker(ll,{renderer:rend,radius:sel?8:5,color:'#fff',weight:sel?2:1.5,fillColor:c.c,fillOpacity:1});
+}
+function order(a,b){const r=f=>f.geometry.type==='Point'?4:f.properties.highway?3:f.properties.indoor?2:f.properties.building?1:0;return r(a)-r(b)}
+function draw(){
+ if(layer)layer.remove();
+ const fs=data.features.filter(keep).sort(order);
+ layer=L.geoJSON({type:'FeatureCollection',features:fs},{renderer:rend,style,pointToLayer:point,onEachFeature:(f,l)=>l.on('click',()=>show(f,l))}).addTo(map);
+ const n=fs.filter(f=>f.geometry.type==='Point').length;
+ $('#cnt').style.display=sel?'block':'none';
+ $('#cnt').textContent=sel?`${CATS.find(c=>c.k===sel).n} ${n}곳`:'';
+ if(sel&&n){const pts=fs.filter(f=>f.geometry.type==='Point').map(f=>[f.geometry.coordinates[1],f.geometry.coordinates[0]]);map.fitBounds(pts,{padding:[40,40],maxZoom:18})}
+}
+function center(f){return L.geoJSON(f).getBounds().getCenter()}
+function show(f,l){
+ const p=f.properties,s=$('#sheet');
+ const kind=KO[p.amenity]||KO[p.shop]||KO[p.highway]||KO[p.building]||(p.building?'건물':p.indoor?'실내 공간':p.entrance?'출입구':'');
+ const num=(p.name||'').match(/\((\d+)\)/);
+ const rows=[kind&&`종류: ${kind}`,num&&`건물 번호: ${num[1]}`,p.level!=null&&`층: ${p.level}`,p['building:levels']&&`지상 ${p['building:levels']}층`,p.opening_hours&&`운영: ${p.opening_hours}`,p.cuisine&&`메뉴: ${p.cuisine}`,p.wheelchair&&`휠체어: ${p.wheelchair==='yes'?'가능':p.wheelchair==='no'?'불가':p.wheelchair}`,p.operator&&`운영 주체: ${p.operator}`].filter(Boolean);
+ s.innerHTML=`<button class="x" aria-label="닫기">✕</button><h2>${esc(nm(p)||kind||'이름 없음')}</h2>${p['name:en']?`<p>${esc(p['name:en'])}</p>`:''}${rows.map(r=>`<p>${esc(r)}</p>`).join('')}<p><a href="https://www.openstreetmap.org/${esc(p.id)}">OSM에서 보기</a></p>`;
+ s.style.display='block';s.querySelector('.x').onclick=()=>{s.style.display='none';if(hl)hl.remove()};
+ if(hl)hl.remove();
+ hl=L.geoJSON(f,{renderer:rend,style:{color:'#e8a33d',weight:4,fillOpacity:.15},pointToLayer:(f,ll)=>L.circleMarker(ll,{radius:12,color:'#e8a33d',weight:4,fillOpacity:0})}).addTo(map);
+ setTimeout(()=>map.invalidateSize(),0);
+}
+function makeLabels(){
+ labels=L.layerGroup();
+ data.features.filter(f=>f.properties.building&&nm(f.properties)&&f.geometry.type!=='Point').forEach(f=>{
+  const t=nm(f.properties).replace(/\s*\(\d+\)\s*/,'');
+  const big=['university','school','hospital','dormitory'].includes(f.properties.building);
+  labels.addLayer(L.marker(center(f),{interactive:false,keyboard:false,icon:L.divIcon({className:'lbl',html:esc(t)}),big}));
+ });
+ const upd=()=>{const z=map.getZoom();labels.eachLayer(m=>{const on=z>=18||(z>=17&&m.options.big);m.setOpacity(on?1:0)})};
+ map.on('zoomend',upd);labels.addTo(map);upd();
+}
+// chips
+$('#chips').innerHTML=CATS.map(c=>`<button data-k="${c.k}" aria-pressed="false"><i style="background:${c.c}"></i>${c.n}</button>`).join('');
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sel=sel===b.dataset.k?null:b.dataset.k;document.querySelectorAll('#chips button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===sel));draw()});
+$('#indoor').onclick=e=>{showIn=!showIn;e.currentTarget.setAttribute('aria-pressed',showIn);draw()};
+// search
+let idx=[];
+$('#q').addEventListener('input',e=>{
+ const v=e.target.value.trim().toLowerCase(),r=$('#res');
+ if(!v){r.style.display='none';return}
+ const hits=idx.filter(x=>x.s.includes(v)).slice(0,30);
+ r.innerHTML=hits.length?hits.map((x,i)=>`<button data-i="${idx.indexOf(x)}">${esc(x.n)}<small>${esc(x.k)}</small></button>`).join(''):'<button disabled>검색 결과가 없어요</button>';
+ r.style.display='block';
+});
+$('#res').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const x=idx[+b.dataset.i];$('#res').style.display='none';$('#q').value=x.n;
+ const ls=levels(x.f.properties);if(ls&&lvl!=='all'&&!ls.includes(lvl)){lvl='all';lvBtns();draw()}
+ const b2=L.geoJSON(x.f).getBounds();x.f.geometry.type==='Point'?map.setView(b2.getCenter(),19):map.fitBounds(b2,{maxZoom:19,padding:[30,30]});show(x.f)});
+document.addEventListener('click',e=>{if(!e.target.closest('.sbox'))$('#res').style.display='none'});
+// levels
+let LV=[];
+function lvBtns(){
+ const name=l=>l==='all'?'전체':(+l<0?'B'+(-l):l);
+ $('#lv').innerHTML='<b>층</b>'+['all',...LV].map(l=>`<button data-l="${l}" aria-pressed="${l===lvl}">${name(l)}</button>`).join('');
+}
+$('#lv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;lvl=b.dataset.l;lvBtns();draw()});
+// load
+fetch('data.json').then(r=>r.json()).then(d=>{
+ data=d;
+ const s=new Set();d.features.forEach(f=>(levels(f.properties)||[]).forEach(l=>{if(/^-?\d+$/.test(l))s.add(l)}));
+ LV=[...s].sort((a,b)=>b-a);lvBtns();
+ idx=d.features.filter(f=>nm(f.properties)).map(f=>{const p=f.properties;const k=KO[p.amenity]||KO[p.shop]||KO[p.highway]||(p.building?'건물':p.indoor?'실내':'');return{f,n:nm(p),k,s:[p.name,p['name:ko'],p['name:en'],k].filter(Boolean).join(' ').toLowerCase()}}).sort((a,b)=>(b.k==='건물')-(a.k==='건물'));
+ draw();makeLabels();$('#load').remove();
+}).catch(()=>{$('#load').textContent='데이터를 불러오지 못했어요. 새로고침해 주세요.'});
+}
+</script>
+</body>
+</html>
