@@ -1,0 +1,75 @@
+# 도서관 좌석 현황 수집 (중앙도서관·학술정보관·언더우드기념도서관)
+# - 15분마다 로그인 없이 볼 수 있는 공개 좌석표를 읽어 library_seats.json(최신)과
+#   library_archive/YYYY-MM.json(시간별 흔적)을 갱신합니다.
+# - 1순위는 사이트가 자기 표를 채울 때 쓰는 공개 JSON(/seat/info), 막히면 Playwright(Chromium)로 실제 화면을 읽어요.
+# - 한 곳이라도 못 읽으면 그 곳만 이전 값을 'stale'로 남기고, 아무 곳도 못 읽으면 기존 파일을 덮어쓰지 않습니다.
+# - 방학·새벽에는 잔여석이 그대로라 값이 같으면 아카이브에 점을 더 찍지 않아요.
+name: 도서관 좌석 수집
+
+on:
+  schedule:
+    # GitHub 예약 시간은 UTC 기준 (한국 = UTC+9). 15분마다, 정각을 살짝 피해서.
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:        # Actions 탭 → Run workflow
+
+permissions:
+  contents: write           # library_seats.json · library_archive 커밋
+  pages: write              # 커밋 후 사이트 다시 만들기 요청
+
+concurrency:
+  group: library-seats
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 좌석표 읽기
+        run: |
+          # 공개 JSON 경로가 1순위라 대부분 브라우저 없이 끝나요.
+          # JSON이 막힌 날에만 Playwright로 화면을 열도록, 브라우저는 필요할 때 설치합니다.
+          if ! python scripts/fetch_library_seats.py --out library_seats.json --archive library_archive --no-browser; then
+            echo "JSON 경로 실패 → 브라우저로 다시 시도"
+            python -m pip install --quiet playwright
+            python -m playwright install --with-deps chromium
+            python scripts/fetch_library_seats.py --out library_seats.json --archive library_archive
+          fi
+
+      - name: 바뀌었으면 커밋
+        id: commit
+        run: |
+          paths=()
+          [ -f library_seats.json ] && paths+=(library_seats.json)
+          if [ -d library_archive ] && [ -n "$(find library_archive -name '*.json' -print -quit)" ]; then
+            paths+=(library_archive)
+          fi
+          if [ ${#paths[@]} -eq 0 ]; then
+            echo "커밋할 파일 없음"
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git add -A -- "${paths[@]}"
+          if git diff --cached --quiet -- "${paths[@]}"; then
+            echo "변경 없음"
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name  "library-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "도서관 좌석 자동 갱신 $(TZ=Asia/Seoul date +'%Y-%m-%d %H:%M')"
+          git pull --rebase --autostash || true
+          git push
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: 사이트 다시 만들기 요청
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" || echo "다음 커밋 때 함께 반영돼요"
