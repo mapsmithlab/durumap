@@ -1,0 +1,173 @@
+"""OSM(Overpass)에서 지도 영역의 최신 데이터를 받아 data.json을 다시 만듭니다.
+
+- --check 모드: OSM API에 "마지막 갱신 이후 이 범위에서 저장된 수정(changeset)이 있나?"만 물어봐요(몇 KB).
+  있을 때만 Overpass에서 전체 데이터(약 17MB)를 받아요. 15분마다 돌려도 서버에 부담이 거의 없어요.
+- 모드 없이 실행하면 무조건 전체를 받아요(하루 1번 + 수동 실행). 지운 지물까지 확실히 정리돼요.
+- 받기 실패, 데이터가 잘린 경우(remark), 지물 수가 기존보다 크게 줄어든 경우에는 기존 data.json을 그대로 둡니다.
+- 사용법: python scripts/update_osm.py --out data.json
+"""
+import argparse, json, os, subprocess, sys, tempfile, time, urllib.parse, urllib.request
+
+CAMPS = {
+    # 남,서,북,동 · 캠퍼스 경계 OSM id
+    "sinchon": {"bbox": "37.5498,126.9191,37.5825,126.9535", "campus": "relation/18619603", "extra": "rel(18619603);"},
+    "songdo": {"bbox": "37.366,126.648,37.400,126.692", "campus": "way/314908138", "extra": 'rel["amenity"="university"];'},
+}
+BBOX = CAMPS["sinchon"]["bbox"]
+CAMPUS_ID = CAMPS["sinchon"]["campus"]
+
+
+def make_query(c):
+    return f"""[out:json][timeout:240][maxsize:536870912][bbox:{c['bbox']}];
+(
+  node[~"."~"."];
+  way;
+  rel[type=multipolygon];
+  {c['extra']}
+);
+out geom;"""
+
+
+QUERY = make_query(CAMPS["sinchon"])
+SERVERS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"]
+UA = "SinchonCampusMap-osm-bot/1.1 (+https://github.com/mapsmithlab/yonseimap; change check every 15 min, full download only on change)"
+CHANGESETS = "https://api.openstreetmap.org/api/0.6/changesets"
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def fetch():
+    body = urllib.parse.urlencode({"data": QUERY}).encode()
+    last = None
+    for i in range(4):
+        url = SERVERS[i % len(SERVERS)]
+        try:
+            req = urllib.request.Request(url, data=body, headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=300) as r:
+                raw = r.read()
+            d = json.loads(raw)
+            if d.get("remark"):
+                raise RuntimeError("Overpass remark: " + d["remark"][:200])
+            return raw, d
+        except Exception as e:  # noqa: BLE001
+            last = e
+            print(f"[시도 {i+1}] {url} 실패: {e}", file=sys.stderr)
+            time.sleep(60 * (i + 1))
+    raise RuntimeError(f"Overpass에서 받지 못했어요: {last}")
+
+
+def load_state(path):
+    try:
+        return json.load(open(path, encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+def changed_since(ts):
+    """ts(ISO, UTC) 이후 지도 범위에서 닫힌/진행 중인 changeset이 있으면 그 목록을 돌려줘요."""
+    import xml.etree.ElementTree as ET
+    s_, w, n, e = BBOX.split(",")
+    q = urllib.parse.urlencode({"bbox": f"{w},{s_},{e},{n}", "time": ts})
+    req = urllib.request.Request(f"{CHANGESETS}?{q}", headers={"User-Agent": UA})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        root = ET.fromstring(r.read())
+    out = []
+    for c in root.findall("changeset"):
+        t = c.get("closed_at") or "9999"  # 아직 열린 changeset은 '방금 바뀜'으로 봐요
+        if t > ts:
+            out.append((c.get("id"), c.get("user"), c.get("closed_at") or "진행 중"))
+    return out
+
+
+def set_output(k, v):
+    f = os.environ.get("GITHUB_OUTPUT")
+    if f:
+        with open(f, "a") as fo:
+            fo.write(f"{k}={v}\n")
+
+
+def stats(path):
+    d = json.load(open(path, encoding="utf-8"))
+    F = d["features"]
+    c = lambda f: sum(1 for x in F if f(x["properties"]))
+    return {
+        "all": len(F),
+        "campus": c(lambda p: p.get("id") == CAMPUS_ID),
+        "building": c(lambda p: "building" in p),
+        "highway": c(lambda p: "highway" in p),
+        "tree": c(lambda p: p.get("natural") == "tree"),
+        "lamp": c(lambda p: p.get("highway") == "street_lamp"),
+    }
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", default="data.json")
+    ap.add_argument("--from-raw", help="테스트용: Overpass 결과 파일을 직접 사용")
+    ap.add_argument("--state", default="osm_state.json", help="마지막으로 받은 OSM 기준 시각 기록")
+    ap.add_argument("--check", action="store_true", help="바뀐 게 있을 때만 전체 받기")
+    ap.add_argument("--campus", default="sinchon", choices=sorted(CAMPS))
+    a = ap.parse_args()
+    global BBOX, CAMPUS_ID, QUERY
+    BBOX, CAMPUS_ID, QUERY = CAMPS[a.campus]["bbox"], CAMPS[a.campus]["campus"], make_query(CAMPS[a.campus])
+    print("캠퍼스:", a.campus)
+    st = load_state(a.state)
+    if a.check:
+        base = st.get("osm_base")
+        if not base or not os.path.exists(a.out):
+            print("기록이 없어서 전체를 받아요")
+        else:
+            try:
+                cs = changed_since(base)
+            except Exception as e:  # noqa: BLE001
+                print("변경 확인 실패(다음에 다시 확인해요):", e, file=sys.stderr)
+                set_output("full", "false")
+                return 0
+            if not cs:
+                print(f"{base} 이후 변경 없음 → 건너뛰어요")
+                set_output("full", "false")
+                return 0
+            print(f"변경 {len(cs)}건 발견:", cs[:10])
+    set_output("full", "true")
+    try:
+        if a.from_raw:
+            raw = open(a.from_raw, "rb").read(); d = json.loads(raw)
+        else:
+            raw, d = fetch()
+        osm_time = d.get("osm3s", {}).get("timestamp_osm_base", "?")
+        print("OSM 기준 시각:", osm_time, "· 요소", len(d.get("elements", [])))
+        with tempfile.TemporaryDirectory() as td:
+            rp, np_ = os.path.join(td, "raw.json"), os.path.join(td, "data.json")
+            open(rp, "wb").write(raw)
+            subprocess.run([sys.executable, os.path.join(HERE, "conv.py"), rp, np_], check=True)
+            dd = json.load(open(np_, encoding="utf-8"))
+            dd["meta"] = {"osm_base": osm_time, "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "source": "OpenStreetMap (ODbL)"}
+            with open(np_, "w", encoding="utf-8") as fo:
+                json.dump(dd, fo, ensure_ascii=False, separators=(",", ":"))
+            del dd
+            new = stats(np_)
+            print("새 데이터:", new)
+            if os.path.exists(a.out):
+                old = stats(a.out)
+                print("기존 데이터:", old)
+                for k in ("all", "building", "highway"):
+                    if old[k] and new[k] < old[k] * 0.85:
+                        raise RuntimeError(f"{k} 수가 너무 많이 줄었어요 ({old[k]} → {new[k]}). 잘린 데이터일 수 있어 덮어쓰지 않아요.")
+            if not new["campus"]:
+                raise RuntimeError("캠퍼스 경계(relation)가 없어요. 덮어쓰지 않아요.")
+            fd, tmp = tempfile.mkstemp(dir=os.path.dirname(os.path.abspath(a.out)) or ".", suffix=".json")
+            os.close(fd)
+            with open(np_, "rb") as fi, open(tmp, "wb") as fo:
+                fo.write(fi.read())
+            os.chmod(tmp, 0o644)
+            os.replace(tmp, a.out)
+        if osm_time != "?":
+            json.dump({"osm_base": osm_time, "updated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}, open(a.state, "w"))
+        print("data.json 갱신 완료")
+        return 0
+    except Exception as e:  # noqa: BLE001
+        print("실패, 기존 data.json 유지:", e, file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
