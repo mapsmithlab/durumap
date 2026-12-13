@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>신촌캠 지도</title>
+<meta name="description" content="연세대학교 신촌캠퍼스 비공식 실내·실외 지도. 건물, 강의실, 실내 통로, 계단, 엘리베이터, 출입구, 식당·카페·편의점·화장실 위치를 검색하고 층별로 볼 수 있다. 데이터: OpenStreetMap.">
+<meta name="claude:search" content="연세대학교 신촌캠퍼스 비공식 실내·실외 지도 프로토타입. OpenStreetMap 데이터로 건물, 실내 공간, 통로, 계단, 엘리베이터, 출입구와 식당·카페·편의점·화장실 같은 편의시설을 보여준다. 장소 검색, 편의시설 태그 필터, 층 선택을 할 수 있는 캠퍼스 길찾기 앱 형태의 지도.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1626);--ink:light-dark(#101828,#eef2f8);--sub:light-dark(#5b6576,#9aa6b8);--blue:#003876;--sky:light-dark(#e8eef8,#1b2a44);--line:light-dark(#e3e7ee,#24324a);--acc:#e8a33d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans KR",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--blue);color:#fff;padding:10px 14px 12px}
+.top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+h1{font-size:22px;line-height:1.1;margin:0;font-weight:700}
+.tag{font-size:13px;opacity:.8}
+.sbox{position:relative;margin-top:10px}
+#q{width:100%;height:44px;border:0;border-radius:10px;padding:0 14px;font-size:16px;background:#fff;color:#101828}
+#res{position:absolute;left:0;right:0;top:48px;background:var(--bg);color:var(--ink);border-radius:10px;box-shadow:0 8px 24px #0004;max-height:50vh;overflow:auto;z-index:1000;display:none}
+#res button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 14px;border-bottom:1px solid var(--line);min-height:44px}
+#res small{color:var(--sub);margin-left:6px}
+</style>
+<header>
+<div class="top"><h1>신촌캠 지도</h1><span class="tag">비공식 프로토타입 · OSM 데이터</span></div>
+<div class="sbox"><input id="q" type="search" placeholder="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" autocomplete="off"><div id="res"></div></div>
+</header>
+<style>
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg);scrollbar-width:none}
+.chips button{flex:none;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:0 14px;height:38px;font-size:14px;display:flex;align-items:center;gap:6px}
+.chips button i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.chips button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+</style>
+<nav class="chips" id="chips" aria-label="편의시설 필터"></nav>
+<style>
+main{position:relative;flex:1}
+#map{position:absolute;inset:0;background:#f3f1ec}
+.lv{position:absolute;right:10px;top:10px;z-index:900;display:flex;flex-direction:column;background:#fff;border-radius:10px;box-shadow:0 2px 10px #0003;overflow:hidden}
+.lv b{font-size:11px;color:#5b6576;text-align:center;padding:4px 0 0}
+.lv button{border:0;background:#fff;color:#101828;width:46px;height:40px;font-size:14px;border-top:1px solid #eee}
+.lv button[aria-pressed=true]{background:var(--blue);color:#fff;font-weight:700}
+.tog{position:absolute;left:10px;top:10px;z-index:900;background:#fff;color:#101828;border:0;border-radius:10px;box-shadow:0 2px 10px #0003;height:40px;padding:0 12px;font-size:14px}
+.tog[aria-pressed=true]{background:var(--blue);color:#fff}
+.lbl{font-size:12px;font-weight:700;color:#1d2b45;white-space:nowrap;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;pointer-events:none;transform:translate(-50%,-50%);width:auto!important;height:auto!important}
+.leaflet-container{font-family:inherit}
+.leaflet-control-attribution{font-size:11px}
+.legend{position:absolute;left:10px;bottom:22px;z-index:900;background:#fffffff0;color:#101828;border-radius:10px;box-shadow:0 2px 10px #0003;padding:8px 10px;font-size:12px;line-height:1.7}
+.legend span{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+#cnt{position:absolute;right:10px;bottom:22px;z-index:900;background:var(--blue);color:#fff;border-radius:999px;padding:6px 12px;font-size:13px;display:none}
+</style>
+<main>
+<div id="map" role="application" aria-label="캠퍼스 지도"></div>
+<button class="tog" id="indoor" aria-pressed="true">실내 구조 표시</button>
+<div class="lv" id="lv"></div>
+<div class="legend"><div><span style="border-color:#2f6fd6;border-top-style:dashed"></span>실내 통로</div><div><span style="border-color:#c0583c;border-top-style:dotted"></span>계단</div><div><span style="border-color:#8a94a6"></span>보행로</div></div>
+<div id="cnt"></div>
+</main>
+<style>
+#sheet{background:var(--bg);border-top:1px solid var(--line);padding:12px 16px 14px;display:none;max-height:40vh;overflow:auto}
+#sheet h2{font-size:20px;line-height:1.2;margin:0 0 4px}
+#sheet p{margin:2px 0;color:var(--sub);font-size:14px}
+#sheet .x{float:right;border:0;background:var(--sky);border-radius:8px;width:44px;height:36px}
+#load{position:absolute;inset:0;display:grid;place-items:center;z-index:2000;background:#f3f1ecdd;color:#1d2b45;font-size:15px}
+</style>
+<style>.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}</style>
+<section class="sr" aria-label="장소 목록"><h2>신촌캠 장소 목록</h2><h3>건물 (394곳)</h3><ul><li>1</li><li>1-13</li><li>1-17</li><li>1-9</li><li>10</li><li>10-3</li><li>10-4</li><li>100</li><li>100주년기념박물관</li><li>103</li><li>105</li><li>107</li><li>107-1</li><li>109</li><li>11</li><li>111</li><li>113</li><li>115</li><li>117</li><li>119</li><li>12</li><li>13</li><li>13-9</li><li>14</li><li>14-5</li><li>15</li><li>16</li><li>17</li><li>18</li><li>18-11</li><li>18-17</li><li>18-5</li><li>19</li><li>1동</li><li>2</li><li>2-1</li><li>2-2</li><li>20</li><li>21</li><li>22</li><li>22-10</li><li>22-20</li><li>22-5</li><li>22-6</li><li>22-7</li><li>22-9</li><li>23</li><li>24</li><li>24-18</li><li>24-20</li><li>24-22</li><li>24-24</li><li>24-30</li><li>24-36</li><li>25</li><li>26</li><li>27</li><li>28</li><li>29</li><li>29-4</li><li>2동</li><li>3</li><li>30</li><li>30-11</li><li>30-12</li><li>30-14</li><li>30-2</li><li>30-6</li><li>30-9</li><li>31</li><li>32</li><li>33</li><li>34</li><li>34-13</li><li>34-15</li><li>34-17</li><li>34-19</li><li>34-21</li><li>34-27</li><li>34-29</li><li>34-31</li><li>34-45</li><li>34-7</li><li>34-9</li><li>342-64</li><li>35</li><li>35-5</li><li>35-7</li><li>35-9</li><li>36</li><li>36-5</li><li>37</li><li>37-1</li><li>37-3</li><li>37-4</li><li>38</li><li>384</li><li>386</li><li>39</li><li>394</li><li>396</li><li>398</li><li>3동</li><li>4</li><li>4-5</li><li>4-6</li><li>40</li><li>400</li><li>400-1</li><li>402</li><li>402-1</li><li>404</li><li>404-1</li><li>406</li><li>408</li><li>408-11</li><li>408-14</li><li>408-16</li><li>408-18</li><li>408-20</li><li>408-22</li><li>408-3</li><li>408-4</li><li>408-5</li><li>408-6</li><li>408-8</li><li>408-9</li><li>41</li><li>41-2</li><li>42</li><li>42-22</li><li>42-24</li><li>42-26</li><li>42-28</li><li>42-3</li><li>42-32</li><li>42-34</li><li>42-42</li><li>42-5</li><li>42-6</li><li>44</li><li>44-3</li><li>44-5</li><li>45</li><li>46</li><li>47</li><li>48</li><li>49</li><li>49-10</li><li>49-11</li><li>49-12</li><li>49-15</li><li>49-16</li><li>49-19</li><li>49-20</li><li>49-21</li><li>49-22</li><li>49-25</li><li>49-26</li><li>49-29</li><li>49-30</li><li>49-32</li><li>49-5</li><li>49-6</li><li>5</li><li>50</li><li>50-13</li><li>50-15</li><li>50-19</li><li>50-25</li><li>50-3</li><li>50-7</li><li>50-8</li><li>51</li><li>53</li><li>53-10</li><li>53-11</li><li>53-13</li><li>53-15</li><li>53-2</li><li>53-23</li><li>53-4</li><li>53-6</li><li>53-7</li><li>53-8</li><li>53-9</li><li>54</li><li>55</li><li>56</li><li>56-1</li><li>57</li><li>57-4</li><li>59</li><li>59-6</li><li>59-8</li><li>6</li><li>60</li><li>61</li><li>62-37</li><li>62-47</li><li>62-49</li><li>62-51</li><li>62-57</li><li>63</li><li>63-1</li><li>64</li><li>65</li><li>66</li><li>67</li><li>69</li><li>7</li><li>70</li><li>71</li><li>72</li><li>73</li><li>73-1</li><li>73-2</li><li>75</li><li>76</li><li>77</li><li>78</li><li>79</li><li>79-12</li><li>79-13</li><li>79-15</li><li>79-18</li><li>79-19</li><li>79-20</li><li>79-21</li><li>79-31</li><li>79-6</li><li>8</li><li>80</li><li>82</li><li>82-12</li><li>82-9</li><li>83</li><li>85</li><li>85-1</li><li>86</li><li>87</li><li>88</li><li>88-6</li><li>89</li><li>8번가위드팜약국</li><li>9</li><li>91-21</li><li>92-8</li><li>98</li><li>GS칼텍스 산학협력관 (115)</li><li>I-House A동</li><li>I-House B동</li><li>IBS관 (324)</li><li>SK국제학사</li><li>SK텔레콤관</li><li>가동</li><li>간호대학</li><li>경영관 (212)</li><li>계단</li><li>공A 공D 연결다리 (공D 4층)</li><li>공B 공A 연결다리 (공A 4층)</li><li>공C 공A 연결다리 (공A 4층)</li><li>공과대학 돔</li><li>공학원 (102)</li><li>과학관 (322)</li><li>과학원 (323)</li><li>광복관 (308)</li><li>광복관별관 (307)</li><li>광혜관</li><li>광혜관 연결통로</li><li>광혜원</li><li>교육과학관 (526)</li><li>국제교육관</li><li>국제학사</li><li>그네</li><li>김옥길 기념관</li><li>나동</li><li>노천극장</li><li>노천극장 (401)</li><li>논지당 (505)</li><li>다동</li><li>대강당</li><li>대강당 (211)</li><li>대우관 (513)</li><li>대우관 별관 (514)</li><li>대학교회</li><li>대학사택 B</li><li>대학사택 C</li><li>동문하우스</li><li>동문회관</li><li>러들러교수동</li><li>럭비부 휴식장</li><li>루스채플 (208)</li><li>백양관 (310)</li><li>백양누리(지하) 계단</li><li>백주년기념관 (201)</li><li>법인본부 (405)</li><li>별동연구동</li><li>빌링슬리관 (512)</li><li>산학협동연구관 (114)</li><li>삼성관 (325)</li><li>삼성교육문화관</li><li>삼성국제기숙사</li><li>삼성연희궁빌라</li><li>상남경영원</li><li>새천년관</li><li>생활환경관</li><li>서대문우체국</li><li>성암관 (506)</li><li>세브란스 안과병원</li><li>세브란스 어린이병원</li><li>세브란스병원 본관</li><li>스팀슨관 (502)</li><li>스포츠과학관 (305)</li><li>신진빌라</li><li>신학관 (523)</li><li>심장혈관병원</li><li>아라마크페어그라운드</li><li>아펜젤러관 (503)</li><li>알렌관 (417)</li><li>알프스어린이관</li><li>어린이병원 연결통로</li><li>어린이생활지도연구원 (415)</li><li>어린이생활지도연구원 연구동</li><li>언더우드가 기념관</li><li>언더우드관 (501)</li><li>에비슨의생명연구센터</li><li>연결통로</li><li>연대변전소</li><li>연세대학교 의과대학</li><li>연세대학교 의과대학 본관</li><li>연세대학교 의과대학 신관</li><li>연세대학교 의학도서관</li><li>연세대학교 재활학교</li><li>연세삼성학술정보관 (302)</li><li>연세암병원</li><li>연세암병원 지하 아케이</li><li>연세연립</li><li>연희관 (512)</li><li>영빈관</li><li>영선실</li><li>예수그리스도 후기성도 교회 서울 성전</li><li>옷수선점</li><li>외솔관 (524)</li><li>외솔관2</li><li>위당관 (527)</li><li>유억겸기념관 (507)</li><li>유진어린이집 (413)</li><li>음악관A</li><li>음악관B</li><li>의정빌딩</li><li>이윤제관</li><li>이화신세계관(경영관)</li><li>이화유치원</li><li>임상의학연구센터</li><li>재활병원</li><li>전파천문대</li><li>정자각</li><li>제1공학관 (121)</li><li>제1공학관 (공AS)</li><li>제2공학관 (122)</li><li>제2공학관 지하 (공B 1층)</li><li>제3공학관 (123)</li><li>제4공학관</li><li>제4공학관 (124)</li><li>제중관</li><li>제중학사, 에비슨하우스</li><li>종합관</li><li>주차안내</li><li>중앙도서관 (301)</li><li>중입자치료센터 021동</li><li>차량실</li><li>창천교회</li><li>창천빌딩</li><li>첨단과학관 (117)</li><li>체육관 (304)</li><li>체육교육관 (306)</li><li>총장 공관</li><li>축구부 휴식장</li><li>치과대학</li><li>치과대학병원</li><li>카페 보스토크</li><li>포스코브릿지</li><li>핀슨관 (521)</li><li>학관</li><li>학군단 (113)</li><li>학생회관</li><li>학생회관 (207)</li><li>학생회관 별관</li><li>학술정보원</li><li>한경관 (522)</li><li>한국어학당</li><li>행정동</li><li>현대싱그런아파트</li></ul><h3>식당 (162곳)</h3><ul><li>부를샘 학식당</li><li>식당</li><li>씽씽</li><li>사케아이</li><li>밀플랜비 연세대점</li><li>파파</li><li>로봇김밥 세브란스점</li><li>효동각 (옛날짜장면)</li><li>로드 샌드위치</li><li>아웃백 스테이크하우스</li><li>스탠바이키친</li><li>포메인 연세암병원점</li><li>Dunkin&#x27; · 3층</li><li>예소원</li><li>장충명가왕족발</li><li>가마마루이라멘</li><li>변당협</li><li>백암왕순대</li><li>썬더치킨 신촌연대점 · 0층</li><li>백순대본가새맛 신촌연대점 · 0층</li><li>댄싱홍콩</li><li>율촌</li><li>서문첫집</li><li>미가분식</li><li>매머드커피익스프레스 연대서문점</li><li>Defier</li><li>레몬</li><li>Steff hotdog</li><li>1층 교직원 식당</li><li>파파존스 피자</li><li>샐러디 연세대점</li><li>더베이크 연세대학교 백양누리점</li><li>인생설렁탕</li><li>노브랜드버거1</li><li>제순식당</li><li>세브란스 푸드코트 · 3층</li><li>암병원 푸드코트 · -2층</li><li>잠바주스 · 3층</li><li>본죽 · -2층</li><li>맛나샘 학식당</li><li>식탁 하늬솔점</li><li>부산완당, 부산밀면 · -1층</li><li>텐동미세기 · 0층</li><li>라화쿵부 신촌점 · 0층</li><li>오늘통닭 신촌직영점 · 0;1;2층</li><li>제임스시카고피자 신촌점 · 1층</li><li>유자유김치떡볶이 신촌점</li><li>기영이 숯불두마리치킨 신촌점 · 1층</li><li>1987피자 신촌점 · -1층</li><li>한솥도시락 연세대공학원점</li><li>보스턴수제버거 연세대점</li><li>롤앤스낵 연세대점</li><li>공복식당 신촌점</li><li>생육회관</li><li>라구식당</li><li>스스라멘</li><li>준스그릴</li><li>명륜진사갈비 서울신촌점</li><li>프랭크버거</li><li>호시타코야끼 연세대점</li><li>식껍 신촌점</li><li>대우관 식당</li><li>프랭클린 스테이크하우스</li><li>아만도</li><li>박가네짬뽕</li><li>피자앤플랫</li><li>보글보글</li><li>예린분식&amp;한식</li><li>RCC로켓크리스피치킨 연희점</li><li>맘스터치</li><li>김밥천국</li><li>깜닭치킨 연희동점</li><li>비비고고 (위당관 학식당)</li><li>폭풍분식</li><li>된장마을고깃집 신촌점</li><li>오성육회연어</li><li>김사부 브런치&amp;지엔빙</li><li>만냥하우스</li><li>만냥전기통닭</li><li>뚜띠</li><li>긴자료코 연희점</li><li>고렝 연희점</li><li>명랑핫도그</li><li>백년추어탕 연희본점</li><li>THE Yang</li><li>글루글루</li><li>잇웰 연희</li><li>월성분식</li><li>원할머니보쌈족발 연희점</li><li>2층 자율뷔페 (한경관 한식뷔페)</li><li>잇웰 · 0층</li><li>미혜식당 · 0층</li><li>압구정샤브샤브</li><li>이로운 밥상 · 1층</li><li>부산완당,부산밀면</li><li>월성분식</li><li>명물화로 · 0층</li><li>긴자 초밥 · 0층</li><li>카우 · 0층</li><li>엘피(LP)시대</li><li>예린(Yerin)</li><li>호천식당</li><li>마포닭사리 · -1층</li><li>김밥천국 · 0층</li><li>다미분식</li><li>바이트클럽(BITE CLUB) · 0층</li><li>삼번가</li><li>아키 · -1층</li><li>두찜 · 1층</li><li>참참참분식</li><li>이킴</li><li>일구팔칠 피자 · -1층</li><li>아웃백 스테이크하우스코리아</li><li>밀 플랜비 · 0층</li><li>리정원 다옴 · 0층</li><li>조은집</li><li>가마마루이 · 0층</li><li>함평면옥 · 1층</li><li>미스터피자 · 0층</li><li>국진남 · 0층</li><li>리정원다옴 · 0층</li><li>백년추어탕</li><li>119찜닭 · 1층</li><li>돈천동 식당 · 1층</li><li>에일크루브루잉 · -1층</li><li>원할머니보쌈족발연희점 · 0층</li><li>파가니니</li><li>딸기골</li><li>진미(珍味) · -1층</li><li>오토김밥 · 0층</li><li>픽앤캐리 · -1층</li><li>니바 하우스 · 0층</li><li>미가분식</li><li>탕화쿵푸 · 1층</li><li>비아37 · 1층</li><li>153스테이크 · 0층</li><li>파파노다이닝 · 0층</li><li>텐동 미세기 · 0층</li><li>슬로우캘리 · 0층</li><li>효동각</li><li>무청감자탕 · 0층</li><li>글루글루(GLUGLU) · 0층</li><li>명륜진사갈비 · 0층</li><li>신촌식껍</li><li>벨라프라하 · 0층</li><li>데이지 · 1층</li><li>뉴타운 · 0층</li><li>투썸플레이스신촌연세동문회관점 · -1층</li><li>아비꼬 · 1층</li><li>중경식객 · 1층</li><li>아라마크 연세의료원종합관</li><li>퀴즈노스</li><li>던킨</li><li>레이블하몽과치즈와인판매전문점</li><li>씨제이프레시웨이세브란스심혈관병원</li><li>아라마크연세제중관</li><li>쿠마키친</li><li>바스버거</li><li>에그드랍</li><li>식당</li><li>식당</li><li>식당</li></ul><h3>카페 (53곳)</h3><ul><li>카페 보스토크</li><li>아라마크페어그라운드</li><li>공차</li><li>Caffè Pascucci</li><li>카페베네</li><li>업타운카페</li><li>바벨의 도서관</li><li>스타벅스</li><li>스타벅스 연세백양로점</li><li>엘피스카페 신촌점</li><li>파스쿠치 · 4층</li><li>옥루몽</li><li>카페 슬레시</li><li>카페달빛</li><li>에이엘티(ALT)</li><li>벨라프라하</li><li>메가MGC커피</li><li>bokeh</li><li>메가MGC커피</li><li>투썸플레이스</li><li>마호가니</li><li>지파씨</li><li>Caffè Pascucci</li><li>Caffè Pascucci</li><li>빽다방</li><li>투썸플레이스 · 3층</li><li>Caffè Pascucci · 5층</li><li>연세대 백양누리 플라자 더라운지</li><li>메가MGC커피</li><li>트레비앙 카페</li><li>피터팬1978 연대점</li><li>프롬하츠커피 신촌점</li><li>쿠커피 콜렉티브 삼성학술회관점 (8층)</li><li>트레비앙(솟을샘) 카페</li><li>카페 Coffe&amp;</li><li>카페</li><li>에버라인 뮤직 &amp; 카페</li><li>커피콩즙</li><li>컴포즈커피</li><li>드로윙</li><li>마리드 로얄 밀크티</li><li>Let me Alone</li><li>카페리코</li><li>투도어</li><li>카페공든</li><li>온팩토리랩</li><li>비피엠 파이엔타르트</li><li>마호가니 연세대백양누리관점</li><li>다도레 티룸</li><li>컨시어지커피</li><li>매머드커피</li><li>이코복스커피스튜디오</li><li>투썸플레이스</li></ul><h3>편의점 (41곳)</h3><ul><li>GS25</li><li>그린 23시 마트</li><li>GS25</li><li>CU</li><li>CU</li><li>편의점</li><li>GS25</li><li>CU</li><li>GS25</li><li>편의점</li><li>GS25</li><li>CU</li><li>GS25</li><li>GS25</li><li>이마트24</li><li>세븐일레븐</li><li>CU</li><li>CU</li><li>GS25</li><li>CU</li><li>CU</li><li>세븐일레븐</li><li>CU</li><li>CU</li><li>CU</li><li>CU CU 연세대생협삼성관점</li><li>CU</li><li>CU</li><li>CU</li><li>세븐일레븐</li><li>GS25</li><li>GS25</li><li>CU</li><li>GS25</li><li>CU</li><li>CU</li><li>CU 이화SK텔레콤관점</li><li>GS25</li><li>GS25</li><li>YBM편의점</li><li>GS25</li></ul><h3>화장실 (16곳)</h3><ul><li>화장실</li><li>화장실</li><li>대운동장 화장실</li><li>화장실</li><li>백양누리 화장실 (지하 1층)</li><li>화장실</li><li>화장실</li><li>화장실</li><li>화장실</li><li>화장실</li><li>화장실</li><li>화장실</li><li>화장실</li><li>화장실</li><li>화장실</li><li>화장실</li></ul><h3>도서관 (16곳)</h3><ul><li>중앙도서관 (301)</li><li>연세삼성학술정보관 (302)</li><li>연세대학교 의학도서관</li><li>학술정보원</li><li>24시간 열람실 (1층)</li><li>공학관 독서실 (공B 1층)</li><li>4층 대열람실</li><li>한강 노벨상 북라운지</li><li>Y-Valley</li><li>6층 열람실(24시)</li><li>자료열람실 (2층, 3층, 4층)</li><li>상경대 도서관</li><li>경영대 도서관</li><li>3층 미디어실</li><li>자료열람실 (5층, 6층)</li><li>연세대 도서관 (구중도)</li></ul><p>지도 데이터 © OpenStreetMap 기여자 (ODbL)</p></section>
+<section id="sheet" aria-live="polite"></section>
+<div id="load">지도 데이터 불러오는 중…</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CATS=[
+ {k:'food',n:'식당',c:'#e4572e',t:p=>['restaurant','fast_food','food_court'].includes(p.amenity)},
+ {k:'cafe',n:'카페',c:'#8c5a3c',t:p=>p.amenity==='cafe'},
+ {k:'conv',n:'편의점',c:'#17a589',t:p=>p.shop==='convenience'},
+ {k:'wc',n:'화장실',c:'#2e86de',t:p=>p.amenity==='toilets'},
+ {k:'lib',n:'도서관',c:'#6c3fb5',t:p=>p.amenity==='library'},
+ {k:'elev',n:'엘리베이터',c:'#b0399b',t:p=>p.highway==='elevator'},
+ {k:'ent',n:'출입구',c:'#e8a33d',t:p=>!!p.entrance},
+ {k:'vend',n:'자판기',c:'#3d9970',t:p=>p.amenity==='vending_machine'},
+ {k:'atm',n:'ATM·은행',c:'#1f4e79',t:p=>['atm','bank'].includes(p.amenity)},
+ {k:'smoke',n:'흡연구역',c:'#7f8c8d',t:p=>p.amenity==='smoking_area'},
+ {k:'bike',n:'따릉이',c:'#2ecc71',t:p=>p.amenity==='bicycle_rental'},
+ {k:'bus',n:'버스정류장',c:'#0b6e4f',t:p=>p.highway==='bus_stop'}
+];
+const KO={restaurant:'식당',fast_food:'패스트푸드',cafe:'카페',toilets:'화장실',library:'도서관',vending_machine:'자판기',atm:'ATM',bank:'은행',smoking_area:'흡연구역',bicycle_rental:'자전거 대여',pharmacy:'약국',parking:'주차장',bench:'벤치',university:'대학',theatre:'공연장',post_office:'우체국',convenience:'편의점',elevator:'엘리베이터',steps:'계단',corridor:'실내 통로',footway:'보행로',bus_stop:'버스정류장',hospital:'병원',dormitory:'기숙사',bakery:'베이커리',hairdresser:'미용실'};
+const catOf=p=>CATS.find(c=>c.t(p));
+const nm=p=>p['name:ko']||p.name||'';
+const levels=p=>p.level==null?null:String(p.level).split(';').map(s=>s.trim());
+
+let sel=null,lvl='all',showIn=true,data=null,layer=null,labels=null,hl=null;
+const map=L.map('map',{zoomControl:false,minZoom:15,maxZoom:21,preferCanvas:true,attributionControl:true});
+map.attributionControl.setPrefix(false).addAttribution('지도 데이터 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 (ODbL)');
+L.control.zoom({position:'bottomright'}).addTo(map);
+map.fitBounds([[37.5612,126.9335],[37.5672,126.9418]]);
+const rend=L.canvas({tolerance:6});
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:21,maxNativeZoom:19,opacity:.55}).addTo(map);
+
+function style(f){
+ const p=f.properties,h=p.highway,tun=p.tunnel==='yes'||+p.layer<0;
+ if(p.indoor==='yes'||p.indoor==='room')return{color:'#7a9cc6',weight:1,fillColor:'#ffffff',fillOpacity:.85};
+ if(p.building)return{color:'#9aa3b5',weight:1,fillColor:p.building==='university'||p.building==='school'?'#d6deec':'#e2e0dc',fillOpacity:1};
+ if(p.natural==='water')return{color:'#7fb3d5',weight:1,fillColor:'#a9d1ec',fillOpacity:1};
+ if(p.natural==='wood'||p.landuse==='forest')return{stroke:false,fillColor:'#b9d8a8',fillOpacity:.9};
+ if(p.landuse==='grass'||p.leisure==='park'||p.leisure==='garden')return{stroke:false,fillColor:'#d3e9c4',fillOpacity:.9};
+ if(p.leisure==='pitch'||p.leisure==='track'||p.leisure==='stadium')return{color:'#9cc58a',weight:1,fillColor:'#c3e2b0',fillOpacity:1};
+ if(p.landuse)return{stroke:false,fillColor:'#ebe8e2',fillOpacity:.6};
+ if(h==='corridor')return{color:'#2f6fd6',weight:2.5,dashArray:'6 4'};
+ if(h==='steps')return{color:'#c0583c',weight:3,dashArray:'2 3'};
+ if(['footway','path','pedestrian','living_street'].includes(h))return{color:'#8a94a6',weight:2,opacity:tun?.5:.9,dashArray:tun?'4 4':null};
+ if(['primary','primary_link','secondary','tertiary','busway'].includes(h))return{color:'#ffffff',weight:7,opacity:1};
+ if(h)return{color:'#ffffff',weight:4};
+ if(p.barrier)return{color:'#b5a99a',weight:1};
+ return{color:'#c8c3bb',weight:1,fillOpacity:.2};
+}
+function keep(f){
+ const p=f.properties,g=f.geometry.type;
+ const ls=levels(p);
+ if(lvl!=='all'&&ls&&!ls.includes(lvl))return false;
+ if(!showIn&&(p.indoor||p.highway==='corridor'))return false;
+ if(g==='Point'){
+  const c=catOf(p);
+  if(sel)return c&&c.k===sel;
+  return !!c&&c.k!=='bus';
+ }
+ return true;
+}
+function point(f,ll){
+ const c=catOf(f.properties)||{c:'#555'};
+ return L.circleMarker(ll,{renderer:rend,radius:sel?8:5,color:'#fff',weight:sel?2:1.5,fillColor:c.c,fillOpacity:1});
+}
+function order(a,b){const r=f=>f.geometry.type==='Point'?4:f.properties.highway?3:f.properties.indoor?2:f.properties.building?1:0;return r(a)-r(b)}
+function draw(){
+ if(layer)layer.remove();
+ const fs=data.features.filter(keep).sort(order);
+ layer=L.geoJSON({type:'FeatureCollection',features:fs},{renderer:rend,style,pointToLayer:point,onEachFeature:(f,l)=>l.on('click',()=>show(f,l))}).addTo(map);
+ const n=fs.filter(f=>f.geometry.type==='Point').length;
+ $('#cnt').style.display=sel?'block':'none';
+ $('#cnt').textContent=sel?`${CATS.find(c=>c.k===sel).n} ${n}곳`:'';
+ if(sel&&n){const pts=fs.filter(f=>f.geometry.type==='Point').map(f=>[f.geometry.coordinates[1],f.geometry.coordinates[0]]);map.fitBounds(pts,{padding:[40,40],maxZoom:18})}
+}
+function center(f){return L.geoJSON(f).getBounds().getCenter()}
+function show(f,l){
+ const p=f.properties,s=$('#sheet');
+ const kind=KO[p.amenity]||KO[p.shop]||KO[p.highway]||KO[p.building]||(p.building?'건물':p.indoor?'실내 공간':p.entrance?'출입구':'');
+ const num=(p.name||'').match(/\((\d+)\)/);
+ const rows=[kind&&`종류: ${kind}`,num&&`건물 번호: ${num[1]}`,p.level!=null&&`층: ${p.level}`,p['building:levels']&&`지상 ${p['building:levels']}층`,p.opening_hours&&`운영: ${p.opening_hours}`,p.cuisine&&`메뉴: ${p.cuisine}`,p.wheelchair&&`휠체어: ${p.wheelchair==='yes'?'가능':p.wheelchair==='no'?'불가':p.wheelchair}`,p.operator&&`운영 주체: ${p.operator}`].filter(Boolean);
+ s.innerHTML=`<button class="x" aria-label="닫기">✕</button><h2>${esc(nm(p)||kind||'이름 없음')}</h2>${p['name:en']?`<p>${esc(p['name:en'])}</p>`:''}${rows.map(r=>`<p>${esc(r)}</p>`).join('')}<p><a href="https://www.openstreetmap.org/${esc(p.id)}">OSM에서 보기</a></p>`;
+ s.style.display='block';s.querySelector('.x').onclick=()=>{s.style.display='none';if(hl)hl.remove()};
+ if(hl)hl.remove();
+ hl=L.geoJSON(f,{renderer:rend,style:{color:'#e8a33d',weight:4,fillOpacity:.15},pointToLayer:(f,ll)=>L.circleMarker(ll,{radius:12,color:'#e8a33d',weight:4,fillOpacity:0})}).addTo(map);
+ setTimeout(()=>map.invalidateSize(),0);
+}
+function makeLabels(){
+ labels=L.layerGroup();
+ data.features.filter(f=>f.properties.building&&nm(f.properties)&&f.geometry.type!=='Point').forEach(f=>{
+  const t=nm(f.properties).replace(/\s*\(\d+\)\s*/,'');
+  const big=['university','school','hospital','dormitory'].includes(f.properties.building);
+  labels.addLayer(L.marker(center(f),{interactive:false,keyboard:false,icon:L.divIcon({className:'lbl',html:esc(t)}),big}));
+ });
+ const upd=()=>{const z=map.getZoom();labels.eachLayer(m=>{const on=z>=18||(z>=17&&m.options.big);m.setOpacity(on?1:0)})};
+ map.on('zoomend',upd);labels.addTo(map);upd();
+}
+// chips
+$('#chips').innerHTML=CATS.map(c=>`<button data-k="${c.k}" aria-pressed="false"><i style="background:${c.c}"></i>${c.n}</button>`).join('');
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sel=sel===b.dataset.k?null:b.dataset.k;document.querySelectorAll('#chips button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===sel));draw()});
+$('#indoor').onclick=e=>{showIn=!showIn;e.currentTarget.setAttribute('aria-pressed',showIn);draw()};
+// search
+let idx=[];
+$('#q').addEventListener('input',e=>{
+ const v=e.target.value.trim().toLowerCase(),r=$('#res');
+ if(!v){r.style.display='none';return}
+ const hits=idx.filter(x=>x.s.includes(v)).slice(0,30);
+ r.innerHTML=hits.length?hits.map((x,i)=>`<button data-i="${idx.indexOf(x)}">${esc(x.n)}<small>${esc(x.k)}</small></button>`).join(''):'<button disabled>검색 결과가 없어요</button>';
+ r.style.display='block';
+});
+$('#res').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const x=idx[+b.dataset.i];$('#res').style.display='none';$('#q').value=x.n;
+ const ls=levels(x.f.properties);if(ls&&lvl!=='all'&&!ls.includes(lvl)){lvl='all';lvBtns();draw()}
+ const b2=L.geoJSON(x.f).getBounds();x.f.geometry.type==='Point'?map.setView(b2.getCenter(),19):map.fitBounds(b2,{maxZoom:19,padding:[30,30]});show(x.f)});
+document.addEventListener('click',e=>{if(!e.target.closest('.sbox'))$('#res').style.display='none'});
+// levels
+let LV=[];
+function lvBtns(){
+ const name=l=>l==='all'?'전체':(+l<0?'B'+(-l):l);
+ $('#lv').innerHTML='<b>층</b>'+['all',...LV].map(l=>`<button data-l="${l}" aria-pressed="${l===lvl}">${name(l)}</button>`).join('');
+}
+$('#lv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;lvl=b.dataset.l;lvBtns();draw()});
+// load
+fetch('data.json').then(r=>r.json()).then(d=>{
+ data=d;
+ const s=new Set();d.features.forEach(f=>(levels(f.properties)||[]).forEach(l=>{if(/^-?\d+$/.test(l))s.add(l)}));
+ LV=[...s].sort((a,b)=>b-a);lvBtns();
+ idx=d.features.filter(f=>nm(f.properties)).map(f=>{const p=f.properties;const k=KO[p.amenity]||KO[p.shop]||KO[p.highway]||(p.building?'건물':p.indoor?'실내':'');return{f,n:nm(p),k,s:[p.name,p['name:ko'],p['name:en'],k].filter(Boolean).join(' ').toLowerCase()}}).sort((a,b)=>(b.k==='건물')-(a.k==='건물'));
+ draw();makeLabels();$('#load').remove();
+}).catch(()=>{$('#load').textContent='데이터를 불러오지 못했어요. 새로고침해 주세요.'});
+}
+</script>
+</body>
+</html>
