@@ -349,6 +349,7 @@ const nmko=p=>p['name:ko']||p.name||nm(p);   // 언어와 상관없이 같은 �
 const LANGS=['ko','en','ja','zh'];
 const BRAND='두루맵';   // 겉 간판 이름(범용). 바꾸려면 이 한 줄 + <title>·og 메타·헤더 .ttl만 고치면 돼요. 연대맵은 부제로 병기
 const I18N={
+'편의시설 {n}종':['{n} facility types','施設{n}種','{n}类设施'],
 '실내지도 닫기':['Close indoor map','屋内地図を閉じる','关闭室内地图'],
 '{f} 편의시설':['{f} facilities','{f} 施設','{f} 设施'],
 '등록된 시설이 없어요':['No facilities yet','施設なし','暂无设施'],
@@ -1331,7 +1332,7 @@ function draw(){
  const fb=$('#floorbar');fb.style.display=lvl==='all'?'none':'flex';
  if(lvl!=='all')fb.querySelector('span').textContent=tr('{floor} 보기 · 이 층 장소 {n}곳',{floor:lvName(lvl),n});
  updFloor();
- const cname=[...sel].map(k=>tr(CATS.find(c=>c.k===k).n)).join('·');
+ const cname=sel.size>3?tr('편의시설 {n}종',{n:sel.size}):[...sel].map(k=>tr(CATS.find(c=>c.k===k).n)).join('·');   // v73: 많이 고르면 이름 대신 개수(줄 넘침 방지)
  $('#cnt').style.display=sel.size?'block':'none';
  $('#cnt').textContent=sel.size?tr('{where} {cat} {n}곳',{where:tr(scope==='in'?'캠퍼스 안':'주변 동네'),cat:cname,n}):'';
  // v56: 필터 칩·구역·층 버튼은 지도 축척과 위치를 바꾸지 않는다 (v55까지는 화면에 하나도 없으면 가까운 곳으로 이동했음)
@@ -3285,7 +3286,7 @@ const APP_V='v73',CHLOG=[
  ['v72','길찾기 실내 구간에 OSM 복도 이름을 그대로 보여줘요(예: 중앙도서관 1층 복도 → 신중도 1층 통로 120m · 2분). 이름이 없는 복도는 "건물 N층 실내통로"로, 출입문도 이름(예: 도서관 정문, 공D 1층 입구)으로 보여주고 이름이 없으면 "건물 출입문"이라고 써요.'],
  ['v71','시간표에 에브리타임 느낌을 더 담았어요 — 🔍 과목 찾기에서 과목을 누르면 위쪽 내 시간표에 들어갈 자리가 주황 테두리로 미리 보이고 겹치는 수업은 어둡게 보여요. 과목마다 "담은 수"(두루맵에서 그 과목을 시간표에 담은 사람 수, 간이 경쟁률 참고)를 보여주고 담은 순 정렬도 돼요. 📊 시간표 분석(이수학점·수업간 거리·아침수업·점심시간·연강·공강), 학기 목록에 과목 이름·학점·고친 때. — 학기별 시간표 목록(학기마다 ★기본 시간표), ⚙️ 시간표 설정(이름 바꾸기·기본으로 정하기·테마 및 스타일·이미지로 저장·링크 복사/공유·삭제), 테마 8가지(기본·파스텔·솜사탕·풍선·크레파스·가을·바다·모노)와 글씨 크기·보여줄 정보(교수명·장소)·시작 시간. 링크 공유는 시간표를 주소 안에 압축해 담아서 서버에 아무것도 저장하지 않아요(받은 사람은 [내 시간표로 가져오기]). 📆 캘린더에서 학사일정(2026학년도 학사일정표)·공휴일·내 일정을 달력으로 보고 일정을 넣을 수 있어요.'],
  ['v70','🔍 과목 찾기를 넣었어요 — 수강편람 과목 목록에서 과목명·교수·학정번호로 검색하고, 학과·이수구분·학년·요일·빈 시간만·영어강의·대면만으로 걸러서 [시간표에 추가]를 눌러 담아요(겹치면 ⚠️, 같은 시간 3개 초과면 ⛔). 목록은 형이 수강편람에서 저장한 응답 파일로 만들어요(학교 서버에 자동으로 접속하지 않아요). 시간 표기 -1교시(07시)·0교시, 괄호 실습·동영상 강의실 짝짓기도 정확해졌어요.'],
- ['v69','시간표를 에브리타임처럼 고도화했어요 — 시간표를 여러 개 만들어 탭으로 바꾸고(이름 바꾸기·지우기), 학점 합계를 보여줘요. 수업 말고도 근로·알바 같은 일정을 분 단위 시각으로 넣을 수 있고, 동영상 강의(중복수강불가)는 🎥로 표시해요. 같은 시간에 최대 3개까지 겹쳐 넣을 수 있고, 겹치면 칸을 나눠 나란히 보여줘요. 붙여넣기는 수강편람 표뿐 아니라 에브리타임 강의 목록처럼 여러 줄짜리 카드(과목·교수·시간·강의실·학년 학점 이수구분 학정번호)도 읽어요.'],
+ ['v69','시간표를 에브리타임처럼 고도화했어요 — 시간표를 여러 개 만들어 탭으로 바꾸고(이름 바꾸기·지우기), 학점 합계를 보여줘요. 수업 말고도 스터디·동아리 같은 개인 일정을 분 단위 시각으로 넣을 수 있고, 동영상 강의(중복수강불가)는 🎥로 표시해요. 같은 시간에 최대 3개까지 겹쳐 넣을 수 있고, 겹치면 칸을 나눠 나란히 보여줘요. 붙여넣기는 수강편람 표뿐 아니라 에브리타임 강의 목록처럼 여러 줄짜리 카드(과목·교수·시간·강의실·학년 학점 이수구분 학정번호)도 읽어요.'],
  ['v68','📅 시간표를 넣었어요(생활 › 시간표). 연세포털 수강편람·내 시간표 표를 복사해 붙여넣으면 과목·요일·교시·강의실을 읽어 한 번에 넣고, 하나씩 넣거나 고칠 수도 있어요. 강의실 약어(공A528·백S309·상본·I진A 등, 학교 공식 강의동 안내 기준)를 지도 건물로 바꿔서 다음 수업 강의실까지 바로 길찾기, 오늘 수업 사이 이동 시간(쉬는 시간보다 길면 ⚠️), 주간 표를 보여줘요. 9시 1교시, 매시 50분 수업 기준. 이 기기에만 저장되고 학교 시스템에 로그인하거나 자동으로 긁어오지 않아요.'],
  ['v67','검색창을 누르면 분류 칩(건물·식당·카페·편의점·화장실·ATM·엘리베이터·정류장·동아리방)과 최근 검색·즐겨찾기가 바로 떠요. 분류를 누르면 지도 가운데에서 가까운 순으로 보여주고, 검색 결과는 종류별로 묶었어요. 장소 카드 제목 옆 ☆로 즐겨찾기, 길찾기 결과 위 ☆ 경로 저장으로 자주 가는 길을 모아 생활 › 즐겨찾기에서 바로 열어요. 생활 › 설정에서 언어·처음 열 캠퍼스·걷는 속도·기본 길찾기를 정해요(이 기기에만 저장). 셔틀·버스 길찾기에서 노선 배지(예: 서대문03)를 누르면 그 노선 전체와 정류장이 지도에 깔려요. 국제캠(송도) 건물에도 개방시간 기본값(평일 08:00-22:00)을 넣었어요.'],
  ['v66','길찾기 출발 시간 고르기를 새로 만들었어요 — 화면을 가리던 큰 기본 달력 창 대신, 길찾기 창 안에서 오늘·내일·요일 칩으로 날짜를 고르고 −/+ 버튼(5분)과 ±1시간으로 시각을 맞춰요. 그리고 실내 길찾기에 엘리베이터를 넣었어요 — 통로의 층 정보(level)를 읽어 계단이 몇 층을 오르내리는지 계산하고, 두 층 이상이면 엘리베이터로 안내해요(한 층은 계단). 경로 안내에 "🛗 엘리베이터 이용 · 1층 → 3층"처럼 몇 층에서 몇 층으로 가는지도 보여줘요(예: 중앙도서관 정문 → 신중도 3층 출입구). 계단 구간도 층을 알면 "1층 → 2층"으로 표시해요. 도서관 좌석 카드 이름 옆에 캠퍼스와 약칭을 붙였어요(중앙도서관 (신촌 구중도), 학술정보관 (신촌 신중도), 언더우드기념도서관 (송도 언기도)). 셔틀·버스 길찾기 결과 위에는 한눈에 보기를 넣었어요 — 걷기·대기·탑승 시간 막대와 [셔틀/마을][노선 색 번호] 승차 정류장 → 하차 정류장 · 출발 시각을 딱 두 줄로 보여줘요. 또 층 고르기를 넣었어요 — 지도를 꾹 누르거나 내 위치로 출발할 때 근처에 바깥 길과 여러 층의 실내 통로가 겹치면 "어느 층인가요?"를 물어보고(예: 🏢 8층 · 쿠커피 근처 / 🏢 3층 / 🌳 바깥 길 · 독수리상 근처 / ⬇️ 지하 1층 · 샐러디 연세대점 근처), 고른 층의 길에서 길찾기를 시작해요. 개발자 OSM 기여 기록 링크(MapSmithLab)도 달았어요'],
@@ -3519,7 +3520,7 @@ function ttResolve(room){const r=String(room||'').replace(/\s+/g,'').toUpperCase
  for(const b of B.slice().sort((u,v)=>v.nn.length-u.nn.length))if(b.nn.length>=2&&r.startsWith(b.nn))return {k:fKey(idx[b.j].f),n:b.n,rest:r.slice(b.nn.length)};
  for(const[ab,t]of TTABBR){const A=ab.toUpperCase();if(r.startsWith(A)&&/^B?\d|^[A-Z]\d|^$|^[-·]/.test(r.slice(A.length))){const b=byName(t);if(b)return {k:fKey(idx[b.j].f),n:b.n,rest:r.slice(A.length),ab};}}
  return null}
-// ── 저장 구조(v69): {v:2,cur:id,list:[{id,name,c:[수업·일정]}]} · 같은 시간에 최대 3개까지 겹쳐 넣을 수 있어요(동영상 강의 + 근로 등)
+// ── 저장 구조(v69): {v:2,cur:id,list:[{id,name,c:[수업·일정]}]} · 같은 시간에 최대 3개까지 겹쳐 넣을 수 있어요(동영상 강의 + 개인 일정 등)
 // 수업·일정 {id,kind:'class'|'event',name,prof,cr(학점),code,cat(이수구분),color,slots:[{d,a,b(분),room,bk,bn,on(동영상·원격)}]}
 const TTMAX=3;
 // ── 학기: 'YYYY-1' 1학기 · 'YYYY-S' 여름학기 · 'YYYY-2' 2학기 · 'YYYY-W' 겨울학기
@@ -3592,7 +3593,7 @@ function ttParse(text){const res=[];
   const rooms=rf[0]?[rf[0]]:[];
   const rest=fs.filter(f=>f!==tf&&!rf.includes(f)&&!meta(f)&&!ONW.test(f)&&/[가-힣A-Za-z]{2}/.test(f));
   const name=rest[0]||tr('이름 없는 수업'),prof=rest[1]&&rest[1].length<=40?rest[1]:'';
-  if(!rooms.length&&rest[2]&&rest[2].length<=20&&!/\d{3,}/.test(rest[2]))rooms.push(rest[2]);   // 운동장(신촌)·볼링장 같은 장소
+  if(!rooms.length&&rest[2]&&rest[2].length<=20&&!/\d{3,}/.test(rest[2]))rooms.push(rest[2]);   // 운동장·체육관 같은 장소
   const onlineAll=ONW.test(all)&&!rooms.some(isRoomTok);
   res.push({kind:'class',name,prof,cr:crm?+crm[1]:'',code:cm?cm[0]:'',cat,slots:ttPair(tf,rooms[0]||'',onlineAll)})}
  return res}
@@ -3776,7 +3777,7 @@ function ttAddAll(t,P){let added=0,skipped=[];P.forEach(c=>{const ex=t.c.findInd
 function ttPaste(){const s=$('#sheet');s.dataset.k='tt';
  s.innerHTML=`<button class="x" aria-label="${tr('닫기')}">✕</button><h2>📋 ${esc(tr('붙여넣어 한 번에 넣기'))}</h2>
  <p>${esc(tr('수강편람 표나 에브리타임 강의 목록을 드래그해서 복사한 뒤 붙여넣어요. 여러 과목을 한꺼번에 넣어도 돼요.'))}</p>
- <p class="setnote">${esc(tr('예) 재료열역학(2) / 최연식 / 월6,7,수5 / 공B037 / 2학년 3학점 전필 MST2240-02-00'))}</p>
+ <p class="setnote">${esc(tr('예) 통계학입문 / 홍길동 / 월3,4,수5 / 공A528 / 1학년 3학점 전기 STA1001-01-00'))}</p>
  <textarea id="ttin" rows="7" placeholder="${esc(tr('여기에 붙여넣기'))}"></textarea><div id="ttpv"></div>
  <div class="ttbtns"><button type="button" data-back="1">‹ ${esc(tr('뒤로'))}</button><button type="button" class="pri" data-tok="1" disabled>${esc(tr('시간표에 넣기'))}</button></div>`;
  s.style.display='block';s.scrollTop=0;
@@ -3796,11 +3797,11 @@ function ttEdit(ci,kind){const t=ttLoad(),isNew=ci<0||!t.c[ci];
  const row=(x,i)=>`<div class="tted" data-i="${i}"><div class="ttdays">${[1,2,3,4,5,6,0].map(d=>`<button type="button" data-d="${d}" aria-pressed="${x.d===d}">${esc(tr(TDAY[d]))}</button>`).join('')}</div>
   <div class="ttpp">${ttHM(x.a,'a')}<span>~</span>${ttHM(x.b,'b')}</div>
   ${ev?'':`<div class="ttpp"><select data-f="pa"><option value="">${esc(tr('교시로 맞추기'))}</option>${pOpt}</select><span>~</span><select data-f="pb"><option value="">—</option>${pOpt}</select></div>`}
-  <div class="ttroom"><input data-f="room" value="${esc(x.room||'')}" placeholder="${esc(tr(ev?'장소 (예: 학술정보관 728, GS25 마포독막로점)':'강의실 (예: 공A528, 상본B112)'))}" ${x.on?'disabled':''}>${ev?'':`<button type="button" class="ttonl" data-on aria-pressed="${!!x.on}">🎥 ${esc(tr('동영상'))}</button>`}<button type="button" class="fvx" data-del="${i}" aria-label="${esc(tr('삭제'))}">✕</button></div>
+  <div class="ttroom"><input data-f="room" value="${esc(x.room||'')}" placeholder="${esc(tr(ev?'장소 (예: 동아리방, 체육관)':'강의실 (예: 공A528, 백S309)'))}" ${x.on?'disabled':''}>${ev?'':`<button type="button" class="ttonl" data-on aria-pressed="${!!x.on}">🎥 ${esc(tr('동영상'))}</button>`}<button type="button" class="fvx" data-del="${i}" aria-label="${esc(tr('삭제'))}">✕</button></div>
   <select data-f="bk" ${x.on?'disabled':''}><option value="">${esc(tr(ev?'건물: 장소에서 자동으로 찾기 (캠퍼스 밖이면 비워둬요)':'건물: 강의실에서 자동으로 찾기'))}</option>${B.map(b=>{const k=fKey(idx[b.j].f);return `<option value="${esc(k)}"${k===x.bk?' selected':''}>${esc(b.n)}</option>`}).join('')}</select>
   <small class="ttres">${x.on?'':x.bn?'📍 '+esc(x.bn):x.room&&!ev?'❓ '+esc(tr('건물을 못 찾았어요 · 위에서 골라주세요')):''}</small></div>`;
  const draw=()=>{s.innerHTML=`<button class="x" aria-label="${tr('닫기')}">✕</button><h2>${esc(tr(isNew?(ev?'일정 넣기':'수업 넣기'):(ev?'일정 고치기':'수업 고치기')))}</h2>
-  <input id="ttname" class="ttname" value="${esc(c.name)}" placeholder="${esc(tr(ev?'일정 이름 (예: 근로, 알바, 동아리)':'과목 이름'))}">
+  <input id="ttname" class="ttname" value="${esc(c.name)}" placeholder="${esc(tr(ev?'일정 이름 (예: 스터디, 동아리, 운동)':'과목 이름'))}">
   ${ev?'':`<div class="ttmeta"><input data-m="prof" value="${esc(c.prof||'')}" placeholder="${esc(tr('교수'))}"><input data-m="cr" type="number" min="0" max="9" step="0.5" value="${esc(c.cr==null?'':c.cr)}" placeholder="${esc(tr('학점'))}"><input data-m="code" value="${esc(c.code||'')}" placeholder="${esc(tr('학정번호'))}"></div>`}
   <div class="ttcol">${ttPal(t).map(k=>`<button type="button" data-c="${k}" style="background:${k}" aria-pressed="${k===c.color}"></button>`).join('')}</div>
   ${c.slots.map(row).join('')}<div class="ttbtns"><button type="button" data-addslot="1">＋ ${esc(tr('시간 추가'))}</button></div>
@@ -3938,7 +3939,7 @@ function ttAnalyze(t){const cls=t.c.filter(c=>c.kind!=='event');const sl=cls.fla
 function ttAnalysis(){const s=$('#sheet'),t=ttLoad(),A=ttAnalyze(t);
  s.innerHTML=`<button class="x" aria-label="${tr('닫기')}">✕</button><h2>📊 ${esc(tr('{n} 분석',{n:t.name}))}</h2><div class="ttprev">${ttGridHtml(t,null,{empty:1})}</div>
  <div class="tta">${A.map(([k,lv,msg,det])=>`<div class="ttar ${lv}"><span class="ttai">${lv==='ok'?'✅':lv==='warn'?'⚠️':'ℹ️'}</span><div><small>${esc(tr(k))}</small><b>${esc(msg)}</b>${det&&det.length?`<p>${det.map(esc).join(' · ')}</p>`:''}</div></div>`).join('')}</div>
- <p class="setnote">${esc(tr('동영상 강의와 일정(근로·알바)은 빼고 따져요. 이동 시간은 건물 사이 직선거리로 어림했어요.'))}</p><div class="ttbtns"><button type="button" data-back="1">‹ ${esc(tr('시간표'))}</button></div>`;
+ <p class="setnote">${esc(tr('동영상 강의와 개인 일정은 빼고 따져요. 이동 시간은 건물 사이 직선거리로 어림했어요.'))}</p><div class="ttbtns"><button type="button" data-back="1">‹ ${esc(tr('시간표'))}</button></div>`;
  s.querySelector('.x').onclick=()=>{s.style.display='none';s.dataset.k=''};s.querySelector('[data-back]').onclick=showTT;s.scrollTop=0}
 const ago=ms=>{if(!ms)return '';const m=Math.round((Date.now()-ms)/60000);return m<1?tr('방금'):m<60?tr('{n}분 전',{n:m}):m<1440?tr('{n}시간 전',{n:Math.round(m/60)}):m<43200?tr('{n}일 전',{n:Math.round(m/1440)}):tr('{n}달 전',{n:Math.round(m/43200)})};
 {const b=$('#ttbtn');if(b)b.onclick=showTT}
