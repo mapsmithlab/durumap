@@ -159,6 +159,9 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS spots (id INTEGER PRIMARY KEY AUTOINCREMENT, site TEXT NOT NULL, pid TEXT NOT NULL, kind TEXT NOT NULL, name TEXT, at TEXT NOT NULL, exp INTEGER NOT NULL, who TEXT, hid INTEGER NOT NULL DEFAULT 0)`,
   `CREATE INDEX IF NOT EXISTS spots_live ON spots(site, exp)`,
   `CREATE TABLE IF NOT EXISTS ratelimit (k TEXT PRIMARY KEY, n INTEGER NOT NULL)`,
+  // v71: 시간표 '담은 수' — 학기·학정번호마다 담은 기기(무작위 uid) 수. 이름·학번 같은 개인정보는 없음
+  `CREATE TABLE IF NOT EXISTS carts (sem TEXT NOT NULL, code TEXT NOT NULL, uid TEXT NOT NULL, at TEXT NOT NULL, who TEXT, PRIMARY KEY (sem, code, uid))`,
+  `CREATE INDEX IF NOT EXISTS carts_sem ON carts(sem, code)`,
 ];
 let schemaReady = false;
 async function db(env) {
@@ -329,7 +332,37 @@ function isAdmin(req, url, env) {
   for (let i = 0; i < given.length; i++) diff |= given.charCodeAt(i) ^ env.ADMIN_KEY.charCodeAt(i);
   return diff === 0;
 }
-const ADMIN_TABLES = { reviews: 1, soldout: 1, checkins: 1, spots: 1 };
+const ADMIN_TABLES = { reviews: 1, soldout: 1, checkins: 1, spots: 1, carts: 1 };
+
+// ---- v71: 시간표 담은 수 ----
+// GET  /cart?sem=2027-1            → { ok, sem, counts: { "MEU2650-01-00": 12, ... } }
+// POST /cart {sem, uid, codes:[…]} → 이 기기(uid)가 그 학기에 담은 과목 목록을 통째로 바꿔요(빼기도 이걸로)
+const SEM_RE = /^\d{4}-[12SW]$/, CODE_RE = /^[A-Z]{2,4}\d{3,5}-\d{2}-\d{2}$/, UID_RE = /^[a-z0-9]{12,40}$/;
+async function cart(req, env, url) {
+  const d = await db(env);
+  if (!d) return NO_DB();
+  if (req.method === "GET") {
+    const sem = url.searchParams.get("sem") || "";
+    if (!SEM_RE.test(sem)) return J({ ok: false, error: "sem" }, 400);
+    const r = await d.prepare(`SELECT code, COUNT(*) n FROM carts WHERE sem=?1 GROUP BY code`).bind(sem).all();
+    const counts = {};
+    for (const x of r.results || []) counts[x.code] = x.n;
+    return J({ ok: true, sem, counts }, 200, "public, max-age=60");
+  }
+  if (req.method !== "POST") return J({ ok: false, error: "method" }, 405);
+  const b = await readBody(req);
+  const sem = String(b.sem || ""), uid = String(b.uid || "");
+  if (!SEM_RE.test(sem) || !UID_RE.test(uid)) return J({ ok: false, error: "sem_or_uid" }, 400);
+  const codes = [...new Set((Array.isArray(b.codes) ? b.codes : []).map(String).filter((c) => CODE_RE.test(c)))].slice(0, 40);
+  const w = await who(req, env);
+  if (!(await allow(d, w, "cart", 300))) return J({ ok: false, error: "rate_limited" }, 429);
+  const at = kstStamp();
+  await d.batch([
+    d.prepare(`DELETE FROM carts WHERE sem=?1 AND uid=?2`).bind(sem, uid),
+    ...codes.map((c) => d.prepare(`INSERT OR IGNORE INTO carts (sem, code, uid, at, who) VALUES (?1, ?2, ?3, ?4, ?5)`).bind(sem, c, uid, at, w)),
+  ]);
+  return J({ ok: true, sem, n: codes.length });
+}
 async function admin(req, env, url) {
   const d = await db(env);
   if (!d) return NO_DB();
@@ -363,7 +396,7 @@ export default {
   },
   async fetch(req, env) {
     const url = new URL(req.url);
-    if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
+    if (req.method === "OPTIONS") return new Response(null, { headers: { ...CORS, "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, X-Admin-Key", "Access-Control-Max-Age": "86400" } });
     try {
       if (url.pathname === "/arr") {
         const doc = JSON.parse((await env.BUS.get(`day:${kstDay()}`)) || (await env.BUS.get(`day:${kstDay(new Date(Date.now() + 9 * 3600e3 - 864e5))}`)) || "{}");
@@ -430,7 +463,8 @@ export default {
       if (url.pathname === "/menu-soldout") return await menuSoldout(req, env, url);
       if (url.pathname === "/shuttle-checkin") return await shuttleCheckin(req, env, url);
       if (url.pathname === "/spot-report") return await spotReport(req, env, url);
-      return new Response(JSON.stringify({ hello: "연대맵 버스·제보 중계 서버 v62", paths: ["/arr", "/stations", "/history?day=YYYY-MM-DD", "/days", "/test?key=(관리자)", "/trigger-menu?key=(관리자)", "/admin/recent|hide|unhide|count?key=(관리자)", "/menu-review?key=", "/menu-soldout", "/shuttle-checkin?route=", "/spot-report?site=sinchon&id="] }), { headers: CORS });
+      if (url.pathname === "/cart") return await cart(req, env, url);
+      return new Response(JSON.stringify({ hello: "연대맵 버스·제보 중계 서버 v71", paths: ["/arr", "/stations", "/history?day=YYYY-MM-DD", "/days", "/test?key=(관리자)", "/trigger-menu?key=(관리자)", "/admin/recent|hide|unhide|count?key=(관리자)", "/menu-review?key=", "/menu-soldout", "/shuttle-checkin?route=", "/spot-report?site=sinchon&id=", "/cart?sem=2027-1"] }), { headers: CORS });
     } catch (e) {
       return new Response(JSON.stringify({ error: e.message }), { status: 500, headers: CORS });
     }
