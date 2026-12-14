@@ -1,0 +1,65 @@
+# 기숙사·학교 공지 수집 (1시간마다)
+# 1) 신촌 생활관 + 송도학사 홈페이지 → dorm.json, dorm_archive/posts.json   (scripts/fetch_dorm.py)
+# 2) 연세대학교 전체 공지사항 RSS     → notices.json, notices_archive/YYYY.json (scripts/fetch_notices.py)
+# - 한쪽이 실패해도 다른 쪽은 그대로 진행하고, 실패한 쪽 파일은 덮어쓰지 않아요.
+# - 내용이 그대로면(갱신 시각만 바뀌면) 커밋하지 않아요.
+name: 기숙사·학교 공지 수집
+
+on:
+  schedule:
+    # UTC 기준 (한국 = UTC+9). 매시 23분.
+    - cron: "23 * * * *"
+  workflow_dispatch:        # Actions 탭 → Run workflow
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: dorm
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 기숙사(신촌 생활관·송도학사) 게시판 읽기
+        continue-on-error: true
+        run: python scripts/fetch_dorm.py --out dorm.json --archive dorm_archive
+
+      - name: 연세대 전체 공지사항 읽기
+        continue-on-error: true
+        run: python scripts/fetch_notices.py --out notices.json --archive notices_archive
+
+      - name: 바뀌었으면 커밋
+        id: commit
+        run: |
+          for f in dorm.json notices.json; do [ -f "$f" ] && git add -- "$f"; done
+          for d in dorm_archive notices_archive; do [ -d "$d" ] && git add -A -- "$d"; done
+          # 기록 폴더가 바뀌었거나, json에서 updated_at 말고 다른 줄이 바뀐 경우만 커밋
+          real=$(git diff --cached -U0 -- dorm.json notices.json | grep '^[+-] ' | grep -v '"updated_at"' || true)
+          if git diff --cached --quiet -- dorm_archive notices_archive && [ -z "$real" ]; then
+            git reset -q
+            echo "변경 없음"
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name  "notice-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "기숙사·학교 공지 갱신 $(TZ=Asia/Seoul date +'%Y-%m-%d %H:%M')"
+          git pull --rebase --autostash || true
+          git push
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: 사이트 다시 만들기 요청
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" || echo "다음 커밋 때 함께 반영돼요"
