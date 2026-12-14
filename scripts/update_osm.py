@@ -35,28 +35,45 @@ out geom;"""
 
 
 QUERY = make_query(CAMPS["sinchon"])
-SERVERS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"]
-UA = "SinchonCampusMap-osm-bot/1.1 (+https://github.com/mapsmithlab/durumap; change check every 15 min, full download only on change)"
+SERVERS = [
+    "https://overpass-api.de/api/interpreter",
+    "https://overpass.private.coffee/api/interpreter",
+    "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+    "https://overpass.kumi.systems/api/interpreter",
+]
+UA = "SinchonCampusMap-osm-bot/1.2 (+https://github.com/mapsmithlab/durumap; change check every 15 min, full download only on change)"
 CHANGESETS = "https://api.openstreetmap.org/api/0.6/changesets"
 
 
 def fetch():
+    """v73: 서버 4곳을 돌아가며 시도. 한 번에 최대 4분, 실패하면 짧게 쉬고 다음 서버로.
+    (예전엔 2곳 × 5분 대기 + 1~3분 휴식이라 20분 제한에 걸려 통째로 취소되곤 했어요)"""
     body = urllib.parse.urlencode({"data": QUERY}).encode()
     last = None
-    for i in range(4):
+    t0 = time.time()
+    for i in range(6):
+        if time.time() - t0 > 14 * 60:
+            break
         url = SERVERS[i % len(SERVERS)]
         try:
+            print(f"[시도 {i+1}] {url} 요청…", flush=True)
             req = urllib.request.Request(url, data=body, headers={"User-Agent": UA})
-            with urllib.request.urlopen(req, timeout=300) as r:
+            with urllib.request.urlopen(req, timeout=240) as r:
                 raw = r.read()
             d = json.loads(raw)
             if d.get("remark"):
                 raise RuntimeError("Overpass remark: " + d["remark"][:200])
+            if len(d.get("elements", [])) < 200:
+                raise RuntimeError(f"요소가 너무 적어요({len(d.get('elements', []))}개) — 잘린 응답으로 봐요")
+            print(f"[시도 {i+1}] 성공 · {len(raw)//1024} KB", flush=True)
             return raw, d
         except Exception as e:  # noqa: BLE001
             last = e
-            print(f"[시도 {i+1}] {url} 실패: {e}", file=sys.stderr)
-            time.sleep(60 * (i + 1))
+            msg = str(e)
+            if hasattr(e, "code"):
+                msg = f"HTTP {e.code} {msg}"
+            print(f"[시도 {i+1}] {url} 실패: {msg}", file=sys.stderr, flush=True)
+            time.sleep(15 if i < 3 else 45)
     raise RuntimeError(f"Overpass에서 받지 못했어요: {last}")
 
 
