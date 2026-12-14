@@ -36,7 +36,7 @@ out geom;"""
 
 QUERY = make_query(CAMPS["sinchon"])
 SERVERS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"]
-UA = "SinchonCampusMap-osm-bot/1.1 (+https://github.com/mapsmithlab/yonseimap; change check every 15 min, full download only on change)"
+UA = "SinchonCampusMap-osm-bot/1.1 (+https://github.com/mapsmithlab/durumap; change check every 15 min, full download only on change)"
 CHANGESETS = "https://api.openstreetmap.org/api/0.6/changesets"
 
 

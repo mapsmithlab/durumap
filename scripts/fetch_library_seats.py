@@ -27,7 +27,7 @@ import urllib.request
 
 KST = 9 * 3600
 UA = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) "
-      "Chrome/120.0 Safari/537.36 yonseimap-library-bot/1.0 (+https://github.com/mapsmithlab/yonseimap)")
+      "Chrome/120.0 Safari/537.36 yonseimap-library-bot/1.0 (+https://github.com/mapsmithlab/durumap)")
 
 SITES = [
     # key, 이름, 주소, 좌석예약 안내 주소, 건물 이름 매칭용 이름들

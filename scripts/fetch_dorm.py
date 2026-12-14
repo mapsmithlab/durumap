@@ -16,7 +16,7 @@ import argparse, datetime as dt, html, json, os, re, sys, time, urllib.request
 BASE = "https://dorm.yonsei.ac.kr"
 LIST = BASE + "/board/?id={board}&p={p}"
 VIEW = BASE + "/board/?mode=V&idx={idx}&id={board}&p=1"
-UA = "Mozilla/5.0 (compatible; yonseimap-bot/1.0; +https://mapsmithlab.github.io/yonseimap/)"
+UA = "Mozilla/5.0 (compatible; yonseimap-bot/1.0; +https://durumap.com/)"
 KST = dt.timezone(dt.timedelta(hours=9))
 
 HTML_DIR = None

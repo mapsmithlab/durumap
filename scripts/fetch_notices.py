@@ -16,7 +16,7 @@ import xml.etree.ElementTree as ET
 RSS = "https://www.yonsei.ac.kr/bbs/sc/58/rssList.do?row=50"
 SITE = "https://www.yonsei.ac.kr"
 LIST_URL = "https://www.yonsei.ac.kr/sc/254/subview.do"
-UA = "Mozilla/5.0 (compatible; yonseimap-bot/1.0; +https://mapsmithlab.github.io/yonseimap/)"
+UA = "Mozilla/5.0 (compatible; yonseimap-bot/1.0; +https://durumap.com/)"
 KST = dt.timezone(dt.timedelta(hours=9))
 
 

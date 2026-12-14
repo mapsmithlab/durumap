@@ -15,7 +15,7 @@
 """
 import argparse, datetime as dt, html, json, re, sys, time, urllib.request
 
-UA = "Mozilla/5.0 (compatible; yonseimap-bot/1.0; +https://mapsmithlab.github.io/yonseimap/)"
+UA = "Mozilla/5.0 (compatible; yonseimap-bot/1.0; +https://durumap.com/)"
 KST = dt.timezone(dt.timedelta(hours=9))
 HINT = re.compile(r"휴관|휴실|연휴|신정|설날|설 연휴|추석|선거|공휴일|개방|이용\s*안내|이용\s*시간|운영")
 LIBS = {"academic": re.compile(r"학술정보관|학술관|삼성학술"), "central": re.compile(r"중앙도서관|중도")}

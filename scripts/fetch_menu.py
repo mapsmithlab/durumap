@@ -31,7 +31,7 @@ except Exception:  # noqa: BLE001 - 아카이브가 없어도 식단 갱신은 �
 
 URL = "https://www.yonsei.ac.kr/ysdiet/ytop/list.do"
 ROBOTS = "https://www.yonsei.ac.kr/robots.txt"
-UA = "SinchonCampusMap-menu-bot/1.0 (+https://github.com/mapsmithlab/yonseimap; 1 request/day)"
+UA = "SinchonCampusMap-menu-bot/1.0 (+https://github.com/mapsmithlab/durumap; 1 request/day)"
 KST = dt.timezone(dt.timedelta(hours=9))
 MEALS = ("b", "l", "d")  # 조식, 중식, 석식
 ARCHIVE_DIR = "menu_archive"
