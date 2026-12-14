@@ -1,0 +1,47 @@
+# 수강편람 과목 목록 만들기 (학교 서버 접속 없음)
+# 형이 courses_raw/<학년도-학기>/ 에 수강편람 응답 파일(.json)을 올리면
+# scripts/build_courses.py 가 courses/<학년도-학기>.json 과 courses/index.json 을 만들어요.
+name: 수강편람 과목 목록
+
+on:
+  push:
+    paths:
+      - "courses_raw/**"
+      - "scripts/build_courses.py"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: courses
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 과목 목록 만들기
+        run: python scripts/build_courses.py
+      - name: 바뀌었으면 커밋
+        id: commit
+        run: |
+          git add -A -- courses
+          if git diff --cached --quiet; then echo "변경 없음"; echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          git config user.name  "course-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "수강편람 과목 목록 갱신 $(TZ=Asia/Seoul date +'%Y-%m-%d %H:%M')"
+          git pull --rebase --autostash || true
+          git push
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+      - name: 사이트 다시 만들기 요청
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" || echo "다음 커밋 때 함께 반영돼요"
