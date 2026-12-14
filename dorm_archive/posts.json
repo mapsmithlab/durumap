@@ -1,0 +1,746 @@
+{
+"count": 84,
+"posts": {
+"foodbus:9125": {
+"board": "foodbus",
+"cat": "",
+"date": "2026-08-13",
+"first_seen": "2026-12-14",
+"idx": 9125,
+"title": "셔틀버스 탑승 인원 제한 안내(60명)",
+"url": "https://dorm.yonsei.ac.kr/board/?mode=V&idx=9125&id=foodbus&p=1"
+},
+"foodbus:9133": {
+"board": "foodbus",
+"cat": "",
+"date": "2026-08-18",
+"first_seen": "2026-12-14",
+"idx": 9133,
+"title": "무악2학사 구내식당 키오스크 이용방법 변경 안내 (2026. 9. 1. ~)",
+"url": "https://dorm.yonsei.ac.kr/board/?mode=V&idx=9133&id=foodbus&p=1"
+},
+"foodbus:9142": {
+"board": "foodbus",
+"cat": "",
+"date": "2026-08-28",
+"first_seen": "2026-12-14",
+"from": "2026-09-01",
+"idx": 9142,
+"images": [
+"https://dorm.yonsei.ac.kr/editorFile/7136ec688bd227f0bf76919e4795b111.jpg"
+],
+"title": "2026년 2학기 생활관 셔틀버스 시간표 (2026.9.1.~12.21.)",
+"to": "2026-12-21",
+"url": "https://dorm.yonsei.ac.kr/board/?mode=V&idx=9142&id=foodbus&p=1"
+},
+"foodbus:9156": {
+"board": "foodbus",
+"cat": "",
+"date": "2026-09-23",
+"first_seen": "2026-12-14",
+"from": "2026-09-28",
+"idx": 9156,
+"title": "무악학사 식당 주간식단 (2026. 9. 28. ~ 10. 2.)",
+"to": "2026-10-02",
+"url": "https://dorm.yonsei.ac.kr/board/?mode=V&idx=9156&id=foodbus&p=1"
+},
+"foodbus:9157": {
+"board": "foodbus",
+"cat": "",
+"date": "2026-09-23",
+"first_seen": "2026-12-14",
+"from": "2026-09-28",
+"idx": 9157,
+"title": "법현학사 식당 주간식단 (2026-9. 28~ 9. 30)",
+"to": "2026-09-30",
+"url": "https://dorm.yonsei.ac.kr/board/?mode=V&idx=9157&id=foodbus&p=1"
+},
+"foodbus:9158": {
+"board": "foodbus",
+"cat": "",
+"date": "2026-09-23",
+"first_seen": "2026-12-14",
+"from": "2026-09-21",
+"idx": 9158,
+"images": [],
+"title": "법현학사 식당 주간식단 (2026-9. 21~ 9. 23)",
+"to": "2026-09-23",
+"url": "https://dorm.yonsei.ac.kr/board/?mode=V&idx=9158&id=foodbus&p=1"
+},
+"foodbus:9160": {
+"board": "foodbus",
+"cat": "",
+"date": "2026-09-29",
+"first_seen": "2026-12-14",
+"from": "2026-10-01",
+"idx": 9160,
+"title": "제중법현학사 학생식당 미운영 기간 안내(2026. 10. 1. ~ 10. 5.)",
+"to": "2026-10-05",
+"url": "https://dorm.yonsei.ac.kr/board/?mode=V&idx=9160&id=foodbus&p=1"
+},
+"foodbus:9163": {
+"board": "foodbus",
+"cat": "",
+"date": "2026-10-02",
+"first_seen": "2026-12-14",
+"from": "2026-10-06",
+"idx": 9163,
+"title": "무악학사 식당 주간식단 (2026. 10. 6. ~ 10. 8.)",
+"to": "2026-10-08",
+"url": "https://dorm.yonsei.ac.kr/board/?mode=V&idx=9163&id=foodbus&p=1"
+},
+"foodbus:9166": {
+"board": "foodbus",
+"cat": "",
+"date": "2026-10-12",
+"first_seen": "2026-12-14",
+"from": "2026-10-12",
+"idx": 9166,
+"title": "무악학사 식당 주간식단 (2026. 10. 12. ~ 10. 16.)",
+"to": "2026-10-16",
+"url": "https://dorm.yonsei.ac.kr/board/?mode=V&idx=9166&id=foodbus&p=1"
+},
+"foodbus:9167": {
+"board": "foodbus",
+"cat": "",
+"date": "2026-10-16",
+"first_seen": "2026-12-14",
+"from": "2026-10-19",
+"idx": 9167,
+"title": "무악학사 식당 주간식단 (2026. 10. 19. ~ 10. 23.)",
+"to": "2026-10-23",
+"url": "https://dorm.yonsei.ac.kr/board/?mode=V&idx=9167&id=foodbus&p=1"
+},
+"foodbus:9170": {
+"board": "foodbus",
+"cat": "",
+"date": "2026-10-23",
+"first_seen": "2026-12-14",
+"from": "2026-10-26",
+"idx": 9170,
+"title": "무악학사 식당 주간식단 (2026. 10. 26. ~ 10. 30.)",
+"to": "2026-10-30",
+"url": "https://dorm.yonsei.ac.kr/board/?mode=V&idx=9170&id=foodbus&p=1"
+},
+"foodbus:9173": {
+"board": "foodbus",
+"cat": "",
+"date": "2026-10-30",
+"first_seen": "2026-12-14",
+"from": "2026-11-02",
+"idx": 9173,
+"title": "무악학사 식당 주간식단 (2026. 11. 2. ~ 11. 6.)",
+"to": "2026-11-06",
+"url": "https://dorm.yonsei.ac.kr/board/?mode=V&idx=9173&id=foodbus&p=1"
+},
+"foodbus:9175": {
+"board": "foodbus",
+"cat": "",
+"date": "2026-11-06",
+"first_seen": "2026-12-14",
+"from": "2026-11-09",
+"idx": 9175,
+"title": "무악학사 식당 주간식단 (2026. 11. 9. ~ 11. 13.)",
+"to": "2026-11-13",
+"url": "https://dorm.yonsei.ac.kr/board/?mode=V&idx=9175&id=foodbus&p=1"
+},
+"foodbus:9176": {
+"board": "foodbus",
+"cat": "",
+"date": "2026-11-06",
+"first_seen": "2026-12-14",
+"idx": 9176,
+"title": "무악2학사 구내식당 조식 메뉴 변경 안내 (2026. 11. 9. ~)",
+"url": "https://dorm.yonsei.ac.kr/board/?mode=V&idx=9176&id=foodbus&p=1"
+},
+"foodbus:9177": {
+"board": "foodbus",
+"cat": "",
+"date": "2026-11-13",
+"first_seen": "2026-12-14",
+"from": "2026-11-16",
+"idx": 9177,
+"title": "무악학사 식당 주간식단 (2026. 11. 16. ~ 11. 20.)",
+"to": "2026-11-20",
+"url": "https://dorm.yonsei.ac.kr/board/?mode=V&idx=9177&id=foodbus&p=1"
+},
+"foodbus:9181": {
+"board": "foodbus",
+"cat": "",
+"date": "2026-11-23",
+"first_seen": "2026-12-14",
+"from": "2026-11-23",
+"idx": 9181,
+"title": "무악학사 식당 주간식단 (2026. 11. 23. ~ 11. 27.)",
+"to": "2026-11-27",
+"url": "https://dorm.yonsei.ac.kr/board/?mode=V&idx=9181&id=foodbus&p=1"
+},
+"foodbus:9184": {
+"board": "foodbus",
+"cat": "",
+"date": "2026-11-27",
+"first_seen": "2026-12-14",
+"from": "2026-11-30",
+"idx": 9184,
+"title": "무악학사 식당 주간식단 (2026. 11. 30. ~ 12. 4.)",
+"to": "2026-12-04",
+"url": "https://dorm.yonsei.ac.kr/board/?mode=V&idx=9184&id=foodbus&p=1"
+},
+"foodbus:9187": {
+"board": "foodbus",
+"cat": "",
+"date": "2026-12-04",
+"first_seen": "2026-12-14",
+"from": "2026-12-07",
+"idx": 9187,
+"title": "무악학사 식당 주간식단 (2026. 12. 7. ~ 12. 11.)",
+"to": "2026-12-11",
+"url": "https://dorm.yonsei.ac.kr/board/?mode=V&idx=9187&id=foodbus&p=1"
+},
+"foodbus:9192": {
+"board": "foodbus",
+"cat": "",
+"date": "2026-12-14",
+"first_seen": "2026-12-14",
+"from": "2026-12-14",
+"idx": 9192,
+"images": [
+"https://dorm.yonsei.ac.kr/editorFile/cf823c992acdebdce5563265d25dc9be.jpg"
+],
+"title": "무악학사 식당 주간식단 (2026. 12. 14. ~ 12. 18.)",
+"to": "2026-12-18",
+"url": "https://dorm.yonsei.ac.kr/board/?mode=V&idx=9192&id=foodbus&p=1"
+},
+"foodbus:9193": {
+"board": "foodbus",
+"cat": "",
+"date": "2026-12-14",
+"first_seen": "2026-12-14",
+"idx": 9193,
+"title": "2026년 겨울방학 무악2학사 학생식당 운영 시간 안내",
+"url": "https://dorm.yonsei.ac.kr/board/?mode=V&idx=9193&id=foodbus&p=1"
+},
+"notice:8909": {
+"board": "notice",
+"cat": "",
+"date": "2025-10-27",
+"first_seen": "2026-12-14",
+"idx": 8909,
+"title": "공용 공간 내 짐 보관 금지 안내",
+"url": "https://dorm.yonsei.ac.kr/board/?mode=V&idx=8909&id=notice&p=1"
+},
+"notice:9019": {
+"board": "notice",
+"cat": "",
+"date": "2026-04-06",
+"first_seen": "2026-12-14",
+"idx": 9019,
+"title": "공용 공간 개인 물품 보관 금지 안내",
+"url": "https://dorm.yonsei.ac.kr/board/?mode=V&idx=9019&id=notice&p=1"
+},
+"notice:9137": {
+"board": "notice",
+"cat": "",
+"date": "2026-08-20",
+"first_seen": "2026-12-14",
+"idx": 9137,
+"title": "생활관 구역 보안 강화 안내",
+"url": "https://dorm.yonsei.ac.kr/board/?mode=V&idx=9137&id=notice&p=1"
+},
+"notice:9144": {
+"board": "notice",
+"cat": "",
+"date": "2026-09-01",
+"first_seen": "2026-12-14",
+"idx": 9144,
+"title": "2026학년도 2학기 홍제행복기숙사 입주생 상시 모집(9. 1.~)공고",
+"url": "https://dorm.yonsei.ac.kr/board/?mode=V&idx=9144&id=notice&p=1"
+},
+"notice:9153": {
+"board": "notice",
+"cat": "",
+"date": "2026-09-18",
+"first_seen": "2026-12-14",
+"idx": 9153,
+"title": "서대문경찰서 범죄예방 포스터 및 캠퍼스 안심소식지 공유",
+"url": "https://dorm.yonsei.ac.kr/board/?mode=V&idx=9153&id=notice&p=1"
+},
+"notice:9182": {
+"board": "notice",
+"cat": "",
+"date": "2026-11-25",
+"first_seen": "2026-12-14",
+"idx": 9182,
+"title": "2026학년도 4분기 기숙사(고시동) 입사 안내",
+"url": "https://dorm.yonsei.ac.kr/board/?mode=V&idx=9182&id=notice&p=1"
+},
+"notice:9186": {
+"board": "notice",
+"cat": "",
+"date": "2026-12-02",
+"first_seen": "2026-12-14",
+"idx": 9186,
+"title": "법현학사 객실 화장실 변기 교체공사 안내",
+"url": "https://dorm.yonsei.ac.kr/board/?mode=V&idx=9186&id=notice&p=1"
+},
+"notice:9189": {
+"board": "notice",
+"cat": "",
+"date": "2026-12-08",
+"first_seen": "2026-12-14",
+"idx": 9189,
+"title": "2026학년도 2학기 퇴사_짐보관 안내",
+"url": "https://dorm.yonsei.ac.kr/board/?mode=V&idx=9189&id=notice&p=1"
+},
+"notice:9190": {
+"board": "notice",
+"cat": "",
+"date": "2026-12-08",
+"first_seen": "2026-12-14",
+"idx": 9190,
+"title": "2026학년도 2학기 생활관 퇴사 안내 (무악학사, 우정원, 법현학사) (2026 Fall Semester Dormitory Move-out Notice)",
+"url": "https://dorm.yonsei.ac.kr/board/?mode=V&idx=9190&id=notice&p=1"
+},
+"notice:9191": {
+"board": "notice",
+"cat": "",
+"date": "2026-12-08",
+"first_seen": "2026-12-14",
+"idx": 9191,
+"title": "무악2학사 전기히터 위 수건 적재 금지 안내",
+"url": "https://dorm.yonsei.ac.kr/board/?mode=V&idx=9191&id=notice&p=1"
+},
+"yic-dorm:476370": {
+"board": "yic-dorm",
+"date": "2026-08-11",
+"first_seen": "2026-12-14",
+"idx": "476370",
+"title": "송도1학사 건물외부 방수공사 안내(Notice on Dormitory Waterproof work on the exterior of the building)",
+"url": "https://yicdorm.yonsei.ac.kr/yicdorm/regulations/dormNotice.do?mode=view&articleNo=476370"
+},
+"yic-dorm:477061": {
+"board": "yic-dorm",
+"date": "2026-08-21",
+"first_seen": "2026-12-14",
+"idx": "477061",
+"title": "[국제캠퍼스 종합행정센터 기숙사운영팀] 사무실 이전 안내",
+"url": "https://yicdorm.yonsei.ac.kr/yicdorm/regulations/dormNotice.do?mode=view&articleNo=477061"
+},
+"yic-dorm:479443": {
+"board": "yic-dorm",
+"date": "2026-09-10",
+"first_seen": "2026-12-14",
+"idx": "479443",
+"title": "2026-2 국제캠퍼스 미사용 자전거 일제 정리 안내",
+"url": "https://yicdorm.yonsei.ac.kr/yicdorm/regulations/dormNotice.do?mode=view&articleNo=479443"
+},
+"yic-dorm:479444": {
+"board": "yic-dorm",
+"date": "2026-09-10",
+"first_seen": "2026-12-14",
+"idx": "479444",
+"title": "국제캠퍼스 개인 자전거 등록제 실시 안내",
+"url": "https://yicdorm.yonsei.ac.kr/yicdorm/regulations/dormNotice.do?mode=view&articleNo=479444"
+},
+"yic-dorm:480041": {
+"board": "yic-dorm",
+"date": "2026-09-16",
+"first_seen": "2026-12-14",
+"idx": "480041",
+"title": "송도학사 냉방중지 안내 (Notice of Air Conditioning Shutdown)",
+"url": "https://yicdorm.yonsei.ac.kr/yicdorm/regulations/dormNotice.do?mode=view&articleNo=480041"
+},
+"yic-dorm:480972": {
+"board": "yic-dorm",
+"date": "2026-09-29",
+"first_seen": "2026-12-14",
+"idx": "480972",
+"title": "연고전 RC학생 셔틀버스 이용 안내",
+"url": "https://yicdorm.yonsei.ac.kr/yicdorm/regulations/dormNotice.do?mode=view&articleNo=480972"
+},
+"yic-dorm:481657": {
+"board": "yic-dorm",
+"date": "2026-10-07",
+"first_seen": "2026-12-14",
+"idx": "481657",
+"title": "송도학사 10월 정기소독 안내",
+"url": "https://yicdorm.yonsei.ac.kr/yicdorm/regulations/dormNotice.do?mode=view&articleNo=481657"
+},
+"yic-dorm:481721": {
+"board": "yic-dorm",
+"date": "2026-10-07",
+"first_seen": "2026-12-14",
+"idx": "481721",
+"title": "2026-2 송도1학사 화재 대피 훈련 안내 (2026-2 Songdo 1 Dormitory Fire Drill)",
+"url": "https://yicdorm.yonsei.ac.kr/yicdorm/regulations/dormNotice.do?mode=view&articleNo=481721"
+},
+"yic-dorm:481763": {
+"board": "yic-dorm",
+"date": "2026-10-07",
+"first_seen": "2026-12-14",
+"idx": "481763",
+"title": "2026-2 송도2학사 화재대피훈련 (2026-2 Songdo Dormitory 2 Fire Dril)",
+"url": "https://yicdorm.yonsei.ac.kr/yicdorm/regulations/dormNotice.do?mode=view&articleNo=481763"
+},
+"yic-dorm:483764": {
+"board": "yic-dorm",
+"date": "2026-11-03",
+"first_seen": "2026-12-14",
+"idx": "483764",
+"title": "겨울철 적정 난방온도 준수 안내",
+"url": "https://yicdorm.yonsei.ac.kr/yicdorm/regulations/dormNotice.do?mode=view&articleNo=483764"
+},
+"yic-dorm:484084": {
+"board": "yic-dorm",
+"date": "2026-11-06",
+"first_seen": "2026-12-14",
+"idx": "484084",
+"title": "2026 국제캠퍼스 합동소방훈련 실시 안내",
+"url": "https://yicdorm.yonsei.ac.kr/yicdorm/regulations/dormNotice.do?mode=view&articleNo=484084"
+},
+"yic-dorm:484958": {
+"board": "yic-dorm",
+"date": "2026-11-18",
+"first_seen": "2026-12-14",
+"idx": "484958",
+"title": "동절기 한파에 따른 동파예방 협조",
+"url": "https://yicdorm.yonsei.ac.kr/yicdorm/regulations/dormNotice.do?mode=view&articleNo=484958"
+},
+"yic-dorm:485655": {
+"board": "yic-dorm",
+"date": "2026-11-25",
+"first_seen": "2026-12-14",
+"idx": "485655",
+"title": "송도학사 공용부 소독일정 안내",
+"url": "https://yicdorm.yonsei.ac.kr/yicdorm/regulations/dormNotice.do?mode=view&articleNo=485655"
+},
+"yic-entrance:460466": {
+"board": "yic-entrance",
+"date": "2025-12-02",
+"first_seen": "2026-12-14",
+"idx": "460466",
+"title": "25-2학기 송도학사 퇴사 절차 안내 (25-Fall Songdo Dormitory Move-out Guide)",
+"url": "https://yicdorm.yonsei.ac.kr/yicdorm/entranceExit/entranceExitGuide.do?mode=view&articleNo=460466"
+},
+"yic-entrance:460467": {
+"board": "yic-entrance",
+"date": "2025-12-02",
+"first_seen": "2026-12-14",
+"idx": "460467",
+"title": "25-겨울 잔류 신청자 객실 이동 안내 (Room Transfer Schedule for 25 Winter Stay)",
+"url": "https://yicdorm.yonsei.ac.kr/yicdorm/entranceExit/entranceExitGuide.do?mode=view&articleNo=460467"
+},
+"yic-entrance:462823": {
+"board": "yic-entrance",
+"date": "2026-01-16",
+"first_seen": "2026-12-14",
+"idx": "462823",
+"title": "2026-1학기 국제캠퍼스 기숙사(송도학사) 입사 안내 [2026-1 Yonsei I.C. Dorm Admission Guide (Songdo Dorm)]",
+"url": "https://yicdorm.yonsei.ac.kr/yicdorm/entranceExit/entranceExitGuide.do?mode=view&articleNo=462823"
+},
+"yic-entrance:464119": {
+"board": "yic-entrance",
+"date": "2026-02-10",
+"first_seen": "2026-12-14",
+"idx": "464119",
+"title": "2025 겨울방학 송도학사 연장 거주 신청 안내(2025 Winter Songdo dorm. application for stay extension)",
+"url": "https://yicdorm.yonsei.ac.kr/yicdorm/entranceExit/entranceExitGuide.do?mode=view&articleNo=464119"
+},
+"yic-entrance:471911": {
+"board": "yic-entrance",
+"date": "2026-05-28",
+"first_seen": "2026-12-14",
+"idx": "471911",
+"title": "2026 여름방학 송도학사 잔류 및 입사 신청 안내 [26-Summer Songdo Dorm. Stay and Admission Guide]",
+"url": "https://yicdorm.yonsei.ac.kr/yicdorm/entranceExit/entranceExitGuide.do?mode=view&articleNo=471911"
+},
+"yic-entrance:473408": {
+"board": "yic-entrance",
+"date": "2026-06-17",
+"first_seen": "2026-12-14",
+"idx": "473408",
+"title": "26-1학기 송도학사 퇴사 절차 안내 (26-Spring Songdo Dormitory Move-out Guide)",
+"url": "https://yicdorm.yonsei.ac.kr/yicdorm/entranceExit/entranceExitGuide.do?mode=view&articleNo=473408"
+},
+"yic-entrance:475609": {
+"board": "yic-entrance",
+"date": "2026-07-27",
+"first_seen": "2026-12-14",
+"idx": "475609",
+"title": "2026-2학기 국제캠퍼스 기숙사(송도학사) 입사 안내 [2026-2 Yonsei I.C. Dorm Admission Guide (Songdo Dorm)]",
+"url": "https://yicdorm.yonsei.ac.kr/yicdorm/entranceExit/entranceExitGuide.do?mode=view&articleNo=475609"
+},
+"yic-entrance:475935": {
+"board": "yic-entrance",
+"date": "2026-08-04",
+"first_seen": "2026-12-14",
+"idx": "475935",
+"title": "2026 여름방학 송도학사 연장 거주 신청 안내(2026 Winter Songdo dorm. application for stay extension)",
+"url": "https://yicdorm.yonsei.ac.kr/yicdorm/entranceExit/entranceExitGuide.do?mode=view&articleNo=475935"
+},
+"yic-entrance:477190": {
+"board": "yic-entrance",
+"date": "2026-08-24",
+"first_seen": "2026-12-14",
+"idx": "477190",
+"title": "2026학년도 2학기 RC 추가 입사 신청 안내",
+"url": "https://yicdorm.yonsei.ac.kr/yicdorm/entranceExit/entranceExitGuide.do?mode=view&articleNo=477190"
+},
+"yic-entrance:485499": {
+"board": "yic-entrance",
+"date": "2026-11-24",
+"first_seen": "2026-12-14",
+"idx": "485499",
+"title": "2026 겨울방학 송도학사 잔류 및 입사 안내 / 2026 Winter Songdo Dorm. Stay and Admission Guide",
+"url": "https://yicdorm.yonsei.ac.kr/yicdorm/entranceExit/entranceExitGuide.do?mode=view&articleNo=485499"
+},
+"yic-entrance:486590": {
+"board": "yic-entrance",
+"date": "2026-12-08",
+"first_seen": "2026-12-14",
+"idx": "486590",
+"title": "2026학년도 2학기 송도학사 퇴사안내",
+"url": "https://yicdorm.yonsei.ac.kr/yicdorm/entranceExit/entranceExitGuide.do?mode=view&articleNo=486590"
+},
+"yic-external:456777": {
+"board": "yic-external",
+"date": "2025-10-01",
+"first_seen": "2026-12-14",
+"idx": "456777",
+"title": "[(사)인천사랑운동시민협의회]「인천+청년, 모여! - 인천상상게임」참여 및 자원봉사 모집 안내",
+"url": "https://yicdorm.yonsei.ac.kr/yicdorm/regulations/externalNotice.do?mode=view&articleNo=456777"
+},
+"yic-external:456781": {
+"board": "yic-external",
+"date": "2025-10-01",
+"first_seen": "2026-12-14",
+"idx": "456781",
+"title": "[인천테크노파크]『ICNX 2025(인천 첨단 미디어 국제 컨퍼런스)』개최 안내",
+"url": "https://yicdorm.yonsei.ac.kr/yicdorm/regulations/externalNotice.do?mode=view&articleNo=456781"
+},
+"yic-external:456812": {
+"board": "yic-external",
+"date": "2025-10-01",
+"first_seen": "2026-12-14",
+"idx": "456812",
+"title": "[(사)인천사랑운동시민협의회]「제3회 인천사랑걷기대회」참여 안내",
+"url": "https://yicdorm.yonsei.ac.kr/yicdorm/regulations/externalNotice.do?mode=view&articleNo=456812"
+},
+"yic-external:457130": {
+"board": "yic-external",
+"date": "2025-10-13",
+"first_seen": "2026-12-14",
+"idx": "457130",
+"title": "[인천광역시] GCF 제34차 이사회 대학생 자원봉사자 모집 안내",
+"url": "https://yicdorm.yonsei.ac.kr/yicdorm/regulations/externalNotice.do?mode=view&articleNo=457130"
+},
+"yic-external:457134": {
+"board": "yic-external",
+"date": "2025-10-13",
+"first_seen": "2026-12-14",
+"idx": "457134",
+"title": "[연수구청]연수청년자리 청년특강「사회초년생 부동산 A to Z」참여 안내",
+"url": "https://yicdorm.yonsei.ac.kr/yicdorm/regulations/externalNotice.do?mode=view&articleNo=457134"
+},
+"yic-external:457241": {
+"board": "yic-external",
+"date": "2025-10-14",
+"first_seen": "2026-12-14",
+"idx": "457241",
+"title": "[연수경찰서] 인천 1호선 3개소역 안심반사경 설치 안내",
+"url": "https://yicdorm.yonsei.ac.kr/yicdorm/regulations/externalNotice.do?mode=view&articleNo=457241"
+},
+"yic-external:457630": {
+"board": "yic-external",
+"date": "2025-10-20",
+"first_seen": "2026-12-14",
+"idx": "457630",
+"title": "[인천서구문화재단]국가산단지역 특화전시「작자미상의 단편선」개최 안내",
+"url": "https://yicdorm.yonsei.ac.kr/yicdorm/regulations/externalNotice.do?mode=view&articleNo=457630"
+},
+"yic-external:457878": {
+"board": "yic-external",
+"date": "2025-10-23",
+"first_seen": "2026-12-14",
+"idx": "457878",
+"title": "[인천광역시]2025년 제9회 찾아가는 애인토론회 참여 안내",
+"url": "https://yicdorm.yonsei.ac.kr/yicdorm/regulations/externalNotice.do?mode=view&articleNo=457878"
+},
+"yic-external:458027": {
+"board": "yic-external",
+"date": "2025-10-27",
+"first_seen": "2026-12-14",
+"idx": "458027",
+"title": "[(주)스위트스팟] 우리은행 글로벌 라운지(WOORI GLOBAL LOUNGE) 오픈 안내",
+"url": "https://yicdorm.yonsei.ac.kr/yicdorm/regulations/externalNotice.do?mode=view&articleNo=458027"
+},
+"yic-external:484519": {
+"board": "yic-external",
+"date": "2026-11-12",
+"first_seen": "2026-12-14",
+"idx": "484519",
+"title": "인천 대학 청년 창업펀드 2호 UniVest Scale-Up 참여기업 모집",
+"url": "https://yicdorm.yonsei.ac.kr/yicdorm/regulations/externalNotice.do?mode=view&articleNo=484519"
+},
+"yic-external:486073": {
+"board": "yic-external",
+"date": "2026-12-02",
+"first_seen": "2026-12-14",
+"idx": "486073",
+"title": "2026-2 짐보관 서비스 이용안내(Notice of Storage Service)",
+"url": "https://yicdorm.yonsei.ac.kr/yicdorm/regulations/externalNotice.do?mode=view&articleNo=486073"
+},
+"yic-living:220181": {
+"board": "yic-living",
+"date": "2025-02-12",
+"first_seen": "2026-12-14",
+"idx": "220181",
+"title": "기숙사 생활 유의사항 안내(Guide for Living in Dormitory)",
+"url": "https://yicdorm.yonsei.ac.kr/yicdorm/regulations/livingGuide.do?mode=view&articleNo=220181"
+},
+"yic-living:220189": {
+"board": "yic-living",
+"date": "2025-02-12",
+"first_seen": "2026-12-14",
+"idx": "220189",
+"title": "절대정숙 요청안내(Request for absolute quietness)",
+"url": "https://yicdorm.yonsei.ac.kr/yicdorm/regulations/livingGuide.do?mode=view&articleNo=220189"
+},
+"yic-living:220194": {
+"board": "yic-living",
+"date": "2025-02-12",
+"first_seen": "2026-12-14",
+"idx": "220194",
+"title": "공용시설 이용 준수사항 (Regulations on the Use of Public Facilities)",
+"url": "https://yicdorm.yonsei.ac.kr/yicdorm/regulations/livingGuide.do?mode=view&articleNo=220194"
+},
+"yic-living:220248": {
+"board": "yic-living",
+"date": "2025-02-13",
+"first_seen": "2026-12-14",
+"idx": "220248",
+"title": "공용공간 이용시간 안내 (Common Space Operating Hours)",
+"url": "https://yicdorm.yonsei.ac.kr/yicdorm/regulations/livingGuide.do?mode=view&articleNo=220248"
+},
+"yic-living:445886": {
+"board": "yic-living",
+"date": "2025-04-28",
+"first_seen": "2026-12-14",
+"idx": "445886",
+"title": "아카라카 응원가 노래부스 체험안내 (AKARAKA Cheer song singing booth)",
+"url": "https://yicdorm.yonsei.ac.kr/yicdorm/regulations/livingGuide.do?mode=view&articleNo=445886"
+},
+"yic-living:450446": {
+"board": "yic-living",
+"date": "2025-07-08",
+"first_seen": "2026-12-14",
+"idx": "450446",
+"title": "송도2학사 공동세탁실 세탁기 및 건조기 이용안내(Songdo dormitory 2 Laundry Use Guide)",
+"url": "https://yicdorm.yonsei.ac.kr/yicdorm/regulations/livingGuide.do?mode=view&articleNo=450446"
+},
+"yic-living:454706": {
+"board": "yic-living",
+"date": "2025-09-09",
+"first_seen": "2026-12-14",
+"idx": "454706",
+"title": "송도학사 장기 미수령 택배정리 안내",
+"url": "https://yicdorm.yonsei.ac.kr/yicdorm/regulations/livingGuide.do?mode=view&articleNo=454706"
+},
+"yic-living:457201": {
+"board": "yic-living",
+"date": "2025-10-14",
+"first_seen": "2026-12-14",
+"idx": "457201",
+"title": "시험기간 세미나룸 개방 안내 (Seminar Room Access during Exam Period)",
+"url": "https://yicdorm.yonsei.ac.kr/yicdorm/regulations/livingGuide.do?mode=view&articleNo=457201"
+},
+"yic-living:460843": {
+"board": "yic-living",
+"date": "2025-12-05",
+"first_seen": "2026-12-14",
+"idx": "460843",
+"title": "시험기간 세미나룸 개방 안내 (Seminar Room Access during Exam Period)",
+"url": "https://yicdorm.yonsei.ac.kr/yicdorm/regulations/livingGuide.do?mode=view&articleNo=460843"
+},
+"yic-living:460962": {
+"board": "yic-living",
+"date": "2025-12-09",
+"first_seen": "2026-12-14",
+"idx": "460962",
+"title": "공동취사장 환경정비 협조 안내",
+"url": "https://yicdorm.yonsei.ac.kr/yicdorm/regulations/livingGuide.do?mode=view&articleNo=460962"
+},
+"yic-living:462021": {
+"board": "yic-living",
+"date": "2025-12-31",
+"first_seen": "2026-12-14",
+"idx": "462021",
+"title": "샌드위치휴가 및 겨울방학 집중휴가기간 한파에 따른 동파예방 협조의뢰",
+"url": "https://yicdorm.yonsei.ac.kr/yicdorm/regulations/livingGuide.do?mode=view&articleNo=462021"
+},
+"yic-living:463800": {
+"board": "yic-living",
+"date": "2026-02-05",
+"first_seen": "2026-12-14",
+"idx": "463800",
+"title": "송도학사 장기 미수령 택배정리 안내",
+"url": "https://yicdorm.yonsei.ac.kr/yicdorm/regulations/livingGuide.do?mode=view&articleNo=463800"
+},
+"yic-living:464709": {
+"board": "yic-living",
+"date": "2026-02-24",
+"first_seen": "2026-12-14",
+"idx": "464709",
+"title": "시설물 고장민원 접수 안내 (Notice on Facility Maintenance Request)",
+"url": "https://yicdorm.yonsei.ac.kr/yicdorm/regulations/livingGuide.do?mode=view&articleNo=464709"
+},
+"yic-living:476460": {
+"board": "yic-living",
+"date": "2026-08-12",
+"first_seen": "2026-12-14",
+"idx": "476460",
+"title": "여름철 결로 예방 등 실내환경 관리 협조 (Notice on Maintaining Proper Indoor Conditions in Individual Rooms)",
+"url": "https://yicdorm.yonsei.ac.kr/yicdorm/regulations/livingGuide.do?mode=view&articleNo=476460"
+},
+"yic-living:476783": {
+"board": "yic-living",
+"date": "2026-08-19",
+"first_seen": "2026-12-14",
+"idx": "476783",
+"title": "장기 미수령 택배정리안내",
+"url": "https://yicdorm.yonsei.ac.kr/yicdorm/regulations/livingGuide.do?mode=view&articleNo=476783"
+},
+"yic-living:477342": {
+"board": "yic-living",
+"date": "2026-08-25",
+"first_seen": "2026-12-14",
+"idx": "477342",
+"title": "2026학년도 2학기 생활안내문",
+"url": "https://yicdorm.yonsei.ac.kr/yicdorm/regulations/livingGuide.do?mode=view&articleNo=477342"
+},
+"yic-living:483375": {
+"board": "yic-living",
+"date": "2026-10-28",
+"first_seen": "2026-12-14",
+"idx": "483375",
+"title": "송도1학사 인터넷 Wi-Fi 접속 및 장애신고 방법 안내 (How to Connect to Wi-Fi and Report Internet Issues)",
+"url": "https://yicdorm.yonsei.ac.kr/yicdorm/regulations/livingGuide.do?mode=view&articleNo=483375"
+},
+"yic-living:483485": {
+"board": "yic-living",
+"date": "2026-10-29",
+"first_seen": "2026-12-14",
+"idx": "483485",
+"title": "송도2학사 Wi-Fi 접속 및 장애신고 방법 안내 (How to Connect to Wi-Fi and Report Internet Issues)",
+"url": "https://yicdorm.yonsei.ac.kr/yicdorm/regulations/livingGuide.do?mode=view&articleNo=483485"
+},
+"yic-living:485443": {
+"board": "yic-living",
+"date": "2026-11-23",
+"first_seen": "2026-12-14",
+"idx": "485443",
+"title": "송도 2학사 공동취사장 개인물품 폐기 안내(Notice on Disposal of Personal Items in the Shared Kitchen)",
+"url": "https://yicdorm.yonsei.ac.kr/yicdorm/regulations/livingGuide.do?mode=view&articleNo=485443"
+}
+}
+}
