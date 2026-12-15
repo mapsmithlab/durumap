@@ -88,7 +88,7 @@ h1{font-size:22px;line-height:1.1;margin:0;font-weight:700}
 <header>
 <div class="top"><h1><span class="logo" aria-hidden="true">두</span><span class="ttl">두루맵</span><span class="subttl" data-i18n="연대맵">연대맵</span></h1><span class="tag">비공식 프로토타입 · OSM 데이터</span></div>
 <div class="srow"><div class="sbox"><input id="q" type="search" placeholder="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" data-i18n-ph="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" autocomplete="off"><div id="res"></div></div><button id="rbtn" type="button" aria-label="길찾기" data-i18n-aria="길찾기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 9-9 9-9-9z"/><path d="M9.5 13.5V11a1 1 0 0 1 1-1H15"/><path d="M13 8l2 2-2 2"/></svg><span data-i18n="길찾기">길찾기</span></button><div class="lngw"><button id="lngbtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="언어" title="언어">KO</button><div id="lngmenu" role="menu" hidden><button type="button" data-l="ko" role="menuitem" lang="ko">한국어</button><button type="button" data-l="en" role="menuitem" lang="en">English</button><button type="button" data-l="ja" role="menuitem" lang="ja">日本語</button><button type="button" data-l="zh" role="menuitem" lang="zh">中文</button></div></div></div>
-<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기">SINCE 2026.12.14 · <b>v77</b></button>
+<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기">SINCE 2026.12.14 · <b>v78</b></button>
 </header>
 <style>
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg);scrollbar-width:none}
@@ -3792,7 +3792,8 @@ function bindChgRows(s){s.querySelectorAll('.chgr[data-x]').forEach(b=>b.onclick
 {const cb=$('#chgbtn'),shEl=$('#sheet');if(cb&&shEl)new MutationObserver(()=>{if(!shEl.querySelector('.chgmark')&&cb.getAttribute('aria-pressed')==='true')cb.setAttribute('aria-pressed','false')}).observe(shEl,{attributes:true,attributeFilter:['data-k'],childList:true})}
 
 // ===== 버전 · 업데이트 기록 =====
-const APP_V='v77',CHLOG=[
+const APP_V='v78',CHLOG=[
+ ['v78','🏢 층 모드에서 방·로비 같은 실내 면이 안 보이거나 건물처럼 겹쳐 보이던 문제를 고쳤어요(실내 면에 building 태그가 함께 붙어 있어도 실내로 인식).'],
  ['v77','🚧 서대문03 연세로 차 없는 거리 우회 — 주황 점선 루트는 차 없는 거리가 시행될 때(매주 일요일 09~22시 + 행사로 추가 시행하는 날)에만 다닌다고 알려줘요. "임시 정차" 이름표를 누르면 지금 우회 중인지, 다음 우회는 언제인지 자세히 떠요. 일요일이 아닌 추가 시행일·쉬는 일요일과 서울시 실시간 교통통제 정보도 지도와 길찾기에 반영해요.'],
  ['v76','🚏 카카오맵처럼 바뀐 정류장 화면 — 정류장을 누르면 그 정류장을 지나는 셔틀·마을·시내·광역버스를 한 번에, 도착 예정 시간(몇 분 몇 초·몇 정류장 전·혼잡도)과 함께 보여줘요. 노선을 누르면 세로 노선도에 정류장별 첫차·막차와 지금 버스 위치(차량번호 끝 4자리·혼잡도·저상)가 떠요. 지도의 일반 버스정류장을 눌러도 같은 화면이 나와요.'],
  ['v76','🚌 버스·셔틀 정류장 이름표(네모칸)를 눌러도 정류장 정보가 떠요. 작은 동그라미를 정확히 누를 필요가 없어요.'],
@@ -3870,6 +3871,8 @@ function dataStamp(d){const m=d.meta||{},src=m.osm_base||DLM;if(!src)return;cons
 Promise.all([fetch('data.json',{cache:'no-cache'}).then(r=>{DLM=r.headers.get('last-modified');OFFL.data=r.headers.get('x-durumap-offline')==='1';offUI();return r.json()}),
  fetch('data_songdo.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{features:[]}).catch(()=>({features:[]}))]).then(([d,d2])=>{
  d.features=d.features.concat(d2.features||[]);
+ // v78: 실내 면(indoor=room·area·level·corridor)에 building=yes가 같이 붙어 있으면(iD에서 건물로 그린 뒤 바꾼 경우) 건물로 오인해서 층 모드가 깨져요 → 실내 면으로만 취급
+ d.features.forEach(f=>{const p=f.properties;if(p.building&&p.indoor&&p.indoor!=='no'&&f.geometry.type!=='Point'){p._bldtag=p.building;delete p.building}});
  data=d;dataStamp(d);dbSet((d.meta&&d.meta.osm_base)||DLM);
  const cf=d.features.find(f=>f.properties.id===CAMP.ids[0])||d.features.find(f=>f.properties.amenity==='university'&&/연세/.test(f.properties.name||''));
  const CAMPUS_IDS=Object.values(CAMPS).flatMap(c=>c.ids); // 신촌: 캠퍼스+세브란스 / 송도: 국제캠
