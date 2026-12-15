@@ -75,7 +75,9 @@ button,input{font:inherit;color:inherit}
 .sttb2{display:grid;grid-template-columns:1fr 1fr;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;margin-top:6px}.sttb2>div+div{border-left:1px solid #e2e8f0}.sttb2 h4{margin:0;padding:8px 10px;background:#f8fafc;font-size:13.5px;text-align:center}.sttb2 h4 small{display:block;color:#64748b;font-weight:500;font-size:11.5px}
 .sttb2 ul{list-style:none;margin:0;padding:0}.sttb2 li{padding:8px 10px;border-top:1px solid #f1f5f9}.sttb2 li b{font-size:16px}.sttb2 li small{display:block;color:#64748b;font-size:12px}.sttb2 li.nx{background:#eff6ff}.sttb2 li.nx b,.sttb2 li.nx small{color:#1d4ed8}.stmk{font-style:normal;font-size:10.5px;border:1px solid #3b82f6;color:#2563eb;border-radius:8px;padding:0 4px;vertical-align:2px}.stmk.ex{border-color:#7c3aed;color:#7c3aed}
 </style>
-<style>.stntc{background:#fff7ed;border:1px solid #fdba74;border-radius:12px;padding:8px 12px;margin:8px 0;font-size:13.5px}.stntc b{color:#c2410c}.stntc p{margin:4px 0 0}.stntc small{display:block;color:#78350f;font-size:12px}
+<style>button.mealchip.busc.kbusc{border-color:#0f766e!important;background:#e6f6f3!important;color:#0f766e}button.mealchip.busc.kbusc[aria-pressed=true]{background:#0f766e!important;color:#fff}#kbusp{position:fixed;left:10px;right:10px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:1100;max-width:460px;margin:0 auto;background:light-dark(#fff,#1d2430);color:inherit;border-radius:16px;box-shadow:0 6px 24px #0004;padding:12px 12px 10px}#kbusp h4{margin:0 26px 2px 2px;font-size:15px}#kbusp p{margin:0 2px 8px;font-size:12px;opacity:.7}#kbusp .kbx{position:absolute;right:8px;top:6px;border:0;background:none;font-size:20px;color:inherit;cursor:pointer;padding:4px 8px}#kbusp .kbcs{display:flex;flex-wrap:wrap;gap:6px}#kbusp .kbcs button{border:1px solid #0f766e;background:light-dark(#e6f6f3,#123b36);color:light-dark(#0f766e,#99f6e4);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer}#kbusp .kbcs button[aria-current=true]{background:#0f766e;color:#fff}
+.kbus1{position:absolute;left:13px;top:6px;width:14px;height:28px;border-radius:5px 5px 3px 3px;background:#0f766e;border:2px solid #fff;box-shadow:0 2px 6px #0006}.kbus1 i{position:absolute;left:2px;top:2px;width:6px;height:5px;background:#ccfbf1;border-radius:2px}.kbusw{pointer-events:auto}
+.stntc{background:#fff7ed;border:1px solid #fdba74;border-radius:12px;padding:8px 12px;margin:8px 0;font-size:13.5px}.stntc b{color:#c2410c}.stntc p{margin:4px 0 0}.stntc small{display:block;color:#78350f;font-size:12px}
 .tremk span{display:inline-block;transform:translate(-50%,-50%);background:var(--c);color:#fff;border:2px solid #fff;border-radius:12px;padding:2px 8px;font-size:12px;font-weight:800;white-space:nowrap;box-shadow:0 2px 8px #0005}
 .stln.hl{outline:2px solid #111;outline-offset:1px}
 .stfc{border:1px solid #e2e8f0;border-radius:12px;margin:5px 0;padding:0 10px}.stfc summary{padding:8px 0;cursor:pointer;font-weight:700;font-size:14px}.stfc summary b{color:#64748b;font-weight:600;margin-left:3px}.stfc em{color:#dc2626;font-style:normal;font-size:12px}
@@ -121,7 +123,7 @@ h1{font-size:22px;line-height:1.1;margin:0;font-weight:700}
 <header>
 <div class="top"><h1><span class="logo" aria-hidden="true">두</span><span class="ttl">두루맵</span><span class="subttl" data-i18n="연대맵">연대맵</span></h1><span class="tag">비공식 프로토타입 · OSM 데이터</span></div>
 <div class="srow"><div class="sbox"><input id="q" type="search" placeholder="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" data-i18n-ph="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" autocomplete="off"><div id="res"></div></div><button id="rbtn" type="button" aria-label="길찾기" data-i18n-aria="길찾기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 9-9 9-9-9z"/><path d="M9.5 13.5V11a1 1 0 0 1 1-1H15"/><path d="M13 8l2 2-2 2"/></svg><span data-i18n="길찾기">길찾기</span></button><div class="lngw"><button id="lngbtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="언어" title="언어">KO</button><div id="lngmenu" role="menu" hidden><button type="button" data-l="ko" role="menuitem" lang="ko">한국어</button><button type="button" data-l="en" role="menuitem" lang="en">English</button><button type="button" data-l="ja" role="menuitem" lang="ja">日本語</button><button type="button" data-l="zh" role="menuitem" lang="zh">中文</button></div></div></div>
-<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기">SINCE 2026.12.14 · <b>v93</b></button>
+<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기">SINCE 2026.12.14 · <b>v95</b></button>
 </header>
 <style>
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg);scrollbar-width:none}
@@ -133,7 +135,7 @@ h1{font-size:22px;line-height:1.1;margin:0;font-weight:700}
 .chips .seg button{border:0;border-radius:0;height:36px;font-weight:700;color:var(--blue)}
 .chips .seg button[aria-pressed=true]{color:#fff}
 </style>
-<nav class="chips" aria-label="편의시설 필터"><div class="seg campsw" id="campsw"><button data-c="sinchon" data-i18n="신촌">신촌</button><button data-c="songdo" data-i18n="송도">송도</button></div><button id="mealbtn" type="button" class="mealchip" data-i18n="학식">학식</button><button id="nightbtn" type="button" class="mealchip nightchip" aria-pressed="false" data-i18n="그늘·밤길">그늘·밤길</button><button id="busbtn" type="button" class="mealchip busc" aria-pressed="false" data-i18n="셔틀·교통">셔틀·교통</button><button id="dormbtn" type="button" class="mealchip dormk" aria-pressed="false" data-i18n="🏠 기숙사">🏠 기숙사</button><button id="libbtn" type="button" class="mealchip libk" aria-pressed="false" data-i18n="🪑 도서관">🪑 도서관</button><button id="clubb" type="button" class="mealchip clubb" aria-pressed="false" data-i18n="동방">동방</button><button id="chgbtn" type="button" class="mealchip chgb" aria-pressed="false" data-i18n="최근 바뀐 캠퍼스">최근 바뀐 캠퍼스</button><button id="ttbtn" type="button" class="mealchip" hidden>📅</button><button id="favbtn" type="button" class="mealchip" hidden>⭐</button><button id="nowbtn" type="button" class="mealchip" hidden></button><button id="accbtn" type="button" class="mealchip" hidden></button><button id="setbtn" type="button" class="mealchip" hidden>⚙️</button><div class="seg" id="scope"><button data-s="in" aria-pressed="true" data-i18n="캠퍼스 안">캠퍼스 안</button><button data-s="out" aria-pressed="false" data-i18n="주변 동네">주변 동네</button></div><div id="chips" class="chiprow"></div></nav>
+<nav class="chips" aria-label="편의시설 필터"><div class="seg campsw" id="campsw"><button data-c="sinchon" data-i18n="신촌">신촌</button><button data-c="songdo" data-i18n="송도">송도</button></div><button id="mealbtn" type="button" class="mealchip" data-i18n="학식">학식</button><button id="nightbtn" type="button" class="mealchip nightchip" aria-pressed="false" data-i18n="그늘·밤길">그늘·밤길</button><button id="busbtn" type="button" class="mealchip busc" aria-pressed="false" data-i18n="셔틀·교통">셔틀·교통</button><button id="kbusbtn" type="button" class="mealchip busc kbusc" aria-pressed="false" data-i18n="🛰 초정밀버스">🛰 초정밀버스</button><button id="dormbtn" type="button" class="mealchip dormk" aria-pressed="false" data-i18n="🏠 기숙사">🏠 기숙사</button><button id="libbtn" type="button" class="mealchip libk" aria-pressed="false" data-i18n="🪑 도서관">🪑 도서관</button><button id="clubb" type="button" class="mealchip clubb" aria-pressed="false" data-i18n="동방">동방</button><button id="chgbtn" type="button" class="mealchip chgb" aria-pressed="false" data-i18n="최근 바뀐 캠퍼스">최근 바뀐 캠퍼스</button><button id="ttbtn" type="button" class="mealchip" hidden>📅</button><button id="favbtn" type="button" class="mealchip" hidden>⭐</button><button id="nowbtn" type="button" class="mealchip" hidden></button><button id="accbtn" type="button" class="mealchip" hidden></button><button id="setbtn" type="button" class="mealchip" hidden>⚙️</button><div class="seg" id="scope"><button data-s="in" aria-pressed="true" data-i18n="캠퍼스 안">캠퍼스 안</button><button data-s="out" aria-pressed="false" data-i18n="주변 동네">주변 동네</button></div><div id="chips" class="chiprow"></div></nav>
 <style>
 .nightchip{border-color:#3b4a7a!important;background:#eef1fb!important;color:#24305e}
 .nightchip[aria-pressed=true]{background:#24305e!important;color:#fff}
@@ -623,6 +625,11 @@ const I18N={
 '한 번 더 누르면 지워요':['Tap again to clear','もう一度押すと削除','再点一次清除'],
 '지웠어요':['Cleared','削除しました','已清除'],
 '설정을 저장했어요':['Settings saved','設定を保存しました','设置已保存'],
+'울산':['Ulsan','蔚山','蔚山'],'춘천':['Chuncheon','春川','春川'],'목포':['Mokpo','木浦','木浦'],'여수':['Yeosu','麗水','丽水'],'광양':['Gwangyang','光陽','光阳'],'무안':['Muan','務安','务安'],'창원':['Changwon','昌原','昌原'],'구미':['Gumi','亀尾','龟尾'],'고양':['Goyang','高陽','高阳'],'오산':['Osan','烏山','乌山'],'함평군':['Hampyeong','咸平','咸平'],'🚏 지도를 조금 더 확대하면 버스정류장이 보여요':['🚏 Zoom in a bit more to see bus stops','🚏 もう少し拡大するとバス停が表示されます','🚏 再放大一点即可看到公交站'],'🛰 초정밀버스':['🛰 Live GPS bus','🛰 高精度バス','🛰 高精度公交'],'초정밀버스가 되는 도시':['Cities with live GPS buses','高精度バス対応都市','支持高精度公交的城市'],'도시를 누르면 그 도시로 이동해서 실제로 달리는 버스를 보여줘요':['Tap a city to jump there and see buses moving live','都市をタップすると移動して走行中のバスを表示します','点击城市即可跳转并查看实时行驶的公交'],'🛰 초정밀버스를 껐어요':['🛰 Live GPS buses off','🛰 高精度バスをオフにしました','🛰 已关闭高精度公交'],'닫기':['Close','閉じる','关闭'],
+'{n}km/h':["{n} km/h", "{n}km/h", "{n}公里/时"],
+'{n}초 전 위치 · 초정밀버스(행정안전부)':["Position {n}s ago · precision bus (MOIS)", "{n}秒前の位置・超精密バス", "{n}秒前位置 · 超精密公交"],
+'🛰 {r} 초정밀버스 {n}대가 달리고 있어요':["🛰 {n} precision buses running in {r}", "🛰 {r}で超精密バス{n}台が運行中", "🛰 {r}有{n}辆超精密公交在运行"],
+'🛰 {r}: 지금 달리는 초정밀버스가 없어요':["🛰 {r}: no precision buses running now", "🛰 {r}: 現在運行中の超精密バスはありません", "🛰 {r}: 当前没有运行的超精密公交"],
 '자전거 보관소':['Bike parking','駐輪場','自行车停放处'],'환승주차장':['Park & ride','乗換駐車場','换乘停车场'],'편의시설: 부산교통공사 (공공데이터포털)':['Facilities: Busan Transportation Corp. (data.go.kr)','設備: 釜山交通公社','设施: 釜山交通公社'],
 '부산 도시철도 알림':['Busan Metro notice','釜山地下鉄のお知らせ','釜山地铁通知'],
 '버스 위치는 국토교통부(TAGO) 실시간 정보예요 (약 1분 간격)':["Bus positions: MOLIT TAGO real-time (~1 min)", "バス位置は国土交通部TAGOのリアルタイム情報です", "公交位置为国土交通部TAGO实时信息"],
@@ -3136,7 +3143,7 @@ function shStops(){const seen=[];const near=(a,b,m)=>Math.hypot((a.x-b.x)*88000,
   if(!g){const twin=seen.find(x=>x.name===st.name&&near(x,st,120));g={id:st.id,name:st.name,x:st.x,y:st.y,rs:[],side:twin?(twin.x<st.x?'right':'left'):null};if(twin&&!twin.side)twin.side=twin.x<st.x?'left':'right';seen.push(g)}
   g.rs.push([r,st])}return seen}
 function shNext(r,st,n){const d=new Date(),RT=rT(r,d.getDay());if(!RT.length)return null;const m=nowMin(),o=st?st.pos/shV(r)/60:0;return RT.map(T=>T+o).filter(t=>t>=m-.5).slice(0,n||3)}
-function shClear(){if(typeof bsClear==='function')bsClear();if(CST.lay){CST.lay.remove();CST.lay=null}if(SV.L){SV.L.remove();SV.L=null}if(SV.R){SV.R.remove();SV.R=null}}
+function shClear(){if(typeof bsClear==='function')bsClear();if(typeof kbusClear==='function')kbusClear();if(CST.lay){CST.lay.remove();CST.lay=null}if(SV.L){SV.L.remove();SV.L=null}if(SV.R){SV.R.remove();SV.R=null}}
 // v76: 정류장 동그라미뿐 아니라 이름표(네모칸)를 눌러도 정류장 정보가 떠요
 function stopTap(m,fn){m.on('click',fn);const t=m.getTooltip();if(t)t.on('click',e=>{if(e&&e.originalEvent)L.DomEvent.stopPropagation(e.originalEvent);fn()});return m}
 function shStopOf(st){const near=(a,b)=>Math.hypot((a.x-b.x)*88000,(a.y-b.y)*111000)<8;return shStops().find(x=>(st.id&&x.id===st.id)||(x.name===st.name&&near(x,st)))}
@@ -3151,7 +3158,7 @@ function shDrawStops(){if(SV.L)SV.L.remove();SV.L=L.layerGroup(shStops().map(g=>
 async function shToggle(on){SV.on=on;$('#busbtn').setAttribute('aria-pressed',on);
  if(!on){shClear();const s=$('#sheet');if(s.dataset.k==='sh'){s.style.display='none';s.dataset.k=''}return}
  if(!SH){try{SH=await loadSH()}catch(e){toast(tr('셔틀 데이터를 불러오지 못했어요'));SV.on=false;$('#busbtn').setAttribute('aria-pressed',false);return}}
- shDrawStops();shList();cityStops()} // v56: 셔틀·교통을 켜도 지도 축척·위치는 그대로 (정류장만 그림)
+ shDrawStops();shList();cityStops();kbusTick()} // v56: 셔틀·교통을 켜도 지도 축척·위치는 그대로 (정류장만 그림)
 function shSheet(html){const s=$('#sheet');s.dataset.k='sh';s.innerHTML=`<button class="x" aria-label="${tr('닫기')}">✕</button><i class="shmark" hidden></i>${html}<div class="dbrow dbend">${dbBadgeHtml({kind:'ref',o:dbSnap(),title:tr('셔틀 시간표는 학교 안내와 OSM 노선을 바탕으로 만든 값이에요')})}</div>`;s.style.display='block';s.scrollTop=0;
  s.querySelector('.x').onclick=()=>shToggle(false);setTimeout(()=>map.invalidateSize(),0);return s}
 const grpN=r=>r.kind==='bus'?1:r.kind==='hospital'?2:0;
@@ -3274,7 +3281,7 @@ function stnBuild(){if(RL.d)return RL.st.map(r=>{const o={n:r.n,x:r.x,y:r.y,ri:r
   const ex=out.find(s=>s.n===n&&Math.hypot((s.x-x)*88000,(s.y-y)*111000)<300&&!L2.some(l=>l.at));if(ex){return}
   out.push({n,x,y,lines:L2.map(l=>({...l,nm:LNC[l.line][0],c:LNC[l.line][1],k:'subway'})),label:nm(f.properties)||n})});return out}
 function stnDraw(){if(ST.lay)ST.lay.remove();ST.list=stnBuild();if(!map.getPane('stn')){map.createPane('stn').style.zIndex=670}
- ST.mk=new Map();ST.lay=L.layerGroup().addTo(map);ST.dotR=ST.dotR||L.canvas({pane:'stn'});stnPaint();if(!ST.hooked){ST.hooked=true;map.on('moveend',stnPaint)}}
+ ST.mk=new Map();ST.lay=L.layerGroup().addTo(map);if(!map.getPane('stnd')){map.createPane('stnd').style.zIndex=665}ST.dotR=ST.dotR||L.canvas({pane:'stnd'});stnPaint();if(!ST.hooked){ST.hooked=true;map.on('moveend',stnPaint)}}
 // v90: 대경선·동해선(부산-울산) 같은 광역전철은 OSM에서 route=train이어도 지하철·전철로 묶어요
 const rlMetro=(nm,k,sid)=>!!sid||/^(subway|light_rail|monorail|tram|metro)$/.test(k)||(k==='train'&&/대경선|동해선|광역|전철|도시철도|경전철|GTX/.test(nm||'')&&!/무궁화|ITX|KTX|새마을|누리로|SRT|관광|화물/.test(nm||''));
 function stnBadges(s){const seen=new Set(),out=[];let trn=false;(s.all||s.lines).forEach(l=>{if(!l.line&&(l.k==='train'||l.k==='hsr')&&!rlMetro(l.nm,l.k)){if(l.k==='hsr'){const t=rlShort(l);if(!seen.has(t)){seen.add(t);out.push([t,'#1d4ed8'])}}else trn=true;return}const t=rlShort(l);if(seen.has(t))return;seen.add(t);out.push([t,l.c])});if(trn)out.push([tr('기차'),'#64748b']);return out.slice(0,5)}
@@ -3285,9 +3292,11 @@ function stnPaint(){if(!ST.lay)return;const z=map.getZoom();ST.mk=ST.mk||new Map
   vis.forEach(s=>want.set(mode+(s.ri!=null?s.ri:s.n+s.y),s))}
  ST.mk.forEach((m,k)=>{if(!want.has(k)){ST.lay.removeLayer(m);ST.mk.delete(k)}});
  want.forEach((s,k)=>{if(ST.mk.has(k))return;const open=e=>{if(e&&e.originalEvent)L.DomEvent.stopPropagation(e.originalEvent);stnSheet(s)};let m;
-  if(k[0]==='d'){const c=(s.lines[0]||{}).c||'#334155';m=L.circleMarker([s.y,s.x],{pane:'stn',renderer:ST.dotR,radius:z<11?3:4.5,color:'#fff',weight:1.5,fillColor:c,fillOpacity:1,bubblingMouseEvents:false}).bindTooltip(esc(s.n),{direction:'top'}).on('click',open)}
+  if(k[0]==='d'){const c=(s.lines[0]||{}).c||'#334155';m=L.circleMarker([s.y,s.x],{pane:'stnd',renderer:ST.dotR,radius:z<11?3:4.5,color:'#fff',weight:1.5,fillColor:c,fillOpacity:1,bubblingMouseEvents:false}).bindTooltip(esc(s.n),{direction:'top'}).on('click',open)}
   else m=L.marker([s.y,s.x],{pane:'stn',bubblingMouseEvents:false,riseOnHover:true,icon:L.divIcon({className:'stnm',iconSize:null,html:`<span>${stnBadges(s).map(([t,c])=>`<i style="background:${esc(c)}">${esc(t)}</i>`).join('')}<b>${esc(s.label)}</b></span>`})}).on('click',open);
-  ST.mk.set(k,m);ST.lay.addLayer(m)})}
+  ST.mk.set(k,m);ST.lay.addLayer(m)});
+ // v95: 점(캔버스)이 없을 땐 캔버스가 탭을 가로채지 않게
+ const cv=ST.dotR&&ST.dotR._container;if(cv)cv.style.pointerEvents=[...want.keys()].some(k=>k[0]==='d')?'':'none'}
 function stnExits(s,on){if(ST.ex){ST.ex.remove();ST.ex=null}if(!on||!data)return [];
  const ex=data.features.filter(f=>f.properties.railway==='subway_entrance'&&f.geometry.type==='Point'&&Math.hypot((f.geometry.coordinates[0]-s.x)*88000,(f.geometry.coordinates[1]-s.y)*111000)<260);
  ST.ex=L.layerGroup(ex.map(f=>{const p=f.properties,[x,y]=f.geometry.coordinates;return L.marker([y,x],{pane:'stn',icon:L.divIcon({className:'stex',iconSize:[22,22],iconAnchor:[11,11],html:`<span>${esc(p.ref||'·')}</span>`}),interactive:false})})).addTo(map);
@@ -3486,16 +3495,39 @@ async function treStart(key,btn){treClear();const L0=RL.d.L[key],q=L0.q.slice().
  draw();TRN.iv=setInterval(draw,5000)}
 // ===== v86: 🚏 서울 전역 버스정류장 (셔틀·교통 켜고 확대하면 화면 안 정류장을 칸 단위로 받아와요) =====
 const CST={cells:new Map(),lay:null,busy:new Set()};
-async function cityStops(){if(!SV.on||map.getZoom()<16){if(CST.lay){CST.lay.remove();CST.lay=null}return}
+async function cityStops(){if(!SV.on||map.getZoom()<15){if(CST.lay){CST.lay.remove();CST.lay=null}if(SV.on&&map.getZoom()>=12&&!CST.hint){CST.hint=1;toast(tr('🚏 지도를 조금 더 확대하면 버스정류장이 보여요'))}return}
  const b=map.getBounds(),c=[];for(let i=Math.floor(b.getSouth()/.004);i<=Math.floor(b.getNorth()/.004);i++)for(let j=Math.floor(b.getWest()/.005);j<=Math.floor(b.getEast()/.005);j++)c.push(`${i}_${String(j).padStart(5,'0')}`);
- if(c.length>20){return}
+ if(c.length>48){return}
  const miss=c.filter(k=>!CST.cells.has(k)&&!CST.busy.has(k));
  await Promise.all(miss.map(async k=>{CST.busy.add(k);const j=await apiGet('/stops?cell='+k);CST.busy.delete(k);if(j&&j.ok)CST.cells.set(k,j.stops||[])}));
  if(!SV.on)return;if(CST.lay)CST.lay.remove();
  const G=shStops(),near=(a,x,y,m)=>Math.hypot((a.x-x)*88000,(a.y-y)*111000)<m,z=map.getZoom();
- CST.lay=L.layerGroup(c.flatMap(k=>CST.cells.get(k)||[]).filter(s=>!G.some(g=>near(g,s.x,s.y,15))).map(s=>{const mk=L.circleMarker([s.y,s.x],{pane:'route',renderer:routeR,radius:z>=17?6:4.5,color:'#0b6e4f',weight:3,fillColor:'#fff',fillOpacity:1});
+ CST.lay=L.layerGroup(c.flatMap(k=>CST.cells.get(k)||[]).filter(s=>!G.some(g=>near(g,s.x,s.y,15))).map(s=>{const mk=L.circleMarker([s.y,s.x],{pane:'route',renderer:routeR,radius:z>=17?6:z>=16?4.5:3.5,color:'#0b6e4f',weight:3,fillColor:'#fff',fillOpacity:1});
   if(z>=17)mk.bindTooltip('🚏 '+esc(s.n),{permanent:true,interactive:true,direction:'top',offset:[0,-6],className:'stoptip city'});else mk.bindTooltip('🚏 '+esc(s.n),{direction:'top'});
   return stopTap(mk,()=>bsSheet(s.id?{name:s.n,lat:s.y,lon:s.x,tc:s.c,tn:s.id}:{name:s.n,ars:s.a,lat:s.y,lon:s.x}))})).addTo(map)}
+
+// ===== v94: 🛰 초정밀버스 실시간 위치 (행정안전부) — 참여 지역에서만. 셔틀·교통을 켜고 그 지역을 볼 때 30초마다 =====
+// 지역을 늘리려면 아래 표에 [법정동코드, 이름, 남, 서, 북, 동] 한 줄만 추가하면 돼요.
+const KBUS_REG=[['3100000000','울산',35.32,128.95,35.73,129.47],['5111000000','춘천',37.70,127.50,38.10,127.95],['4611000000','목포',34.70,126.30,34.86,126.52],['4613000000','여수',34.55,127.50,34.90,127.82],['4623000000','광양',34.90,127.50,35.15,127.80],['4684000000','무안',34.74,126.25,35.15,126.62],['4812000000','창원',35.03,128.40,35.42,128.86],['4719000000','구미',36.00,128.15,36.38,128.50],['4128000000','고양',37.62,126.68,37.76,126.97],['4137000000','오산',37.10,126.95,37.25,127.12],['4686000000','함평군',34.95,126.35,35.25,126.65]];
+const KB={lay:null,tm:null,cd:null,on:false};
+function kbusPanel(show){let p=document.getElementById('kbusp');if(!show){if(p)p.remove();return}
+ if(!p){p=document.createElement('div');p.id='kbusp';document.body.appendChild(p)}
+ const regs=[...KBUS_REG].sort((a,b)=>a[1].localeCompare(b[1],'ko')),cur=(KB.cd||'').split(',');
+ p.innerHTML=`<button class="kbx" type="button" aria-label="${esc(tr('닫기'))}">×</button><h4>🛰 ${esc(tr('초정밀버스가 되는 도시'))}</h4><p>${esc(tr('도시를 누르면 그 도시로 이동해서 실제로 달리는 버스를 보여줘요'))}</p><div class="kbcs">${regs.map(r=>`<button type="button" data-cd="${r[0]}" aria-current="${cur.includes(r[0])}">${esc(tr(r[1]))}</button>`).join('')}</div>`;
+ p.querySelector('.kbx').onclick=()=>kbusPanel(false);
+ p.querySelectorAll('.kbcs button').forEach(b=>b.onclick=()=>{const r=KBUS_REG.find(x=>x[0]===b.dataset.cd);if(!r)return;kbusPanel(false);map.setView([(r[2]+r[4])/2,(r[3]+r[5])/2],13)})}
+function kbusSet(on){KB.on=!!on;try{localStorage.setItem('ym_kbus',on?'1':'0')}catch(e){}const bt=document.getElementById('kbusbtn');if(bt)bt.setAttribute('aria-pressed',KB.on);
+ if(KB.on){kbusPanel(true);kbusTick()}else{kbusPanel(false);kbusClear();toast(tr('🛰 초정밀버스를 껐어요'))}}
+function kbusClear(){clearTimeout(KB.tm);KB.tm=null;if(KB.lay){KB.lay.remove();KB.lay=null}KB.cd=null}
+async function kbusTick(){clearTimeout(KB.tm);if(!KB.on||map.getZoom()<12){kbusClear();return}
+ const b=map.getBounds(),regs=KBUS_REG.filter(r=>b.intersects(L.latLngBounds([r[2],r[3]],[r[4],r[5]]))).slice(0,3);if(!regs.length){kbusClear();return}
+ const js=await Promise.all(regs.map(r=>apiGet('/kbus?cd='+r[0])));if(!KB.on)return;if(!map.getPane('folbus')){map.createPane('folbus').style.zIndex=700}
+ const seen=new Set(),bus=[];js.forEach(j=>{if(j&&j.ok)(j.bus||[]).forEach(x=>{if(!seen.has(x.v)){seen.add(x.v);bus.push(x)}})});
+ if(KB.lay)KB.lay.remove();
+ KB.lay=L.layerGroup(bus.map(b=>L.marker([b.y,b.x],{pane:'folbus',icon:L.divIcon({className:'fbusw kbusw',iconSize:[40,40],iconAnchor:[20,20],html:`<div class="kbus1" style="transform:rotate(${Math.round(((b.dir%360)+360)%360)}deg)"><i></i></div><b class="fbno" style="background:#0f766e">${esc(b.no||'?')}</b>`})})
+  .bindTooltip(`🛰 ${esc(b.no)} · ${esc(tr('{n}km/h',{n:Math.round(b.spd)}))}${b.to?' → '+esc(b.to):''}<br><small>${esc(tr('{n}초 전 위치 · 초정밀버스(행정안전부)',{n:Math.max(0,b.age)}))}</small>`,{direction:'top'}))).addTo(map);
+ const key=regs.map(r=>r[0]).join(',');if(KB.cd!==key){KB.cd=key;if(document.getElementById('kbusp'))kbusPanel(true);const nm=regs.map(r=>r[1]).join('·');toast(bus.length?tr('🛰 {r} 초정밀버스 {n}대가 달리고 있어요',{r:nm,n:bus.length}):tr('🛰 {r}: 지금 달리는 초정밀버스가 없어요',{r:nm}))}
+ KB.tm=setTimeout(kbusTick,40000)}
 // ===== v82: 🚌 버스 따라가기 (사이버 여행 모드) =====
 // 노선 화면에서 버스 카드를 누르면 그 차량(vehId)을 계속 따라가요. 위치는 서울시 실시간(약 45초 간격)이고,
 // 그 사이는 노선 경로를 따라 부드럽게 움직이게 보간해요. 지도를 손으로 움직이면 따라가기만 잠깐 멈춰요.
@@ -3574,6 +3606,8 @@ function shStopSheetOld(g,_re){if(!_re&&g.rs.some(([r])=>r.kind==='bus'))liveGet
  <ul class="shl">${rows.length?rows.map(({r,n,lt})=>`<li><button data-i="${SH.indexOf(r)}"><span class="nx${lt?' lv':!n||!n.length?' off':''}">${lt?'● '+esc(lt):n==null?tr('오늘 운행 안 함'):n.length?n.map(hm).join(' · '):tr('오늘 운행 끝')}</span>${shBadge(r)}${shDir(r)}<span class="t">${esc(r.name)}${r.kind==='bus'?' · <u data-tt="'+SH.indexOf(r)+'|'+r.stops.indexOf(rows.find(z=>z.r===r).st)+'">📊 예상시간표</u>':''}</span></button></li>`).join(''):`<li><span class="t" style="padding:10px 0;display:block">${tr('여기서 출발하는 셔틀이 없어요 (종점)')}</span></li>`}</ul>`);
  s.querySelector('.shback').onclick=()=>shList();s.querySelectorAll('[data-i]').forEach(b=>b.onclick=e=>{const u=e.target.closest('[data-tt]');if(u){const[a,b2]=u.dataset.tt.split('|');shTT(SH[+a],+b2);return}shRoute(SH[+b.dataset.i])})}
 $('#busbtn').onclick=()=>shToggle(!SV.on);
+$('#kbusbtn').onclick=()=>kbusSet(!KB.on);
+try{if(localStorage.getItem('ym_kbus')==='1'){KB.on=true;$('#kbusbtn').setAttribute('aria-pressed','true');setTimeout(kbusTick,1500)}}catch(e){}
 // ===== v60: 셔틀 1탭 체크인 (Worker /shuttle-checkin) =====
 // 같은 노선·같은 정류장에서 지금 상황을 한 번에 나눠요. 서버가 준비 안 되었으면 버튼은 밭아지지 않고 안내만 띄워요.
 const SCI={route:'',items:null};
@@ -3607,7 +3641,7 @@ document.querySelectorAll('#campsw button').forEach(b=>{b.setAttribute('aria-pre
   if(sh.style.display!=='none'&&document.body.classList.contains('routing')&&!$('#route').hidden&&!$('#route').classList.contains('min')&&matchMedia('(max-width:640px)').matches)setMin(true)};
  new MutationObserver(sync).observe(sh,{childList:true,attributes:true,attributeFilter:['style']})}
 const shPad=()=>innerWidth>640?{paddingTopLeft:[370,40],paddingBottomRight:[70,40]}:{padding:[30,30]};
-map.on('moveend',()=>{if(SV.on)cityStops()});
+map.on('moveend',()=>{if(SV.on)cityStops();if(KB.on){const bb=map.getBounds(),k=KBUS_REG.filter(r=>bb.intersects(L.latLngBounds([r[2],r[3]],[r[4],r[5]]))).slice(0,3).map(r=>r[0]).join(',');if((k||null)!==KB.cd||!KB.tm)kbusTick()}});
 map.on('zoomend',()=>{tileOp();railVis();map.getContainer().classList.toggle('z-st',map.getZoom()<14);map.getContainer().classList.toggle('z-lo',map.getZoom()<16);map.getContainer().classList.toggle('z-mid',map.getZoom()<17)});map.getContainer().classList.toggle('z-lo',map.getZoom()<16);map.getContainer().classList.toggle('z-mid',map.getZoom()<17);
 
 // ===== v58: 동방 · 시간표 · 리뷰/혼잡도 =====
@@ -4216,7 +4250,9 @@ function bindChgRows(s){s.querySelectorAll('.chgr[data-x]').forEach(b=>b.onclick
 {const cb=$('#chgbtn'),shEl=$('#sheet');if(cb&&shEl)new MutationObserver(()=>{if(!shEl.querySelector('.chgmark')&&cb.getAttribute('aria-pressed')==='true')cb.setAttribute('aria-pressed','false')}).observe(shEl,{attributes:true,attributeFilter:['data-k'],childList:true})}
 
 // ===== 버전 · 업데이트 기록 =====
-const APP_V='v93',CHLOG=[
+const APP_V='v95',CHLOG=[
+ ['v95','🚏 버스정류장이 한 단계 덜 확대해도 보여요(서울 전역 + 인천·대구·대전·울산·광주 등 전국 시내버스 정류장). 🚇 철도역을 눌러도 정보창이 안 뜨던 경우를 한 번 더 고쳤어요. 🛰 초정밀버스를 셔틀·교통과 따로 켜고 끌 수 있는 버튼이 생겼어요. 켜면 초정밀버스가 되는 도시 목록이 떠서, 도시 이름을 누르면 그 도시로 바로 이동해요.'],
+ ['v94','🛰 초정밀버스(행정안전부): 참여 지역(울산·춘천·창원·구미·고양·오산·목포·여수·광양·무안·함평)에서 셔틀·교통을 켜면 실제 GPS로 달리는 버스가 방향·노선 번호와 함께 30초마다 지도에 떠요.'],
  ['v93','🚏 인천·경기처럼 서울시 정보에 없는 정류장도 지도에 뜨고, 누르면 국토교통부·경기도 실시간 도착을 합쳐서 보여줘요. ⚠ 부산 지하철 운행 장애·지연 알림이 있으면 부산 역 화면 위에 떠요. 🚲 부산 역은 자전거 보관소·환승주차장·물품보관함·ATM 정보도 보여요. 🚌 인천 정류장은 인천시 정보로 혼잡도·막차·저상버스까지 보여줘요.'],
  ['v92','🚇 대전·광주 지하철 1호선 역도 시간표 기준 다음 열차·전체 시간표가 나와요(판암·반석 방면).'],
  ['v91','🚌 전국 시내버스: 셔틀·교통을 켜고 확대하면 부산·대구·대전·광주 등 지방 정류장도 보이고, 누르면 실시간 도착·노선·버스 위치가 나와요(국토교통부 TAGO). 🚇 부산·대구 지하철역은 시간표 기준 다음 열차와 전체 시간표가 나와요.'],
