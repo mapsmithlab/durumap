@@ -1,6 +1,8 @@
 import json,sys,collections,os
 d=json.load(open(sys.argv[1]))
-KEEP=['name','name:ko','name:en','building','amenity','highway','indoor','level','shop','entrance','footway','tunnel','layer','leisure','natural','landuse','opening_hours','wheelchair','cuisine','building:levels','barrier','railway','public_transport','office','healthcare','tourism','area','access','door','locked','foot','oneway','maxspeed','motor_vehicle','motorcar','junction','service','lit','direction','height','location','diameter_crown','branch','brand']
+KEEP=['name','name:ko','name:en','building','amenity','highway','indoor','level','shop','entrance','footway','tunnel','layer','leisure','natural','landuse','opening_hours','wheelchair','cuisine','building:levels','barrier','railway','public_transport','office','healthcare','tourism','area','access','door','locked','foot','oneway','maxspeed','motor_vehicle','motorcar','junction','service','lit','direction','height','location','diameter_crown','branch','brand',
+      # v83: 편의시설 버튼·지하철 출구에 필요한 키(예전엔 빠져서 AED·샤워실·충전·출구번호 등이 안 보였음)
+      'ref','emergency','craft','device_charging','shower','vending','male','female','step_count','incline','covered','bridge','level:ref','subway','train','station','network','operator','description']
 AREA_KEYS={'building','landuse','leisure','amenity','shop','indoor','area','tourism'}
 def isarea(t):
     if t.get('area')=='no':return False
