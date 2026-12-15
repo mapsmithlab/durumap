@@ -1,7 +1,18 @@
 {
- "updated_at": "2026-12-14T17:57+09:00",
+ "updated_at": "2026-12-15T12:02+09:00",
  "source": "https://www.yonsei.ac.kr/sc/254/subview.do",
  "items": [
+  {
+   "id": "945000",
+   "title": "수업 관련 저작권 유의사항 안내",
+   "date": "2026-12-15",
+   "time": "09:49",
+   "dept": "교무처 학사지원팀",
+   "cat": "학사",
+   "url": "https://www.yonsei.ac.kr/bbs/sc/58/945000/artclView.do",
+   "summary": "",
+   "attach": false
+  },
   {
    "id": "944996",
    "title": "연세포털 로그인 2단계 인증 시행 안내(Yonsei Portal Two-Step Authentication Notice)",
@@ -539,17 +550,6 @@
    "cat": "장학",
    "url": "https://www.yonsei.ac.kr/bbs/sc/58/944610/artclView.do",
    "summary": "1) 신청 자격- 대한민국 국적자로, 2026학년도 2학기 기준 서울 경기지역 소재 대학 재학생이며 2027학년도 1학기에도 재학 예정인 학생- 2026학년도 1학기 12학점 이상 이수 및 백분위 성적 80점 이상인 학생(졸업학기 예외 적용 가능)- ",
-   "attach": false
-  },
-  {
-   "id": "944606",
-   "title": "한국고등교육재단 문우림 제6기 장학생 선발 안내",
-   "date": "2026-11-10",
-   "time": "13:53",
-   "dept": "학생지원팀(장학)",
-   "cat": "장학",
-   "url": "https://www.yonsei.ac.kr/bbs/sc/58/944606/artclView.do",
-   "summary": "1. 지원자격:○ 대한민국 국적 보유자 ※복수국적자 지원 가능 ○ 학부 2, 3학년이며 2개 학기 이상 이수자 (학년 수료 기준은 재학 중인 학교 기준을 따름) - 이수 학기 개수에 계절 학기는 불포함 - 2026년 10월 기준, 1학년 2학기 이수 ",
    "attach": false
   }
  ]

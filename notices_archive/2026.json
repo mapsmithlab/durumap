@@ -1,5 +1,5 @@
 {
-"count": 50,
+"count": 51,
 "items": {
 "944606": {
 "cat": "장학",
@@ -400,6 +400,14 @@
 "first_seen": "2026-12-14",
 "title": "연세포털 로그인 2단계 인증 시행 안내(Yonsei Portal Two-Step Authentication Notice)",
 "url": "https://www.yonsei.ac.kr/bbs/sc/58/944996/artclView.do"
+},
+"945000": {
+"cat": "학사",
+"date": "2026-12-15",
+"dept": "교무처 학사지원팀",
+"first_seen": "2026-12-15",
+"title": "수업 관련 저작권 유의사항 안내",
+"url": "https://www.yonsei.ac.kr/bbs/sc/58/945000/artclView.do"
 }
 }
 }
