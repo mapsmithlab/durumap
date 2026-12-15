@@ -17,16 +17,18 @@ SERVERS = [
     "https://overpass.kumi.systems/api/interpreter",
 ]
 UA = "durumap-rail-bot/1.0 (+https://github.com/mapsmithlab/durumap; weekly)"
-QUERY = """[out:json][timeout:600][maxsize:1073741824];
+# v86: 한 번에 받으면 서버가 거절(502/504)해서, ① 노선 목록(선형 없이) ② 선로 선형 ③ 정차 지점을 작게 나눠 받아요.
+Q_RELS = """[out:json][timeout:180];
 area["ISO3166-1"="KR"][admin_level=2]->.kr;
 rel[type=route][route~"^(subway|light_rail|train|monorail|tram)$"](area.kr)->.r;
-.r out geom;
+.r out body;
 rel(br.r)[type=route_master];
-out tags;
-node(r.r)->.n;
-.n out tags;
+out tags;"""
+Q_STATIONS = """[out:json][timeout:180];
+area["ISO3166-1"="KR"][admin_level=2]->.kr;
 node[railway~"^(station|halt)$"](area.kr);
 out;"""
+WAY_BATCH, NODE_BATCH = 1500, 3000
 
 # 서울시 실시간 지하철 API 노선 번호. 위에서부터 먼저 맞는 것.
 SID = [
@@ -39,24 +41,59 @@ SID_COLOR = {"1001": "#0052a4", "1002": "#00a84d", "1003": "#ef7c1c", "1004": "#
              "1075": "#fabe00", "1077": "#d4003b", "1092": "#b0ce18", "1093": "#8fc31f", "1081": "#003da5", "1032": "#9a6292", "1094": "#6789ca"}
 
 
-def fetch():
-    body = urllib.parse.urlencode({"data": QUERY}).encode()
+def overpass(q, what):
+    body = urllib.parse.urlencode({"data": q}).encode()
     last = None
-    for i in range(6):
+    for i in range(8):
         url = SERVERS[i % len(SERVERS)]
         try:
-            print(f"[시도 {i+1}] {url}", flush=True)
             req = urllib.request.Request(url, data=body, headers={"User-Agent": UA})
-            with urllib.request.urlopen(req, timeout=660) as r:
-                d = json.loads(r.read())
-            if d.get("remark"):
+            with urllib.request.urlopen(req, timeout=200) as r:
+                raw = r.read()
+            d = json.loads(raw)
+            if d.get("remark") and "error" in d["remark"].lower():
                 raise RuntimeError("remark: " + d["remark"][:200])
-            return d
+            print(f"  {what}: {url.split('/')[2]} 성공 · {len(raw)//1024} KB · {len(d.get('elements', []))}개", flush=True)
+            return d.get("elements", [])
         except Exception as e:  # noqa: BLE001
             last = e
-            print(f"  실패: {e}", file=sys.stderr, flush=True)
-            time.sleep(30)
-    raise RuntimeError(f"Overpass 실패: {last}")
+            print(f"  {what}: {url.split('/')[2]} 실패 — {e}", file=sys.stderr, flush=True)
+            time.sleep(20 if i < 4 else 60)
+    raise RuntimeError(f"{what} 받기 실패: {last}")
+
+
+def fetch():
+    els = overpass(Q_RELS, "① 노선 목록")
+    rels = [e for e in els if e["type"] == "relation" and e.get("tags", {}).get("type") == "route"]
+    if len(rels) < 30:
+        raise RuntimeError(f"노선이 너무 적어요({len(rels)}개)")
+    time.sleep(5)
+    els += overpass(Q_STATIONS, "② 역")
+    way_ids = sorted({m["ref"] for r in rels for m in r.get("members", []) if m["type"] == "way" and m.get("role", "") in ("", "forward", "backward", "route", "main")})
+    node_ids = sorted({m["ref"] for r in rels for m in r.get("members", []) if m["type"] == "node"})
+    print(f"선로 {len(way_ids)}개 · 정차 지점 {len(node_ids)}개를 나눠서 받아요", flush=True)
+    geo, nodes = {}, {}
+    for k in range(0, len(way_ids), WAY_BATCH):
+        time.sleep(3)
+        ids = ",".join(map(str, way_ids[k:k + WAY_BATCH]))
+        for w in overpass(f"[out:json][timeout:180];way(id:{ids});out geom;", f"③ 선로 {k//WAY_BATCH+1}/{(len(way_ids)-1)//WAY_BATCH+1}"):
+            if w["type"] == "way":
+                geo[w["id"]] = w.get("geometry", [])
+    for k in range(0, len(node_ids), NODE_BATCH):
+        time.sleep(3)
+        ids = ",".join(map(str, node_ids[k:k + NODE_BATCH]))
+        for n in overpass(f"[out:json][timeout:180];node(id:{ids});out;", f"④ 정차 지점 {k//NODE_BATCH+1}/{(len(node_ids)-1)//NODE_BATCH+1}"):
+            if n["type"] == "node":
+                nodes[n["id"]] = n
+    # 한 번에 받았을 때(out geom)와 같은 모양으로 맞춰요
+    for r in rels:
+        for m in r.get("members", []):
+            if m["type"] == "way" and m["ref"] in geo:
+                m["geometry"] = geo[m["ref"]]
+            elif m["type"] == "node" and m["ref"] in nodes:
+                m["lat"], m["lon"] = nodes[m["ref"]]["lat"], nodes[m["ref"]]["lon"]
+    els += [{"type": "node", "id": n["id"], "tags": n.get("tags", {})} for n in nodes.values()]
+    return {"elements": els}
 
 
 def norm(n):
