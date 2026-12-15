@@ -52,6 +52,7 @@ button,input{font:inherit;color:inherit}
 .dtrst{padding:12px;border-radius:12px;background:#ecfdf5;border:1px solid #a7f3d0;margin:8px 0}.dtrst.on{background:#fff7ed;border-color:#fdba74}.dtrst p{margin:6px 0 0;font-size:14px;line-height:1.5}.dtrq{color:#9a3412;font-size:13px!important}
 .dtrl{list-style:none;padding:0;margin:0}.dtrl li{padding:7px 0;border-bottom:1px solid #f1f5f9;font-size:14px}.dtrl span{color:#64748b}.dtrmore{border:0;background:#fff;color:#c2410c;font-weight:700;border-radius:12px;padding:1px 8px;margin-left:4px;cursor:pointer}
 .leaflet-tooltip.stoptip.dtrtip{border-color:#ea580c;color:#c2410c}
+.rlbl{white-space:nowrap;transform:translate(-50%,-50%);font-size:12px;font-weight:700;color:#4c1d95;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 2px #fff;pointer-events:none}.rlbl.g{color:#2f6b1e}
 </style>
 <style id="v75">
 .livec{margin:10px 0;padding:10px;border:1px solid #e5e7eb;border-radius:12px;background:#fafafa}.livec .sph{display:flex;justify-content:space-between;align-items:baseline}.livec .sph small{color:#64748b;font-size:11px}
@@ -88,7 +89,7 @@ h1{font-size:22px;line-height:1.1;margin:0;font-weight:700}
 <header>
 <div class="top"><h1><span class="logo" aria-hidden="true">두</span><span class="ttl">두루맵</span><span class="subttl" data-i18n="연대맵">연대맵</span></h1><span class="tag">비공식 프로토타입 · OSM 데이터</span></div>
 <div class="srow"><div class="sbox"><input id="q" type="search" placeholder="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" data-i18n-ph="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" autocomplete="off"><div id="res"></div></div><button id="rbtn" type="button" aria-label="길찾기" data-i18n-aria="길찾기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 9-9 9-9-9z"/><path d="M9.5 13.5V11a1 1 0 0 1 1-1H15"/><path d="M13 8l2 2-2 2"/></svg><span data-i18n="길찾기">길찾기</span></button><div class="lngw"><button id="lngbtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="언어" title="언어">KO</button><div id="lngmenu" role="menu" hidden><button type="button" data-l="ko" role="menuitem" lang="ko">한국어</button><button type="button" data-l="en" role="menuitem" lang="en">English</button><button type="button" data-l="ja" role="menuitem" lang="ja">日本語</button><button type="button" data-l="zh" role="menuitem" lang="zh">中文</button></div></div></div>
-<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기">SINCE 2026.12.14 · <b>v78</b></button>
+<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기">SINCE 2026.12.14 · <b>v80</b></button>
 </header>
 <style>
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg);scrollbar-width:none}
@@ -137,6 +138,8 @@ h1{font-size:22px;line-height:1.1;margin:0;font-weight:700}
 #route.min .tl,#route.min .tlbtn{display:none!important}
 .leaflet-tooltip.stoptip{background:#fff;border:1.5px solid #003876;color:#003876;font-weight:700;font-size:11px;padding:1px 6px;border-radius:999px;box-shadow:0 1px 4px rgba(0,0,0,.2)}
 .leaflet-tooltip.stoptip::before{display:none}
+.leaflet-tooltip.stoptip.city{border-color:#0b6e4f;color:#0b6e4f}
+.z-lo .leaflet-tooltip.stoptip.city,.z-mid .leaflet-tooltip.stoptip.city{display:none}
 .leaflet-tooltip.stoptip.leaflet-interactive{cursor:pointer;pointer-events:auto}
 .leaflet-tooltip.stoptip.on{background:#003876;color:#fff;font-size:12px}
 .busc{border-color:#003876!important;background:#eaf1fb!important;color:#003876}.busc[aria-pressed=true]{background:#003876!important;color:#fff}
@@ -588,6 +591,8 @@ const I18N={
 '한 번 더 누르면 지워요':['Tap again to clear','もう一度押すと削除','再点一次清除'],
 '지웠어요':['Cleared','削除しました','已清除'],
 '설정을 저장했어요':['Settings saved','設定を保存しました','设置已保存'],
+'남자화장실':["Men's restroom",'男子トイレ','男卫生间'],
+'여자화장실':["Women's restroom",'女子トイレ','女卫生间'],
 ' (차 없는 거리 때만 임시 정차)':[' (temporary stop only during car-free hours)','（歩行者天国の時だけ臨時停車）','（仅无车街时临时停靠）'],
 '연세로 차 없는 거리가 시행될 때(매주 일요일 09~22시 + 행사일)에만 주황 점선 루트로 돌아가요.':['Takes the orange dashed detour only while Yonsei-ro is car-free (every Sunday 09–22 + event days).','延世路が歩行者天国の時（毎週日曜09〜22時＋イベント日）だけオレンジ点線ルートを通ります。','仅在延世路无车街时（每周日09–22点＋活动日）走橙色虚线绕行路线。'],
 '자세히':['Details','詳しく','详情'],
@@ -1439,6 +1444,7 @@ function style(f){
   if(bfIn(p)){
    if(p.indoor==='level')return{color:'#a78bfa',weight:1.5,fillColor:'#faf8ff',fillOpacity:1};
    if(p.indoor==='corridor'&&!h)return{color:'#ddd6fe',weight:1,fillColor:'#ffffff',fillOpacity:1};
+   if(!p.indoor&&(p.leisure||p.landuse||p.natural))return{color:'#7fb069',weight:1.2,fillColor:'#d3ebc4',fillOpacity:1};   // v79: 옥상정원(leisure=garden/park + level)
    if(p.indoor==='room'||p.indoor==='area'){const c=catOf(p);return{color:'#c4b5fd',weight:1.2,fillColor:c?c.c:(p.indoor==='area'?'#f5f3ff':'#ede9fe'),fillOpacity:c?.22:1}}
    if(h==='corridor'||p.indoor==='yes')return{color:'#ddd6fe',weight:9,opacity:1,lineCap:'round',lineJoin:'round'};
    if(h==='steps')return{color:'#c0583c',weight:4,dashArray:'2 3'};
@@ -1483,7 +1489,7 @@ function bfMembers(bf){const S=new WeakSet();if(!bf)return S;const polys=bf.geom
  for(const f of data.features){const p=f.properties;if(p.building||f===bf)continue;if(!(p.indoor||p.level!=null||['corridor','steps','elevator'].includes(p.highway)||f.geometry.type==='Point'))continue;
   let c=f.geometry.coordinates;if(f.geometry.type==='Point'){}else if(f.geometry.type==='LineString'){c=c[Math.floor(c.length/2)]}else{let r=c;while(Array.isArray(r[0][0]))r=r[0];let x=0,y=0;r.forEach(q=>{x+=q[0];y+=q[1]});c=[x/r.length,y/r.length]}
   if(polys.some(q=>inRing(c[0],c[1],q[0])))S.add(p)}return S}
-function bfUpdate(force){const f=bfUnder(),id=f?f.properties.id:null;if(id===BF.id&&!force){bfPanel();return}BF.id=id;BF.lv=id?bfDefault(id):null;BF.mem=bfMembers(f);if(data)draw();bfPanel()}
+function bfUpdate(force){const f=bfUnder(),id=f?f.properties.id:null;if(id===BF.id&&!force){bfPanel();return}BF.id=id;BF.lv=id?bfDefault(id):null;BF.mem=bfMembers(f);if(data)draw();bfPanel();if(labels&&labels.upd)labels.upd()}
 function bfSet(l){BF.lv=l;BF.pick[BF.id]=l;draw();bfPanel();if(labels&&labels.upd)labels.upd()}
 const BF_FAC=[['wc','🚻','화장실'],['elev','🛗','엘리베이터'],['vend','🥤','자판기'],['atm','🏧','ATM'],['water','🚰','정수기'],['trash','🗑','쓰레기통'],['cafe','☕','카페'],['food','🍚','식당'],['conv','🏪','편의점'],['copy','🖨','복사·인쇄'],['locker','🔒','사물함'],['aed','❤️','AED']];
 function bfFeats(){return data.features.filter(f=>f.geometry.type==='Point'&&bfIn(f.properties)&&bfOn(f.properties))}
@@ -1528,7 +1534,7 @@ function _unusedPoint(f,ll){
  const c=catOf(f.properties)||{c:'#5b6576'},big=sel.size>0||lvl!=='all';
  return L.circleMarker(ll,{pane:'poi',renderer:rendP,radius:big?9:5,color:'#fff',weight:big?3:1.5,fillColor:c.c,fillOpacity:1});
 }
-function order(a,b){const r=f=>f.geometry.type==='Point'?4:f.properties.highway?3:f.properties.indoor?2:f.properties.building?1:0;return r(a)-r(b)}
+function order(a,b){const r=f=>f.geometry.type==='Point'?4:f.properties.highway?3:(f.properties.indoor||(BF.id&&!f.properties.building&&bfIn(f.properties)))?2:f.properties.building?1:0;return r(a)-r(b)}   // v79: 층 모드에서 건물 안 옥상정원 같은 면이 흰 건물 바닥에 가려지지 않게
 function inRing(x,y,r){let c=false;for(let i=0;i<r.length-1;i++){const[x1,y1]=r[i],[x2,y2]=r[i+1];if((y1>y)!==(y2>y)&&x<(x2-x1)*(y-y1)/(y2-y1)+x1)c=!c}return c}
 function inCampus(x,y){if(!campus)return false;return campus.some(poly=>inRing(x,y,poly[0]))}
 function draw(){
@@ -1557,6 +1563,14 @@ function updFloor(){
   if(lvl==='all'&&!sel.size&&BF.id&&!(bfIn(p)&&bfOn(p)))continue;if(lvl==='all'&&BF.id&&bfIn(p)&&!bfOn(p))continue;
   const ll=L.latLng(f.geometry.coordinates[1],f.geometry.coordinates[0]);if(!b.contains(ll))continue;n++;
   floorLbl.addLayer(L.marker(ll,{interactive:false,keyboard:false,icon:L.divIcon({className:'flbl',html:esc(nm(p)),iconSize:null})}))}
+ // v79: 방·로비·옥상정원 같은 면 이름도 기본으로 보여줘요(층 모드 · 건물 층 모드). 같은 이름의 점이 이미 있으면 생략
+ if(z<18||sel.size)return;const PN=new Set();floorLbl.eachLayer(m=>{const e=m.options.icon&&m.options.icon.options.html;if(e)PN.add(e)});let k=0;
+ for(const f of data.features){if(k>120)break;const p=f.properties,g=f.geometry.type;if(g!=='Polygon'&&g!=='MultiPolygon'||p.building)continue;
+  if(!(p.indoor&&p.indoor!=='level'&&p.indoor!=='yes'||(p.level!=null&&(p.leisure||p.landuse))))continue;
+  if(lvl!=='all'){const ls=levels(p);if(!ls||!ls.includes(lvl))continue}else if(!(BF.id&&bfIn(p)&&bfOn(p)))continue;
+  const kind=p.amenity==='toilets'?tr(p.male==='yes'?'남자화장실':p.female==='yes'?'여자화장실':'화장실'):'';const t=nm(p)||kind;if(!t||PN.has(esc(t)))continue;
+  const c=center(f);if(!c||!b.contains(c))continue;k++;
+  floorLbl.addLayer(L.marker(c,{interactive:false,keyboard:false,icon:L.divIcon({className:'rlbl'+(p.leisure||p.landuse?' g':''),html:esc(t),iconSize:null})}))}
 }
 function center(f){return L.geoJSON(f).getBounds().getCenter()}
 let FAC=null,MENU=null;fetch('facilities.json').then(r=>r.json()).then(j=>FAC=j).catch(()=>{});fetch('menu.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{MENU=j;_MDC={};
@@ -2204,9 +2218,10 @@ function show(f,l){
 }
 function makeLabels(){
  labels=L.layerGroup().addTo(map);
- const B=data.features.filter(f=>f.properties.building&&nm(f.properties)&&!/^[\d\-\s]+$/.test(nm(f.properties))&&f.geometry.type!=='Point').map(f=>{const t=nm(f.properties).replace(/\s*\(\d+\)\s*/,'');return{c:center(f),t,big:['university','school','hospital','dormitory'].includes(f.properties.building)}});
+ const B=data.features.filter(f=>f.properties.building&&nm(f.properties)&&!/^[\d\-\s]+$/.test(nm(f.properties))&&f.geometry.type!=='Point').map(f=>{const t=nm(f.properties).replace(/\s*\(\d+\)\s*/,'');return{id:f.properties.id,c:center(f),t,big:['university','school','hospital','dormitory'].includes(f.properties.building)}});
  const upd=()=>{labels.clearLayers();const z=map.getZoom();if(z<17||lvl!=='all')return;const b=map.getBounds();let n=0;
-  for(const x of B){if(n>250)break;if(!(z>=18||x.big))continue;if(!b.contains(x.c))continue;n++;labels.addLayer(L.marker(x.c,{interactive:false,keyboard:false,icon:L.divIcon({className:'lbl',html:esc(x.t)})}))}};
+  for(const x of B){if(n>250)break;if(!(z>=18||x.big))continue;if(BF.id&&x.id===BF.id)continue;   // v79: 층 모드에선 건물 이름 대신 방 이름이 보이게
+ if(!b.contains(x.c))continue;n++;labels.addLayer(L.marker(x.c,{interactive:false,keyboard:false,icon:L.divIcon({className:'lbl',html:esc(x.t)})}))}};
  map.on('moveend',()=>{upd();updFloor()});upd();labels.upd=upd;
 }
 // ---------- 길찾기 ----------
@@ -3014,7 +3029,13 @@ function shClear(){if(typeof bsClear==='function')bsClear();if(SV.L){SV.L.remove
 function stopTap(m,fn){m.on('click',fn);const t=m.getTooltip();if(t)t.on('click',e=>{if(e&&e.originalEvent)L.DomEvent.stopPropagation(e.originalEvent);fn()});return m}
 function shStopOf(st){const near=(a,b)=>Math.hypot((a.x-b.x)*88000,(a.y-b.y)*111000)<8;return shStops().find(x=>(st.id&&x.id===st.id)||(x.name===st.name&&near(x,st)))}
 function shDrawStops(){if(SV.L)SV.L.remove();SV.L=L.layerGroup(shStops().map(g=>stopTap(L.circleMarker([g.y,g.x],{pane:'route',renderer:routeR,radius:7,color:'#003876',weight:3,fillColor:'#fff',fillOpacity:1})
-  .bindTooltip('🚌 '+esc(g.name),{permanent:true,interactive:true,direction:g.side||'top',offset:g.side==='left'?[-8,0]:g.side==='right'?[8,0]:[0,-7],className:'stoptip'}),()=>shStopSheet(g)))).addTo(map)}
+  .bindTooltip('🚌 '+esc(g.name),{permanent:true,interactive:true,direction:g.side||'top',offset:g.side==='left'?[-8,0]:g.side==='right'?[8,0]:[0,-7],className:'stoptip'}),()=>shStopSheet(g)))).addTo(map);
+ // v80: 셔틀이 안 서는 일반 시내·마을버스 정류장(OSM)도 같이 보여줘요 → 누르면 그 정류장을 지나는 모든 노선 실시간
+ if(data){const G=shStops(),bd=L.latLngBounds(CAMP.max),near=(a,x,y,m)=>Math.hypot((a.x-x)*88000,(a.y-y)*111000)<m;
+  data.features.filter(f=>f.properties.highway==='bus_stop'&&f.geometry.type==='Point'&&nm(f.properties)).forEach(f=>{const [x,y]=f.geometry.coordinates,n=nm(f.properties);
+   if(!bd.contains([y,x])||G.some(g=>near(g,x,y,10)||(near(g,x,y,30)&&lnorm(g.name)===lnorm(n))))return;
+   SV.L.addLayer(stopTap(L.circleMarker([y,x],{pane:'route',renderer:routeR,radius:6,color:'#0b6e4f',weight:3,fillColor:'#fff',fillOpacity:1})
+    .bindTooltip('🚏 '+esc(n),{permanent:true,interactive:true,direction:'top',offset:[0,-6],className:'stoptip city'}),()=>bsSheet({name:n,lat:y,lon:x})))})}}
 async function shToggle(on){SV.on=on;$('#busbtn').setAttribute('aria-pressed',on);
  if(!on){shClear();const s=$('#sheet');if(s.dataset.k==='sh'){s.style.display='none';s.dataset.k=''}return}
  if(!SH){try{SH=await loadSH()}catch(e){toast(tr('셔틀 데이터를 불러오지 못했어요'));SV.on=false;$('#busbtn').setAttribute('aria-pressed',false);return}}
@@ -3184,7 +3205,7 @@ document.querySelectorAll('#campsw button').forEach(b=>{b.setAttribute('aria-pre
   if(sh.style.display!=='none'&&document.body.classList.contains('routing')&&!$('#route').hidden&&!$('#route').classList.contains('min')&&matchMedia('(max-width:640px)').matches)setMin(true)};
  new MutationObserver(sync).observe(sh,{childList:true,attributes:true,attributeFilter:['style']})}
 const shPad=()=>innerWidth>640?{paddingTopLeft:[370,40],paddingBottomRight:[70,40]}:{padding:[30,30]};
-map.on('zoomend',()=>map.getContainer().classList.toggle('z-lo',map.getZoom()<16));map.getContainer().classList.toggle('z-lo',map.getZoom()<16);
+map.on('zoomend',()=>{map.getContainer().classList.toggle('z-lo',map.getZoom()<16);map.getContainer().classList.toggle('z-mid',map.getZoom()<17)});map.getContainer().classList.toggle('z-lo',map.getZoom()<16);map.getContainer().classList.toggle('z-mid',map.getZoom()<17);
 
 // ===== v58: 동방 · 시간표 · 리뷰/혼잡도 =====
 // clubs.json / schedules.json / spaces.json 은 선택 데이터예요. 파일이 없거나(404) 비어 있으면
@@ -3792,7 +3813,9 @@ function bindChgRows(s){s.querySelectorAll('.chgr[data-x]').forEach(b=>b.onclick
 {const cb=$('#chgbtn'),shEl=$('#sheet');if(cb&&shEl)new MutationObserver(()=>{if(!shEl.querySelector('.chgmark')&&cb.getAttribute('aria-pressed')==='true')cb.setAttribute('aria-pressed','false')}).observe(shEl,{attributes:true,attributeFilter:['data-k'],childList:true})}
 
 // ===== 버전 · 업데이트 기록 =====
-const APP_V='v78',CHLOG=[
+const APP_V='v80',CHLOG=[
+ ['v80','🚏 셔틀·교통을 켜면 셔틀이 안 서는 일반 버스정류장(연세대앞(중)·연세대학교앞 등)도 초록 동그라미로 보여요. 누르면 그 정류장을 지나는 모든 시내·마을·광역버스의 실시간 도착 정보가 떠요.'],
+ ['v79','🏢 실내지도에서 방·로비·열람실 같은 면의 이름이 누르지 않아도 바로 보여요. 옥상정원(leisure=garden/park + location=roof + level)도 그 층에서 초록색으로 보여요.'],
  ['v78','🏢 층 모드에서 방·로비 같은 실내 면이 안 보이거나 건물처럼 겹쳐 보이던 문제를 고쳤어요(실내 면에 building 태그가 함께 붙어 있어도 실내로 인식).'],
  ['v77','🚧 서대문03 연세로 차 없는 거리 우회 — 주황 점선 루트는 차 없는 거리가 시행될 때(매주 일요일 09~22시 + 행사로 추가 시행하는 날)에만 다닌다고 알려줘요. "임시 정차" 이름표를 누르면 지금 우회 중인지, 다음 우회는 언제인지 자세히 떠요. 일요일이 아닌 추가 시행일·쉬는 일요일과 서울시 실시간 교통통제 정보도 지도와 길찾기에 반영해요.'],
  ['v76','🚏 카카오맵처럼 바뀐 정류장 화면 — 정류장을 누르면 그 정류장을 지나는 셔틀·마을·시내·광역버스를 한 번에, 도착 예정 시간(몇 분 몇 초·몇 정류장 전·혼잡도)과 함께 보여줘요. 노선을 누르면 세로 노선도에 정류장별 첫차·막차와 지금 버스 위치(차량번호 끝 4자리·혼잡도·저상)가 떠요. 지도의 일반 버스정류장을 눌러도 같은 화면이 나와요.'],
