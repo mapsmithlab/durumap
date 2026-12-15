@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>두루맵(연대맵) 길찾기 개발기 — 캠퍼스 도보에서 전국 다중환승까지</title>
+<meta name="description" content="두루맵(durumap.com)이 4일 만에 캠퍼스 도보 길찾기에서 ODsay 없이 돌아가는 전국 다중환승 철도 길찾기까지 확장한 과정">
+<meta property="og:title" content="두루맵 길찾기 개발기">
+<meta property="og:description" content="캠퍼스 도보 → 실내·엘리베이터 → 셔틀 → 두 캠퍼스 → 전국 → ODsay 없는 다중환승 철도 길찾기">
+<style>
+:root{--navy:#0b2a5b;--blue:#1d4ed8;--yel:#ffd43b;--bg:#f6f8fc;--card:#fff;--line:#e3e8f2;--txt:#1b2333;--sub:#5b6577}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;background:var(--bg);color:var(--txt);line-height:1.65;word-break:keep-all}
+header{background:linear-gradient(135deg,#0b2a5b,#14408a);color:#fff;padding:48px 0 40px}
+.wrap{max-width:860px;margin:0 auto;padding:0 20px}
+
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px}
+.logo{width:34px;height:34px;border-radius:9px;background:#fff;color:var(--navy);display:grid;place-items:center;font-weight:900}
+.badge{background:var(--yel);color:var(--navy);border-radius:9px;padding:2px 10px;font-weight:900}
+h1{font-size:clamp(26px,5vw,38px);line-height:1.25;margin:22px 0 12px;letter-spacing:-.02em}
+.lead{font-size:17px;opacity:.92;margin:0 0 22px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:6px}
+.stat{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:12px 14px}
+.stat b{display:block;font-size:24px;color:var(--yel)}
+.stat span{font-size:13px;opacity:.9}
+.cta{display:inline-block;margin-top:22px;background:var(--yel);color:var(--navy);font-weight:900;padding:11px 18px;border-radius:12px;text-decoration:none}
+section{padding:36px 0 8px}
+h2{font-size:24px;margin:0 0 6px;letter-spacing:-.02em}
+.h2sub{color:var(--sub);margin:0 0 20px}
+.tl{list-style:none;margin:0;padding:0;position:relative}
+.tl:before{content:"";position:absolute;left:15px;top:6px;bottom:6px;width:3px;background:var(--line);border-radius:3px}
+.tl>li{position:relative;padding:0 0 22px 46px}
+.tl>li:before{content:"";position:absolute;left:7px;top:6px;width:19px;height:19px;border-radius:50%;background:#fff;border:4px solid var(--c,var(--blue))}
+.ver{display:inline-block;font-size:12px;font-weight:800;color:var(--c,var(--blue));background:#eef3ff;border-radius:999px;padding:1px 9px;margin-bottom:4px}
+.tl h3{margin:2px 0 6px;font-size:18px}
+.tl p{margin:0 0 6px}
+.tl ul{margin:6px 0 0;padding-left:18px}
+.tl li li{margin:3px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:0 0 14px;box-shadow:0 1px 2px rgba(15,30,60,.04)}
+.route{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0 4px}
+.chip{border-radius:8px;padding:4px 9px;font-weight:800;font-size:13.5px;color:#fff;white-space:nowrap}
+.arr{color:var(--sub);font-weight:800}
+.walk{background:#94a3b8}.l2{background:#16a34a}.l1{background:#1e3a8a}.ktx{background:#1d4ed8}.mgh{background:#dc2626}.b3{background:#b8860b}.b2{background:#65a30d}
+.q{border-left:4px solid var(--yel);background:#fffbea;padding:10px 14px;border-radius:0 12px 12px 0;margin:10px 0}
+.q b{color:#7a5a00}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.grid .card h4{margin:0 0 6px;font-size:16px}
+.grid .card p{margin:0;color:var(--sub);font-size:14.5px}
+table{width:100%;border-collapse:collapse;font-size:14.5px;background:#fff;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:#eef3ff;color:var(--navy)}
+.note{color:var(--sub);font-size:14px}
+footer{margin-top:40px;padding:26px 20px 40px;background:#0b2a5b;color:#cfd8ea;font-size:13.5px}
+footer a{color:var(--yel)}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1420;--card:#171e2c;--line:#2a3447;--txt:#e7ecf5;--sub:#9aa6bb}.ver{background:#1e2a44}.q{background:#2a2410}.q b{color:var(--yel)}th{background:#1e2a44;color:#cfe0ff}table{background:var(--card)}.tl>li:before{background:var(--bg)}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <div class="brand"><span class="logo">두</span>두루맵 <span class="badge">연대맵</span></div>
+  <h1>캠퍼스 도보 길찾기에서<br>전국 다중환승 철도 길찾기까지</h1>
+  <p class="lead">연세대 학부생 1인 + AI가 4일 동안, 거의 돈을 쓰지 않고 지도 사이트의 길찾기를 키워 온 기록</p>
+  <div class="stats">
+   <div class="stat"><b>4일</b><span>2026.12.13 ~ 12.16</span></div>
+   <div class="stat"><b>v125</b><span>업데이트 버전</span></div>
+   <div class="stat"><b>환승 5번</b><span>전철 2+2 · 기차 1</span></div>
+   <div class="stat"><b>₩0에 가깝게</b><span>공공 API · OSM · 무료 서버</span></div>
+  </div>
+  <a class="cta" href="https://durumap.com">두루맵 열어보기 →</a>
+ </div>
+</header>
+
+<main class="wrap">
+<section>
+ <h2>한 줄 요약</h2>
+ <div class="card">
+  <p>연세대 신촌캠퍼스 안을 걷는 <b>도보 길찾기</b>에서 출발해 실내·엘리베이터, 교내 셔틀과 마을버스, 신촌↔송도 두 캠퍼스, 전국 대중교통으로 넓혔습니다. 마지막에는 외부 길찾기 업체(ODsay) 없이 <b>공공데이터만으로 전철 환승 2번 + 기차 환승 1번 + 전철 환승 2번</b>을 조합하는 자체 엔진까지 만들었습니다.</p>
+  <div class="route" aria-label="예시 경로">
+   <span class="chip walk">신촌</span><span class="arr">→</span><span class="chip l2">2호선</span><span class="arr">→</span><span class="chip walk">시청</span><span class="arr">→</span><span class="chip l1">1호선</span><span class="arr">→</span><span class="chip walk">서울역</span><span class="arr">→</span><span class="chip ktx">KTX</span><span class="arr">→</span><span class="chip walk">동대구</span><span class="arr">→</span><span class="chip mgh">무궁화</span><span class="arr">→</span><span class="chip walk">구포</span><span class="arr">→</span><span class="chip b3">부산 3호선</span><span class="arr">→</span><span class="chip walk">수영</span><span class="arr">→</span><span class="chip b2">부산 2호선</span><span class="arr">→</span><span class="chip walk">해운대</span>
+  </div>
+  <p class="note">ODsay 없이 두루맵 엔진이 계산할 수 있는 가장 긴 조합의 예시입니다. 실제 카드에는 이런 조합 가운데 가장 빨리 도착하는 경로가 뜹니다.</p>
+ </div>
+</section>
+
+<section>
+ <h2>확장의 흐름</h2>
+ <p class="h2sub">버전 번호는 사이트의 업데이트 기록 기준입니다. 가장 초기 버전들은 "초기"로 묶었습니다.</p>
+ <ol class="tl">
+  <li style="--c:#16a34a"><span class="ver">초기 ~ v32</span><h3>1. 캠퍼스 도보 길찾기</h3>
+   <p>OpenStreetMap에 직접 그린 캠퍼스 길 데이터로 그래프를 만들어 최단 도보 경로를 계산했습니다.</p>
+   <ul><li>단계별 안내, 무악 오르막 피하기</li><li>밤길·가로등 시뮬레이션, 건물·나무 그늘 길</li></ul></li>
+  <li style="--c:#0ea5e9"><span class="ver">v65 ~ v73</span><h3>2. 실내 · 엘리베이터 · 계단</h3>
+   <p>OSM 실내 통로·층(level)·엘리베이터·계단 데이터를 그래프에 넣어 건물 안과 층 사이를 잇는 길찾기를 만들었습니다.</p>
+   <ul><li>한 층은 계단, 두 층 이상은 엘리베이터</li><li>건물 개방시간 반영: 닫힌 건물 통로는 피해 갑니다</li><li>복도 이름 안내, 건물별 층 버튼이 뜨는 실내지도</li></ul></li>
+  <li style="--c:#003876"><span class="ver">v28 ~ v77</span><h3>3. 교내 셔틀 · 마을버스</h3>
+   <ul><li>교내 셔틀(무악·경복궁·신촌역)의 노선·정류장·시간표로 걷기와 셔틀을 섞은 경로</li><li>학교 주변만 도는 마을버스 서대문03: 실시간 도착, 요일별 예상시간표, 실제 도착 기록 달력</li><li>일요일 연세로 차 없는 거리 우회 반영</li></ul></li>
+  <li style="--c:#7c3aed"><span class="ver">v41 ~ v103</span><h3>4. 신촌 ↔ 송도, 두 캠퍼스 연결</h3>
+   <ul><li>국제캠퍼스(송도) 지도 추가</li><li>신촌↔송도 셔틀 + 광역버스 M6724 실시간 위치</li><li>송도 셔틀 사전 예약 안내(이틀 전 14시, 빈자리 탑승 등)</li></ul></li>
+  <li style="--c:#dc2626"><span class="ver">v85 ~ v104</span><h3>5. 전국으로</h3>
+   <ul><li>전국 철도 지도, 전국 시내버스(TAGO), 초정밀버스 실시간 위치</li><li>외부 업체 ODsay로 전국 대중교통 길찾기. 무료 요금제가 하루 30회라 1검색 1호출, 6시간 저장, 하루 28회 상한으로 운영</li><li>OpenRouteService로 전국 자동차·도보·자전거 길찾기</li><li>국토교통부 열차 시간표로 무환승 "기차로 가기"(서울역 → 부산역), 고속·시외버스 카드</li><li>기차 구간을 직선 대신 실제 선로를 따라 그리기</li></ul></li>
+  <li style="--c:#d4a017"><span class="ver">v106 ~ v108</span><h3>6. 두루맵 엔진 — ODsay 없이</h3>
+   <div class="q"><b>출발점이 된 질문</b><br>"의정부에서 서울역은 1호선 한 번, 서면에서 부산역은 부산 1호선 한 번이면 되는데, 외부 업체 없이도 되지 않나?"</div>
+   <ul><li><b>v106 철도로 잇기</b>: 출발지 근처 전철역에서 환승 없이 가는 기차역을 시간 순으로 1·2·3순위로 매기고, 열차 시간표로 가장 빨리 도착하는 조합 선택</li><li><b>v107</b>: KTX역이 없는 노선(부산 2호선, 서울 2호선)을 위해 전철 환승 1번</li><li><b>v108</b>: 전국 전철망을 "역 + 노선 + 환승 횟수" 단위로 최단시간 탐색(다익스트라), 환승 2번까지</li><li>열차번호만으로 기차 중간 정차역과 역별 도착 시각을 역산</li></ul></li>
+  <li style="--c:#1d4ed8"><span class="ver">v110 ~ v125</span><h3>7. 현장 지식으로 다듬기</h3>
+   <p>데이터에는 없는, 실제로 다녀 본 사람만 아는 사실을 하나씩 알고리즘에 넣었습니다.</p>
+   <table>
+    <tr><th>현장 지식</th><th>반영</th></tr>
+    <tr><td>새벽엔 전철이 안 다닌다</td><td>첫차 반영, "늦어도 몇 시 출발" 안내 (v110)</td></tr>
+    <tr><td>경의선 신촌역은 1시간에 1대라 대부분 2호선 → 시청 → 1호선으로 간다</td><td>노선별 배차간격, 기다림 = 배차의 절반 (v111)</td></tr>
+    <tr><td>그래도 기차 시각과 딱 맞으면 경의선을 탄다</td><td>배차 긴 노선은 실제 시간표로 기차 시각에 역산, 다른 노선 길도 동시 비교 (v112)</td></tr>
+    <tr><td>큰 KTX역은 승강장까지 최소 5분, 보통 10분</td><td>역 크기별 환승 여유 10분/7분, 작은 역 6분/4분 (v114)</td></tr>
+    <tr><td>실제 시간표와 비교하니 정차역이 빠진다</td><td>전국 기차역 목록 + 일반선 역 좌표 보강 (v115, v123)</td></tr>
+    <tr><td>서울-부산은 대부분 KTX를 탄다</td><td>먼저 떠나는 열차가 아니라 먼저 도착하는 열차, KTX·SRT 우선 (v124)</td></tr>
+    <tr><td>천안아산과 아산은 실내 통로로 이어진다</td><td>기차↔기차 환승, 붙은 역 환승 12분 (v125)</td></tr>
+   </table></li>
+  <li style="--c:#0b2a5b"><span class="ver">v113 ~ v122</span><h3>8. 화면과 운영</h3>
+   <ul><li>네이버식 경로 카드 + 바로 아래 접고 펴는 "경로 자세히" 타임라인</li><li>소요시간 막대에 버스 번호·전철 노선·열차 종류</li><li>엔진 선택: 🧭 두루맵 엔진 / 🌐 외부 엔진(ODsay), 둘 다 켜면 비교</li><li>ODsay 한도를 아끼려고 기본값은 두루맵 엔진만</li></ul></li>
+ </ol>
+</section>
+
+<section>
+ <h2>어떻게 만들었나</h2>
+ <div class="grid">
+  <div class="card"><h4>🗺 지도 데이터</h4><p>OpenStreetMap. 캠퍼스 길·실내 통로·층·엘리베이터를 직접 편집해 기여하고, 그 데이터를 그대로 길찾기에 사용합니다.</p></div>
+  <div class="card"><h4>🚆 교통 데이터</h4><p>공공데이터포털(국토교통부 TAGO 열차·고속·시외·시내버스), 서울시·경기도·인천·부산교통공사 API, 행정안전부 초정밀버스.</p></div>
+  <div class="card"><h4>⚙️ 서버</h4><p>GitHub Pages(정적 사이트) + Cloudflare Workers·D1·KV 무료 요금제. API 응답을 저장해 같은 질문은 다시 부르지 않습니다.</p></div>
+  <div class="card"><h4>🤝 만드는 방식</h4><p>방향·우선순위·현장 지식은 사람이 정하고 구현은 AI와 함께 합니다. 실사용 캡처로 검증하고, 사소한 수정도 버전을 하나씩 올립니다.</p></div>
+ </div>
+</section>
+
+<section>
+ <h2>솔직한 한계</h2>
+ <div class="card">
+  <ul>
+   <li>전철 구간 시간은 대부분 선로 길이와 배차간격으로 계산한 예상치입니다(배차가 긴 서울 노선만 실제 시간표).</li>
+   <li>시내버스 환승 경로는 아직 외부 엔진(ODsay)이 필요합니다. "버스 한 번 타고 기차역 가기"가 다음 과제입니다.</li>
+   <li>기차 환승 거점은 회랑 안 5곳, 출발·도착 기차역은 상위 2곳씩만 조합합니다.</li>
+   <li>실제 데이터 검증은 계속 진행 중입니다.</li>
+  </ul>
+ </div>
+</section>
+</main>
+
+<footer>
+ <div class="wrap">
+  두루맵(durumap.com)은 연세대학교의 공식 서비스가 아닌 개인 프로젝트입니다. 지도 데이터 © OpenStreetMap 기여자(ODbL), 교통 데이터는 공공데이터포털 등 각 기관 제공.<br>
+  <a href="https://durumap.com">durumap.com</a> · 마지막 정리 2026.12.16
+ </div>
+</footer>
+</body>
+</html>
