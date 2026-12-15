@@ -1,5 +1,5 @@
 {
-"count": 51,
+"count": 53,
 "items": {
 "944606": {
 "cat": "장학",
@@ -408,6 +408,22 @@
 "first_seen": "2026-12-15",
 "title": "수업 관련 저작권 유의사항 안내",
 "url": "https://www.yonsei.ac.kr/bbs/sc/58/945000/artclView.do"
+},
+"945006": {
+"cat": "장학",
+"date": "2026-12-15",
+"dept": "학생지원팀(장학)",
+"first_seen": "2026-12-15",
+"title": "2027년도 백암복지재단 주거지원장학생(특화형매입임대주택 입주자) 모집 안내",
+"url": "https://www.yonsei.ac.kr/bbs/sc/58/945006/artclView.do"
+},
+"945008": {
+"cat": "장학",
+"date": "2026-12-15",
+"dept": "학생지원팀(장학)",
+"first_seen": "2026-12-15",
+"title": "2027년 봉앤설 선순환장학금 엘리멘탈 트랙 장학생 모집 안내",
+"url": "https://www.yonsei.ac.kr/bbs/sc/58/945008/artclView.do"
 }
 }
 }
