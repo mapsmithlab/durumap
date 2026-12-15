@@ -231,6 +231,10 @@ def build(d):
                 if mm and (re.search(r"수도권|서울|Seoul", net) or route == "subway"):
                     sid = "100" + mm.group(1)
         kind = "hsr" if re.search(r"KTX|SRT", full) else route
+        # v90: 대경선·동해선(부산-울산) 같은 광역전철은 route=train이어도 전철로 묶어요
+        if kind == "train" and (re.search(r"대경선|동해선|광역|전철|도시철도|경전철|GTX", full + " " + net) or t.get("service") in ("commuter", "suburban")) \
+                and not re.search(r"무궁화|ITX|KTX|새마을|누리로|SRT|관광|화물", full):
+            kind = "metro"
         col = mt.get("colour") or t.get("colour") or SID_COLOR.get(sid or "") or {"hsr": "#1d4ed8", "train": "#64748b"}.get(kind, "#475569")
         mems = r.get("members", [])
         ways = [[(g["lat"], g["lon"]) for g in mem.get("geometry", []) if g] for mem in mems
