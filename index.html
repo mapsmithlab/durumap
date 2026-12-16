@@ -181,7 +181,7 @@ h1{font-size:22px;line-height:1.1;margin:0;font-weight:700}
 <header>
 <div class="top"><h1><span class="logo" aria-hidden="true">두</span><span class="ttl">두루맵</span><span class="subttl" data-i18n="연대맵">연대맵</span></h1><span class="tag">비공식 프로토타입 · OSM 데이터</span></div>
 <div class="srow"><div class="sbox"><input id="q" type="search" placeholder="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" data-i18n-ph="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" autocomplete="off"><div id="res"></div></div><button id="rbtn" type="button" aria-label="길찾기" data-i18n-aria="길찾기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 9-9 9-9-9z"/><path d="M9.5 13.5V11a1 1 0 0 1 1-1H15"/><path d="M13 8l2 2-2 2"/></svg><span data-i18n="길찾기">길찾기</span></button><div class="lngw"><button id="lngbtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="언어" title="언어">KO</button><div id="lngmenu" role="menu" hidden><button type="button" data-l="ko" role="menuitem" lang="ko">한국어</button><button type="button" data-l="en" role="menuitem" lang="en">English</button><button type="button" data-l="ja" role="menuitem" lang="ja">日本語</button><button type="button" data-l="zh" role="menuitem" lang="zh">中文</button></div></div></div>
-<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기">SINCE 2026.12.14 · <b>v186</b></button>
+<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기">SINCE 2026.12.14 · <b>v190</b></button>
 </header>
 <style>
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg);scrollbar-width:none}
@@ -4249,16 +4249,37 @@ const RL_UNOPEN=[/광주\s*도시철도\s*2\s*호선/];
 const UO={on:false,lay:null};try{UO.on=localStorage.getItem('ym_unopen')==='1'}catch(e){}
 function rlSplitUnopen(){try{RL.uo={};Object.keys(RL.d.L).forEach(k=>{const L0=RL.d.L[k];if(RL_UNOPEN.some(re=>re.test(L0.n||''))){RL.uo[k]=L0;delete RL.d.L[k]}});
   const ks=new Set(Object.keys(RL.uo));if(!ks.size)return;RL.st.forEach(s=>{if(s.L&&s.L.some(k=>ks.has(k))){s.uo=s.L.filter(k=>ks.has(k));s.L=s.L.filter(k=>!ks.has(k))}})}catch(e){}}
+// v188: 🚧 미개통 노선 상태표 — 형이 다듬은 나무위키 "전철 미개통 노선" 표(2026.12) 기준. [지역, 이름 낱말, 상태, 개통 목표]
+// 상태: B=건설 중 · R=착공 예정 · D=설계 중 · P=추진 중 · H=착공 보류 · L=계획 중 · N=착공 전(OSM에만 먼저 그려진 것)
+const UO_ST=[
+ ['cap',/위례선|위례\s*트램/,'B','27'],['cap',/GTX.?A|광역급행철도\s*A/,'B','27'],['cap',/서해선/,'B','27·28'],['cap',/9\s*호선/,'B','28'],['cap',/동북선/,'B','28'],
+ ['cap',/호매실|신분당/,'B','29'],['cap',/동탄인덕원|인덕원동탄|인덕원/,'B','29'],['cap',/동탄역|1\s*호선/,'B','29'],['cap',/월곶|판교|경강/,'B','29'],['cap',/청라/,'B','29'],
+ ['cap',/도봉산|옥정|포천|7\s*호선/,'B','30·31'],['cap',/신안산|국제테마파크/,'B','30'],['cap',/GTX.?C|광역급행철도\s*C/,'B','31'],['cap',/대장홍대|홍대/,'B','32'],['cap',/GTX.?B|광역급행철도\s*B/,'B','32'],
+ ['cap',/방학/,'D'],['cap',/향남/,'D'],['cap',/동탄\s*(트램|도시철도)/,'D'],['cap',/고양은평/,'D'],['cap',/강동하남|하남남양주/,'D'],['cap',/송파하남/,'D'],['cap',/평택|지제/,'D'],
+ ['cap',/서부선/,'P'],['cap',/면목/,'P'],['cap',/위례과천/,'P'],['cap',/서부권|GTX.?D/,'P'],['cap',/홍천|용문/,'P'],['cap',/김포|검단|5\s*호선/,'P'],['cap',/위례신사/,'P'],
+ ['cap',/수색|광명/,'N'],
+ ['se',/양산/,'B','26'],['se',/북울산|동해선/,'B','26'],['se',/하단녹산|녹산/,'D'],['se',/사상|하단|5\s*호선/,'B','29'],['se',/울산.*(1\s*호선|트램|도시철도)/,'D'],
+ ['se',/부산.?양산.?울산|부울경/,'P'],['se',/정관/,'P'],['se',/BuTX/i,'P'],
+ ['se',/오시리아|기장|연산|센텀|부산항|송도|강서|오륙도|주례|동부산|덕천|초읍|진해|아화|울산|혁신도시|김해|창원|동남권|CTX/,'L'],
+ ['dg',/산업선/,'B','30'],['dg',/4\s*호선|엑스코/,'H'],['dg',/영천|금호/,'P'],['dg',/대경선|김천/,'P'],['dg',/대구.?경북\s*광역|광역철도/,'P'],
+ ['dg',/옥포|압량|남부|5\s*호선|6\s*호선|순환|안동|신공항/,'L'],
+ ['dj',/충청권\s*광역|광역철도/,'B','29'],['dj',/2\s*호선|트램/,'B','30'],['dj',/식장산|옥천/,'H'],['dj',/CTX|광역급행/,'P'],['dj',/세종|회덕|교촌|3\s*호선|4\s*호선|5\s*호선|충청내륙|JTX/,'L'],
+ ['gj',/2\s*호선/,'B','28·35'],['gj',/광천|상무|나주|화순/,'L']];
+const UO_NM={B:'건설 중',R:'착공 예정',D:'설계 중',P:'추진 중',H:'착공 보류',L:'계획 중',N:'착공 전'},UO_IC={B:'🏗',R:'📝',D:'📐',P:'🗺',H:'⏸',L:'💭',N:'💭'};
+const uoReg=(y,x)=>y>36.85&&x<127.95?'cap':y>36.15&&y<36.75&&x>127.1&&x<127.65?'dj':y>35.65&&y<36.2&&x>128.3&&x<128.95?'dg':y>34.95&&y<35.35&&x>126.65&&x<127.1?'gj':y>34.9&&y<35.75&&x>128.55&&x<129.6?'se':'';
+function uoStat(nm,y,x){const r=uoReg(y,x),n=String(nm||'');if(!n)return null;const e=UO_ST.find(([g,re])=>g===r&&re.test(n));return e?{c:e[2],y:e[3]||''}:null}
+const uoTip=(nm,st)=>st?`${UO_IC[st.c]} ${esc(nm)} · ${esc(tr(UO_NM[st.c]))}${st.y?` ('${esc(st.y)} ${esc(tr('개통 목표'))})`:''}`:`🚧 ${esc(nm)} · ${esc(tr('OSM 기준 공사·계획 구간'))}`;
+const uoDash=st=>!st||st.c==='B'?{d:'6 7',w:3.5,o:.9}:st.c==='N'?{d:'1 9',w:3,o:.55}:{d:'3 8',w:3,o:.75};   // v190: 착공 보류도 설계·추진처럼 잘 보이게
 function uoDraw(){if(UO.lay){UO.lay.remove();UO.lay=null}if(!UO.on||!RL.uo)return;if(!map.getPane('uo')){map.createPane('uo').style.zIndex=392}const lay=[];
  Object.values(RL.uo).forEach(L0=>{const segs=rlSegsOf(L0);lay.push(L.polyline(segs,{pane:'uo',color:'#fff',weight:7,opacity:.8,interactive:false}),L.polyline(segs,{pane:'uo',color:L0.c||'#64748b',weight:4,dashArray:'8 8',opacity:.85,interactive:false}));
-  const seen=new Set();L0.q.forEach(q=>q.forEach(i=>{if(seen.has(i))return;seen.add(i);const S=RL.st[i];lay.push(L.circleMarker([S.y,S.x],{pane:'uo',radius:4,color:L0.c||'#64748b',weight:2,fillColor:'#fff',fillOpacity:1,dashArray:'2 2'}).bindTooltip(`🚧 ${esc(S.n)} (${esc(tr('공사 중'))})`,{direction:'top',offset:[0,-4],className:'stoptip'}))}))});
+  const seen=new Set();L0.q.forEach(q=>q.forEach(i=>{if(seen.has(i))return;seen.add(i);const S=RL.st[i];const st0=uoStat(L0.n,S.y,S.x);lay.push(L.circleMarker([S.y,S.x],{pane:'uo',radius:4,color:L0.c||'#64748b',weight:2,fillColor:'#fff',fillOpacity:1,dashArray:'2 2'}).bindTooltip(`${esc(S.n)} — ${uoTip(L0.n,st0)}`,{direction:'top',offset:[0,-4],className:'stoptip'}))}))});
  // v185: OSM에 railway=construction으로 그려진 공사 중 선로·역(철도 봇이 rail.json의 C에 넣어 줘요) — 노선 묶음이 없어도 보여요
- const C=RL.d&&RL.d.C;if(C){UO.R=UO.R||L.canvas({pane:'uo'});(C.w||[]).forEach(w=>{const nm=w.n||tr('공사 중 선로');lay.push(L.polyline(w.g,{pane:'uo',renderer:UO.R,color:'#fff',weight:6,opacity:.7,interactive:false}),
-   L.polyline(w.g,{pane:'uo',renderer:UO.R,color:w.c==='subway'||w.c==='light_rail'||w.c==='monorail'?'#7c3aed':'#64748b',weight:3.5,dashArray:'6 7',opacity:.85}).bindTooltip(`🚧 ${esc(nm)} (${esc(tr('공사 중'))})`,{sticky:true,className:'stoptip'}))});
-  (C.s||[]).forEach(([n,y,x])=>lay.push(L.circleMarker([y,x],{pane:'uo',renderer:UO.R,radius:4,color:'#7c3aed',weight:2,fillColor:'#fff',fillOpacity:1}).bindTooltip(`🚧 ${esc(n)} (${esc(tr('공사 중'))})`,{direction:'top',offset:[0,-4],className:'stoptip'})))}
+ const C=RL.d&&RL.d.C;if(C){UO.R=UO.R||L.canvas({pane:'uo'});(C.w||[]).forEach(w=>{const nm=w.n||tr('이름 없는 선로'),m=w.g[Math.floor(w.g.length/2)],st=uoStat(w.n,m[0],m[1]),ds=uoDash(st);if(st&&st.c==='L')return;/* v189: 계획 중(회색 표)은 안 그려요 */lay.push(L.polyline(w.g,{pane:'uo',renderer:UO.R,color:'#fff',weight:ds.w+2.5,opacity:ds.o*.8,interactive:false}),
+   L.polyline(w.g,{pane:'uo',renderer:UO.R,color:w.c==='subway'||w.c==='light_rail'||w.c==='monorail'||w.c==='tram'?'#7c3aed':'#64748b',weight:ds.w,dashArray:ds.d,opacity:ds.o}).bindTooltip(uoTip(nm,st),{sticky:true,className:'stoptip'}))});
+  (C.s||[]).forEach(([n,y,x])=>lay.push(L.circleMarker([y,x],{pane:'uo',renderer:UO.R,radius:4,color:'#7c3aed',weight:2,fillColor:'#fff',fillOpacity:1}).bindTooltip(`🚉 ${esc(n)} (${esc(tr('예정 역'))})`,{direction:'top',offset:[0,-4],className:'stoptip'})))}
  UO.lay=L.layerGroup(lay).addTo(map)}
 function uoSet(on){UO.on=!!on;try{localStorage.setItem('ym_unopen',UO.on?'1':'0')}catch(e){}const b=document.getElementById('uobtn');if(b)b.setAttribute('aria-pressed',UO.on);uoDraw();
- if(UO.on){const C=RL.d&&RL.d.C,n=[...Object.values(RL.uo||{}).map(L0=>L0.n),...new Set(((C&&C.w)||[]).map(w=>w.n).filter(Boolean))].slice(0,6);toast(n.length?tr('🚧 공사 중인 노선: {n} (점선, 길찾기에는 안 써요)',{n:n.join(', ')}):tr('지금 표시할 미개통 노선이 없어요'))}}
+ if(UO.on){const C=RL.d&&RL.d.C,bn=new Set();((C&&C.w)||[]).forEach(w=>{const m=w.g[Math.floor(w.g.length/2)],st=w.n&&uoStat(w.n,m[0],m[1]);if(st&&st.c==='B')bn.add(w.n)});const n=[...Object.values(RL.uo||{}).map(L0=>L0.n),...bn].slice(0,6);toast(n.length?tr('🏗 건설 중: {n} 등 · 선을 가리키면 상태(건설·설계·추진)와 개통 목표가 떠요 · 길찾기에는 안 써요',{n:n.join(', ')}):tr('지금 표시할 미개통 노선이 없어요'))}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#uobtn');if(b){e.preventDefault();uoSet(!UO.on)}});
 function rlSeg(a,b){const k=a<b?a+'-'+b:b+'-'+a,g=RL.d.G[k];if(!g){const A=RL.st[a],B=RL.st[b];return [[A.y,A.x],[B.y,B.x]]}return a<b?g:g.slice().reverse()}
 function rlNb(key,i){for(const s of RL.d.L[key].q){const p=s.indexOf(i);if(p<0)continue;const cl=s.length>2&&s[0]===s[s.length-1];let a=s[p-1],b=s[p+1];if(cl){if(p===0)a=s[s.length-2];if(p===s.length-1)b=s[1]}return [a,b]}return [undefined,undefined]}
@@ -4545,6 +4566,7 @@ function lineDraw(m){if(BS.lay)BS.lay.remove();const c=m.color||RTC[m.type]||'#0
  m.bus.forEach(b=>{const a=m.stops[b.i],z=m.stops[b.i+1]||a;const p=b.at?[a.y,a.x]:[(a.y+z.y)/2,(a.x+z.x)/2];lay.push(L.marker(p,{icon:L.divIcon({className:'kbm',html:`<span style="background:${esc(c)}">🚌</span>`,iconSize:[24,24],iconAnchor:[12,12]}),interactive:false}))});
  BS.lay=L.layerGroup(lay).addTo(map);const f=m.stops[m.focus];if(f&&!map.getBounds().contains([f.y,f.x]))map.panTo([f.y,f.x])}
 const TT_EXTRA=['서대문04','M6724'];
+const ttExtraOf=no=>{const n=String(no||'').replace(/\s/g,'');return TT_EXTRA.find(x=>n===x||(n.startsWith(x)&&!/^\d/.test(n.slice(x.length))))||null};
 // v186: 교통 목록에서 서대문04·M6724 열기 — 중계 서버가 아는 노선 번호(rid)로 노선 화면, 모르면 검색으로
 async function trExtraOpen(no){try{await liveGet()}catch(e){}const R0=LIVE.d&&LIVE.d.routes&&LIVE.d.routes[no];
  if(R0&&R0.rid){lineSheet({rid:R0.rid,no,type:/^M/.test(no)?'광역':'마을'});return}
@@ -4562,8 +4584,8 @@ async function lineSheet(q,_re){BS.line=q;if(!_re)shSheet(`<div class="kbx2"><h2
   onBack:()=>{BS.line=null;if(q.from)bsSheet(q.from);else{bsClear();shList()}},onRefresh:()=>lineSheet(q,1),
   onStop:i=>{const s=j.stops[i];bsSheet(j.tago?{name:s.n,lat:s.y,lon:s.x,tc:q.city,tn:s.id}:j.gg?{name:s.n,lat:s.y,lon:s.x,gsid:s.id}:{name:s.n,ars:s.ars,lat:s.y,lon:s.x})},
   follow:veh=>{const b=(j.bus||[]).find(x=>x.veh===veh);folStart({rid:q.rid,url:lurl,src:j.tago?'tago':j.gg?'gg':'seoul',veh,no:j.no||q.no,plate:b&&b.no,c:RTC[j.type||q.type]||'#003876',stops:j.stops,path:j.path})},
-  tt:shr?()=>{const k=shr.stops.findIndex(s=>lnorm(s.name)===lnorm(q.name||''));shTT(shr,Math.max(0,k))}:TT_EXTRA.includes(j.no||q.no)?()=>{   // v181: 서대문04·M6724도 예상시간표(기록 통계)
-   const r={ref:j.no||q.no,to:j.stops[j.stops.length-1].n,stops:j.stops.map(s=>({name:s.n,ars:s.ars?[String(s.ars)]:[],x:s.x,y:s.y})),back:()=>lineSheet(q)};shTT(r,Math.max(0,focus))}:null,
+  tt:shr?()=>{const k=shr.stops.findIndex(s=>lnorm(s.name)===lnorm(q.name||''));shTT(shr,Math.max(0,k))}:ttExtraOf(j.no||q.no)?()=>{   // v181: 서대문04·M6724도 예상시간표(기록 통계). v187: TAGO는 'M6724인천'처럼 이름 뒤에 지역이 붙어서 앞부분으로 맞춰요
+   const r={ref:ttExtraOf(j.no||q.no),to:j.stops[j.stops.length-1].n,stops:j.stops.map(s=>({name:s.n,ars:s.ars?[String(s.ars)]:[],x:s.x,y:s.y})),back:()=>lineSheet(q)};shTT(r,Math.max(0,focus))}:null,
   info:shr?()=>{bsClear();shRoute(shr)}:null,pre:shr&&shKind(shr)==='rsv'?shInfo(shr,false):shr&&(shr.detour||shr.note)?`<div class="lnpre">${shr.detour?esc(tr('🚧 연세로 차 없는 거리 때(일요일 09~22시·행사일)는 우회해요.')):''} ${shr.note?esc(shr.note):''} <button type="button" class="lnprego">${esc(tr('자세히'))} ›</button></div>`:shr?shInfo(shr,false):''};
  const s=shSheet(lineHtml(m));lineBind(s,m);lineDraw(m);if(q.fit&&!_re){const bd=L.latLngBounds(j.stops.filter(p=>p.y&&p.x).map(p=>[p.y,p.x]));if(bd.isValid())map.fitBounds(bd,Object.assign({maxZoom:16},typeof shPad==='function'?shPad():{}))}
  clearTimeout(BS.lt);BS.lt=setTimeout(()=>{if(BS.line===q&&$('#sheet').querySelector('.kbx2'))lineSheet(q,1)},45000)}
@@ -5267,7 +5289,11 @@ function appBanner(){try{if(isApp()||document.getElementById('appban')||localSto
 setTimeout(appBanner,8000);
 // 앱 바로가기(길게 누르기 메뉴): ?go=route|meal|shuttle
 setTimeout(()=>{const g=GO0;const t={route:'route',meal:'meal',shuttle:'shuttle'}[g];const b=t&&document.querySelector(`#tabbar [data-tab=${t}]`);if(b)b.click()},4000);
-const APP_V='v186',CHLOG=[
+const APP_V='v190',CHLOG=[
+ ['v190','🐛 v189에서 미개통 노선 그리기 코드에 오타가 들어가 화면이 깨질 수 있던 문제를 고쳤어요. ⏸ 착공 보류 노선(대구 4호선·대전 1호선 식장산 연장 등)은 설계·추진 중 노선처럼 잘 보이게 그려요.'],
+ ['v189','🚧 미개통 노선에서 "계획 중" 단계 노선은 빼고, 건설 중·착공 예정·설계 중·추진 중·착공 보류만 보여줘요.'],
+ ['v188','🚧 미개통 노선에 상태가 붙어요: 선을 가리키면 건설 중(개통 목표 연도) · 착공 예정 · 설계 중 · 추진 중 · 착공 보류 · 계획 중이 떠요(전국 전철 미개통 노선 표 기준). 건설 중은 진한 점선, 설계·추진은 연한 점선, 계획은 흐린 점선이에요.'],
+ ['v187','🐛 M6724 노선 화면에 🕒 시간표 버튼이 안 뜨던 문제를 고쳤어요(인천 버스 정보에선 노선 이름이 "M6724인천"으로 와서 못 알아봤어요).'],
  ['v186','🚧 미개통·공사 중 노선 보기 버튼을 교통 화면 맨 위에도 크게 넣었어요(보라색 점선 테두리). 🚌 교통 목록에 서대문04·M6724가 생겨서 누르면 바로 실시간 위치와 📊 예상시간표를 볼 수 있어요.'],
  ['v185','🚧 미개통 노선 버튼이 OpenStreetMap에 "공사 중 선로"로 그려진 노선도 모두 보여줘요(신안산선·GTX처럼 아직 노선 정보가 없는 공사 구간도). 지하철·경전철은 보라색, 일반 철도는 회색 점선이고, 선을 가리키면 노선 이름이 떠요. 철도 데이터 봇이 매번 새로 가져와요.'],
  ['v184','🚧 아직 개통 안 한 광주 도시철도 2호선이 지도·역 검색·길찾기에 나오던 문제를 고쳤어요. 대신 지도 위 "🚧 미개통 노선" 버튼을 켜면 공사 중인 노선을 점선으로 볼 수 있어요(역 이름에 "공사 중" 표시, 길찾기에는 안 써요).'],
