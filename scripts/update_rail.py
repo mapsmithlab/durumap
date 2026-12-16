@@ -109,6 +109,10 @@ def dist(a, b):
     return math.hypot((a[0] - b[0]) * 111000, (a[1] - b[1]) * 88000)
 
 
+def plen(pts):
+    return sum(dist(pts[i - 1], pts[i]) for i in range(1, len(pts)))
+
+
 def dp(pts, eps):
     if len(pts) < 3:
         return pts
@@ -284,7 +288,16 @@ def build(d):
                 ib, db = nearest_idx(pc, pb)
                 if da < 600 and db < 600 and ia != ib:
                     g = pc[ia:ib + 1] if ia < ib else pc[ib:ia + 1][::-1]
-                    geo = [pa] + g + [pb]
+                    # v136: 순환선(처음=끝)은 반대 방향으로 도는 쪽이 더 짧을 수 있어요(2호선 충정로–시청)
+                    if len(pc) > 3 and dist(pc[0], pc[-1]) < 50:
+                        alt = (pc[ia:] + pc[1:ib + 1]) if ia > ib else (pc[ia::-1] + pc[-2:ib - 1 if ib > 0 else None:-1])
+                        if alt and plen(alt) < plen(g):
+                            g = alt
+                    cand = [pa] + g + [pb]
+                    # 직선거리보다 터무니없이 길면 잘못 자른 것 → 다른 조각을 찾아보고, 없으면 직선
+                    if plen(cand) > dist(pa, pb) * 2.5 + 500:
+                        continue
+                    geo = cand
                     break
             if geo is None:
                 geo = [pa, pb]
