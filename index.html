@@ -187,7 +187,7 @@ h1{font-size:22px;line-height:1.1;margin:0;font-weight:700}
 <header>
 <div class="top"><h1><span class="logo" aria-hidden="true">두</span><span class="ttl">두루맵</span><span class="subttl" data-i18n="연대맵">연대맵</span></h1><span class="tag">비공식 프로토타입 · OSM 데이터</span></div>
 <div class="srow"><div class="sbox"><input id="q" type="search" placeholder="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" data-i18n-ph="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" autocomplete="off"><div id="res"></div></div><button id="rbtn" type="button" aria-label="길찾기" data-i18n-aria="길찾기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 9-9 9-9-9z"/><path d="M9.5 13.5V11a1 1 0 0 1 1-1H15"/><path d="M13 8l2 2-2 2"/></svg><span data-i18n="길찾기">길찾기</span></button><div class="lngw"><button id="lngbtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="언어" title="언어">KO</button><div id="lngmenu" role="menu" hidden><button type="button" data-l="ko" role="menuitem" lang="ko">한국어</button><button type="button" data-l="en" role="menuitem" lang="en">English</button><button type="button" data-l="ja" role="menuitem" lang="ja">日本語</button><button type="button" data-l="zh" role="menuitem" lang="zh">中文</button></div></div></div>
-<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기">SINCE 2026.12.14 · <b>v246</b></button>
+<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기">SINCE 2026.12.14 · <b>v248</b></button>
 </header>
 <style>
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg);scrollbar-width:none}
@@ -4515,7 +4515,7 @@ const uoDash=st=>!st||st.c==='B'?{d:'6 7',w:3.5,o:.9}:st.c==='N'?{d:'1 9',w:3,o:
 // v216: 미개통 노선 색 — ① 확정된 색(아래 표) → ② 이미 개통한 같은 노선의 연장이면 그 노선 색(9호선·7호선 연장·서해선·신분당선·GTX-A…) → ③ 노선 묶음(relation)에 적힌 OSM 색 → ④ 아직 안 정해졌으면 회색
 // 공사 중 선로 조각(way)에 적힌 colour는 추측인 경우가 많아서 안 써요
 // v217: 확정 노선색(형 제공)
-const UO_COL=[[/신안산/,'#F04938'],[/위례선|위례\s*트램/,'#8089CA'],[/동북선/,'#941E34'],[/양산/,'#59C3B8'],[/부산[^0-9]*5\s*호선/,'#F14C53'],[/대구[^0-9]*4\s*호선/,'#0099CC'],
+const UO_COL=[[/서부권|서부광역/,'#6b6b6b'],[/면목/,'#6b6b6b'],[/신안산/,'#F04938'],[/위례선|위례\s*트램/,'#8089CA'],[/동북선/,'#941E34'],[/양산/,'#59C3B8'],[/부산[^0-9]*5\s*호선/,'#F14C53'],[/대구[^0-9]*4\s*호선/,'#0099CC'],
  [/대전[^0-9]*2\s*호선/,'#98c971'],[/충청권\s*광역철도/,'#AECC54'],[/광주[^0-9]*2\s*호선/,'#0471C3'],[/광역급행철도\s*(비|B)\s*선|GTX\s*-?\s*B/i,'#00B5B8'],[/광역급행철도\s*(씨|C)\s*선|GTX\s*-?\s*C/i,'#F05650']];   // GTX-B 옥색(공식 로고에서 뽑은 색)
 const UO_EXT=[[/강동하남|하남남양주/,'9'],[/병점\s*기지/,'1'],[/도봉산\s*옥정|옥정\s*포천|7\s*호선/,'7'],[/9\s*호선/,'9'],[/우이\s*신설/,'우이'],[/신분당/,'신분당'],[/서해선/,'서해'],[/에이선|GTX\s*-?\s*A/i,'GTX'],[/경강선/,'경강'],[/수인|분당선/,'수인'],[/(서울|수도권)[^0-9]*([1-8])\s*호선/,'#']];
 function uoExtCol(nm){nm=String(nm||'');if(!RL.d||!RL.d.L)return null;for(const [re,k] of UO_EXT){const m=re.exec(nm);if(!m)continue;
@@ -4527,21 +4527,25 @@ const uoCol=(nm,osm,kind,rel)=>{const e=UO_COL.find(([re])=>re.test(nm||''));if(
 // v220: GTX는 노선 이름 대신 GTX-A/B/C로 짧게
 const UO_XF={'수원월드컵경기장':['동탄인덕원선'],'인덕원':['경강선','동탄인덕원선'],'삼성':['수도권광역급행철도에이선'],'가양':['대장홍대선'],'월계':['동북선'],'안양':['경강선']};
 const UO_LB={'회천중앙':[['1','수도권 1호선','수도권 1호선 회천중앙역']],'국제테마파크':[['서해','서해선','서해선'],['신안산','신안산선','신안산선']]};   // v238: 공사 중 역 칩 노선 이름을 직접 정해요(회천중앙 = 1호선 경원선 신설역)
-const UO_VIA={   // v239: 선로 모양 — 두 역 사이 꺾이는 점(형이 OSM에서 찍어 준 서해선 선로)
+const UO_VIA={   // v239: 선로 모양 — 두 역 사이 꺾이는 점(형이 OSM에서 찍어 준 좌표)
+ '102|103':[[37.577679,127.057926]],'105|면목':[[37.58662,127.07976]],'108|109':[[37.6066,127.09534]],'109|신내':[[37.60903,127.103]],
  '원시|국제테마파크':[[37.29548,126.78366],[37.29041,126.78489],[37.28638,126.78682]],
  '서화성|화성시청':[[37.24074,126.78699],[37.23662,126.78785],[37.23289,126.79029],[37.21714,126.80231]],
  '화성시청|향남':[[37.182,126.82587],[37.17537,126.83235],[37.17075,126.84072],[37.16029,126.86771],[37.15314,126.87475],[37.13665,126.88806],[37.13064,126.89427]]};
+const UO_NAME={'100':'대장'};   // 공사 중 역 점이 번호로만 된 곳의 이름
 const UO_NX={'서화성':['서해','기차'],'화성시청':['기차'],'향남':['기차'],'왕숙':['경춘'],'풍양':['4'],'946':['경의중앙']};   // v237: 새로 생길 역이 이미 다니는 노선에 생기는 경우(왕숙 = 경춘선, 풍양 = 4호선 진접선)
-const UO_PT={'향남':[37.122899,126.9127815],'서화성':[37.24861,126.787],'화성시청':[37.1896888,126.8206138],'943':[37.565941,127.177404],'944':[37.5721621,127.1821808],'945':[37.599808,127.173932],'946':[37.614571,127.178491],'왕숙':[37.6555022,127.1625683],'948':[37.667254,127.161328],'949':[37.681613,127.162908],'풍양':[37.695809,127.171003]};   // v236: 아직 철도 데이터에 없는 역의 대략 위치(봇 데이터에 생기면 그쪽을 써요)
+const UO_PT={'102':[37.58528,127.051402],'103':[37.577891,127.060527],'104':[37.57881,127.071991],'105':[37.58137,127.07972],'107':[37.5905,127.09757],'108':[37.59914,127.09763],'109':[37.60791,127.09843],'향남':[37.122899,126.9127815],'서화성':[37.24861,126.787],'화성시청':[37.1896888,126.8206138],'943':[37.565941,127.177404],'944':[37.5721621,127.1821808],'945':[37.599808,127.173932],'946':[37.614571,127.178491],'왕숙':[37.6555022,127.1625683],'948':[37.667254,127.161328],'949':[37.681613,127.162908],'풍양':[37.695809,127.171003]};   // v236: 아직 철도 데이터에 없는 역의 대략 위치(봇 데이터에 생기면 그쪽을 써요)
 const uoGtx=nm=>{const n=String(nm||'');return /광역급행철도\s*(에이|A)\s*선|GTX\s*-?\s*A/i.test(n)?'GTX-A':/광역급행철도\s*(비|B)\s*선|GTX\s*-?\s*B/i.test(n)?'GTX-B':/광역급행철도\s*(씨|C)\s*선|GTX\s*-?\s*C/i.test(n)?'GTX-C':null};
 // v220: 기존선을 함께 쓰는 GTX 정차역(예정) — 지도 표시용(길찾기엔 안 써요)
-const UO_PLAN=[{n:'9',k:'강동하남남양주선',lines:[['942','943','944','945','946','왕숙','948','949','풍양']]},   // v237: 9호선 고덕강일~하남~다산~왕숙~진접(풍양) 연장 · 예타 통과 · 역 위치는 형이 OSM에서 찾아 준 좌표
+const UO_PLAN=[{n:'면목',k:'면목선',lines:[['청량리','102','103','104','105','면목','107','108','109','신내']]},   // v248: 면목선(형이 준 좌표)
+{n:'서부광역',k:'서부권 광역급행철도',lines:[['장기','신검단중앙','계양','100','부천종합운동장','신도림','여의도','용산','서울','청량리']]},   // v247: 부천종합운동장~청량리는 GTX-B 선로 공용
+{n:'9',k:'강동하남남양주선',lines:[['942','943','944','945','946','왕숙','948','949','풍양']]},   // v237: 9호선 고덕강일~하남~다산~왕숙~진접(풍양) 연장 · 예타 통과 · 역 위치는 형이 OSM에서 찾아 준 좌표
 {n:'GTX-A',k:'GTX-A 연장',lines:[['동탄','평택지제']]},   // v234: 동탄~평택지제 연장 확정(수서평택고속선 선로 공용)
 {n:'GTX-B',k:'수도권광역급행철도비선',st:['인천대입구','청학','인천시청','부평','부천종합운동장','신도림','여의도','용산','서울','청량리','상봉','별내','왕숙','평내호평','마석']},
  {n:'GTX-C',k:'수도권광역급행철도씨선',lines:[['덕정','의정부','창동','광운대','청량리','왕십리','삼성','양재','정부과천청사','인덕원','금정','의왕','수원'],['금정','상록수']]},
  {n:'신안산',k:'신안산선',lines:[['여의도','영등포','도림사거리','신풍','대림삼거리','구로디지털단지','신독산','시흥사거리','석수','광명','목감','장하','성포','중앙','안산시청','한양대에리카캠퍼스','한양대에리카'],['광명','학온','매화','시흥시청','시흥능곡','달미','선부','초지','시우','원시','국제테마파크','서화성','화성시청','향남']]}];   // v236: 향남 연장 확정(원시~향남 서해선 선로 공용)
    // v221: 형 제공 노선도 기준(청학·왕숙은 새 역)
-const uoShort=nm=>{const n=String(nm||'');{const g=uoGtx(n);if(g)return g}if(/병점\s*기지/.test(n))return '1';if(/동탄\s*인덕원/.test(n))return '동인';const m=/([0-9])\s*호선/.exec(n);if(m)return m[1];return n.replace(/^(서울|부산|대구|대전|광주|울산|수도권|경기도)\s*/,'').replace(/(도시철도|경전철|광역철도|광역급행철도|선|트램)$/,'').replace(/\s/g,'').slice(0,3)||'🚧'};
+const uoShort=nm=>{const n=String(nm||'');{const g=uoGtx(n);if(g)return g}if(/서부권|서부광역/.test(n))return '서부광역';if(/병점\s*기지/.test(n))return '1';if(/동탄\s*인덕원/.test(n))return '동인';const m=/([0-9])\s*호선/.exec(n);if(m)return m[1];return n.replace(/^(서울|부산|대구|대전|광주|울산|수도권|경기도)\s*/,'').replace(/(도시철도|경전철|광역철도|광역급행철도|선|트램)$/,'').replace(/\s/g,'').slice(0,3)||'🚧'};
 // v236: 🚧 미개통 노선(역·선)을 누르면 설명창 — 진행 상황·개통 목표(위 상태표)와 짧은 소개(직접 요약), 자세한 건 나무위키 링크로
 const UO_INFO=[
  [/위례선|위례\s*트램/,'위례신도시를 지나는 서울의 첫 노면전차(트램)예요. 마천역과 복정·남위례역을 이어요.'],
@@ -4554,6 +4558,8 @@ const UO_INFO=[
  [/9\s*호선/,'서울 9호선 4단계 연장(중앙보훈병원~고덕·샘터공원 방면)이에요.'],
  [/호매실|신분당/,'신분당선 광교~호매실 연장이에요.'],
  [/동탄\s*인덕원|인덕원\s*동탄/,'인덕원~동탄을 잇는 복선전철(동인선)이에요. 안양·의왕·수원·화성 동탄을 지나요.'],
+ [/서부권|서부광역/,'서부권 광역급행철도. 김포 장기~인천 검단~계양~부천 대장~부천종합운동장을 잇고, 부천종합운동장부터는 GTX-B 선로를 함께 써서 신도림·여의도·용산·서울역·청량리까지 가요.'],
+ [/면목/,'면목선. 청량리에서 면목동을 거쳐 신내까지 잇는 서울 경전철이에요(노선색 미정).'],
  [/회천중앙/,'1호선(경원선) 덕정~덕계 사이에 새로 생기는 역이에요.'],
  [/병점\s*기지/,'1호선 병점에서 솔빛나루·동탄으로 이어지는 연장이에요.'],
  [/경강선|월곶|판교/,'경강선 서쪽 연장(월곶판교선)이에요. 월곶~시흥시청~광명~인덕원~판교를 이어요.'],
@@ -4607,12 +4613,13 @@ const lay=[];
    {const bd2=near.size?[...near.entries()].map(([t,v])=>[t,v[0],v[1]]):[[bw&&bw.n?uoShort(bw.n):'🚧',col,bw&&bw.n]];(UO_XF[n]||[]).forEach(ln=>bd2.push([uoShort(ln),uoCol(ln),ln]));
     // v236: 같은 이름의 공사 중 역 점이 가까이 여러 개면(노선마다 따로 찍힌 경우) 칩 하나로 합쳐요
     let g=cl.find(z=>z.n===n&&Math.hypot((z.y-y)*111,(z.x-x)*88)<0.7);if(!g){g={n,y,x,b:[],tip,col};cl.push(g)}bd2.forEach(b=>{if(b[0]==='🚧'&&g.b.length)return;if(!g.b.some(z=>z[0]===b[0])){g.b=g.b.filter(z=>z[0]!=='🚧');g.b.push(b)}})}});
-  cl.forEach(g=>{if(UO_LB[g.n])g.b=UO_LB[g.n].map(([t,re,ln])=>[t,uoCol(re),ln]);const lns=g.b.map(b=>b[2]).filter(Boolean);lay.push(UO.lo?uoClk(L.circleMarker([g.y,g.x],{pane:'uo',renderer:UO.R,radius:4,color:'#fff',weight:1.5,fillColor:g.b[0]?g.b[0][1]:g.col,fillOpacity:1}).bindTooltip(g.tip,{direction:'top',className:'stoptip'}),lns,g.n,g.y,g.x):uoChip(g.y,g.x,g.b.map(b=>[b[0],b[1]]),g.n,g.tip,lns))})}
+  cl.forEach(g=>{if(UO_LB[g.n])g.b=UO_LB[g.n].map(([t,re,ln])=>[t,uoCol(re),ln])})}
+ const drawCl=()=>cl.forEach(g=>{const lns=g.b.map(b=>b[2]).filter(Boolean),nm=UO_NAME[g.n]||g.n;lay.push(UO.lo?uoClk(L.circleMarker([g.y,g.x],{pane:'uo',renderer:UO.R,radius:4,color:'#fff',weight:1.5,fillColor:g.b[0]?g.b[0][1]:g.col,fillOpacity:1}).bindTooltip(g.tip,{direction:'top',className:'stoptip'}),lns,nm,g.y,g.x):uoChip(g.y,g.x,g.b.map(b=>[b[0],b[1]]),nm,g.tip,lns))});   // v247: 공사 중 역 칩은 맨 끝에 그려요(계획 노선 배지도 합쳐서)
  // v234: OSM에 공사 중 역 점이 없는 기존 역도, 정차가 확정된 미개통 노선은 칩에 넣어요(예: 인덕원 = 경강선 월곶판교·동탄인덕원선)
  if(C&&RL.byName)Object.entries(UO_XF).forEach(([nm,ls])=>{(RL.byName.get(nm)||[]).forEach(i=>{const S=RL.st[i];if(!S||!(S.L||[]).length)return;ls.forEach(ln=>{const w=(C.w||[]).find(w=>String(w.n||'').replace(/\s/g,'')===ln&&w.g.some(p=>Math.hypot((p[0]-S.y)*111,(p[1]-S.x)*88)<0.6));uoX(S,uoShort(w?w.n:ln),w?uoCol(w.n,w.col,w.c):uoCol(ln),w?w.n:ln)})})});   // 공사 선로가 근처에 없어도(OSM 미반영) 확정 정차는 넣어요
  // v220: 기존 선로를 함께 쓰는 GTX-B·C 구간(OSM엔 공사 선로가 없어요) — 정차역 표로 이어 그리고, 이미 있는 역(양재·수원 등)엔 배지만 붙여요
  if(RL.st){UO.R=UO.R||L.canvas({pane:'uo'});const pc=new Map();UO_PLAN.forEach(P=>{const col=uoCol(P.k),st0=uoStat(P.k,37.5,127.0),tip0=uoTip(P.k,st0)+' · '+tr('기존 선로 함께 쓰는 구간 포함'),ds=uoDash(st0);
-   (P.lines||[P.st]).forEach(names=>{let prev=null;const ids=[];names.forEach(nm=>{const c=(RL.byName.get(nm)||[]).map(i=>RL.st[i]).filter(S=>S.y>36.9&&S.y<38.1);if(!c.length){const cs=((RL.d&&RL.d.C&&RL.d.C.s)||[]).find(z=>z[0]===nm)||(UO_PT[nm]&&[nm,...UO_PT[nm]]);if(cs){const S={i:'c:'+nm,n:nm,y:cs[1],x:cs[2],L:[]};ids.push(S);prev=S}return}
+   (P.lines||[P.st]).forEach(names=>{let prev=null;const ids=[];names.forEach(nm=>{const c=(RL.byName.get(nm)||[]).map(i=>RL.st[i]).filter(S=>S.y>36.9&&S.y<38.1);if(!c.length){const cs=(UO_PT[nm]&&[nm,...UO_PT[nm]])||((RL.d&&RL.d.C&&RL.d.C.s)||[]).find(z=>z[0]===nm);if(cs){const S={i:'c:'+nm,n:nm,y:cs[1],x:cs[2],L:[]};ids.push(S);prev=S}return}
      const ref=prev||{y:37.55,x:126.98},S=c.sort((a,b)=>Math.hypot(a.y-ref.y,a.x-ref.x)-Math.hypot(b.y-ref.y,b.x-ref.x))[0];ids.push(S);prev=S});
     const CW=((RL.d&&RL.d.C&&RL.d.C.w)||[]).filter(w=>uoGtx(w.n)===P.n||String(w.n||'').replace(/\s/g,'')===P.k),nearC=(A,B)=>CW.some(w=>w.g.some(p=>Math.hypot((p[0]-A.y)*111,(p[1]-A.x)*88)<0.8))&&CW.some(w=>w.g.some(p=>Math.hypot((p[0]-B.y)*111,(p[1]-B.x)*88)<0.8)),plen=g=>{let d=0;for(let i=1;i<g.length;i++)d+=Math.hypot((g[i][0]-g[i-1][0])*111,(g[i][1]-g[i-1][1])*88);return d};
     for(let k=1;k<ids.length;k++){const A=ids[k-1],B=ids[k];if(nearC(A,B))continue;   // 새로 까는 구간은 공사 선로(OSM)가 이미 그려져 있어요
@@ -4620,8 +4627,8 @@ const lay=[];
      lay.push(L.polyline(g,{pane:'uo',renderer:UO.R,color:'#fff',weight:ds.w+2.5,opacity:ds.o*.6,interactive:false}),uoClk(L.polyline(g,{pane:'uo',renderer:UO.R,color:col,weight:ds.w,dashArray:ds.d,opacity:ds.o}).bindTooltip(tip0,{sticky:true,className:'stoptip'}),[P.k],null,37.5,127.0))}
     ids.forEach(S=>{const tip=`🚉 ${esc(S.n)} — ${tip0}`;if((S.L||[]).length&&!UO.lo){uoX(S,P.n,col,P.k);return}if(UO.lo){lay.push(uoClk(L.circleMarker([S.y,S.x],{pane:'uo',radius:4,color:'#fff',weight:1.5,fillColor:col,fillOpacity:1}).bindTooltip(tip,{direction:'top',className:'stoptip'}),[P.k],S.n,37.5,127.0));return}
      if((S.L||[]).length)uoX(S,P.n,col,P.k);
-     else if(cl.some(z=>z.n===S.n&&Math.hypot((z.y-S.y)*111,(z.x-S.x)*88)<0.7))return;else{let g=pc.get(S.n);if(!g){g={S,b:[],ln:[],tip};pc.set(S.n,g)}if(!g.b.some(z=>z[0]===P.n)){g.b.push([P.n,col]);g.ln.push(P.k)}}})})});pc.forEach(g=>{(UO_NX[g.S.n]||[]).forEach(t=>{if(g.b.some(z=>z[0]===t))return;const L1=Object.values(RL.d.L).find(L0=>!L0.xp&&rlShort({nm:L0.n,k:L0.k,line:L0.sid})===t&&(L0.q||[]).flat().some(i=>RL.st[i]&&Math.hypot((RL.st[i].y-g.S.y)*111,(RL.st[i].x-g.S.x)*88)<8));g.b.push([t,L1?L1.c:'#64748b'])});lay.push(uoChip(g.S.y,g.S.x,g.b,g.S.n,g.tip,g.ln))})}   // 같은 새 역(왕숙 = GTX-B·9호선)은 칩 하나로
- UO.lay=L.layerGroup(lay).addTo(map);if(UO.x.size||hadX)uoRepaintSt()}
+     else if((()=>{const z=cl.find(z=>z.n===S.n&&Math.hypot((z.y-S.y)*111,(z.x-S.x)*88)<0.7);if(z&&!z.b.some(b=>b[0]===P.n))z.b.push([P.n,col,P.k]);return !!z})())return;else{let g=pc.get(S.n);if(!g){g={S,b:[],ln:[],tip};pc.set(S.n,g)}if(!g.b.some(z=>z[0]===P.n)){g.b.push([P.n,col]);g.ln.push(P.k)}}})})});pc.forEach(g=>{(UO_NX[g.S.n]||[]).forEach(t=>{if(g.b.some(z=>z[0]===t))return;const L1=Object.values(RL.d.L).find(L0=>!L0.xp&&rlShort({nm:L0.n,k:L0.k,line:L0.sid})===t&&(L0.q||[]).flat().some(i=>RL.st[i]&&Math.hypot((RL.st[i].y-g.S.y)*111,(RL.st[i].x-g.S.x)*88)<8));g.b.push([t,L1?L1.c:'#64748b'])});lay.push(uoChip(g.S.y,g.S.x,g.b,g.S.n,g.tip,g.ln))})}   // 같은 새 역(왕숙 = GTX-B·9호선)은 칩 하나로
+ drawCl();UO.lay=L.layerGroup(lay).addTo(map);if(UO.x.size||hadX)uoRepaintSt()}
 function uoSet(on){UO.on=!!on;try{localStorage.setItem('ym_unopen',UO.on?'1':'0')}catch(e){}const b=document.getElementById('uobtn');if(b)b.setAttribute('aria-pressed',UO.on);uoDraw();
  if(UO.on){const C=RL.d&&RL.d.C,bn=new Set();((C&&C.w)||[]).forEach(w=>{const m=w.g[Math.floor(w.g.length/2)],st=w.n&&uoStat(w.n,m[0],m[1]);if(st&&st.c==='B')bn.add(w.n)});const n=[...Object.values(RL.uo||{}).map(L0=>L0.n),...bn].slice(0,6);toast(n.length?tr('🏗 건설 중: {n} 등 · 선을 가리키면 상태(건설·설계·추진)와 개통 목표가 떠요 · 길찾기에는 안 써요',{n:n.join(', ')}):tr('지금 표시할 미개통 노선이 없어요'))}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#uobtn');if(b){e.preventDefault();uoSet(!UO.on)}});
@@ -5653,7 +5660,9 @@ function appBanner(){try{if(isApp()||document.getElementById('appban')||localSto
 setTimeout(appBanner,8000);
 // 앱 바로가기(길게 누르기 메뉴): ?go=route|meal|shuttle
 setTimeout(()=>{const g=GO0;const t={route:'route',meal:'meal',shuttle:'shuttle'}[g];const b=t&&document.querySelector(`#tabbar [data-tab=${t}]`);if(b)b.click()},4000);
-const APP_V='v246',CHLOG=[
+const APP_V='v248',CHLOG=[
+ ['v248','🚧 면목선 표시: 청량리~102~103~104~105~면목~107~108~109~신내.'],
+ ['v247','🚧 서부권 광역급행철도(서부광역) 표시: 장기~신검단중앙~계양~대장~부천종합운동장~(GTX-B 선로 공용)~신도림·여의도·용산·서울·청량리.'],
  ['v246','🚇 경의중앙선 약칭을 「경의」 → 「경의중앙」으로.'],
  ['v245','🚆 공항철도 실시간·시간표에서 「급행」 대신 「직통」으로 표시.'],
  ['v244','🚄 청량리역은 「기차」 대신 「KTX」로 표시.'],
