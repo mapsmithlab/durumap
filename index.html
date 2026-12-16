@@ -185,7 +185,7 @@ h1{font-size:22px;line-height:1.1;margin:0;font-weight:700}
 <header>
 <div class="top"><h1><span class="logo" aria-hidden="true">두</span><span class="ttl">두루맵</span><span class="subttl" data-i18n="연대맵">연대맵</span></h1><span class="tag">비공식 프로토타입 · OSM 데이터</span></div>
 <div class="srow"><div class="sbox"><input id="q" type="search" placeholder="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" data-i18n-ph="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" autocomplete="off"><div id="res"></div></div><button id="rbtn" type="button" aria-label="길찾기" data-i18n-aria="길찾기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 9-9 9-9-9z"/><path d="M9.5 13.5V11a1 1 0 0 1 1-1H15"/><path d="M13 8l2 2-2 2"/></svg><span data-i18n="길찾기">길찾기</span></button><div class="lngw"><button id="lngbtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="언어" title="언어">KO</button><div id="lngmenu" role="menu" hidden><button type="button" data-l="ko" role="menuitem" lang="ko">한국어</button><button type="button" data-l="en" role="menuitem" lang="en">English</button><button type="button" data-l="ja" role="menuitem" lang="ja">日本語</button><button type="button" data-l="zh" role="menuitem" lang="zh">中文</button></div></div></div>
-<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기">SINCE 2026.12.14 · <b>v198</b></button>
+<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기">SINCE 2026.12.14 · <b>v199</b></button>
 </header>
 <style>
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg);scrollbar-width:none}
@@ -2912,7 +2912,7 @@ function rjHubs(ll,major,nh,TS){const TN=TS||rjTrainNames(major),TI=TS?null:rjTr
  const all=[...best.values()].sort((a,b)=>a.t-b.t),hubs=[];all.forEach(o=>{if(!hubs.includes(o.n)&&hubs.length<(nh||3))hubs.push(o.n)});   // v112: 기차역마다 첫 노선이 다른 길 2개까지 남겨요(신촌 2호선 vs 경의선)
  const out=[];hubs.forEach((n,i)=>all.filter(o=>o.n===n).slice(0,2).forEach(o=>out.push({...o,rank:i+1,xf:(o.xf||[]).join('·')})));
  // v198: 출발·도착 바로 옆(1.2km) 작은 기차역도 후보로 — OSM엔 대경선 같은 광역전철 노선만 붙어 있어도 실제 일반열차(ITX-새마을·무궁화)가 서는 역(왜관 등). 열차 조회에서 안 서면 저절로 빠져요
- if(!TS){const seen=new Set(out.map(o=>o.n));RL.st.forEach(s=>{if(seen.has(s.n))return;const w=ll.distanceTo([s.y,s.x]);if(w>1200||!(s.L||[]).some(k=>{const x=lineOf(k);return x&&x.k==='train'}))return;seen.add(s.n);if(seen.size>out.length+2)return;out.push({n:s.n,t:w/WSPD/60,walk:w,ride:0,from:s,to:s,legs:[],xf:'',rank:hubs.length+1,minor:1})})}
+ if(!TS){const seen=new Set(out.map(o=>o.n));RL.st.forEach(s=>{if(seen.has(s.n))return;const w=ll.distanceTo([s.y,s.x]);if(w>1200||!(s.L||[]).some(k=>{const x=lineOf(k);return x&&/^(train|metro|hsr)$/.test(x.k)}))return;seen.add(s.n);if(seen.size>out.length+2)return;out.push({n:s.n,t:w/WSPD/60,walk:w,ride:0,from:s,to:s,legs:[],xf:'',rank:hubs.length+1,minor:1})})}
  return out}
 // v108: 🚆 기차 중간 정차역 — 국토부 API는 정차역 목록을 안 줘서, 출발역에서 경로상 기차역마다 "출발역 → 그 역"을 한꺼번에 조회해
 // 같은 열차번호가 나오면 그 역에 서는 것으로 보고 도착 시각을 모아요. 하루 저장(서버)이라 같은 구간은 다시 안 불러요.
@@ -5380,7 +5380,8 @@ function appBanner(){try{if(isApp()||document.getElementById('appban')||localSto
 setTimeout(appBanner,8000);
 // 앱 바로가기(길게 누르기 메뉴): ?go=route|meal|shuttle
 setTimeout(()=>{const g=GO0;const t={route:'route',meal:'meal',shuttle:'shuttle'}[g];const b=t&&document.querySelector(`#tabbar [data-tab=${t}]`);if(b)b.click()},4000);
-const APP_V='v198',CHLOG=[
+const APP_V='v199',CHLOG=[
+ ['v199','🚆 v198 보완: 왜관처럼 철도 지도에서 대경선이 「광역전철(metro)」로 분류된 역도 근처 기차역 후보로 넣어요. 이제 신촌 → 왜관이 동대구에서 되돌아오지 않고 왜관에서 바로 내려요.'],
  ['v198','🚆 철도로 잇기: 출발·도착 바로 옆(1.2km)의 작은 기차역도 후보에 넣어요. 왜관처럼 지도 데이터엔 대경선만 있어도 ITX-새마을·무궁화가 서는 역이면 기차에서 바로 내려요(동대구까지 갔다가 전철로 되돌아오지 않게).'],
  ['v197','🚇 전철로 가기가 지방 도시철도에서도: 부산·대구·대전·광주 지하철, 부산김해경전철, 동해선, 대경선 등. 예) 서면 → 해운대. 앞뒤 버스 1번도(전국 버스 정보). 시각은 노선별 표정속도·배차간격으로 추정해요.'],
  ['v196','🚌 전철·기차 앞뒤 버스 1번을 전국으로: 서울은 서울시, 경기는 경기도, 인천·부산·대구·대전·광주·울산과 그 밖의 도시는 전국 버스 정보(TAGO)로 근처 정류장·지나는 노선·배차를 찾아 역까지 이어요(서버 v161 필요). 🏁 도착 시간 모드가 교내·송도·경복궁 셔틀에도: 그 시각까지 도착하는 셔틀 중 가장 늦게 나서도 되는 차를 알려줘요.'],
