@@ -1,4 +1,4 @@
-"""서대문03 운행 기록 백업 + 요일별 예상시간표 만들기 (GitHub Actions에서 매일 새벽 실행)
+"""서대문03·서대문04·M6724 운행 기록 백업 + 요일별 예상시간표 만들기 (GitHub Actions에서 매일 새벽 실행)
 
 1) 연대맵 중계 서버(/history)에서 하루치 버스 위치 기록을 받아 history/<노선>/<날짜>.json 으로 영구 보관해요.
    (2026-12-13부터 모든 날짜, 한 번 받은 날은 다시 받지 않아요)
@@ -148,13 +148,24 @@ def build_stats(hdir, sdir, route):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--api", default=API)
-    ap.add_argument("--route", default="서대문03")
+    # v181: 서버가 기록하는 세 노선을 모두 백업·통계 (예전엔 서대문03만). --route를 주면 그 노선만
+    ap.add_argument("--route", action="append", help="노선(여러 번 가능). 안 주면 서대문03·서대문04·M6724")
     ap.add_argument("--offline", action="store_true", help="백업 없이 통계만 다시 계산")
     a = ap.parse_args()
-    hdir, sdir = os.path.join("history", a.route), os.path.join("stats", a.route)
-    if not a.offline:
-        archive(a.api, a.route, hdir)
-    build_stats(hdir, sdir, a.route)
+    routes = a.route or ["서대문03", "서대문04", "M6724"]
+    bad = 0
+    for route in routes:
+        print("=====", route)
+        try:
+            hdir, sdir = os.path.join("history", route), os.path.join("stats", route)
+            if not a.offline:
+                archive(a.api, route, hdir)
+            build_stats(hdir, sdir, route)
+        except Exception as e:   # 한 노선이 실패해도 나머지는 계속
+            bad += 1
+            print("실패:", route, e)
+    if bad == len(routes):
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":
