@@ -185,7 +185,7 @@ h1{font-size:22px;line-height:1.1;margin:0;font-weight:700}
 <header>
 <div class="top"><h1><span class="logo" aria-hidden="true">두</span><span class="ttl">두루맵</span><span class="subttl" data-i18n="연대맵">연대맵</span></h1><span class="tag">비공식 프로토타입 · OSM 데이터</span></div>
 <div class="srow"><div class="sbox"><input id="q" type="search" placeholder="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" data-i18n-ph="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" autocomplete="off"><div id="res"></div></div><button id="rbtn" type="button" aria-label="길찾기" data-i18n-aria="길찾기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 9-9 9-9-9z"/><path d="M9.5 13.5V11a1 1 0 0 1 1-1H15"/><path d="M13 8l2 2-2 2"/></svg><span data-i18n="길찾기">길찾기</span></button><div class="lngw"><button id="lngbtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="언어" title="언어">KO</button><div id="lngmenu" role="menu" hidden><button type="button" data-l="ko" role="menuitem" lang="ko">한국어</button><button type="button" data-l="en" role="menuitem" lang="en">English</button><button type="button" data-l="ja" role="menuitem" lang="ja">日本語</button><button type="button" data-l="zh" role="menuitem" lang="zh">中文</button></div></div></div>
-<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기">SINCE 2026.12.14 · <b>v228</b></button>
+<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기">SINCE 2026.12.14 · <b>v229</b></button>
 </header>
 <style>
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg);scrollbar-width:none}
@@ -2839,7 +2839,7 @@ const RJ_MAXX=2;
 // v114: 전철↔기차 환승 여유 — KTX·SRT 서는 큰 역(서울·용산·수서·부산 등)은 승강장이 멀어서 탈 때 10분·내려서 7분, 작은 역은 6분·4분
 const rjBuf=n=>{const big=RL.st&&rjTrainNames(true).has(String(n||'').replace(/\s|역$|\(.*\)/g,''));return big?{on:10,off:7}:{on:6,off:4}};
 // v111: 노선별 평균 배차간격(분) — 기다리는 시간은 그 절반으로 쳐요. 경의선 신촌 지선처럼 1시간에 한 대인 노선은 자연히 뒤로 밀려요
-function rjHw(L0){const n=String((L0&&L0.n)||'').replace(/\s/g,'');
+function rjHw(L0){if(L0&&L0.hw)return L0.hw;const n=String((L0&&L0.n)||'').replace(/\s/g,'');
  if(/신촌지선/.test(n))return 60;if(/경의|중앙/.test(n))return 15;if(/경춘|경강|서해|GTX|대경|동해/.test(n))return 20;if(/공항/.test(n))return 12;
  if(/수인|분당/.test(n)&&!/신분당/.test(n))return 9;if(/신분당/.test(n))return 6;if(/김포|우이|신림|에버라인|의정부|용인|김해|경전철/.test(n))return 7;
  if(/부산|대구|대전|광주/.test(n))return 7;if(/(수도권|서울).*2호선|^2호선/.test(n))return 4;if(/1호선.*급행.*경인/.test(n)){const h=(typeof R!=='undefined'&&R.when?new Date(R.when):new Date()).getHours();return (h>=7&&h<10)||(h>=17&&h<22)?8:25}if(/1호선.*급행/.test(n))return 30;   // v207: 경인 급행 출퇴근·저녁 약 8분, 낮 약 25분(형 제공 부평역 시간표)
@@ -4446,11 +4446,16 @@ function rlSplitExpress(){try{const D=RL.d;Object.keys(D.L).forEach(k=>{const L0
    D.L[nk]={...L0,n:L0.n.replace(/(1\s*호선)/,'$1 급행')+'('+tag+')',sid:null,q:qs,xp:1};qs.forEach(q=>q.forEach(i=>{const S=RL.st[i];if(S&&!S.L.includes(nk))S.L=[...S.L,nk]}))})})}catch(e){console.warn('express',e)}}
 // v226: 🚉 1호선 경인선(구로~인천) 열차와 경부선(구로~천안·신창·광명·서동탄) 열차는 서로 안 넘어가요 → 운행계통을 「경인」「경부」 두 노선으로 나눠
 // 같은 1호선이어도 둘 사이는 환승(보통 구로·신도림)으로 계산. 경원선(서울~소요산) 계통은 양쪽에 다 붙여요(직통 운행)
-function rlSplit1(){try{const D=RL.d,GI=/^(구일|개봉|오류동|온수|역곡|소사|부천|중동|송내|부개|부평|백운|동암|간석|주안|도화|제물포|도원|동인천|인천)$/,GB=/^(가산디지털단지|독산|금천구청|석수|관악|안양|명학|금정|군포|당정|의왕|성균관대|화서|수원|세류|병점|서동탄|세마|오산대|오산|진위|송탄|서정리|평택지제|평택|성환|직산|두정|천안|봉명|쌍용|아산|탕정|배방|온양온천|신창|광명)$/;
+function rlSplit1(){try{const D=RL.d,GI=/^(구일|개봉|오류동|온수|역곡|소사|부천|중동|송내|부개|부평|백운|동암|간석|주안|도화|제물포|도원|동인천|인천)$/,GB=/^(가산디지털단지|독산|금천구청|석수|관악|안양|명학|금정|군포|당정|의왕|성균관대|화서|수원|세류|병점|서동탄|세마|오산대|오산|진위|송탄|서정리|평택지제|평택|성환|직산|두정|천안|봉명|쌍용|아산|탕정|배방|온양온천|신창)$/;
  Object.keys(D.L).forEach(k=>{const L0=D.L[k];if(!/(수도권|서울).*1\s*호선/.test(L0.n||'')||/급행/.test(L0.n)||L0.xp||!L0.q)return;
-  const gi=[],gb=[],nn=[];L0.q.forEach(q=>{const ns=q.map(i=>RL.st[i]&&RL.st[i].n);const a=ns.some(n=>GI.test(n)),b=ns.some(n=>GB.test(n));(a?gi:b?gb:nn).push(q)});
-  if(gi.length&&gb.length){const nk=k+'#경부';L0.q=[...gi,...nn];L0.br='경인';D.L[nk]={...L0,q:[...gb,...nn],br:'경부',xp:1};[...gb,...nn].forEach(q=>q.forEach(i=>{const S=RL.st[i];if(S&&!S.L.includes(nk))S.L=[...S.L,nk]}))}
-  else if(gi.length)L0.br='경인';else if(gb.length)L0.br='경부'})}catch(e){console.warn('split1',e)}}
+  // v229: 실제 운행 세트(형 설명) — ① 경인선(인천~구로)~서울 시내~경원선(소요산·연천) ② 장항·경부선(신창·천안·서동탄~가산디지털단지)~서울 시내~청량리·광운대(경원선 북쪽엔 안 가요) ③ 광명 셔틀(광명~금천구청~구로~영등포, 1~2시간에 1번)
+  // OSM 운행계통이 이미 각 열차의 구간이라 계통별로 나누기만 하면 돼요. 경원선만 다니는 계통(청량리~소요산 등)은 ①에 붙여요
+  const gi=[],gb=[],gm=[];L0.q.forEach(q=>{const ns=q.map(i=>RL.st[i]&&RL.st[i].n);(ns.includes('광명')?gm:ns.some(n=>GB.test(n))?gb:gi).push(q)});
+  // 경부 계통은 광운대에서 끝나요(OSM에 의정부~서동탄 같은 계통이 남아 있어도 광운대 북쪽은 잘라요)
+  gb.forEach((q,j)=>{const ix=q.findIndex(i=>RL.st[i]&&RL.st[i].n==='광운대');if(ix<0)return;const a0=q.slice(0,ix+1),a1=q.slice(ix),gbN=x=>x.some(i=>RL.st[i]&&GB.test(RL.st[i].n));gb[j]=gbN(a0)?a0:a1});
+  const mk=(qs,br,ex)=>{const nk=k+'#'+br;D.L[nk]={...L0,q:qs,br,xp:1,...(ex||{})};qs.forEach(q=>q.forEach(i=>{const S=RL.st[i];if(S&&!S.L.includes(nk))S.L=[...S.L,nk]}))};
+  if(gb.length&&gi.length){L0.q=gi;L0.br='경인';mk(gb,'경부')}else if(gb.length){L0.q=gb;L0.br='경부'}else if(gi.length)L0.br='경인';
+  if(gm.length){if(gi.length||gb.length)mk(gm,'광명',{hw:90});else{L0.q=gm;L0.br='광명';L0.hw=90}}})}catch(e){console.warn('split1',e)}}
 function rlShort(l){if(l.line&&SIDS[l.line])return SIDS[l.line];if(/부산\s*김해/.test(l.nm||''))return '부산김해경전철';   // v227: 외지인도 알아보게(현지에선 그냥 「경전철」)
 {const m=/(대경|동해)선/.exec(l.nm||'');if(m&&rlMetro(l.nm,l.k))return m[1]}if(l.k==='hsr')return /SRT/.test(l.nm)?'SRT':'KTX';const m=/(\d)\s*호선/.exec(l.nm||'');return m?m[1]+(/급행/.test(l.nm||'')?'급':''):String(l.nm||'').replace(/^(수도권|도시철도|광역철도|전철)\s*/,'').slice(0,2)}
 // v136: 역 사이 선형(G)이 직선거리보다 터무니없이 길면(예: 2호선 충정로→시청 1.3km 구간이 순환선을 반대로 한 바퀴 47.8km 돌아가게 저장됨) 직선으로 바꿔 그려요
@@ -5539,7 +5544,8 @@ function appBanner(){try{if(isApp()||document.getElementById('appban')||localSto
 setTimeout(appBanner,8000);
 // 앱 바로가기(길게 누르기 메뉴): ?go=route|meal|shuttle
 setTimeout(()=>{const g=GO0;const t={route:'route',meal:'meal',shuttle:'shuttle'}[g];const b=t&&document.querySelector(`#tabbar [data-tab=${t}]`);if(b)b.click()},4000);
-const APP_V='v228',CHLOG=[
+const APP_V='v229',CHLOG=[
+ ['v229','🚉 1호선 운행 세트 바로잡기: 경인선(인천)~서울~경원선(소요산·연천) / 장항·경부선(신창·천안·서동탄)~서울~청량리·광운대(소요산 안 감) / 광명 셔틀(광명~영등포, 1~2시간에 1번)을 서로 다른 열차로 계산해요.'],
  ['v228','🌙 노선별 막차 표(대략): 서울 지하철·인천 1·2호선 평일 00:50쯤(주말 23:50), 코레일 광역전철 24:00, 부산 1·2호선 23:50·3호선 24:00·4호선 00:20, 부산김해경전철 23:50, 동해선 23:00, 대구·광주 24:00, 대전 00:20 등. 철도로 잇기·전철로 가기에서 이 시각 넘어 타는 구간은 ⚠️ 막차 경고.'],
  ['v227','🌙 철도로 잇기: 기차에서 내린 뒤 갈아탈 도시철도가 운행 시간 밖이면(대략 24시 이후, 서울 지하철은 1시 이후) ⚠️ 막차 경고. 부산김해경전철은 「부산」 대신 「부산김해경전철」로 표기.'],
  ['v226','🚉 큰 오류 수정: 1호선 경인선(인천~구로) 열차는 경부선(구로~광명·수원·천안) 쪽으로 안 넘어가요. 이제 부평 → 광명처럼 두 계통을 오가면 구로(또는 신도림)에서 갈아타는 걸로 계산해요.'],
