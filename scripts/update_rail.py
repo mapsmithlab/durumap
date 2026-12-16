@@ -131,7 +131,7 @@ def build_cons(els):
             g = [(p["lat"], p["lon"]) for p in e.get("geometry", []) if p]
             if len(g) < 2 or plen(g) < 150:   # 승강장 조각 같은 아주 짧은 건 빼요
                 continue
-            W.append({"n": nm, "c": t.get("construction") or t.get("construction:railway", ""), "g": [[round(x, 5), round(y, 5)] for x, y in dp(g, 0.00015)]})
+            W.append({"n": nm, "c": t.get("construction") or t.get("construction:railway", ""), "col": t.get("colour", ""), "g": [[round(x, 5), round(y, 5)] for x, y in dp(g, 0.00015)]})
         elif e["type"] == "node" and "lat" in e:
             n2 = t.get("name:ko") or t.get("name") or ""
             if n2:
