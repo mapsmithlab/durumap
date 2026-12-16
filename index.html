@@ -185,7 +185,7 @@ h1{font-size:22px;line-height:1.1;margin:0;font-weight:700}
 <header>
 <div class="top"><h1><span class="logo" aria-hidden="true">두</span><span class="ttl">두루맵</span><span class="subttl" data-i18n="연대맵">연대맵</span></h1><span class="tag">비공식 프로토타입 · OSM 데이터</span></div>
 <div class="srow"><div class="sbox"><input id="q" type="search" placeholder="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" data-i18n-ph="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" autocomplete="off"><div id="res"></div></div><button id="rbtn" type="button" aria-label="길찾기" data-i18n-aria="길찾기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 9-9 9-9-9z"/><path d="M9.5 13.5V11a1 1 0 0 1 1-1H15"/><path d="M13 8l2 2-2 2"/></svg><span data-i18n="길찾기">길찾기</span></button><div class="lngw"><button id="lngbtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="언어" title="언어">KO</button><div id="lngmenu" role="menu" hidden><button type="button" data-l="ko" role="menuitem" lang="ko">한국어</button><button type="button" data-l="en" role="menuitem" lang="en">English</button><button type="button" data-l="ja" role="menuitem" lang="ja">日本語</button><button type="button" data-l="zh" role="menuitem" lang="zh">中文</button></div></div></div>
-<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기">SINCE 2026.12.14 · <b>v211</b></button>
+<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기">SINCE 2026.12.14 · <b>v212</b></button>
 </header>
 <style>
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg);scrollbar-width:none}
@@ -3507,6 +3507,16 @@ map.on('contextmenu',e=>{
  pp.getElement().querySelectorAll('button').forEach(b=>b.onclick=ev=>{ev.stopPropagation();map.closePopup();setEnd(b.dataset.r,{name,ll})});
 });
 // v139: 같은 이름 역 구분(신촌 2호선 ↔ 경의·중앙선 신촌, 서울 시청 ↔ 부산 시청). 역마다 노선 칩을 붙이고, 이름이 정확히 같은 역을 위로
+// v212: 📮 주소·건물 검색 — 브이월드는 해외 서버(Cloudflare) 접속을 막아서 브라우저가 직접 불러요(JSONP). 키는 서버(/vwcfg)에서 받아요
+const VW={cfg:null,c:new Map(),n:0};
+function vwJsonp(u){return new Promise(res=>{const cb='__vw'+(++VW.n)+'_'+Date.now(),sc=document.createElement('script');let done=false;
+ const end=v=>{if(done)return;done=true;try{delete window[cb]}catch(e){window[cb]=undefined}sc.remove();res(v)};window[cb]=j=>end(j);sc.onerror=()=>end(null);setTimeout(()=>end(null),6000);sc.src=u+'&callback='+cb;document.head.appendChild(sc)})}
+async function vwSearch(q){q=String(q||'').trim();if(q.length<2)return {ok:true,items:[]};if(VW.c.has(q))return VW.c.get(q);
+ if(!VW.cfg)VW.cfg=await apiGet('/vwcfg');const C=VW.cfg;if(!C||!C.ok||!C.k)return {ok:false,items:[]};
+ const one=async(type,extra)=>{const p=new URLSearchParams({service:'search',request:'search',version:'2.0',crs:'EPSG:4326',size:'8',page:'1',query:q,type,format:'json',errorformat:'json',key:C.k,domain:C.d||'durumap.com',...extra});
+  const j=await vwJsonp('https://api.vworld.kr/req/search?'+p.toString()),r=j&&j.response;if(!r||r.status==='ERROR')return [];
+  return ((r.result&&r.result.items)||[]).map(x=>({t:type==='place'?'p':'a',n:String(type==='place'?x.title||'':(x.address&&(x.address.road||x.address.parcel))||x.title||''),a:String((x.address&&(x.address.road||x.address.parcel))||''),c:String(x.category||''),y:+((x.point&&x.point.y)||0),x:+((x.point&&x.point.x)||0)})).filter(x=>x.n&&x.y&&x.x)};
+ const [a,p]=await Promise.all([one('address',{category:'road'}),one('place',{})]);const out={ok:true,items:[...p.slice(0,6),...a.slice(0,5)]};if(out.items.length)VW.c.set(q,out);return out}
 // v210: 📍 전국 장소(places.json — 철도 지도 봇이 OSM에서 모아요): 시도·시군구·읍면동, 대학교, 공항·여객선터미널·휴게소, 병원, 시청·구청·군청·도청
 // 사이트를 열 때가 아니라 처음 교외 검색·길찾기 칸에 글자를 칠 때 한 번만 받아요
 const PL={d:null,ld:null};
@@ -3543,7 +3553,7 @@ function stnFind(q,n){const q0=(q||'').toLowerCase().replace(/\s/g,'').replace(/
    paint=(stops)=>{const shT=stTop.map(stB).join(''),sh=stRest.map(stB).join(''),
     sp=(stops||[]).map((x,k)=>`<button data-rss="${k}">🚏 ${esc(x.n)}<small>${esc([x.ars,x.reg].filter(Boolean).join(' · '))}</small></button>`).join('')+(inp._ad||[]).map((x,k)=>`<button data-rad="${k}">${x.t==='p'?'🏢':'📮'} ${esc(x.n)}<small>${esc(x.t==='p'?x.a:tr('도로명주소'))}</small></button>`).join(''),plB=plh.map(p=>`<button data-rpl="${p.i}" class="rstb">${plIc(p)} <span class="stnm">${esc(p.n)}</span><small>${esc(plLbl(p))}</small></button>`).join(''),tmB=tmh.map(t=>`<button data-rtm="${t.i}" class="rstb">🚍 <span class="stnm">${esc(t.n)}</span><small>${esc(termLbl(t))}</small></button>`).join('');
    box.innerHTML=(w==='a'&&me?`<button data-me="1"><b>${tr('내 위치')}</b></button>`:'')+shT+(/터미널/.test(v)?tmB:'')+hits.slice(0,stTop.length?5:8).map(x=>`<button data-i="${idx.indexOf(x)}">${esc(x.n)}<small>${esc(x.k)}</small></button>`).join('')+sh+(/터미널/.test(v)?'':tmB)+plB+sp+(!hits.length&&!sh&&!shT&&!sp&&!tmB&&!plB?`<button disabled>${stops?tr('검색 결과가 없어요'):tr('찾는 중…')}</button>`:'');box.style.display='block'};
-  paint(null);inp._ss=[];inp._ad=[];clearTimeout(inp._t);if(v.length>=2)inp._t=setTimeout(async()=>{const [j,ja]=await Promise.all([apiGet('/ssearch?q='+encodeURIComponent(v)),apiGet('/addr?q='+encodeURIComponent(v))]);if(inp.value.trim().toLowerCase()!==v)return;inp._ss=(j&&j.stops||[]).slice(0,5);inp._ad=(ja&&ja.items||[]).slice(0,6);paint(inp._ss)},400);else paint([])});
+  paint(null);inp._ss=[];inp._ad=[];clearTimeout(inp._t);if(v.length>=2)inp._t=setTimeout(async()=>{const [j,ja]=await Promise.all([apiGet('/ssearch?q='+encodeURIComponent(v)),vwSearch(v)]);if(inp.value.trim().toLowerCase()!==v)return;inp._ss=(j&&j.stops||[]).slice(0,5);inp._ad=(ja&&ja.items||[]).slice(0,6);paint(inp._ss)},400);else paint([])});
  inp.addEventListener('focus',()=>{if(w==='a'&&me&&!inp.value){box.innerHTML=`<button data-me="1"><b>${tr('내 위치')}</b> <small>${tr('지금 있는 곳에서 출발')}</small></button>`;box.style.display='block'}});
  box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;box.style.display='none';
   if(b.dataset.me){setEnd('a',{name:tr('내 위치'),ll:me.getLatLng()});return}
@@ -3844,7 +3854,7 @@ const RSQ={t:null,q:'',list:[],stops:[],tab:'place',tabs:['place'],scope:'in'};t
 function ixIn(x){if(x._in==null){let c=x.f&&x.f.geometry&&x.f.geometry.coordinates;while(Array.isArray(c)&&Array.isArray(c[0]))c=c[0];x._in=Array.isArray(c)?inCampus(c[0],c[1]):false}return x._in}
 function rsCities(){const cs=new Map();CST.cells.forEach(arr=>(arr||[]).forEach(x=>{if(x.c)cs.set(x.c,(cs.get(x.c)||0)+1)}));return [...cs.entries()].sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]).join(',')}
 async function rsFetch(v,busQ,stopQ){const c=rsCities();
- const [rj,sj,aj]=await Promise.all([busQ?apiGet('/rsearch?q='+encodeURIComponent(v)+(c?'&c='+c:'')):null,stopQ?apiGet('/ssearch?q='+encodeURIComponent(v)+(c?'&c='+c:'')):null,stopQ?apiGet('/addr?q='+encodeURIComponent(v)):null]);
+ const [rj,sj,aj]=await Promise.all([busQ?apiGet('/rsearch?q='+encodeURIComponent(v)+(c?'&c='+c:'')):null,stopQ?apiGet('/ssearch?q='+encodeURIComponent(v)+(c?'&c='+c:'')):null,stopQ?vwSearch(v):null]);
  if(RSQ.q!==v||$('#q').value.trim().toLowerCase()!==v)return;
  RSQ.addr=(aj&&aj.items||[]).slice(0,8);if(RSQ.addr.length){const ah=`<div class="rshd">🏢 ${esc(tr('주소·건물'))}</div>`+RSQ.addr.map((x,k)=>`<button data-ad="${k}" class="rsb"><span class="rsn"><b>${x.t==='p'?'🏢':'📮'} ${esc(x.n)}</b></span><span class="rsl">${esc(x.t==='p'?x.a:tr('도로명주소'))}</span></button>`).join('');RSQ.place=(RSQ.hasPlace?RSQ.place:'')+ah;RSQ.hasPlace=true;if(RSQ.tab!=='place'&&!RSQ.list.length)RSQ.tab='place'}   // v211: 📮 주소·건물(브이월드)
  RSQ.list=(rj&&rj.ok&&rj.routes)||[];const ce=map.getCenter();
@@ -5470,7 +5480,8 @@ function appBanner(){try{if(isApp()||document.getElementById('appban')||localSto
 setTimeout(appBanner,8000);
 // 앱 바로가기(길게 누르기 메뉴): ?go=route|meal|shuttle
 setTimeout(()=>{const g=GO0;const t={route:'route',meal:'meal',shuttle:'shuttle'}[g];const b=t&&document.querySelector(`#tabbar [data-tab=${t}]`);if(b)b.click()},4000);
-const APP_V='v211',CHLOG=[
+const APP_V='v212',CHLOG=[
+ ['v212','📮 주소·건물 검색을 브라우저에서 바로 브이월드로(브이월드가 해외 서버 접속을 막아서). 서버 v165 필요.'],
  ['v211','📮 주소·건물 검색(브이월드): 도로명주소와 건물·장소 이름으로 찾아요. 통합검색(교외)·길찾기 칸 모두. 서버 v162 + 브이월드 키(VWORLD_KEY)가 있어야 켜져요.'],
  ['v210','📍 전국 장소 검색: 시도·시군구·읍면동(같은 이름 동은 시군구를 붙여요), 대학교, 공항·여객선터미널·고속도로 휴게소, 병원, 시청·구청·군청·도청. 통합검색(교외)·길찾기 칸에서 찾아요. 처음 검색할 때 한 번만 받아서 지도는 그대로 가벼워요(철도 지도 갱신 때 함께 만들어요).'],
  ['v209','🚌 경기 버스 앞뒤 잇기: 목적지 근처 정류장의 노선을 더 많이(45개까지) 살펴봐요(안중 80·98번처럼 빠지던 일반버스). 같은 버스는 가장 좋은 타는 곳 하나만(수원역에서 탈 수 있는 8471을 오목천까지 가서 타라고 하지 않게). 💰 싸게는 일반버스 길부터.'],
