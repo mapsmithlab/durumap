@@ -169,7 +169,8 @@ button.mealchip.busc.kbusc{border-color:#0f766e!important;background:#e6f6f3!imp
 .gxtog{margin-top:6px}.gxtog[aria-pressed=true]{background:linear-gradient(90deg,#9a1f7a,#1e3a8a,#e11d48)!important;color:#fff!important}
 .erctl{display:flex;gap:6px;margin:6px 0}.erctl select,.erctl input{flex:1;padding:6px;border:1px solid var(--line);border-radius:8px;font-size:14px}.erctl button{padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg)}#erq{width:100%;box-sizing:border-box;padding:7px 10px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px}.erg{border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin:6px 0}.erg summary{cursor:pointer}.erl{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.erb{display:flex;flex-direction:column;align-items:flex-start;border:1px solid #bbf7d0;background:#f0fdf4;border-radius:10px;padding:5px 9px;font-size:13px;cursor:pointer}.erb small{color:var(--sub);font-size:11px}.erb.long{border-color:#22c55e}
 .wsbtn{display:block;width:100%;margin:0 0 6px;padding:8px;border-radius:10px;border:1px solid #c7d2fe;background:#eef2ff;color:#3730a3;font-weight:800;font-size:14px;cursor:pointer}.wsbtn small{font-weight:600;color:#6366f1}
-#wscard{position:absolute;left:12px;bottom:28px;z-index:830;width:min(360px,calc(100% - 78px));background:var(--surface,#fff);border-radius:16px;box-shadow:0 6px 24px rgba(0,0,0,.22);padding:10px 12px;animation:wsin .25s ease}
+#wscard{position:absolute;left:12px;bottom:28px;z-index:960;width:min(360px,calc(100% - 78px));background:var(--surface,#fff);border-radius:16px;box-shadow:0 6px 24px rgba(0,0,0,.22);padding:10px 12px;animation:wsin .25s ease}
+@media (max-width:700px){body.wsm #route{display:none!important}#wscard{top:10px;bottom:auto;left:8px;width:calc(100% - 16px)}}
 @keyframes wsin{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 #wscard .wsh{display:flex;justify-content:space-between;align-items:center}#wscard .wsn{font-size:12px;font-weight:800;color:#fff;background:#ef4444;border-radius:10px;padding:1px 8px}#wscard .wsx{border:0;background:none;font-size:15px;color:#888;cursor:pointer}
 #wscard .wsb{display:flex;gap:10px;align-items:center;margin:6px 0 8px}#wscard .wsi{font-size:26px}#wscard .wsb b{display:block;font-size:15px;line-height:1.3}#wscard .wsb small{display:block;font-size:12px;color:var(--sub,#666);margin-top:2px}
@@ -200,7 +201,7 @@ h1{font-size:22px;line-height:1.1;margin:0;font-weight:700}
 <header>
 <div class="top"><h1><span class="logo" aria-hidden="true">두</span><span class="ttl">두루맵</span><span class="subttl" data-i18n="연대맵">연대맵</span></h1><span class="tag">비공식 프로토타입 · OSM 데이터</span></div>
 <div class="srow"><div class="sbox"><input id="q" type="search" placeholder="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" data-i18n-ph="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" autocomplete="off"><div id="res"></div></div><button id="rbtn" type="button" aria-label="길찾기" data-i18n-aria="길찾기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 9-9 9-9-9z"/><path d="M9.5 13.5V11a1 1 0 0 1 1-1H15"/><path d="M13 8l2 2-2 2"/></svg><span data-i18n="길찾기">길찾기</span></button><div class="lngw"><button id="lngbtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="언어" title="언어">KO</button><div id="lngmenu" role="menu" hidden><button type="button" data-l="ko" role="menuitem" lang="ko">한국어</button><button type="button" data-l="en" role="menuitem" lang="en">English</button><button type="button" data-l="ja" role="menuitem" lang="ja">日本語</button><button type="button" data-l="zh" role="menuitem" lang="zh">中文</button></div></div></div>
-<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기">SINCE 2026.12.14 · <b>v265</b></button>
+<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기">SINCE 2026.12.14 · <b>v266</b></button>
 </header>
 <style>
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg);scrollbar-width:none}
@@ -2722,7 +2723,7 @@ window.ENG=(()=>{try{return localStorage.getItem('ym_eng')||'own'}catch(e){retur
 // v264: ▶ 한 단계씩 보기 — 교내 도보 경로를 구간(바깥 길·건물 안 층·계단·엘리베이터)으로 나눠 카드로 넘겨 봐요. 실내 구간은 그 건물 그 층만 보이게(층 모드) 바꾸고, 그 구간만 진하게 그려요
 var WS={on:false,runs:[],i:0,hl:null,bf:null};
 function wsPrep(RU){const P=k=>{const n=G.get(k);return n?[n.y,n.x]:null};WS.runs=RU.map(u=>{const pts=[];u.e.forEach((e,j)=>{if(j===0&&e.r){const a=P(e.r.t);if(a)pts.push(a)}const b=P(e.t);if(b)pts.push(b)});const lv=(u.e.find(e=>e.lv!=null)||{}).lv;return {ty:u.ty,n:u.n,d:u.d,l0:u.l0,l1:u.l1,lv:lv!=null?lv:null,pts}}).filter(r=>r.pts.length>1);
- if(WS.runs.length>=2)setTimeout(()=>{const box=$('#rsum');if(!box||box.querySelector('.wsbtn'))return;box.insertAdjacentHTML('afterbegin',`<button type="button" class="wsbtn">▶ ${esc(tr('한 단계씩 보기'))} <small>${WS.runs.length}${esc(tr('단계'))}</small></button>`);box.querySelector('.wsbtn').onclick=()=>wsGo(0)},0)}
+ if(WS.runs.length>=2)setTimeout(()=>{const box=$('#rsum');if(!box||box.querySelector('.wsbtn'))return;box.insertAdjacentHTML('afterbegin',`<button type="button" class="wsbtn">▶ ${esc(tr('한 단계씩 보기'))} <small>${WS.runs.length}${esc(tr('단계'))}</small></button>`);box.querySelector('.wsbtn').onclick=e=>{e.stopPropagation();wsGo(0)}},0)}
 function wsBld(pt){const x=pt[1],y=pt[0];for(const B of BFB){if(x<B.a||x>B.c||y<B.b||y>B.e)continue;if(B.polys.some(q=>inRing(x,y,q[0])))return B.f}return null}
 function wsTxt(r){const d=r.d<1000?Math.round(r.d)+'m':(r.d/1000).toFixed(1)+'km',mn=Math.max(1,Math.round(r.d/WSPD/60)),bf=r.ty!=='out'?wsBld(r.pts[Math.floor(r.pts.length/2)]):null,bn=bf?bShort(nm(bf.properties)||''):'';
  if(r.ty==='el')return {ic:'🛗',h:r.l0!=null&&r.l1!=null?tr('엘리베이터 {a} → {b}',{a:lvTxt(+r.l0),b:lvTxt(+r.l1)}):tr('엘리베이터 이용'),s:bn};
@@ -2730,7 +2731,7 @@ function wsTxt(r){const d=r.d<1000?Math.round(r.d)+'m':(r.d/1000).toFixed(1)+'km
  if(r.ty==='in')return {ic:'🏢',h:(bn?bn+' ':'')+(r.lv!=null?lvTxt(+r.lv)+' ':'')+tr('실내 {d}',{d}),s:(r.n||'')+(r.n?' · ':'')+tr('약 {n}분',{n:mn})};
  let sh='';if((R.mode==='shade'||R.mode==='sun')&&SHX.ok){let o=0,h=0;for(let i=1;i<r.pts.length;i++){const a=r.pts[i-1],b=r.pts[i],dd=mDist(a[1],a[0],b[1],b[0]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2];o+=dd;if(sdAt(m[1],m[0]))h+=dd}sh=' · '+(R.mode==='shade'?'🌳 '+tr('그늘 {p}%',{p:Math.round(h/Math.max(o,1)*100)}):'☀️ '+tr('햇볕 {p}%',{p:Math.round((o-h)/Math.max(o,1)*100)}))}
  return {ic:'🚶',h:tr('바깥 길 {d}',{d}),s:(r.n||'')+(r.n?' · ':'')+tr('약 {n}분',{n:mn})+sh}}
-function wsGo(i){const N=WS.runs.length;if(!N)return;WS.i=Math.max(0,Math.min(N-1,i));const r=WS.runs[WS.i];WS.on=true;
+function wsGo(i){const N=WS.runs.length;if(!N)return;document.body.classList.add('wsm');WS.i=Math.max(0,Math.min(N-1,i));const r=WS.runs[WS.i];WS.on=true;
  if(routeL)routeL.eachLayer(l=>{if(l.setStyle&&!l.options._ws)l.setStyle({opacity:.3})});if(WS.hl)WS.hl.remove();
  const last=r.pts[r.pts.length-1],prev=r.pts[r.pts.length-2]||r.pts[0];WS.hl=L.layerGroup([L.polyline(r.pts,{pane:'route',renderer:routeR,color:'#fff',weight:13,opacity:1,lineCap:'round',lineJoin:'round',interactive:false,_ws:1}),L.polyline(r.pts,{pane:'route',renderer:routeR,color:r.ty==='out'?'#1a73e8':'#7c3aed',weight:8,opacity:1,lineCap:'round',lineJoin:'round',interactive:false,_ws:1}),L.circleMarker(r.pts[0],{pane:'route',renderer:routeR,radius:7,color:'#fff',weight:3,fillColor:'#16a34a',fillOpacity:1,_ws:1}),L.marker(last,{pane:'route',interactive:false,icon:L.divIcon({className:'wsarr',iconSize:[22,22],html:`<span style="transform:rotate(${Math.atan2(last[1]-prev[1],last[0]-prev[0])*180/Math.PI}deg)">▲</span>`})})]).addTo(map);
  const lvS=r.ty==='in'?r.lv:r.ty==='el'||r.ty==='st'?r.l1:null,bf=r.ty==='out'?null:wsBld(r.pts[Math.floor(r.pts.length/2)])||wsBld(r.pts[0]);
@@ -2739,7 +2740,7 @@ function wsGo(i){const N=WS.runs.length;if(!N)return;WS.i=Math.max(0,Math.min(N-
  const t=wsTxt(r);let el=$('#wscard');if(!el){el=document.createElement('div');el.id='wscard';map.getContainer().appendChild(el);L.DomEvent.disableClickPropagation(el)}
  el.innerHTML=`<div class="wsh"><span class="wsn">${WS.i+1}/${N}</span><button type="button" class="wsx" aria-label="${esc(tr('닫기'))}">✕</button></div><div class="wsb"><span class="wsi">${t.ic}</span><div><b>${esc(t.h)}</b><small>${esc(t.s||'')}</small></div></div><div class="wsnav"><button type="button" class="wsp"${WS.i?'':' disabled'}>◀ ${esc(tr('이전'))}</button><button type="button" class="wsq">${WS.i<N-1?esc(tr('다음'))+' ▶':'🏁 '+esc(tr('도착'))}</button></div>`;
  el.querySelector('.wsx').onclick=wsExit;el.querySelector('.wsp').onclick=()=>wsGo(WS.i-1);el.querySelector('.wsq').onclick=()=>{if(WS.i<N-1)wsGo(WS.i+1);else wsExit()}}
-function wsExit(){if(!WS.on&&!$('#wscard'))return;WS.on=false;WS.bf=null;if(WS.hl){WS.hl.remove();WS.hl=null}const el=$('#wscard');if(el)el.remove();if(routeL)routeL.eachLayer(l=>{if(l.setStyle&&!l.options._ws)l.setStyle({opacity:1})});try{BF.id='x';bfUpdate(true)}catch(e){}}
+function wsExit(){if(!WS.on&&!$('#wscard'))return;document.body.classList.remove('wsm');WS.on=false;WS.bf=null;if(WS.hl){WS.hl.remove();WS.hl=null}const el=$('#wscard');if(el)el.remove();if(routeL)routeL.eachLayer(l=>{if(l.setStyle&&!l.options._ws)l.setStyle({opacity:1})});try{BF.id='x';bfUpdate(true)}catch(e){}}
 function findRoute(fit){
  try{wsExit()}catch(e){}clearRoute();{const rx=$('#rex');if(rx){rx.style.display=R.type==='bus'?'flex':'none';rx.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(!!window.EX[b.dataset.x])))}}{const re=$('#reng');if(re){re.style.display=R.type==='bus'?'flex':'none';re.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(window.ENG==='auto'||x.dataset.e===window.ENG)))}}
  const tok=++RTOK;
@@ -5776,7 +5777,8 @@ function appBanner(){try{if(isApp()||document.getElementById('appban')||localSto
 setTimeout(appBanner,8000);
 // 앱 바로가기(길게 누르기 메뉴): ?go=route|meal|shuttle
 setTimeout(()=>{const g=GO0;const t={route:'route',meal:'meal',shuttle:'shuttle'}[g];const b=t&&document.querySelector(`#tabbar [data-tab=${t}]`);if(b)b.click()},4000);
-const APP_V='v265',CHLOG=[
+const APP_V='v266',CHLOG=[
+ ['v266','📱 모바일에서 「한 단계씩 보기」 카드가 길찾기 창 뒤에 가려 안 보이던 문제 수정: 누르면 길찾기 창은 잠깐 숨고 카드가 화면 위쪽에 떠요. ✕로 닫으면 길찾기 창이 다시 나와요.'],
  ['v265','🏢 건물 층 모드를 도면 스타일로: 바깥 지도·다른 건물·노선은 흐리게, 방은 진한 테두리 + 채움, 복도는 빈 바닥처럼. 방 이름은 방 안에 작게(건물·층 이름은 떼고, 겹치면 생략), 화장실·엘베·정수기는 아이콘으로. 층 모드일 땐 오른쪽 층 바 숨김. 층이 많을 때 B1 같은 선택 층이 잘려 안 보이던 문제 수정.'],
  ['v264','▶ 교내 도보 길찾기 「한 단계씩 보기」: 바깥 길·건물 안 층·계단·엘리베이터 구간을 카드로 하나씩 넘겨 봐요. 실내 구간은 그 건물 그 층만 보이게 바뀌고, 지금 구간만 진하게 + 방향 화살표.'],
  ['v263','📱 모바일: 「어느 층인가요?」 출발/도착 고르기 창을 좁게(이름 2줄로 줄이고 버튼 작게), 건물 층 버튼 막대도 날씬하게(74→50px). 층 막대가 창을 가리지 않게.'],
