@@ -185,7 +185,7 @@ h1{font-size:22px;line-height:1.1;margin:0;font-weight:700}
 <header>
 <div class="top"><h1><span class="logo" aria-hidden="true">두</span><span class="ttl">두루맵</span><span class="subttl" data-i18n="연대맵">연대맵</span></h1><span class="tag">비공식 프로토타입 · OSM 데이터</span></div>
 <div class="srow"><div class="sbox"><input id="q" type="search" placeholder="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" data-i18n-ph="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" autocomplete="off"><div id="res"></div></div><button id="rbtn" type="button" aria-label="길찾기" data-i18n-aria="길찾기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 9-9 9-9-9z"/><path d="M9.5 13.5V11a1 1 0 0 1 1-1H15"/><path d="M13 8l2 2-2 2"/></svg><span data-i18n="길찾기">길찾기</span></button><div class="lngw"><button id="lngbtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="언어" title="언어">KO</button><div id="lngmenu" role="menu" hidden><button type="button" data-l="ko" role="menuitem" lang="ko">한국어</button><button type="button" data-l="en" role="menuitem" lang="en">English</button><button type="button" data-l="ja" role="menuitem" lang="ja">日本語</button><button type="button" data-l="zh" role="menuitem" lang="zh">中文</button></div></div></div>
-<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기">SINCE 2026.12.14 · <b>v199</b></button>
+<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기">SINCE 2026.12.14 · <b>v207</b></button>
 </header>
 <style>
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg);scrollbar-width:none}
@@ -2841,7 +2841,8 @@ const rjBuf=n=>{const big=RL.st&&rjTrainNames(true).has(String(n||'').replace(/\
 function rjHw(L0){const n=String((L0&&L0.n)||'').replace(/\s/g,'');
  if(/신촌지선/.test(n))return 60;if(/경의|중앙/.test(n))return 15;if(/경춘|경강|서해|GTX|대경|동해/.test(n))return 20;if(/공항/.test(n))return 12;
  if(/수인|분당/.test(n)&&!/신분당/.test(n))return 9;if(/신분당/.test(n))return 6;if(/김포|우이|신림|에버라인|의정부|용인|김해|경전철/.test(n))return 7;
- if(/부산|대구|대전|광주/.test(n))return 7;if(/(수도권|서울).*2호선|^2호선/.test(n))return 4;if(/1호선/.test(n))return 8;if(/[3-9]호선/.test(n))return 5;return 8}
+ if(/부산|대구|대전|광주/.test(n))return 7;if(/(수도권|서울).*2호선|^2호선/.test(n))return 4;if(/1호선.*급행.*경인/.test(n)){const h=(typeof R!=='undefined'&&R.when?new Date(R.when):new Date()).getHours();return (h>=7&&h<10)||(h>=17&&h<22)?8:25}if(/1호선.*급행/.test(n))return 30;   // v207: 경인 급행 출퇴근·저녁 약 8분, 낮 약 25분(형 제공 부평역 시간표)
+if(/9호선.*급행/.test(n))return 9;if(/1호선/.test(n))return 8;if(/[3-9]호선/.test(n))return 5;return 8}
 // v154: 노선마다 평균 속도(정차 포함, km/h). 예전엔 모두 33km/h라 신분당선·공항철도·GTX가 너무 느리게 나왔어요
 // v159: 노선별 표정속도(정차 시간 포함 평균, km/h) — 시간표로 못 맞춘 구간은 이걸로 계산해요.
 // 종점 간 소요시간 ÷ 노선 길이로 잡은 대략값(예: 공항철도 일반 서울역~인천공항2 약 64km·약 66분, 김포골드라인 약 24km·약 28분)
@@ -2884,6 +2885,12 @@ function rjSpdE(L0,a,b){const n=String((L0&&L0.n)||'');if(/(서울|수도권).*5
   return Math.max(A.x,B.x)<127.0&&Math.max(A.y,B.y)<37.3?43.6:37.07}}   // 수인선 쪽(수원~인천) 43.6, 분당선 쪽(왕십리~고색) 37.07
  if(/경춘/.test(n)&&!/ITX/.test(n)){const A=RL.st[a],B=RL.st[b];if(A&&B&&(['광운대','청량리','회기'].includes(A.n)||['광운대','청량리','회기'].includes(B.n)))return 54.64}
  if(/GTX|광역급행/.test(n)){const A=RL.st[a],B=RL.st[b];return A&&B&&Math.min(A.y,B.y)>=37.54?91.9:93.7}   // v162: GTX-A 운정중앙~서울역 91.9·수서~동탄 93.7(형 제공 자료)
+ // v206: 1호선 경인·경부 구간별 실측(형 제공 네이버 소요시간 ÷ 우리 선로 길이) — 완행/급행
+ //  경인 구로~부평 완행 25분·급행 18분, 부평~동인천 18·14 / 경부 구로~수원 41·32, 수원~평택 37·29, 평택~천안 21·19
+ if(/(수도권|서울).*1\s*호선/.test(n)&&!/인천|부산|대구|대전|광주/.test(n)){const A=RL.st[a],B=RL.st[b];if(A&&B){const my=(A.y+B.y)/2,mx=(A.x+B.x)/2,X=/급행/.test(n);
+  if(mx<126.875&&my>37.44&&my<37.52)return mx>126.7235?(X?49.6:38.9):(X?43.6:37.2);
+  if(my<37.503&&mx>126.85)return my>37.2657?(X?56:45.6):my>36.9908?(X?69.4:54.8):(X?69.7:63.4);
+  if(X)return 50}}
  if(!/1호선/.test(n)||/인천|부산|대구|대전|광주/.test(n))return rjSpd(L0);const A=RL.st[a],B=RL.st[b];if(!A||!B)return rjSpd(L0);
  if(RJ1UG.has(A.n)&&RJ1UG.has(B.n))return 33;if(A.n==='광명'||B.n==='광명')return 40.8;if(Math.max(A.y,B.y)<37.21)return 44.5;   // 병점 남쪽 장거리 구간
  if(/경인/.test(n)||(Math.min(A.x,B.x)<126.88&&Math.max(A.y,B.y)<37.52))return 38.4;return 36}
@@ -2978,6 +2985,8 @@ async function bjLine(rid){if(!BJ.line.has(rid)){const j=await apiGet(`/line?rid
 // v196: 같은 방식을 전국 버스(TAGO)로도 — 인천·부산·대구·대전·광주·울산 등. 서울=서울시 API, 경기=경기도 API, 그 밖=TAGO(실패하면 서로 대신)
 const GJ={line:new Map()};
 async function ggLineGet(key,url){if(!GJ.line.has(key)){const j=await apiGet(url);GJ.line.set(key,j&&j.ok&&j.stops&&j.stops.length?j:null)}return GJ.line.get(key)}
+// v204: 버스 기본요금(카드, 대략) — 좌석·직행좌석은 일반버스보다 비싸요
+const ggBase=t=>/광역급행|M버스/.test(t||'')?3000:/직행/.test(t||'')?2800:/좌석/.test(t||'')?2450:/마을/.test(t||'')?1450:/광역/.test(t||'')?3000:1500;
 const ggType=t=>/직행|광역|좌석|급행/.test(t||'')?'광역':/마을/.test(t||'')?'마을':/간선/.test(t||'')?'간선':'지선';
 const bjInIncheon=ll=>ll.lat>37.36&&ll.lat<37.62&&ll.lng>126.35&&ll.lng<126.765;
 const XSRC={
@@ -2987,37 +2996,45 @@ async function xHubs(ll,side,opt,H,byName,src){const X=XSRC[src],j=await apiGet(
  if(!H.length)return [];
  const stops=(j.stops||[]).filter(s=>s.dist<=500&&!/가상/.test(s.n||'')).slice(0,5);if(!stops.length)return [];
  const LV0=side==='a'&&!(opt&&opt.live===false);const arrs=LV0?await Promise.all(stops.map(s=>apiGet(X.arr(s)).catch(()=>null))):[];
- const routes=new Map();stops.forEach((s,k)=>{const its=(arrs[k]&&arrs[k].items)||[],am=new Map(its.map(it=>[it.rid,(it.a||[]).map(x=>x.sec).filter(v=>v!=null)]));
+ const routes=new Map();stops.forEach((s,k)=>{const its=(arrs[k]&&arrs[k].items)||[],am=new Map(its.map(it=>[it.rid,(it.a||[]).filter(x=>x.sec!=null).map(x=>x.sec)])),pm=new Map(its.map(it=>[it.rid,(it.a||[]).filter(x=>x.sec!=null).map(x=>x.plate||'')]));
   const rs=(s.routes&&s.routes.length?s.routes:its.map(it=>({rid:it.rid,no:it.no,type:it.type||''})));
-  rs.forEach(r=>{if(!r.rid)return;const o=routes.get(r.rid)||{rid:r.rid,no:r.no,type:ggType(r.type),cs:[],s0:s};const secs=am.get(r.rid)||[];o.cs.push({stop:{a:s.id,n:s.n,y:s.y,x:s.x,d:s.dist},sec:secs.length?secs[0]:null,secs});routes.set(r.rid,o)})});
+  rs.forEach(r=>{if(!r.rid)return;const o=routes.get(r.rid)||{rid:r.rid,no:r.no,type:ggType(r.type),base:ggBase(r.type),cs:[],s0:s};const secs=am.get(r.rid)||[],pls=pm.get(r.rid)||[];o.cs.push({stop:{a:s.id,n:s.n,y:s.y,x:s.x,d:s.dist},sec:secs.length?secs[0]:null,secs,pls});routes.set(r.rid,o)})});
  const RS=[...routes.values()].slice(0,18),lines=await Promise.all(RS.map(r=>{const [k,u]=X.line(r.s0,r);return ggLineGet(k,u).catch(()=>null)}));
  const best=new Map(),km=(p,q)=>Math.hypot((p.y-q.y)*111,(p.x-q.x)*88);
  RS.forEach((r0,k)=>{const L0=lines[k];if(!L0)return;const sl=L0.stops,dir=side==='a'?1:-1;
   const cs=r0.cs.slice().sort((p,q)=>p.stop.d-q.stop.d).find(c=>sl.some(x=>x.id===c.stop.a));if(!cs)return;
-  const wk0=cs.stop.d/WSPD/60,cat=(cs.secs||[]).map(v=>v/60).find(m=>m>=wk0);const r={...r0,stop:cs.stop,arr:cat!=null?cat:null};
+  const wk0=cs.stop.d/WSPD/60,ci=(cs.secs||[]).findIndex(v=>v/60>=wk0),cat=ci>=0?cs.secs[ci]/60:null;const r={...r0,stop:cs.stop,arr:cat!=null?cat:null,plate:ci>=0&&cs.pls?cs.pls[ci]:''};
   sl.forEach((x,i0)=>{if(x.id!==r.stop.a)return;let d=0;
-   for(let i=i0+dir,c=1;i>=0&&i<sl.length&&c<=60;i+=dir,c++){const q=sl[i];d+=km(sl[i-dir],q);if(/가상/.test(q.n||''))continue;
-    H.forEach(S=>{const off=L.latLng(q.y,q.x).distanceTo([S.y,S.x]);if(off>350)return;
-     const ride=d*1.3/X.spd*60+c*0.35,hw=L0.hw?L0.hw/2:10,walk=r.stop.d,LV=LV0&&r.arr!=null,wait=LV?r.arr-walk/WSPD/60:hw,t=walk/WSPD/60+wait+ride+off/WSPD/60;
+   const fast=r.type==='광역',sp=fast?36:X.spd,df=fast?1.2:1.3;   // v200: 좌석·직행좌석·광역은 고속도로를 타니 더 빠르게(사당 → 안중 5503 같은 긴 노선)
+   for(let i=i0+dir,c=1;i>=0&&i<sl.length&&c<=130;i+=dir,c++){const q=sl[i];d+=km(sl[i-dir],q);if(/가상/.test(q.n||''))continue;
+    H.forEach(S=>{const dy=(q.y-S.y)*111000;if(dy>350||dy<-350)return;const off=Math.hypot(dy,(q.x-S.x)*88500);if(off>350)return;
+     const ride=d*df/sp*60+c*(fast?0.25:0.35),hw=L0.hw?L0.hw/2:10,walk=r.stop.d,LV=LV0&&r.arr!=null,wait=LV?r.arr-walk/WSPD/60:hw,t=walk/WSPD/60+wait+ride+off/WSPD/60;
      const seg=(side==='a'?sl.slice(i0,i+1):sl.slice(i,i0+1)).map(z=>[z.y,z.x]);
      const on=side==='a'?{n:r.stop.n,y:r.stop.y,x:r.stop.x}:{n:q.n,y:q.y,x:q.x},offS=side==='a'?{n:q.n,y:q.y,x:q.x}:{n:r.stop.n,y:r.stop.y,x:r.stop.x};
      const bk=byName?S.n:S.i,o=best.get(bk);if(!o||t<o.t)best.set(bk,{n:S.n,t,walk,ride:ride+wait,from:{n:r.stop.n,y:r.stop.y,x:r.stop.x},to:S,legs:[],xf:'',w0:0,
-      bus:{no:r.no,type:r.type,rid:r.rid,src,on,off:offS,c,ride,wait,hw,live:LV,arr:LV?r.arr:null,stw:off/WSPD/60,stwm:off,seg}})})}})});
- return [...best.values()].sort((p,q)=>p.t-q.t).slice(0,(opt&&opt.lim)||3)}
+      bus:{no:r.no,type:r.type,base:r.base,rid:r.rid,src,on,off:offS,c,ride,wait,hw,live:LV,arr:LV?r.arr:null,plate:LV?r.plate:'',offK:side==='a'&&src==='gg'?q.id:'',stw:off/WSPD/60,stwm:off,seg}})})}})});
+ return busReal([...best.values()].sort((p,q)=>p.t-q.t).slice(0,(opt&&opt.lim)||3),src)}
+// v202: 🛰️ 출발 쪽 버스 소요시간을 실시간으로 — 탈 버스의 차량번호(끝 4자리)를 내릴 정류장(역 앞) 실시간 도착 정보에서 찾으면
+// "그 버스가 역 앞에 몇 분 뒤 닿는지"가 나와요. 그 값 − 타는 정류장 도착까지 = 실제 소요시간. 못 찾으면(내릴 곳 도착 정보 밖) 추정 그대로
+async function busReal(list,kind){if(kind!=='se'&&kind!=='gg')return list;const L0=list.filter(o=>o.bus&&o.bus.live&&o.bus.plate&&o.bus.offK&&o.bus.arr!=null);if(!L0.length)return list;
+ const keys=[...new Set(L0.map(o=>o.bus.offK))].slice(0,8),res=new Map(await Promise.all(keys.map(async k=>[k,await apiGet(kind==='gg'?'/gstop?sid='+encodeURIComponent(k):'/stop?ars='+encodeURIComponent(k))])));
+ L0.forEach(o=>{const j=res.get(o.bus.offK),it=j&&(j.items||[]).find(x=>String(x.rid)===String(o.bus.rid)),a=it&&(it.a||[]).find(x=>x.plate&&x.plate===o.bus.plate&&x.sec!=null);if(!a)return;
+  const rr=a.sec/60-o.bus.arr;if(!(rr>=0.5)||rr>o.bus.ride*3+15)return;const dl=rr-o.bus.ride;o.bus.ride=rr;o.bus.real=1;o.t+=dl;if(o.ride!=null)o.ride+=dl});
+ return list.sort((p,q)=>p.t-q.t)}
 async function bjHubs(ll,major,side,opt){if(!RL.st)return [];
- if(!bjInSeoul(ll)){const H=opt&&opt.H?opt.H.filter(S=>ll.distanceTo([S.y,S.x])<40000):RL.st.filter(S=>rjTrainIdx(major).has(S.i)&&ll.distanceTo([S.y,S.x])<25000);if(!H.length)return [];
+ if(!bjInSeoul(ll)){const H=opt&&opt.H?opt.H.filter(S=>ll.distanceTo([S.y,S.x])<90000):RL.st.filter(S=>rjTrainIdx(major).has(S.i)&&ll.distanceTo([S.y,S.x])<25000);if(!H.length)return [];
   const by=!(opt&&opt.H),order=rjCapLL(ll.lat,ll.lng)&&!bjInIncheon(ll)?['gg','tg']:['tg','gg'].filter(x=>x==='tg'||rjCapLL(ll.lat,ll.lng));
   for(const src of order){const r=await xHubs(ll,side,opt,H,by,src).catch(()=>[]);if(r.length)return r}return []}
  const TN=opt&&opt.H?null:rjTrainNames(major),H=opt&&opt.H?opt.H.filter(S=>ll.distanceTo([S.y,S.x])<15000):RL.st.filter(S=>rjTrainIdx(major).has(S.i)&&ll.distanceTo([S.y,S.x])<25000);if(!H.length)return [];
  const stops=await bjStops(ll);if(!stops.length)return [];
  const arrs=await Promise.all(stops.map(s=>apiGet('/stop?ars='+s.a)));
- const routes=new Map();arrs.forEach((j,k)=>((j&&j.items)||[]).forEach(it=>{if(!it.rid)return;const s=stops[k],secs=(it.a||[]).map(x=>x.sec).filter(v=>v!=null),sec=secs.length?secs[0]:null;const o=routes.get(it.rid)||{rid:it.rid,no:it.no,type:it.type,term:it.term,cs:[]};
-  o.cs.push({stop:s,sec,secs});o.stop=o.stop&&o.stop.d<s.d?o.stop:s;routes.set(it.rid,o)}));
+ const routes=new Map();arrs.forEach((j,k)=>((j&&j.items)||[]).forEach(it=>{if(!it.rid)return;const s=stops[k],aa=(it.a||[]).filter(x=>x.sec!=null),secs=aa.map(x=>x.sec),pls=aa.map(x=>x.plate||''),sec=secs.length?secs[0]:null;const o=routes.get(it.rid)||{rid:it.rid,no:it.no,type:it.type,term:it.term,cs:[]};
+  o.cs.push({stop:s,sec,secs,pls});o.stop=o.stop&&o.stop.d<s.d?o.stop:s;routes.set(it.rid,o)}));
  const RS=[...routes.values()].sort((p,q)=>p.stop.d-q.stop.d).slice(0,16),lines=await Promise.all(RS.map(r=>bjLine(r.rid)));
  const best=new Map(),km=(p,q)=>Math.hypot((p.y-q.y)*111,(p.x-q.x)*88);
  RS.forEach((r0,k)=>{const L0=lines[k];if(!L0)return;const sl=L0.stops,dir=side==='a'?1:-1;
   const cs=r0.cs.slice().sort((p,q)=>p.stop.d-q.stop.d).find(c=>!/가상/.test(c.stop.n||'')&&sl.some(x=>x.ars===c.stop.a));if(!cs)return;// v156: 걸어서 정류장에 닿기 전에 오는 버스는 못 타요 → 도착 시각이 걷는 시간 이후인 첫 버스
-  const wk0=cs.stop.d/WSPD/60,cat=(cs.secs||[]).map(v=>v/60).find(m=>m>=wk0);const r={...r0,stop:cs.stop,sec:cs.sec,arr:cat!=null?cat:null};   // 노선 정류장 목록에 실제로 있는 가장 가까운 정류장
+  const wk0=cs.stop.d/WSPD/60,ci=(cs.secs||[]).findIndex(v=>v/60>=wk0),cat=ci>=0?cs.secs[ci]/60:null;const r={...r0,stop:cs.stop,sec:cs.sec,arr:cat!=null?cat:null,plate:ci>=0&&cs.pls?cs.pls[ci]:''};   // 노선 정류장 목록에 실제로 있는 가장 가까운 정류장
   sl.forEach((x,i0)=>{if(x.ars!==r.stop.a)return;let d=0;
    for(let i=i0+dir,c=1;i>=0&&i<sl.length&&c<=45;i+=dir,c++){const q=sl[i];d+=km(sl[i-dir],q);if(/가상/.test(q.n||''))continue;   // v192: (가상) 정류장은 실제로 안 서요
     H.forEach(S=>{const off=L.latLng(q.y,q.x).distanceTo([S.y,S.x]);if(off>350)return;
@@ -3025,8 +3042,8 @@ async function bjHubs(ll,major,side,opt){if(!RL.st)return [];
      const seg=(side==='a'?sl.slice(i0,i+1):sl.slice(i,i0+1)).map(z=>[z.y,z.x]);
      const on=side==='a'?{n:r.stop.n,y:r.stop.y,x:r.stop.x}:{n:q.n,y:q.y,x:q.x},offS=side==='a'?{n:q.n,y:q.y,x:q.x}:{n:r.stop.n,y:r.stop.y,x:r.stop.x};
      const bk=opt&&opt.H?S.i:S.n,o=best.get(bk);if(!o||t<o.t)best.set(bk,{n:S.n,t,walk,ride:ride+wait,from:{n:r.stop.n,y:r.stop.y,x:r.stop.x},to:S,legs:[],xf:'',w0:0,
-      bus:{no:r.no,type:r.type,rid:r.rid,on,off:offS,c,ride,wait,hw,live:LV,arr:LV?r.arr:null,stw:off/WSPD/60,stwm:off,seg}})})}})});
- return [...best.values()].sort((p,q)=>p.t-q.t).slice(0,(opt&&opt.lim)||3)}
+      bus:{no:r.no,type:r.type,rid:r.rid,on,off:offS,c,ride,wait,hw,live:LV,arr:LV?r.arr:null,plate:LV?r.plate:'',offK:side==='a'?q.ars:'',stw:off/WSPD/60,stwm:off,seg}})})}})});
+ return busReal([...best.values()].sort((p,q)=>p.t-q.t).slice(0,(opt&&opt.lim)||3),'se')}
 function rjMerge(Hs,Bs,nh){const all=[...Hs,...Bs].sort((p,q)=>p.t-q.t),names=[];all.forEach(o=>{if(!o.minor&&!names.includes(o.n)&&names.length<nh)names.push(o.n)});all.forEach(o=>{if(o.minor&&!names.includes(o.n))names.push(o.n)});
  const out=[];names.forEach((n,i)=>{const v=all.filter(o=>o.n===n),m=v.filter(o=>!o.bus).slice(0,2),b=v.filter(o=>o.bus).slice(0,1);[...m,...b].forEach(o=>out.push({...o,rank:i+1}))});return out}
 
@@ -3045,6 +3062,8 @@ async function xjBlock(){if(window.ENG==='od'||!R.a||!R.b||!RL.st)return;const D
  const opts=[];(j.list||[]).slice(0,60).forEach(x=>{const ka=xbKey(x.a),kb=xbKey(x.b);if(!ka||!kb)return;const A=access(R.a.ll,ka),B=access(R.b.ll,kb);if(!A||!B)return;
   const dep=T(x.dep),arr=x.arr&&x.arr.length>=12?T(x.arr):null;if(!arr)return;const ready=t0.getTime()+(A.t+10)*6e4;if(dep<ready)return;
   const fin=new Date(arr.getTime()+(5+B.t)*6e4),leave=new Date(dep.getTime()-(A.t+10)*6e4);opts.push({x,ka,kb,A,B,dep,arr,fin,leave,tot:(fin-leave)/6e4})});
+ {const tokD=RTOK,day=[];(j.list||[]).forEach(x=>{const ka=xbKey(x.a),kb=xbKey(x.b);if(!ka||!kb)return;const A=access(R.a.ll,ka),B=access(R.b.ll,kb);if(!A||!B||!x.arr||x.arr.length<12)return;const dep=T(x.dep),arr=T(x.arr);
+  day.push({k:'xj',leave:new Date(dep.getTime()-(A.t+10)*6e4),fin:new Date(arr.getTime()+(5+B.t)*6e4),dep,arr,g:x.k==='exp'?'고속':'시외',a:x.a,b:x.b})});dayAdd('xj',day,tokD)}
  if(AB)for(let i=opts.length-1;i>=0;i--)if(opts[i].fin>AB)opts.splice(i,1);if(!opts.length)return;if(AB)opts.sort((p,q)=>q.leave-p.leave);else opts.sort((p,q)=>p.fin-q.fin);const L3=opts.slice(0,3);
  const box=$('#rsum');if(!box)return;const old=box.querySelector('.odxj');if(old)old.remove();
  const lnm=L0=>rlShort({nm:L0.n,k:L0.k,line:L0.sid})||L0.n,legsTxt=(H,rev)=>(rev?H.legs.slice().reverse().map(g=>({...g,ids:g.ids.slice().reverse()})):H.legs).map(g=>`<div><b style="color:${esc(g.line.c||'#475569')}">🚇 ${esc(lnm(g.line))}</b><span>${esc(RL.st[g.ids[0]].n)} → ${esc(RL.st[g.ids[g.ids.length-1]].n)} · ${tr('약 {n}',{n:hm2(g.ride)})}</span></div>`).join('');
@@ -3063,13 +3082,18 @@ async function rjStops(o,btn){const box=$('#rsum');box.querySelectorAll('.rjst')
  const fill=async(sel,a,b,trn)=>{const L0=await trnStops(a,b,trn,trn.dep.slice(0,8));const el=dt.querySelector(sel);if(!el)return;
   el.innerHTML=L0.length?`<details open><summary>${tr('중간 정차역 {n}개',{n:L0.length})}${L0.partial?' · '+tr('일부 못 불러왔어요'):''}</summary><ol class="odmid">${L0.map(s0=>{const S=RL.st[s0.i]||(s0.ap?{y:s0.ap[0],x:s0.ap[1]}:null);return `<li${S?` data-fx="${S.y},${S.x}"`:''}><b>${tt(s0.t)}</b> ${esc(s0.n)}</li>`}).join('')}</ol></details>`:`<span class="g">${tr('중간 정차역 없이 바로 가거나, 정차역을 찾지 못했어요')}</span>`;
   el.querySelectorAll('[data-fx]').forEach(li=>li.addEventListener('click',e=>{e.stopPropagation();const v=li.dataset.fx.split(',').map(Number);map.setView([v[0],v[1]],14)}));
-  if(routeL&&btn.getAttribute('aria-pressed')==='true')L0.forEach(s0=>{const S=RL.st[s0.i];if(S)routeL.addLayer(rStopMk(S.y,S.x,s0.n+' '+tt(s0.t),'#1d4ed8',false,null))})};
+  if(routeL&&btn.getAttribute('aria-pressed')==='true')L0.forEach(s0=>{const S=RL.st[s0.i];if(S)routeL.addLayer(rStopMk(S.y,S.x,s0.n+' '+tt(s0.t),'#1d4ed8',false,null))});
+  // v203: 중간 정차역을 알았으면 그 역들을 차례로 이어 다시 그려요(일반열차가 고속선 위로, 또는 일직선으로 그려지던 문제). 역 사이는 일반선 → 없으면 짧은 직선
+  const sg=o._seg&&o._seg[a+'>'+b];if(routeL&&sg&&sg.ly&&L0.length&&btn.getAttribute('aria-pressed')==='true'){const hs=/KTX|SRT/.test(trn.g||'');
+   const pts=[{i:sg.s1,p:[sg.p1.y,sg.p1.x]},...L0.map(s0=>{const S=RL.st[s0.i];return S?{i:s0.i,p:[S.y,S.x]}:s0.ap?{i:null,p:s0.ap}:null}).filter(Boolean),{i:sg.s2,p:[sg.p2.y,sg.p2.x]}],line=[];
+   for(let k=1;k<pts.length;k++){const A0=pts[k-1],B0=pts[k];let r=null;if(A0.i!=null&&B0.i!=null)r=(!hs&&rlPath(A0.i,B0.i,'nohsr'))||(hs?rlPath(A0.i,B0.i):null);const g=r&&r.ids.length<=14?r.line:[A0.p,B0.p];(line.length?g.slice(1):g).forEach(q=>line.push(q))}
+   if(line.length>1){sg.ly.forEach(x=>routeL.removeLayer(x));const n1=L.polyline(line,{pane:'route',renderer:routeR,color:'#fff',weight:10,interactive:false}),n2=L.polyline(line,{pane:'route',renderer:routeR,color:sg.c,weight:6,interactive:false});routeL.addLayer(n1);routeL.addLayer(n2);sg.ly=[n1,n2]}}};
  if(o.x){await fill('.rjts',o.a.n,o.x.n,o.tr);await fill('.rjts2',o.x.n2,o.b.n,o.x.tr2)}else await fill('.rjts',o.a.n,o.b.n,o.tr)}
 // v193: 🚇 전철로 가기 카드도 누르면 아래에 "경로 자세히"(단계별 타임라인 · 중간 정차역 펼치기)
 function mjDetail(o){const p2=n=>String(n).padStart(2,'0'),clk=d=>p2(d.getHours())+':'+p2(d.getMinutes()),mn=x=>Math.max(1,Math.round(x));
  const nm=i=>RL.st[i].n,lnm=L0=>rlShort({nm:L0.n,k:L0.k,line:L0.sid})||L0.n,fx=i=>`${RL.st[i].y},${RL.st[i].x}`,rows=[];let tm=o.leave.getTime();
  const walkRow=(min,txt,q)=>rows.push(`<li class="odx w" data-fx="${q}"><span class="lc">🚶<br>${mn(min)}${tr('분')}</span><i class="ln"></i><div><span class="g">${esc(txt)}</span></div></li>`);
- const busRows=(B,bt,live)=>{const c=BUSTC[B.type]||'#3d5bab';rows.push(`<li class="odx b" style="--c:${c}" data-fx="${B.on.y},${B.on.x}"><span class="lc">🚌<br>${mn(B.ride)}${tr('분')}</span><i class="dot ring"></i><div><b><span style="color:${c}">${esc(B.no)} ${tr('버스')}</span> ${esc(B.on.n)} ${tr('승차')}</b><p class="g">${clk(new Date(bt))} ${tr(live?'도착 (실시간)':'출발 예정')}${!live?' · '+tr('배차 약 {n}분',{n:Math.round(B.hw*2)}):''}</p><div class="odmvr"><span class="g">${tr('{c}개 정류장 이동',{c:B.c})}</span></div></div></li>`);
+ const busRows=(B,bt,live)=>{const c=BUSTC[B.type]||'#3d5bab';rows.push(`<li class="odx b" style="--c:${c}" data-fx="${B.on.y},${B.on.x}"><span class="lc">🚌<br>${mn(B.ride)}${tr('분')}</span><i class="dot ring"></i><div><b><span style="color:${c}">${esc(B.no)} ${tr('버스')}</span> ${esc(B.on.n)} ${tr('승차')}</b><p class="g">${clk(new Date(bt))} ${tr(live?'도착 (실시간)':'출발 예정')}${!live?' · '+tr('배차 약 {n}분',{n:Math.round(B.hw*2)}):''}</p><div class="odmvr"><span class="g">${tr('{c}개 정류장 이동',{c:B.c})}${B.real?' · 🛰️ '+tr('실시간 소요'):''}</span></div></div></li>`);
   tm=bt+B.ride*6e4;rows.push(`<li class="odx o" style="--c:${c}" data-fx="${B.off.y},${B.off.x}"><span class="lc"><time>${clk(new Date(tm))}</time></span><i class="dot ring"></i><div><b>${esc(B.off.n)} ${tr('하차')}</b></div></li>`)};
  rows.push(`<li class="odx s" data-fx="${R.a.ll.lat},${R.a.ll.lng}"><span class="lc"><time>${clk(o.leave)}</time></span><i class="dot" style="--c:#16a34a"></i><div><b>${esc(R.a.name)}</b><small>${tr('출발')}</small></div></li>`);
  if(o.bus){const B=o.bus;if(o.wAm>=1)walkRow(o.wAm,tr('{n} 정류장까지 도보 {d}',{n:B.on.n,d:fmtM(B.walk!=null?B.walk:o.wAm*WSPD*60)}),`${B.on.y},${B.on.x}`);
@@ -3087,6 +3111,20 @@ function mjDetail(o){const p2=n=>String(n).padStart(2,'0'),clk=d=>p2(d.getHours(
  return `<details class="odtlw" open><summary class="odsec">${tr('경로 자세히')}</summary><ol class="odtl">${rows.join('')}</ol></details>`}
 function mjStops(o,btn){const box=$('#rsum');box.querySelectorAll('.rjst').forEach(x=>x.remove());btn.insertAdjacentHTML('afterend',`<div class="rjst rjdt">${mjDetail(o)}</div>`);
  const dt=btn.nextElementSibling;dt.querySelectorAll('[data-fx]').forEach(el=>el.addEventListener('click',e=>{if(e.target.closest('summary,button,a'))return;e.stopPropagation();const v=el.dataset.fx.split(',').map(Number);if(v[0])map.setView([v[0],v[1]],el.closest('.odmid')?16:15)}))}
+// v201: 📅 오늘 갈 수 있는 시간대 — 기차·고속버스가 드문 곳(본가 가는 길)은 하루 일정이 차 시간에 묶이니까, 그날 "몇 번, 몇 시쯤" 갈 수 있는지 한눈에
+// 다른 차보다 늦게 나서는데 더 일찍 닿는 게 없는 것(지배당하지 않는 것)만 남겨요. 시각은 역·터미널까지 가는 시간을 더한 추정이에요
+const DAYS={tok:-1,rj:[],xj:[]};
+function dayAdd(k,list,tok){if(tok!==RTOK)return;if(DAYS.tok!==tok){DAYS.tok=tok;DAYS.rj=[];DAYS.xj=[]}DAYS[k]=list;dayRender()}
+function dayRender(){const box=$('#rsum');if(!box||DAYS.tok!==RTOK)return;const old=box.querySelector('.oddays');if(old)old.remove();
+ const all=[...DAYS.rj,...DAYS.xj].filter(o=>o.fin>o.leave);if(!all.length)return;all.sort((p,q)=>p.fin-q.fin||q.leave-p.leave);const keep=[];let mx=-Infinity;all.forEach(o=>{if(o.leave>mx){keep.push(o);mx=o.leave}});
+ keep.sort((p,q)=>p.leave-q.leave);if(keep.length<1)return;
+ const p2=n=>String(n).padStart(2,'0'),clk=d=>p2(d.getHours())+':'+p2(d.getMinutes()),hm2=m=>m>=60?tr('{h}시간 {m}분',{h:Math.floor(m/60),m:Math.round(m%60)}):tr('{n}분',{n:Math.round(m)});
+ const d0=new Date(keep[0].leave);d0.setHours(0,0,0,0);const pc=d=>Math.max(0,Math.min(100,(d-d0)/864e5*100)),now=Date.now(),gc=g=>/KTX|SRT/.test(g||'')?'#1d4ed8':/ITX/.test(g||'')?'#0ea5e9':/새마을/.test(g||'')?'#0f766e':/무궁화|누리로/.test(g||'')?'#dc2626':/고속/.test(g||'')?'#7c3aed':/시외/.test(g||'')?'#a855f7':'#475569';
+ const left=keep.filter(o=>o.leave>=now),fast=Math.min(...keep.map(o=>o.fin-o.leave));
+ const bar=`<div class="dybar">${[0,6,12,18,24].map(h=>`<i style="left:${h/24*100}%"><b>${h}</b></i>`).join('')}${now>d0.getTime()&&now<d0.getTime()+864e5?`<u style="left:${pc(now)}%"></u>`:''}${keep.map(o=>`<span style="left:${pc(o.leave)}%;width:${Math.max(.8,pc(o.fin)-pc(o.leave))}%;--c:${gc(o.g)}"${o.leave<now?' class="past"':''}></span>`).join('')}</div>`;
+ const rows=keep.map(o=>{const m=(o.fin-o.leave)/6e4,slow=(o.fin-o.leave)>fast*1.5+36e5;return `<li${o.leave<now?' class="past"':''}><b>${clk(o.leave)}</b><span>→ ${clk(o.fin)} ${tr('도착')} <small>${hm2(m)}</small></span><em style="--c:${gc(o.g)}">${esc(o.g||'')}${o.g2&&o.g2!==o.g?'→'+esc(o.g2):''}</em><small class="dyw">${esc(o.a)}${o.x?' → '+esc(o.x):''} → ${esc(o.b)} · ${clk(o.dep)}${slow?' · 🐢':''}</small></li>`}).join('');
+ const html=`<details class="oddays"${keep.length<=12?' open':''}><summary class="odsec">📅 ${tr('이날 갈 수 있는 시간대')} <small>${tr('하루 {n}번',{n:keep.length})}${left.length<keep.length?' · '+tr('지금부터 {n}번',{n:left.length}):''}${keep.length?' · '+tr('마지막 {t} 출발',{t:clk(keep[keep.length-1].leave)}):''}</small></summary>${bar}<ol class="dyl">${rows}</ol><p class="setnote">${tr('기차·고속·시외버스 시간표로 "늦어도 이때 나서면 이때 닿는" 시간대를 모았어요(다른 차보다 늦게 나서고 일찍 닿는 것만). 나서는 시각은 역·터미널까지 가는 시간을 더한 대략이에요. 🐢 = 가장 빠른 것보다 한참 오래 걸려요.')}</p></details>`;
+ const an=box.querySelector('.odrj')||box.querySelector('.odxj');if(an)an.insertAdjacentHTML('beforebegin',html);else box.insertAdjacentHTML('beforeend',html)}
 async function rjBlock(){if(window.ENG==='od')return;if(!R.a||!R.b||!RL.d||!RL.st)return;const D=R.a.ll.distanceTo(R.b.ll);if(D<30000)return;const AB=rjArr();
  const major=D>=100000,nh=major?4:3,[BA,BB]=await Promise.all([bjHubs(R.a.ll,major,'a').catch(()=>[]),bjHubs(R.b.ll,major,'b').catch(()=>[])]),HA=rjMerge(rjHubs(R.a.ll,major,nh),BA,nh),HB=rjMerge(rjHubs(R.b.ll,major,nh),BB,nh);if(!HA.length||!HB.length)return;
  const pairs=[];HA.forEach(a=>HB.forEach(b=>{if(a.n!==b.n)pairs.push([a,b])}));if(!pairs.length)return;const pn=[...new Set(pairs.map(x=>x[0].n+'>'+x[1].n))];
@@ -3124,6 +3162,13 @@ async function rjBlock(){if(window.ENG==='od')return;if(!R.a||!R.b||!RL.d||!RL.s
    if(qn.length){const kk=ymd+'|x|'+qn.join(',');let jx=RJ.xk===kk?RJ.xj:null;if(!jx){jx=await apiGet(`/train?d=${ymd}&p=${encodeURIComponent(qn.join(','))}`);RJ.xk=kk;RJ.xj=jx}((jx&&jx.pairs)||[]).forEach(p=>pmap.set(p.a+'>'+p.b,p))}}}
  const box=$('#rsum');if(!box||!j||!j.ok)return;const old=box.querySelector('.odrj');if(old)old.remove();
  const T=t=>new Date(+t.slice(0,4),+t.slice(4,6)-1,+t.slice(6,8),+t.slice(8,10),+t.slice(10,12)),hm2=m=>m>=60?tr('{h}시간 {m}분',{h:Math.floor(m/60),m:Math.round(m%60)}):tr('{n}분',{n:Math.round(m)}),clk=d=>p2(d.getHours())+':'+p2(d.getMinutes());
+ {// v201: 📅 하루 시간대 — 그날 모든 열차(직통 + 기차↔기차 환승)로 "언제 나서면 언제 닿는지"를 모아요
+  const tokD=RTOK,lv=(a,dep,bA)=>new Date(dep.getTime()-((a.bus?a.t-a.bus.wait+a.bus.hw:a.t)+(a.legs.length||a.bus?bA:3))*6e4),day=[];
+  pairs.forEach(([a,b])=>{const bA=rjBuf(a.n).on,bB=rjBuf(b.n).off,fn=arr=>new Date(arr.getTime()+((b.legs.length||b.bus?bB:2)+b.t)*6e4);
+   ((pmap.get(a.n+'>'+b.n)||{}).trains||[]).forEach(x=>{if(!x.dep||!x.arr||x.arr<=x.dep)return;const dep=T(x.dep),arr=T(x.arr);day.push({k:'rj',leave:lv(a,dep,bA),fin:fn(arr),dep,arr,g:x.g,no:x.no,a:a.n,b:b.n})});
+   XP.forEach(([x1,x2,buf])=>{const p1=pmap.get(a.n+'>'+x1),q2=pmap.get(x2+'>'+b.n);if(!p1||!q2)return;(p1.trains||[]).forEach(t1=>{if(!t1.dep||!t1.arr||t1.arr<=t1.dep)return;const a1=T(t1.arr).getTime()+buf*6e4,t2=(q2.trains||[]).filter(t=>t.dep&&t.arr&&t.arr>t.dep&&T(t.dep).getTime()>=a1&&T(t.dep).getTime()-a1<=90*6e4).sort((p,q)=>p.arr<q.arr?-1:1)[0];if(!t2)return;
+    const dep=T(t1.dep),arr=T(t2.arr);day.push({k:'rj',leave:lv(a,dep,bA),fin:fn(arr),dep,arr,g:t1.g,g2:t2.g,no:t1.no,x:x1,a:a.n,b:b.n})})})});
+  dayAdd('rj',day,tokD)}
  const finB=(b,arr,bB)=>{const base=arr.getTime()+((b.legs.length||b.bus?bB:2)+b.t)*6e4,g=gB(b);if(!g)return {fin:new Date(base),bdep:null,miss:false};const DL=deps(g,arr);if(!DL)return {fin:new Date(base),bdep:null,miss:false};
   const at=arr.getTime()+bB*6e4,nx=DL.find(x=>x>=at),w=rjHw(g.line)/2;if(!nx)return {fin:new Date(base),bdep:null,miss:true};return {fin:new Date(nx+(b.t-w)*6e4),bdep:new Date(nx),miss:false}};
  const opts=[];pairs.forEach(([a,b])=>{const pr=pmap.get(a.n+'>'+b.n)||{trains:[]};
@@ -3160,11 +3205,11 @@ async function rjBlock(){if(window.ENG==='od')return;if(!R.a||!R.b||!RL.d||!RL.s
    <div class="odbar"><span class="w" style="flex-grow:${Math.max(wA,2)}"><em>${Math.round(wA)}${tr('분')}</em></span>${mBar(o.a)}${wt>2?`<span class="w" style="flex-grow:${Math.min(wt,40)}"><em>⏳${Math.round(wt)}${tr('분')}</em></span>`:''}<span class="r" style="flex-grow:${Math.max(tr1,5)};--c:${gc(o.tr.g)}"><i class="bl">${esc(GN(o.tr.g))}</i><em>${Math.round(tr1)}${tr('분')}</em></span>${o.x?`<span class="w" style="flex-grow:${Math.min(Math.max((o.x.dep2-o.x.arr1)/6e4,3),30)}"><em>↪${Math.round((o.x.dep2-o.x.arr1)/6e4)}${tr('분')}</em></span><span class="r" style="flex-grow:${Math.max((o.arr-o.x.dep2)/6e4,5)};--c:${gc(o.x.tr2.g)}"><i class="bl">${esc(GN(o.x.tr2.g))}</i><em>${Math.round((o.arr-o.x.dep2)/6e4)}${tr('분')}</em></span>`:''}${mBar(o.b,1)}<span class="w" style="flex-grow:${Math.max(wB,2)}"><em>${Math.round(wB)}${tr('분')}</em></span></div>
    <div class="odrows">${o.miss?`<div><b class="odoff" style="color:#dc2626">⚠️ ${tr('막차')}</b><span>${tr('{n}역에서 갈아탈 전철 막차가 끝났을 수 있어요. 택시·버스를 확인하세요',{n:o.b.n})}</span></div>`:''}${o.leave-t0>10*6e4?`<div><b class="odoff">🕒 ${tr('출발')}</b><span>${tr('늦어도 {t}에 출발하면 돼요',{t:clk(o.leave)})}${o.mdep?' · '+tr('전철 시간표 기준'):o.a.legs.length&&o.leave.getHours()<6?' · '+tr('전철 첫차 기준'):''}</span></div>`:''}${mRow(o.a,0,o.mdep)}<div><b style="color:${gc(o.tr.g)}">🚆 ${esc(o.tr.g||tr('열차'))}</b><span>${esc(o.a.n)} ${clk(o.dep)} → ${esc(o.x?o.x.n:o.b.n)} ${clk(o.x?o.x.arr1:o.arr)} · ${esc(o.tr.no)}${tr('열차')}</span></div>${o.x?`<div><b style="color:${gc(o.x.tr2.g)}">↪🚆 ${esc(o.x.tr2.g||tr('열차'))}</b><span>${esc(o.x.n2)} ${clk(o.x.dep2)} → ${esc(o.b.n)} ${clk(o.arr)} · ${esc(o.x.tr2.no)}${tr('열차')} (${tr('기차 환승')})</span></div>`:''}${mRow(o.b,1)}</div></button>`}).join('')}
   <p class="setnote">${tr('ODsay 없이 두루맵이 직접 이은 경로예요. 출발·도착역 순위는 근처 전철역에서 전철 환승 2번 안에 가는 기차역 중 빨리 닿는 순이에요. 카드를 누르면 기차 중간 정차역도 보여줘요. 예매는 코레일·SR에서 해요.')}</p></div>`;
- const an=box.querySelector('.odtrn')||box.querySelector('.odopts');if(an)an.insertAdjacentHTML('beforebegin',html);else box.insertAdjacentHTML('beforeend',html);
- const draw=o=>{if(routeL){routeL.remove();routeL=null}const lay=[],ll=[];const add=(line,c)=>{if(!line||line.length<2)return;lay.push(L.polyline(line,{pane:'route',renderer:routeR,color:'#fff',weight:10,interactive:false}),L.polyline(line,{pane:'route',renderer:routeR,color:c,weight:6,interactive:false}));line.forEach(q=>ll.push(q))};
+ const an=box.querySelector('.odtrn')||box.querySelector('.odopts');if(an)an.insertAdjacentHTML('beforebegin',html);else box.insertAdjacentHTML('beforeend',html);dayRender();
+ const draw=o=>{if(routeL){routeL.remove();routeL=null}const lay=[],ll=[];const add=(line,c)=>{if(!line||line.length<2)return null;const p1=L.polyline(line,{pane:'route',renderer:routeR,color:'#fff',weight:10,interactive:false}),p2=L.polyline(line,{pane:'route',renderer:routeR,color:c,weight:6,interactive:false});lay.push(p1,p2);line.forEach(q=>ll.push(q));return [p1,p2]};
   const walk=(p,q)=>lay.push(L.polyline([p,q],{pane:'route',renderer:routeR,color:'#64748b',weight:4,dashArray:'2 8',lineCap:'round',interactive:false}));
-  walk(R.a.ll,[o.a.from.y,o.a.from.x]);o.a.legs.forEach(g=>add(rjLine(g.ids),g.line.c||'#475569'));if(o.a.bus){add(o.a.bus.seg,BUSTC[o.a.bus.type]||'#3d5bab');walk([o.a.bus.off.y,o.a.bus.off.x],[o.a.to.y,o.a.to.x])}
-  const seg=(n1,p1,n2,p2,c,g)=>{if(!p1||!p2)return;const s1=rlNearSt(n1,p1.y,p1.x),s2=rlNearSt(n2,p2.y,p2.x),r=(!/KTX|SRT/.test(g||'')&&rlPath(s1,s2,'nohsr'))||rlPath(s1,s2);add(r?r.line:[[p1.y,p1.x],[p2.y,p2.x]],c)};   // v133: 일반열차(ITX·무궁화)는 고속선 말고 일반선으로 그려요
+  walk(R.a.ll,[o.a.from.y,o.a.from.x]);o._seg={};o.a.legs.forEach(g=>add(rjLine(g.ids),g.line.c||'#475569'));if(o.a.bus){add(o.a.bus.seg,BUSTC[o.a.bus.type]||'#3d5bab');walk([o.a.bus.off.y,o.a.bus.off.x],[o.a.to.y,o.a.to.x])}
+  const seg=(n1,p1,n2,p2,c,g)=>{if(!p1||!p2)return;const s1=rlNearSt(n1,p1.y,p1.x),s2=rlNearSt(n2,p2.y,p2.x),r=(!/KTX|SRT/.test(g||'')&&rlPath(s1,s2,'nohsr'))||rlPath(s1,s2);o._seg[n1+'>'+n2]={ly:add(r?r.line:[[p1.y,p1.x],[p2.y,p2.x]],c),s1,s2,c,p1,p2}};   // v133: 일반열차(ITX·무궁화)는 고속선 말고 일반선으로 그려요
   if(o.x){const X=rjPos(o.x.n),X2=rjPos(o.x.n2);seg(o.a.n,o.a.to,o.x.n,X,gc(o.tr.g),o.tr.g);seg(o.x.n2,X2,o.b.n,o.b.to,gc(o.x.tr2.g),o.x.tr2.g);if(X)lay.push(rStopMk(X.y,X.x,o.x.n+(o.x.n2!==o.x.n?'·'+o.x.n2:'')+' '+tr('환승'),gc(o.x.tr2.g),false,null))}else seg(o.a.n,o.a.to,o.b.n,o.b.to,gc(o.tr.g),o.tr.g);
   o.b.legs.forEach(g=>add(rjLine(g.ids),g.line.c||'#475569'));if(o.b.bus){walk([o.b.to.y,o.b.to.x],[o.b.bus.on.y,o.b.bus.on.x]);add(o.b.bus.seg,BUSTC[o.b.bus.type]||'#3d5bab')}walk([o.b.from.y,o.b.from.x],R.b.ll);
   [[o.a.to,gc(o.tr.g),1],[o.b.to,gc(o.tr.g),0]].forEach(([s0,c,big])=>lay.push(rStopMk(s0.y,s0.x,s0.n,c,!!big,null)));
@@ -3191,12 +3236,13 @@ function mjSearch(A,B,MX){const adj=rjMetroAdj(),dist=new Map(),prev=new Map(),Q
   if(TB.has(n)){let cur=sk;const chain=[];while(cur){const [cn,ck]=cur.split('|');chain.unshift([+cn,ck]);cur=prev.get(cur)}
    const legs=[];chain.forEach(([cn,ck])=>{const g=legs[legs.length-1];if(g&&g.k===ck)g.ids.push(cn);else legs.push({k:ck,line:RL.d.L[ck],ids:[cn]})});const L2=legs.filter(g=>g.ids.length>1);
    if(L2.length&&L2.every((g,i)=>!i||mjLK(g.line,g.k)!==mjLK(L2[i-1].line,L2[i-1].k))){L2.forEach(g=>{let km=0;for(let i=1;i<g.ids.length;i++)km+=rjLen(g.ids[i-1],g.ids[i]);g.km=km;g.ride=rjRide(g.line,g.ids)});
-    const st0=chain[0][0],eB=TB.get(n),tot=d+ec(eB),ls=L2.map(g=>mjLK(g.line,g.k)).join(','),o=cands.get(ls);
-    const e0=SA.get(st0)||{w:0};if(!o||tot<o.t)cands.set(ls,{t:tot,legs:L2,from:RL.st[st0],to:h,wA:e0.w||0,c0:e0.c,bus:e0.bus||null,wB:eB.w||0,cB:eB.c,busB:eB.bus||null,nx:L2.length-1});if(tot<bestT)bestT=tot}}
+    const st0=chain[0][0],eB=TB.get(n),e0=SA.get(st0)||{w:0},tot=d+ec(eB),ls=L2.map(g=>mjLK(g.line,g.k)).join(',')+(eB.bus?'|B'+eB.bus.no+'@'+n:'')+(e0.bus?'|A'+e0.bus.no+'@'+st0:''),o=cands.get(ls);   // v204: 버스로 잇는 길은 버스·역마다 따로 남겨요
+    if(!o||tot<o.t)cands.set(ls,{t:tot,legs:L2,from:RL.st[st0],to:h,wA:e0.w||0,c0:e0.c,bus:e0.bus||null,wB:eB.w||0,cB:eB.c,busB:eB.bus||null,nx:L2.length-1});if(tot<bestT)bestT=tot}}
   (adj.get(n)||[]).forEach(([m,k2,w])=>{if(k2===k)relax(d+w,m,k,x,sk)});
   if(x<MX)(RL.byName.get(h.n)||[]).forEach(xi=>{const X=RL.st[xi];if(!X||Math.hypot((X.y-h.y)*111,(X.x-h.x)*88)>.5)return;
    (X.L||[]).forEach(k2=>{const L2=RL.d.L[k2],L1=RL.d.L[k];if(k2===k||!mjCap(L2)||mjLK(L2,k2)===mjLK(L1,k))return;relax(d+5+rjHw(L2)/2,xi,k2,x+1,sk)})})}
- return [...cands.values()].sort((a,b)=>a.t-b.t)}
+ const bn=L0=>{const n=String((L0&&L0.n)||''),m=/(수도권|서울)[^0-9]*(\d)\s*호선/.exec(n);return m?'S'+m[2]:n.replace(/\s*급행/,'')};   // v206: 완행 한두 정거장 탔다가 같은 호선 급행으로 갈아타는 군더더기 길은 빼요
+ return [...cands.values()].filter(o=>!o.legs.some((g,i)=>i>0&&bn(g.line)===bn(o.legs[i-1].line)&&(g.ids.length<=2||o.legs[i-1].ids.length<=2))).sort((a,b)=>a.t-b.t)}
 async function mjBlock(){if(window.ENG==='od'||!R.a||!R.b||!RL.d||!RL.st)return;const D=R.a.ll.distanceTo(R.b.ll);if(D<1500||D>90000)return;
  // 걸어서 역까지는 1.8km까지 후보로 넣어요(버스 한 정거장보다 걷는 게 빠르면 걷는 길이 이기게)
  const A=mjNear(R.a.ll,1800).map(x=>({...x})),B=mjNear(R.b.ll,1800).map(x=>({...x}));const tok=RTOK,MS=window.MJS||'fast',AB0=typeof rjArr==='function'?rjArr():null,live0=!R.when&&!AB0;
@@ -3209,7 +3255,9 @@ async function mjBlock(){if(window.ENG==='od'||!R.a||!R.b||!RL.d||!RL.st)return;
  // 고를 경로: 가장 빠른 것 + 환승이 더 적은 것(20분 안쪽으로 더 걸리면) + 다음으로 빠른 것, 최대 3개 + 버스로 출발하는 길(걸어서 가는 것보다 3분 넘게 빠를 때, 최대 2개)
  let pick=[];const add=o=>{if(o&&!pick.includes(o)&&pick.length<3)pick.push(o)};if(all.length){add(all[0]);
  for(let nx=all[0].nx-1;nx>=0;nx--)add(all.find(o=>o.nx===nx&&o.t<=all[0].t+20));all.forEach(add)}
- {const lim=all.length?all[0].t-3:1e9,seen=new Set(),bp=[];allB.forEach(o=>{const k=(o.bus?o.bus.no:'')+'>'+(o.busB?o.busB.no:'');if(o.t>=lim||seen.has(k)||bp.length>=(all.length?2:3))return;seen.add(k);bp.push(o)});pick=pick.concat(bp);if(MS==='fast')pick.sort((p,q)=>p.t-q.t)}
+ {const lim=all.length?all[0].t-3:1e9,seen=new Set(),se=new Set(),bp=[],mx=all.length?2:4;   // v204: 내리는 쪽 버스·역이 다른 길부터(평택지제 8000만 3개 나오지 않게 — 평택역 80·98도)
+  allB.forEach(o=>{const k=(o.bus?o.bus.no:'')+'>'+(o.busB?o.busB.no:''),ek=o.busB?'B'+o.busB.no+'@'+o.to.n:'A'+(o.bus?o.bus.no:'')+'@'+o.from.n;if(o.t>=lim||seen.has(k)||se.has(ek)||bp.length>=mx)return;seen.add(k);se.add(ek);bp.push(o)});
+  allB.forEach(o=>{const k=(o.bus?o.bus.no:'')+'>'+(o.busB?o.busB.no:'');if(o.t>=lim||seen.has(k)||bp.length>=mx)return;seen.add(k);bp.push(o)});pick=pick.concat(bp);if(MS==='fast')pick.sort((p,q)=>p.t-q.t)}
  if(MS==='xf')pick.sort((p,q)=>p.nx-q.nx||p.t-q.t);else if(MS==='walk')pick.sort((p,q)=>(p.wA+p.wB)-(q.wA+q.wB)||p.t-q.t);
  const AB=typeof rjArr==='function'?rjArr():null,p2=n=>String(n).padStart(2,'0'),clk=d=>p2(d.getHours())+':'+p2(d.getMinutes()),hm2=m=>m>=60?tr('{h}시간 {m}분',{h:Math.floor(m/60),m:Math.round(m%60)}):tr('{n}분',{n:Math.round(m)});
  // 첫 열차: 실시간(지금 출발) / 역 시간표(2호선 순환선은 시간표가 없어 실시간만)
@@ -3253,7 +3301,7 @@ async function mjBlock(){if(window.ENG==='od'||!R.a||!R.b||!RL.d||!RL.st)return;
      TA.t.forEach(x=>{const dep=fix(x.d!=null?x.d:x.a);if(dep==null||dep<t)return;const arr=bm.get(x.no);if(arr==null||arr<=dep||arr-dep>g.ride*2.5+15)return;if(!best||arr<best.arr||(arr===best.arr&&dep>best.dep))best={dep,arr,no:x.no,src:TA.src}})}
     if(best){g.kd=dOf(best.dep);g.ka=dOf(best.arr);g.kno=best.no;g.ksrc=best.src;ok++;t=best.arr}else{g.kd=g.ka=null;t+=rjHw(g.line)/2+g.ride}}
    if(ok){const g0=o.legs[0];o.kt=ok;if(g0.kd){o.board=g0.kd;if(!o.bus)o.leave=new Date(g0.kd.getTime()-o.wAm*6e4)}o.fin=new Date(dOf(t).getTime()+o.cE*6e4);o.tot=(o.fin-o.leave)/6e4}});
-  if(window.MJS!=='xf'&&window.MJS!=='walk')opts.sort((p,q)=>p.fin-q.fin)}
+  if(window.MJS==='cheap')opts.sort((p,q)=>(p.fare||0)-(q.fare||0)||p.fin-q.fin);else if(window.MJS!=='xf'&&window.MJS!=='walk')opts.sort((p,q)=>p.fin-q.fin)}
  MJ.opts=opts;const box=$('#rsum');if(!box)return;const old=box.querySelector('.odmj');if(old)old.remove();
  const lnm=L0=>rlShort({nm:L0.n,k:L0.k,line:L0.sid})||L0.n;
  const card=(o,i)=>{const L=o.legs;let pre=o.board;const xw=[];for(let k=1;k<L.length;k++)xw.push(5+rjHw(L[k].line)/2);
@@ -3261,11 +3309,11 @@ async function mjBlock(){if(window.ENG==='od'||!R.a||!R.b||!RL.d||!RL.st)return;
    <div class="odt"><b>${hm2(o.tot)}</b><span>${clk(o.leave)} ${tr('출발')} → ${clk(o.fin)} ${tr('도착')}</span>${o.fare?`<span>${tr('약 {n}원',{n:o.fare.toLocaleString()})}</span>`:''}${AB?(o.leave<Date.now()-6e4?`<span style="color:#dc2626;font-weight:800">⚠️ ${tr('출발 시각이 이미 지났어요')}</span>`:o.fin>AB?`<span style="color:#dc2626;font-weight:800">⚠️ ${tr('{n}분 늦어요',{n:Math.round((o.fin-AB)/6e4)})}</span>`:`<span>✅ ${tr('{t}까지 도착',{t:clk(AB)})}</span>`):''}</div>
    <div class="odbar">${o.wAm>=1?`<span class="w" style="flex-grow:${Math.max(o.wAm,2)}"><em>${Math.round(o.wAm)}${tr('분')}</em></span>`:''}${o.bus?`<span class="r" style="flex-grow:${Math.max(o.bus.ride,3)};--c:${BUSTC[o.bus.type]||'#3d5bab'}"><i class="bl">${esc(o.bus.no)}</i><em>${Math.round(o.bus.ride)}${tr('분')}</em></span><span class="w" style="flex-grow:3"><em>↪</em></span>`:''}${L.map((g,k)=>`${k?`<span class="w" style="flex-grow:3"><em>↪</em></span>`:''}<span class="r" style="flex-grow:${Math.max(g.ride,3)};--c:${esc(g.line.c||'#475569')}"><i class="bl">${esc(lnm(g.line))}</i><em>${Math.round(g.ka?(g.ka-g.kd)/6e4:g.ride)}${tr('분')}</em></span>`).join('')}${o.busB?`<span class="w" style="flex-grow:3"><em>↪</em></span><span class="r" style="flex-grow:${Math.max(o.busB.ride,3)};--c:${BUSTC[o.busB.type]||'#3d5bab'}"><i class="bl">${esc(o.busB.no)}</i><em>${Math.round(o.busB.ride)}${tr('분')}</em></span>`:''}${o.wBm>=1?`<span class="w" style="flex-grow:${Math.max(o.wBm,2)}"><em>${Math.round(o.wBm)}${tr('분')}</em></span>`:''}</div>
    <div class="odrows">${o.miss?`<div><b class="odoff" style="color:#dc2626">⚠️ ${tr('막차')}</b><span>${tr('{n}역 막차가 끝났을 수 있어요',{n:o.from.n})}</span></div>`:''}
-    ${o.bus?`${o.wAm>=1?`<div><b class="odoff">🚶 ${tr('도보')}</b><span>${tr('{n}까지 도보 {d}',{n:o.bus.on.n,d:hm2(o.wAm)})}</span></div>`:''}<div><b style="color:${BUSTC[o.bus.type]||'#3d5bab'}">🚌 ${esc(o.bus.no)}</b><span>${esc(o.bus.on.n)} <b>${clk(o.bboard)}</b>${o.bus.live?' ('+tr('실시간 {n}분 뒤 도착',{n:Math.max(0,Math.round(o.bus.arr))})+')':' ('+tr('배차 기준')+')'} → ${esc(o.bus.off.n)} · ${tr('{c}개 정류장 이동 · {n}분',{c:o.bus.c,n:Math.round(o.bus.ride)})}</span></div><div><b class="odoff">🚶 ${tr('도보')}</b><span>${tr('{n}까지 도보 {d}',{n:o.from.n+tr('역'),d:hm2(Math.max(1,o.bus.stw))})}</span></div>`:o.wAm>=1?`<div><b class="odoff">🚶 ${tr('도보')}</b><span>${tr('{n}까지 도보 {d}',{n:o.from.n+tr('역'),d:hm2(o.wAm)})}</span></div>`:''}
+    ${o.bus?`${o.wAm>=1?`<div><b class="odoff">🚶 ${tr('도보')}</b><span>${tr('{n}까지 도보 {d}',{n:o.bus.on.n,d:hm2(o.wAm)})}</span></div>`:''}<div><b style="color:${BUSTC[o.bus.type]||'#3d5bab'}">🚌 ${esc(o.bus.no)}</b><span>${esc(o.bus.on.n)} <b>${clk(o.bboard)}</b>${o.bus.live?' ('+tr('실시간 {n}분 뒤 도착',{n:Math.max(0,Math.round(o.bus.arr))})+')':' ('+tr('배차 기준')+')'} → ${esc(o.bus.off.n)} · ${tr('{c}개 정류장 이동 · {n}분',{c:o.bus.c,n:Math.round(o.bus.ride)})}${o.bus.real?' · 🛰️ '+tr('실시간 소요'):''}</span></div><div><b class="odoff">🚶 ${tr('도보')}</b><span>${tr('{n}까지 도보 {d}',{n:o.from.n+tr('역'),d:hm2(Math.max(1,o.bus.stw))})}</span></div>`:o.wAm>=1?`<div><b class="odoff">🚶 ${tr('도보')}</b><span>${tr('{n}까지 도보 {d}',{n:o.from.n+tr('역'),d:hm2(o.wAm)})}</span></div>`:''}
     ${L.map((g,k)=>`<div><b style="color:${esc(g.line.c||'#475569')}">${k?'↪':'🚇'} ${esc(lnm(g.line))}</b><span>${esc(RL.st[g.ids[0]].n)}${g.kd?' <b>'+clk(g.kd)+'</b>':!k?' <b>'+clk(o.board)+'</b>'+(o.src==='rt'?' ('+tr('실시간')+')':o.src==='tt'?' ('+tr('시간표')+')':o.src==='first'?' ('+tr('첫차')+')':''):''} → ${esc(RL.st[g.ids[g.ids.length-1]].n)}${g.ka?' <b>'+clk(g.ka)+'</b>':''} · ${tr('{c}개 역 이동 · {n}분',{c:g.ids.length-1,n:Math.round(g.ka?(g.ka-g.kd)/6e4:g.ride)})}${k?' · '+tr('환승 약 {n}분',{n:Math.round(g.xm||xw[k-1])}):''}${g.kno?' · 🚆 '+tr('열차 {n}',{n:g.kno})+(g.ksrc==='se'?' ('+tr('서울시 시간표')+')':g.ksrc==='kr'?' ('+tr('레일포털')+')':''):''}</span></div>`).join('')}
     ${o.busB?`<div><b class="odoff">🚶 ${tr('도보')}</b><span>${tr('{n}까지 도보 {d}',{n:o.busB.on.n,d:hm2(Math.max(1,o.busB.stw))})}</span></div><div><b style="color:${BUSTC[o.busB.type]||'#3d5bab'}">🚌 ${esc(o.busB.no)}</b><span>${esc(o.busB.on.n)} (${tr('배차 기준 대기 약 {n}분',{n:Math.round(o.busB.wait)})}) → ${esc(o.busB.off.n)} · ${tr('{c}개 정류장 이동 · {n}분',{c:o.busB.c,n:Math.round(o.busB.ride)})}</span></div>`:''}
     ${o.wBm>=1?`<div><b class="odoff">🚶 ${tr('도보')}</b><span>${tr('도착지까지 도보 {d}',{d:hm2(o.wBm)})}</span></div>`:''}</div></button>`};
- const html=`<div class="odmj"><h3 class="odsec"><em class="engtag du">🧭 ${tr('두루맵 엔진')}</em>🚇 ${tr('전철로 가기')} <small>${tr('전철·지하철 · 환승 3번까지 · 🚌 앞뒤로 시내버스 1번씩도')}</small></h3><div class="rjopt">${[['fast','⚡ '+tr('빠른 순')],['xf','🔁 '+tr('환승 적게')],['walk','🚶 '+tr('걷기 적게')]].map(([k,t])=>`<button type="button" data-mjs="${k}" aria-pressed="${MS===k}">${t}</button>`).join('')}</div>${opts.map(card).join('')}
+ const html=`<div class="odmj"><h3 class="odsec"><em class="engtag du">🧭 ${tr('두루맵 엔진')}</em>🚇 ${tr('전철로 가기')} <small>${tr('전철·지하철 · 환승 3번까지 · 🚌 앞뒤로 시내버스 1번씩도')}</small></h3><div class="rjopt">${[['fast','⚡ '+tr('빠른 순')],['xf','🔁 '+tr('환승 적게')],['walk','🚶 '+tr('걷기 적게')],['cheap','💰 '+tr('싸게')]].map(([k,t])=>`<button type="button" data-mjs="${k}" aria-pressed="${MS===k}">${t}</button>`).join('')}</div>${opts.map(card).join('')}
   <p class="setnote">${tr('ODsay 없이 두루맵이 직접 찾은 전철 경로예요. 🚌 카드는 출발지 근처 정류장의 실시간 도착 정보로 시내버스를 타고 전철역까지 가거나, 전철에서 내려 시내버스 1번으로 목적지까지 가는 길이에요(걸어가는 것보다 빠를 때만, 내린 뒤 버스는 배차간격 기준). 첫 열차는 지금 출발이면 실시간 도착으로 맞추고, 그다음은 서울시 역별 시간표·레일포털 열차별 시각표의 열차번호로 같은 열차의 실제 도착 시각과 환승역에서 탈 수 있는 열차를 이어요. 시각표가 없는 구간은 노선별 표정속도와 배차간격으로 추정해요.')}</p></div>`;
  {const hd=box.querySelector(':scope>.odown')||box.querySelector(':scope>h3.odsec');if(hd)hd.insertAdjacentHTML('afterend',html);else box.insertAdjacentHTML('afterbegin',html)}   // 수도권 안 길은 전철로 가기가 맨 위
  const draw=o=>{if(routeL){routeL.remove();routeL=null}const lay=[],ll=[];const walk=(p,q)=>{lay.push(L.polyline([p,q],{pane:'route',renderer:routeR,color:'#64748b',weight:4,dashArray:'2 8',lineCap:'round',interactive:false}));ll.push(p,q)};
@@ -3431,7 +3479,7 @@ window.rjArr=()=>window.RWM==='arr'&&R.when?new Date(R.when):null;
 // v192: 수도권 판정을 노선 이름 대신 위치로(용인 에버라인·의정부·김포골드 등도 통합요금) + 앞뒤 시내버스 거리도 합산(통합 거리비례)
 const rjCapLL=(y,x)=>y>36.85&&y<38.3&&x>126.3&&x<127.75;
 function rjMetroFare(h){if(!h)return 0;let km=0,cap=false,loc=false;(h.legs||[]).forEach(g=>{km+=g.km||0;const S0=RL.st&&RL.st[g.ids&&g.ids[0]];if(g.line.sid||/수도권|서울|인천|경의|경춘|공항|신분당|수인|분당|GTX|서해|경강/.test(g.line.n||'')||(S0&&rjCapLL(S0.y,S0.x)))cap=true;else loc=true});
- const bs=[h.bus,h.busB].filter(Boolean);if(bs.length&&h.legs&&h.legs.length&&cap&&!loc){let base=1550;bs.forEach(b=>{const sg=b.seg||[];for(let i=1;i<sg.length;i++)km+=Math.hypot((sg[i][0]-sg[i-1][0])*111,(sg[i][1]-sg[i-1][1])*88);if(b.type==='광역')base=Math.max(base,3000)});
+ const bs=[h.bus,h.busB].filter(Boolean);if(bs.length&&h.legs&&h.legs.length&&cap&&!loc){let base=1550;bs.forEach(b=>{const sg=b.seg||[];for(let i=1;i<sg.length;i++)km+=Math.hypot((sg[i][0]-sg[i-1][0])*111,(sg[i][1]-sg[i-1][1])*88);base=Math.max(base,b.base||(b.type==='광역'?3000:1500))});
   const ex=km<=10?0:km<=50?Math.ceil((km-10)/5)*100:800+Math.ceil((km-50)/8)*100;return base+ex}
  if(h.bus&&!h.legs.length)return h.bus.type==='광역'?3000:h.bus.type==='마을'?1200:1500;
  if(!h.legs.length)return 0;let f=0;if(cap){const ex=km<=10?0:km<=50?Math.ceil((km-10)/5)*100:800+Math.ceil((km-50)/8)*100;f+=1550+ex}if(loc)f+=1600;return f}
@@ -4320,7 +4368,19 @@ async function stFac(s,sh){const el=sh.querySelector('#stfac');if(!el)return;con
 const RL={d:null,st:[],lay:null,hl:null,byName:new Map()};
 const SIDS={'1001':'1','1002':'2','1003':'3','1004':'4','1005':'5','1006':'6','1007':'7','1008':'8','1009':'9','1063':'경의','1065':'공항','1067':'경춘','1075':'수인','1077':'신분','1092':'우이','1093':'서해','1081':'경강','1032':'GTX','1094':'신림'};
 const SIDN={'1001':'1호선','1002':'2호선','1003':'3호선','1004':'4호선','1005':'5호선','1006':'6호선','1007':'7호선','1008':'8호선','1009':'9호선','1063':'경의중앙선','1065':'공항철도','1067':'경춘선','1075':'수인분당선','1077':'신분당선','1092':'우이신설선','1093':'서해선','1081':'경강선','1032':'GTX-A','1094':'신림선'};
-function rlShort(l){if(l.line&&SIDS[l.line])return SIDS[l.line];{const m=/(대경|동해)선/.exec(l.nm||'');if(m&&rlMetro(l.nm,l.k))return m[1]}if(l.k==='hsr')return /SRT/.test(l.nm)?'SRT':'KTX';const m=/(\d)\s*호선/.exec(l.nm||'');return m?m[1]:String(l.nm||'').replace(/^(수도권|도시철도|광역철도|전철)\s*/,'').slice(0,2)}
+// v205: 🚀 1호선 급행을 따로 — OSM 1호선 안에 섞인 급행 계통(역을 건너뛰는 계통: 경인선 동인천~용산, 경부선 서울~천안)을 "1호선 급행" 노선으로 떼어내요.
+// 급행은 표정속도가 빠르고(경인 약 50, 경부 약 57km/h) 배차는 약 30분 → 급행↔완행은 환승으로 계산(갈아타서 이득일 때만 골라요). 9호선은 원래 급행이 따로 있어요
+function rlSplitExpress(){try{const D=RL.d;Object.keys(D.L).forEach(k=>{const L0=D.L[k];if(!/(수도권|서울).*1\s*호선/.test(L0.n||'')||/급행/.test(L0.n)||!L0.q)return;
+  const pos=L0.q.map(q=>new Map(q.map((x,i)=>[x,i])));
+  const skip=(qi,a,b)=>pos.some((P,j)=>j!==qi&&P.has(a)&&P.has(b)&&Math.abs(P.get(a)-P.get(b))>1);
+  const ex=[],keep=[];L0.q.forEach((q,qi)=>{const nm=new Set(q.map(i=>RL.st[i].n));let c=0;for(let i=1;i<q.length;i++)if(skip(qi,q[i-1],q[i]))c++;
+   (c>=2&&(nm.has('구로')||nm.has('영등포')||nm.has('금천구청'))&&q.length<=30?ex:keep).push(q)});
+  if(!ex.length)return;const ix=n=>(RL.byName.get(n)||[]).find(i=>L0.q.concat(ex).some(q=>q.includes(i)));const iS=ix('신도림'),iG=ix('구로');   // 경부 급행은 신도림·구로에도 서요(OSM 계통엔 빠져 있음)
+  ex.forEach(q=>{for(let t=1;t<q.length;t++){const a=RL.st[q[t-1]].n,b=RL.st[q[t]].n;if(a==='영등포'&&b==='금천구청'&&iS!=null&&iG!=null){q.splice(t,0,iS,iG);break}if(a==='금천구청'&&b==='영등포'&&iS!=null&&iG!=null){q.splice(t,0,iG,iS);break}}});
+  L0.q=keep;   // v207: 경인 급행(배차 촘촘)과 경부 급행(약 30분)을 따로
+  [['경인',q=>q.some(i=>/^(부평|동인천|주안|부천)$/.test(RL.st[i].n))],['경부',q=>!q.some(i=>/^(부평|동인천|주안|부천)$/.test(RL.st[i].n))]].forEach(([tag,f])=>{const qs=ex.filter(f);if(!qs.length)return;const nk=k+'급행'+tag;
+   D.L[nk]={...L0,n:L0.n.replace(/(1\s*호선)/,'$1 급행')+'('+tag+')',sid:null,q:qs,xp:1};qs.forEach(q=>q.forEach(i=>{const S=RL.st[i];if(S&&!S.L.includes(nk))S.L=[...S.L,nk]}))})})}catch(e){console.warn('express',e)}}
+function rlShort(l){if(l.line&&SIDS[l.line])return SIDS[l.line];{const m=/(대경|동해)선/.exec(l.nm||'');if(m&&rlMetro(l.nm,l.k))return m[1]}if(l.k==='hsr')return /SRT/.test(l.nm)?'SRT':'KTX';const m=/(\d)\s*호선/.exec(l.nm||'');return m?m[1]+(/급행/.test(l.nm||'')?'급':''):String(l.nm||'').replace(/^(수도권|도시철도|광역철도|전철)\s*/,'').slice(0,2)}
 // v136: 역 사이 선형(G)이 직선거리보다 터무니없이 길면(예: 2호선 충정로→시청 1.3km 구간이 순환선을 반대로 한 바퀴 47.8km 돌아가게 저장됨) 직선으로 바꿔 그려요
 function rlFixGeo(){try{const km=(p,q)=>Math.hypot((p[0]-q[0])*111,(p[1]-q[1])*88);Object.keys(RL.d.G).forEach(k=>{const g=RL.d.G[k];if(!g||g.length<3)return;let t=0;for(let i=1;i<g.length;i++)t+=km(g[i-1],g[i]);const s=km(g[0],g[g.length-1]);if(t>s*2.5+.5)RL.d.G[k]=[g[0],g[g.length-1]]})}catch(e){}}
 // v184: 🚧 미개통(공사 중) 노선 — OSM에는 그려져 있지만 아직 안 다니는 노선은 지도·역·길찾기에서 빼고, "🚧 미개통 노선" 버튼을 켰을 때만 점선으로 보여줘요.
@@ -4376,7 +4436,7 @@ function rlSeg(a,b){const k=a<b?a+'-'+b:b+'-'+a,g=RL.d.G[k];if(!g){const A=RL.st
 function rlNb(key,i){for(const s of RL.d.L[key].q){const p=s.indexOf(i);if(p<0)continue;const cl=s.length>2&&s[0]===s[s.length-1];let a=s[p-1],b=s[p+1];if(cl){if(p===0)a=s[s.length-2];if(p===s.length-1)b=s[1]}return [a,b]}return [undefined,undefined]}
 function rlFind(n,y,x){let bi=-1,bd=1e18;(RL.byName.get(n)||[]).forEach(i=>{const s=RL.st[i],d=(s.y-y)**2+(s.x-x)**2;if(d<bd){bd=d;bi=i}});return bi}
 function rlLines(st){const seen=new Set(),out=[];
- st.L.map(key=>{const L0=RL.d.L[key];return {key,L0}}).sort((a,b)=>(b.L0.sid?1:0)-(a.L0.sid?1:0)||String(a.L0.sid||'').localeCompare(String(b.L0.sid||''))).forEach(({key,L0})=>{
+ st.L.filter(key=>RL.d.L[key]&&!RL.d.L[key].xp).map(key=>{const L0=RL.d.L[key];return {key,L0}}).sort((a,b)=>(b.L0.sid?1:0)-(a.L0.sid?1:0)||String(a.L0.sid||'').localeCompare(String(b.L0.sid||''))).forEach(({key,L0})=>{
   const id=L0.sid||L0.n;if(seen.has(id))return;seen.add(id);const [a,b]=rlNb(key,st.i);
   const o={key,line:L0.sid||null,nm:L0.sid?SIDN[L0.sid]:L0.n,c:L0.c,k:L0.k,nbI:[a,b],nb:[a!=null?RL.st[a].n:'',b!=null?RL.st[b].n:''],dirOnly:true};
   {const m=/부산[^0-9]*([1-4])\s*호선/.exec(L0.n)||/대구[^0-9]*([1-3])\s*호선/.exec(L0.n)||/대전[^0-9]*(1)\s*호선/.exec(L0.n)||/광주[^0-9]*(1)\s*호선/.exec(L0.n);if(!L0.sid&&m)o.lt={op:/부산/.test(L0.n)?'bs':/대구/.test(L0.n)?'dg':/대전/.test(L0.n)?'dj':'gj',ln:m[1]}}   // v91: 부산·대구 지하철 = 시간표
@@ -4387,7 +4447,7 @@ function rlLines(st){const seen=new Set(),out=[];
   out.push(o)});
  const sub=out.filter(o=>o.line||o.lt);return {head:sub.length?sub:out.slice(0,1),all:out}}
 async function railLoad(){try{const r=await fetch('rail.json',{cache:'no-cache'});if(!r.ok)return;const d=await r.json();if(!d||!d.S||!d.L)return;
- RL.d=d;RL.st=d.S.map((s,i)=>({i,n:s[0],y:s[1],x:s[2],L:s[3]}));RL.byName.clear();RL.st.forEach(s=>{const a=RL.byName.get(s.n)||[];a.push(s.i);RL.byName.set(s.n,a)});rlFixGeo();rlSplitUnopen();
+ RL.d=d;RL.st=d.S.map((s,i)=>({i,n:s[0],y:s[1],x:s[2],L:s[3]}));RL.byName.clear();RL.st.forEach(s=>{const a=RL.byName.get(s.n)||[];a.push(s.i);RL.byName.set(s.n,a)});rlFixGeo();rlSplitUnopen();rlSplitExpress();
  stnDraw();railDraw();uoDraw();{const b=document.getElementById('uobtn');if(b)b.setAttribute('aria-pressed',UO.on)}}catch(e){console.warn('rail',e)}}
 function railDraw(){if(RL.lay)RL.lay.remove();if(!map.getPane('rail')){map.createPane('rail').style.zIndex=390}RL.R=RL.R||L.canvas({pane:'rail'});
  // v87: 기본 지도에는 지하철·전철·경전철만. KTX·무궁화 같은 기차 운행계통은 역 화면에서 노선을 눌렀을 때만 그려요
@@ -5380,7 +5440,15 @@ function appBanner(){try{if(isApp()||document.getElementById('appban')||localSto
 setTimeout(appBanner,8000);
 // 앱 바로가기(길게 누르기 메뉴): ?go=route|meal|shuttle
 setTimeout(()=>{const g=GO0;const t={route:'route',meal:'meal',shuttle:'shuttle'}[g];const b=t&&document.querySelector(`#tabbar [data-tab=${t}]`);if(b)b.click()},4000);
-const APP_V='v199',CHLOG=[
+const APP_V='v207',CHLOG=[
+ ['v207','🚀 1호선 경인선 급행 배차를 시간대별로: 아침(7~10시)·저녁(17~22시) 약 8분, 낮 약 25분(부평역 시간표 기준). 경부선 급행은 약 30분 그대로.'],
+ ['v206','🚀 1호선 완행·급행 소요시간을 구간별 실측으로(형 제공): 경인 구로~부평 25/18분·부평~동인천 18/14분, 경부 구로~수원 41/32분·수원~평택 37/29분·평택~천안 21/19분. 경부 급행이 신도림·구로에도 서게. 송도캠↔신촌캠 비교에 반영돼요.'],
+ ['v205','🚀 1호선 급행을 따로 계산해요: 경인선(동인천~용산)·경부선(서울~천안) 급행은 더 빠르게(배차 약 30분), 완행↔급행은 갈아타기로 쳐서 이득일 때만 골라요. 예) 평택은 급행 정차, 평택지제는 완행만. 노선 칩은 「1급」「9급」.'],
+ ['v204','🚌 전철로 가기: 내리는 쪽 버스·역이 서로 다른 길을 먼저 보여줘요(평택지제 8000번만 여러 개 대신 평택역 80·98번 같은 일반버스 길도). 좌석·직행좌석 요금을 따로 계산하고, 💰 싸게 정렬을 추가했어요.'],
+ ['v203','🗺️ 철도로 잇기 지도: 기차 중간 정차역을 알면 그 역들을 차례로 이어 다시 그려요. ITX·무궁화가 고속선 위로 그려지거나 수원~대전이 일직선으로 그려지던 문제 수정(일반선 데이터가 없는 구간은 역과 역 사이 짧은 직선).'],
+ ['v202','🛰️ 출발 쪽 버스 소요시간을 실시간으로: 탈 버스의 차량번호를 내릴 정류장(전철·기차역 앞) 실시간 도착 정보에서 찾아 실제로 몇 분 걸리는지 써요(서울·경기 버스). 찾으면 「🛰️ 실시간 소요」 표시, 못 찾으면 추정.'],
+ ['v201','📅 「이날 갈 수 있는 시간대」: 먼 길(기차·고속·시외버스)을 찾으면 그날 모든 차편으로 "언제 나서면 언제 닿는지"를 하루 막대와 목록으로 보여줘요. 하루 몇 번 갈 수 있는지, 지금부터 몇 번 남았는지, 마지막 차는 몇 시인지. 본가 가는 날 일정 짤 때!'],
+ ['v200','🚌 경기·지방 버스 앞뒤 잇기 개선: 좌석·직행좌석·광역버스는 고속도로 속도로 계산하고, 90km 안 전철역까지 긴 노선도 찾아요. 예) 신촌 → 2호선 사당 → 5503 → 안중터미널(환승 없이).'],
  ['v199','🚆 v198 보완: 왜관처럼 철도 지도에서 대경선이 「광역전철(metro)」로 분류된 역도 근처 기차역 후보로 넣어요. 이제 신촌 → 왜관이 동대구에서 되돌아오지 않고 왜관에서 바로 내려요.'],
  ['v198','🚆 철도로 잇기: 출발·도착 바로 옆(1.2km)의 작은 기차역도 후보에 넣어요. 왜관처럼 지도 데이터엔 대경선만 있어도 ITX-새마을·무궁화가 서는 역이면 기차에서 바로 내려요(동대구까지 갔다가 전철로 되돌아오지 않게).'],
  ['v197','🚇 전철로 가기가 지방 도시철도에서도: 부산·대구·대전·광주 지하철, 부산김해경전철, 동해선, 대경선 등. 예) 서면 → 해운대. 앞뒤 버스 1번도(전국 버스 정보). 시각은 노선별 표정속도·배차간격으로 추정해요.'],
@@ -6621,6 +6689,9 @@ button.busc[aria-pressed=true]{background:var(--blue)!important;border-color:var
 #route .rrow span#rwseg button[aria-pressed=true]{background:#003876;color:#fff;border-left-color:#003876}
 #route .rrow span#rwseg button[aria-pressed=true]+button{border-left-color:#003876}
 #route .rrow span#rwseg button.warr[aria-pressed=true]{background:#dc2626;border-left-color:#dc2626}
+#rsum .oddays{margin:10px 0;border:1px solid var(--line,#e5e7eb);border-radius:12px;padding:6px 10px;background:#f8fafc}#rsum .oddays>summary{cursor:pointer;list-style:none}#rsum .oddays>summary small{font-weight:600;color:#475467}
+.dybar{position:relative;height:34px;margin:10px 2px 6px;border-radius:6px;background:#eef2f7}.dybar>i{position:absolute;top:0;bottom:0;border-left:1px dashed #cbd5e1}.dybar>i>b{position:absolute;bottom:-15px;left:-6px;font-size:10px;font-weight:600;color:#64748b;font-style:normal}.dybar>span{position:absolute;top:7px;height:20px;border-radius:5px;background:var(--c);opacity:.85;box-shadow:0 0 0 1px #fff}.dybar>span.past{opacity:.25}.dybar>u{position:absolute;top:-3px;bottom:-3px;border-left:2px solid #dc2626}
+.dyl{list-style:none;margin:16px 0 4px;padding:0;display:grid;gap:4px}.dyl>li{display:grid;grid-template-columns:auto 1fr auto;gap:2px 8px;align-items:baseline;padding:5px 6px;border-radius:8px;background:#fff}.dyl>li.past{opacity:.45}.dyl>li>b{font-size:15px}.dyl>li>span{white-space:nowrap}.dyl>li>em{font-style:normal;font-size:11.5px;font-weight:800;color:var(--c);white-space:nowrap}.dyl>li>.dyw{grid-column:1/-1;color:#64748b;font-size:11.5px}
 #route .rwarr{font-size:12.5px;font-weight:800;color:#dc2626;white-space:nowrap;margin-left:4px;align-self:center}
 #route #rdt{flex:1 1 150px;min-width:0;max-width:none;height:32px;border:1px solid #d0d5dd;border-radius:10px;padding:0 7px;font-size:12px;background:#fff;color:#101828;font-variant-numeric:tabular-nums}
 #route #rdt:focus-visible{border-color:#003876;outline:2px solid #00387655;outline-offset:1px}
