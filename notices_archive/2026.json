@@ -1,5 +1,5 @@
 {
-"count": 57,
+"count": 59,
 "items": {
 "944606": {
 "cat": "장학",
@@ -456,6 +456,22 @@
 "first_seen": "2026-12-16",
 "title": "2026년 연세대 대학원생 창업자를 찾습니다! (창업지원금 최대 100만원 지급) /~1.7.마감",
 "url": "https://www.yonsei.ac.kr/bbs/sc/58/945028/artclView.do"
+},
+"945030": {
+"cat": "일반",
+"date": "2026-12-16",
+"dept": "총무팀",
+"first_seen": "2026-12-16",
+"title": "2026학년도 겨울방학 국제캠퍼스 셔틀버스 운행 시간표",
+"url": "https://www.yonsei.ac.kr/bbs/sc/58/945030/artclView.do"
+},
+"945032": {
+"cat": "일반",
+"date": "2026-12-16",
+"dept": "총무팀",
+"first_seen": "2026-12-16",
+"title": "2026학년도 겨울방학 신촌 교내·경복궁역 셔틀버스 운행 시간표",
+"url": "https://www.yonsei.ac.kr/bbs/sc/58/945032/artclView.do"
 }
 }
 }
