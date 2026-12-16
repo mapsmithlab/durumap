@@ -185,7 +185,7 @@ h1{font-size:22px;line-height:1.1;margin:0;font-weight:700}
 <header>
 <div class="top"><h1><span class="logo" aria-hidden="true">두</span><span class="ttl">두루맵</span><span class="subttl" data-i18n="연대맵">연대맵</span></h1><span class="tag">비공식 프로토타입 · OSM 데이터</span></div>
 <div class="srow"><div class="sbox"><input id="q" type="search" placeholder="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" data-i18n-ph="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" autocomplete="off"><div id="res"></div></div><button id="rbtn" type="button" aria-label="길찾기" data-i18n-aria="길찾기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 9-9 9-9-9z"/><path d="M9.5 13.5V11a1 1 0 0 1 1-1H15"/><path d="M13 8l2 2-2 2"/></svg><span data-i18n="길찾기">길찾기</span></button><div class="lngw"><button id="lngbtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="언어" title="언어">KO</button><div id="lngmenu" role="menu" hidden><button type="button" data-l="ko" role="menuitem" lang="ko">한국어</button><button type="button" data-l="en" role="menuitem" lang="en">English</button><button type="button" data-l="ja" role="menuitem" lang="ja">日本語</button><button type="button" data-l="zh" role="menuitem" lang="zh">中文</button></div></div></div>
-<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기">SINCE 2026.12.14 · <b>v212</b></button>
+<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기">SINCE 2026.12.14 · <b>v213</b></button>
 </header>
 <style>
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg);scrollbar-width:none}
@@ -3514,7 +3514,10 @@ function vwJsonp(u){return new Promise(res=>{const cb='__vw'+(++VW.n)+'_'+Date.n
 async function vwSearch(q){q=String(q||'').trim();if(q.length<2)return {ok:true,items:[]};if(VW.c.has(q))return VW.c.get(q);
  if(!VW.cfg)VW.cfg=await apiGet('/vwcfg');const C=VW.cfg;if(!C||!C.ok||!C.k)return {ok:false,items:[]};
  const one=async(type,extra)=>{const p=new URLSearchParams({service:'search',request:'search',version:'2.0',crs:'EPSG:4326',size:'8',page:'1',query:q,type,format:'json',errorformat:'json',key:C.k,domain:C.d||'durumap.com',...extra});
-  const j=await vwJsonp('https://api.vworld.kr/req/search?'+p.toString()),r=j&&j.response;if(!r||r.status==='ERROR')return [];
+  const u='https://api.vworld.kr/req/search?'+p.toString();let j=null;
+  // v213: ① 바로 받기(CORS) → 안 되면 ② JSONP. 크롬은 JSON 형식으로 오는 JSONP를 막을 수 있어서 둘 다 시도. 실패 이유는 콘솔에 [vworld]로(키는 안 찍어요)
+  if(VW.mode!=='jsonp'){try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),5000);const r0=await fetch(u,{mode:'cors',signal:ac.signal});clearTimeout(tm);j=await r0.json();VW.mode='cors'}catch(e){console.warn('[vworld] cors',String(e).slice(0,80));VW.mode='jsonp'}}
+  if(!j)j=await vwJsonp(u);const r=j&&j.response;if(!r||r.status==='ERROR'){console.warn('[vworld]',type,r?JSON.stringify(r.error||{}).slice(0,120):'응답 없음');return []}
   return ((r.result&&r.result.items)||[]).map(x=>({t:type==='place'?'p':'a',n:String(type==='place'?x.title||'':(x.address&&(x.address.road||x.address.parcel))||x.title||''),a:String((x.address&&(x.address.road||x.address.parcel))||''),c:String(x.category||''),y:+((x.point&&x.point.y)||0),x:+((x.point&&x.point.x)||0)})).filter(x=>x.n&&x.y&&x.x)};
  const [a,p]=await Promise.all([one('address',{category:'road'}),one('place',{})]);const out={ok:true,items:[...p.slice(0,6),...a.slice(0,5)]};if(out.items.length)VW.c.set(q,out);return out}
 // v210: 📍 전국 장소(places.json — 철도 지도 봇이 OSM에서 모아요): 시도·시군구·읍면동, 대학교, 공항·여객선터미널·휴게소, 병원, 시청·구청·군청·도청
@@ -5480,7 +5483,8 @@ function appBanner(){try{if(isApp()||document.getElementById('appban')||localSto
 setTimeout(appBanner,8000);
 // 앱 바로가기(길게 누르기 메뉴): ?go=route|meal|shuttle
 setTimeout(()=>{const g=GO0;const t={route:'route',meal:'meal',shuttle:'shuttle'}[g];const b=t&&document.querySelector(`#tabbar [data-tab=${t}]`);if(b)b.click()},4000);
-const APP_V='v212',CHLOG=[
+const APP_V='v213',CHLOG=[
+ ['v213','📮 브이월드 주소 검색: 바로 받기(CORS)를 먼저 시도하고 안 되면 JSONP로. 실패하면 콘솔에 [vworld] 이유를 남겨요.'],
  ['v212','📮 주소·건물 검색을 브라우저에서 바로 브이월드로(브이월드가 해외 서버 접속을 막아서). 서버 v165 필요.'],
  ['v211','📮 주소·건물 검색(브이월드): 도로명주소와 건물·장소 이름으로 찾아요. 통합검색(교외)·길찾기 칸 모두. 서버 v162 + 브이월드 키(VWORLD_KEY)가 있어야 켜져요.'],
  ['v210','📍 전국 장소 검색: 시도·시군구·읍면동(같은 이름 동은 시군구를 붙여요), 대학교, 공항·여객선터미널·고속도로 휴게소, 병원, 시청·구청·군청·도청. 통합검색(교외)·길찾기 칸에서 찾아요. 처음 검색할 때 한 번만 받아서 지도는 그대로 가벼워요(철도 지도 갱신 때 함께 만들어요).'],
