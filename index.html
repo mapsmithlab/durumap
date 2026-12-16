@@ -185,7 +185,7 @@ h1{font-size:22px;line-height:1.1;margin:0;font-weight:700}
 <header>
 <div class="top"><h1><span class="logo" aria-hidden="true">두</span><span class="ttl">두루맵</span><span class="subttl" data-i18n="연대맵">연대맵</span></h1><span class="tag">비공식 프로토타입 · OSM 데이터</span></div>
 <div class="srow"><div class="sbox"><input id="q" type="search" placeholder="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" data-i18n-ph="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" autocomplete="off"><div id="res"></div></div><button id="rbtn" type="button" aria-label="길찾기" data-i18n-aria="길찾기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 9-9 9-9-9z"/><path d="M9.5 13.5V11a1 1 0 0 1 1-1H15"/><path d="M13 8l2 2-2 2"/></svg><span data-i18n="길찾기">길찾기</span></button><div class="lngw"><button id="lngbtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="언어" title="언어">KO</button><div id="lngmenu" role="menu" hidden><button type="button" data-l="ko" role="menuitem" lang="ko">한국어</button><button type="button" data-l="en" role="menuitem" lang="en">English</button><button type="button" data-l="ja" role="menuitem" lang="ja">日本語</button><button type="button" data-l="zh" role="menuitem" lang="zh">中文</button></div></div></div>
-<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기">SINCE 2026.12.14 · <b>v209</b></button>
+<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기">SINCE 2026.12.14 · <b>v211</b></button>
 </header>
 <style>
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg);scrollbar-width:none}
@@ -3507,14 +3507,24 @@ map.on('contextmenu',e=>{
  pp.getElement().querySelectorAll('button').forEach(b=>b.onclick=ev=>{ev.stopPropagation();map.closePopup();setEnd(b.dataset.r,{name,ll})});
 });
 // v139: 같은 이름 역 구분(신촌 2호선 ↔ 경의·중앙선 신촌, 서울 시청 ↔ 부산 시청). 역마다 노선 칩을 붙이고, 이름이 정확히 같은 역을 위로
+// v210: 📍 전국 장소(places.json — 철도 지도 봇이 OSM에서 모아요): 시도·시군구·읍면동, 대학교, 공항·여객선터미널·휴게소, 병원, 시청·구청·군청·도청
+// 사이트를 열 때가 아니라 처음 교외 검색·길찾기 칸에 글자를 칠 때 한 번만 받아요
+const PL={d:null,ld:null};
+const PLK={a4:['🗺️','시·도'],a6:['🏙️','시·군·구'],a7:['🏙️','구'],a8:['🏘️','읍·면·동'],u:['🎓','대학교'],ap:['✈️','공항'],fe:['⛴️','여객선터미널'],rs:['🛣️','휴게소'],h:['🏥','병원'],gv:['🏛️','관공서']};
+function placesLoad(){if(PL.d||PL.ld)return PL.ld;PL.ld=fetch('places.json',{cache:'force-cache'}).then(r=>r.ok?r.json():null).then(j=>{PL.d=(j&&j.P)||[];return PL.d}).catch(()=>{PL.d=[];return PL.d});return PL.ld}
+function placeFind(q,n){if(!PL.d||!q)return [];const q0=q.toLowerCase().replace(/\s/g,'');if(q0.length<2&&!/[가-힣]/.test(q0))return [];const c=map.getCenter(),out=[];
+ PL.d.forEach((p,i)=>{const nn=p[0].toLowerCase().replace(/\s/g,'');if(nn.includes(q0))out.push({i,n:p[0],y:p[1],x:p[2],k:p[3],up:p[4]||''})});
+ const ex=x=>{const nn=x.n.replace(/\s/g,'');return nn===q0?0:nn.startsWith(q0)?1:2},rk=x=>({a4:0,a6:1,a7:2,a8:3,u:2,ap:1,fe:3,rs:4,gv:3,h:4}[x.k]??5),dk=x=>Math.hypot((x.y-c.lat)*111,(x.x-c.lng)*88);
+ return out.sort((a,b)=>ex(a)-ex(b)||rk(a)-rk(b)||dk(a)-dk(b)).slice(0,n||5)}
+const plIc=p=>(PLK[p.k]||['📍'])[0],plLbl=p=>tr((PLK[p.k]||['','장소'])[1])+(p.up?' · '+p.up:'');
 // v208: 🚍 전국 버스터미널(철도 지도 봇이 OSM에서 모아 rail.json "T"에 [이름, 위도, 경도, 고속/시외]) — 검색·길찾기 칸에서 찾아요
 function termFind(q,n){const T=RL.d&&RL.d.T;if(!T||!q)return [];const q0=q.toLowerCase().replace(/\s/g,'').replace(/(버스)?터미널$/,'');if(!q0)return [];const c=map.getCenter(),out=[];
  T.forEach((t,i)=>{const nn=t[0].toLowerCase().replace(/\s/g,'');if(nn.includes(q0)||(q0.length>=2&&nn.replace(/(종합|공용|시외|고속)?(버스)?(터미널|정류소|정류장)/g,'').includes(q0)))out.push({i,n:t[0],y:t[1],x:t[2],k:t[3]||''})});
  const ex=x=>{const nn=x.n.replace(/\s/g,'');return nn.startsWith(q0)?0:1},dk=x=>Math.hypot((x.y-c.lat)*111,(x.x-c.lng)*88),tm=x=>/터미널/.test(x.n)?0:1;
  return out.sort((a,b)=>ex(a)-ex(b)||tm(a)-tm(b)||dk(a)-dk(b)).slice(0,n||5)}
 const termLbl=t=>t.k?tr('{k} 버스터미널',{k:tr(t.k)}):tr('버스터미널');
-function termPop(t){map.setView([t.y,t.x],Math.max(map.getZoom(),16));const ll=L.latLng(t.y,t.x);
- const pp=L.popup({closeButton:false,className:'lp',autoPan:true}).setLatLng(ll).setContent(`<div class="lpw"><b>🚍 ${esc(t.n)}</b><div class="rbtn"><button class="a" data-r="a">${tr('여기서 출발')}</button><button class="b" data-r="b">${tr('여기로 도착')}</button></div></div>`).openOn(map);
+function termPop(t){map.setView([t.y,t.x],t.z||Math.max(map.getZoom(),16));const ll=L.latLng(t.y,t.x);
+ const pp=L.popup({closeButton:false,className:'lp',autoPan:true}).setLatLng(ll).setContent(`<div class="lpw"><b>${t.ic||'🚍'} ${esc(t.n)}</b><div class="rbtn"><button class="a" data-r="a">${tr('여기서 출발')}</button><button class="b" data-r="b">${tr('여기로 도착')}</button></div></div>`).openOn(map);
  pp.getElement().querySelectorAll('button').forEach(b=>b.onclick=ev=>{ev.stopPropagation();map.closePopup();setEnd(b.dataset.r,{name:t.n,ll})})}
 function stnLns(x){const s=ST.list&&ST.list.find(z=>z.ri===x.i);return s?s.lines:[]}
 function stnChips(x){return stnLns(x).slice(0,4).map(l=>`<i class="stnchip" style="--c:${esc(l.c||'#475569')}">${esc(rlShort(l)||l.nm)}</i>`).join('')}
@@ -3527,18 +3537,21 @@ function stnFind(q,n){const q0=(q||'').toLowerCase().replace(/\s/g,'').replace(/
  inp.addEventListener('input',()=>{const v=inp.value.trim().toLowerCase();if(!v){box.style.display='none';return}
   const vn=msq(v),hits=idx.filter(x=>x.s.includes(v)||(vn&&x.sn&&x.sn.includes(vn))).slice(0,8);
   // v119: 길찾기 칸에서도 전국 지하철·기차역 + 버스정류장을 찾아요(통합검색과 같게)
+  if(!PL.d)placesLoad().then(()=>{if(inp.value.trim().toLowerCase()===v)inp.dispatchEvent(new Event('input'))});const plh=placeFind(v,5);
   const q0=v.replace(/\s/g,'').replace(/역$/,''),tmh=termFind(v,4),sth=stnFind(v,6),stTop=sth.filter(x=>x.n.toLowerCase().replace(/\s/g,'')===q0),stRest=sth.filter(x=>!stTop.includes(x));
   const stB=x=>`<button data-rst="${x.i}" class="rstb">🚇 <span class="stnm">${esc(x.n)}역</span> ${stnChips(x)}<small>${esc(stnLns(x).slice(0,3).map(l=>l.nm).join(' · ')||tr('지하철·기차역'))}</small></button>`,
    paint=(stops)=>{const shT=stTop.map(stB).join(''),sh=stRest.map(stB).join(''),
-    sp=(stops||[]).map((x,k)=>`<button data-rss="${k}">🚏 ${esc(x.n)}<small>${esc([x.ars,x.reg].filter(Boolean).join(' · '))}</small></button>`).join(''),tmB=tmh.map(t=>`<button data-rtm="${t.i}" class="rstb">🚍 <span class="stnm">${esc(t.n)}</span><small>${esc(termLbl(t))}</small></button>`).join('');
-   box.innerHTML=(w==='a'&&me?`<button data-me="1"><b>${tr('내 위치')}</b></button>`:'')+shT+(/터미널/.test(v)?tmB:'')+hits.slice(0,stTop.length?5:8).map(x=>`<button data-i="${idx.indexOf(x)}">${esc(x.n)}<small>${esc(x.k)}</small></button>`).join('')+sh+(/터미널/.test(v)?'':tmB)+sp+(!hits.length&&!sh&&!shT&&!sp&&!tmB?`<button disabled>${stops?tr('검색 결과가 없어요'):tr('찾는 중…')}</button>`:'');box.style.display='block'};
-  paint(null);inp._ss=[];clearTimeout(inp._t);if(v.length>=2)inp._t=setTimeout(async()=>{const j=await apiGet('/ssearch?q='+encodeURIComponent(v));if(inp.value.trim().toLowerCase()!==v)return;inp._ss=(j&&j.stops||[]).slice(0,5);paint(inp._ss)},350);else paint([])});
+    sp=(stops||[]).map((x,k)=>`<button data-rss="${k}">🚏 ${esc(x.n)}<small>${esc([x.ars,x.reg].filter(Boolean).join(' · '))}</small></button>`).join('')+(inp._ad||[]).map((x,k)=>`<button data-rad="${k}">${x.t==='p'?'🏢':'📮'} ${esc(x.n)}<small>${esc(x.t==='p'?x.a:tr('도로명주소'))}</small></button>`).join(''),plB=plh.map(p=>`<button data-rpl="${p.i}" class="rstb">${plIc(p)} <span class="stnm">${esc(p.n)}</span><small>${esc(plLbl(p))}</small></button>`).join(''),tmB=tmh.map(t=>`<button data-rtm="${t.i}" class="rstb">🚍 <span class="stnm">${esc(t.n)}</span><small>${esc(termLbl(t))}</small></button>`).join('');
+   box.innerHTML=(w==='a'&&me?`<button data-me="1"><b>${tr('내 위치')}</b></button>`:'')+shT+(/터미널/.test(v)?tmB:'')+hits.slice(0,stTop.length?5:8).map(x=>`<button data-i="${idx.indexOf(x)}">${esc(x.n)}<small>${esc(x.k)}</small></button>`).join('')+sh+(/터미널/.test(v)?'':tmB)+plB+sp+(!hits.length&&!sh&&!shT&&!sp&&!tmB&&!plB?`<button disabled>${stops?tr('검색 결과가 없어요'):tr('찾는 중…')}</button>`:'');box.style.display='block'};
+  paint(null);inp._ss=[];inp._ad=[];clearTimeout(inp._t);if(v.length>=2)inp._t=setTimeout(async()=>{const [j,ja]=await Promise.all([apiGet('/ssearch?q='+encodeURIComponent(v)),apiGet('/addr?q='+encodeURIComponent(v))]);if(inp.value.trim().toLowerCase()!==v)return;inp._ss=(j&&j.stops||[]).slice(0,5);inp._ad=(ja&&ja.items||[]).slice(0,6);paint(inp._ss)},400);else paint([])});
  inp.addEventListener('focus',()=>{if(w==='a'&&me&&!inp.value){box.innerHTML=`<button data-me="1"><b>${tr('내 위치')}</b> <small>${tr('지금 있는 곳에서 출발')}</small></button>`;box.style.display='block'}});
  box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;box.style.display='none';
   if(b.dataset.me){setEnd('a',{name:tr('내 위치'),ll:me.getLatLng()});return}
   if(b.dataset.rst){const S=RL.st[+b.dataset.rst],tg=stnTag(S);setEnd(w,{name:S.n+'역'+(tg?`(${tg})`:''),ll:L.latLng(S.y,S.x)});return}
   if(b.dataset.rss){const S=inp._ss[+b.dataset.rss];if(S)setEnd(w,{name:S.n,ll:L.latLng(S.y,S.x)});return}
   if(b.dataset.rtm){const t=RL.d.T[+b.dataset.rtm];if(t)setEnd(w,{name:t[0],ll:L.latLng(t[1],t[2])});return}
+  if(b.dataset.rad){const x=(inp._ad||[])[+b.dataset.rad];if(x)setEnd(w,{name:x.n,ll:L.latLng(x.y,x.x)});return}
+  if(b.dataset.rpl){const p=PL.d&&PL.d[+b.dataset.rpl];if(p)setEnd(w,{name:p[0]+(p[4]&&/^a[78]$/.test(p[3])?` (${p[4]})`:''),ll:L.latLng(p[1],p[2])});return}
   const x=idx[+b.dataset.i],f=x.f;setEnd(w,{name:x.n,ll:f.geometry.type==='Point'?L.latLng(f.geometry.coordinates[1],f.geometry.coordinates[0]):center(f),f})});
 });
 document.addEventListener('click',e=>{if(!e.target.closest('.rin'))document.querySelectorAll('.rres').forEach(b=>b.style.display='none')});
@@ -3819,8 +3832,9 @@ $('#q').addEventListener('input',e=>{
  const sth=(RL.st&&v.length>=1?stnFind(v,10):[]);   // 전국 지하철·기차역
  const sthtml=sth.length?`<div class="rshd">🚇 ${esc(tr('지하철·기차역'))}</div>`+sth.map(x=>`<button data-stn="${x.i}" class="rsb"><span class="rsn"><b>${esc(x.n)}역</b> ${stnChips(x)}</span><span class="rsl">${esc((ST.list.find(s=>s.ri===x.i)||{lines:[]}).lines.slice(0,4).map(l=>l.nm).join(' · '))}</span></button>`).join(''):'';
  const oh=hOut.map(x=>`<button data-i="${idx.indexOf(x)}">${esc(x.n)}<small>${esc(x.k)}${x.a?' · '+esc(x.a):''}</small></button>`).join('');
+ if(!PL.d)placesLoad().then(()=>{const q=$('#q');if(q.value.trim().toLowerCase()===v)q.dispatchEvent(new Event('input'))});const plh=placeFind(v,6),plhtml=plh.length?`<div class="rshd">📍 ${esc(tr('전국 장소'))}</div>`+plh.map(p=>`<button data-pl="${p.i}" class="rsb"><span class="rsn"><b>${plIc(p)} ${esc(p.n)}</b></span><span class="rsl">${esc(plLbl(p))}</span></button>`).join(''):'';
  const tmh=termFind(v,5),tmhtml=tmh.length?`<div class="rshd">🚍 ${esc(tr('버스터미널'))}</div>`+tmh.map(t=>`<button data-tm="${t.i}" class="rsb"><span class="rsn"><b>${esc(t.n)}</b></span><span class="rsl">${esc(termLbl(t))}</span></button>`).join(''):'';
- RSQ.place=(/터미널/.test(v)?tmhtml+sthtml:sthtml+tmhtml)+oh;RSQ.place=RSQ.place||`<button disabled>${tr('검색 결과가 없어요')}</button>`;RSQ.hasPlace=!!(sthtml||oh||tmhtml);
+  RSQ.place=(/터미널/.test(v)?tmhtml+sthtml:sthtml+tmhtml)+plhtml+oh;RSQ.place=RSQ.place||`<button disabled>${tr('검색 결과가 없어요')}</button>`;RSQ.hasPlace=!!(sthtml||oh||tmhtml||plhtml);
  RSQ.tab=(RSQ.hasPlace||!busQ)?'place':'bus';RSQ.tabs=['place',...(busQ?['bus']:[]),...(stopQ?['stop']:[])];
  rsPaint();r.style.display='block';if(RSQ.tab==='place')qGroup();
  clearTimeout(RSQ.t);if(busQ||stopQ)RSQ.t=setTimeout(()=>rsFetch(v,busQ,stopQ),350);
@@ -3830,8 +3844,9 @@ const RSQ={t:null,q:'',list:[],stops:[],tab:'place',tabs:['place'],scope:'in'};t
 function ixIn(x){if(x._in==null){let c=x.f&&x.f.geometry&&x.f.geometry.coordinates;while(Array.isArray(c)&&Array.isArray(c[0]))c=c[0];x._in=Array.isArray(c)?inCampus(c[0],c[1]):false}return x._in}
 function rsCities(){const cs=new Map();CST.cells.forEach(arr=>(arr||[]).forEach(x=>{if(x.c)cs.set(x.c,(cs.get(x.c)||0)+1)}));return [...cs.entries()].sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]).join(',')}
 async function rsFetch(v,busQ,stopQ){const c=rsCities();
- const [rj,sj]=await Promise.all([busQ?apiGet('/rsearch?q='+encodeURIComponent(v)+(c?'&c='+c:'')):null,stopQ?apiGet('/ssearch?q='+encodeURIComponent(v)+(c?'&c='+c:'')):null]);
+ const [rj,sj,aj]=await Promise.all([busQ?apiGet('/rsearch?q='+encodeURIComponent(v)+(c?'&c='+c:'')):null,stopQ?apiGet('/ssearch?q='+encodeURIComponent(v)+(c?'&c='+c:'')):null,stopQ?apiGet('/addr?q='+encodeURIComponent(v)):null]);
  if(RSQ.q!==v||$('#q').value.trim().toLowerCase()!==v)return;
+ RSQ.addr=(aj&&aj.items||[]).slice(0,8);if(RSQ.addr.length){const ah=`<div class="rshd">🏢 ${esc(tr('주소·건물'))}</div>`+RSQ.addr.map((x,k)=>`<button data-ad="${k}" class="rsb"><span class="rsn"><b>${x.t==='p'?'🏢':'📮'} ${esc(x.n)}</b></span><span class="rsl">${esc(x.t==='p'?x.a:tr('도로명주소'))}</span></button>`).join('');RSQ.place=(RSQ.hasPlace?RSQ.place:'')+ah;RSQ.hasPlace=true;if(RSQ.tab!=='place'&&!RSQ.list.length)RSQ.tab='place'}   // v211: 📮 주소·건물(브이월드)
  RSQ.list=(rj&&rj.ok&&rj.routes)||[];const ce=map.getCenter();
  RSQ.stops=((sj&&sj.ok&&sj.stops)||[]).map(x=>({...x,d:map.distance(ce,[x.y,x.x])})).sort((a,b)=>a.d-b.d);
  if(!RSQ.hasPlace&&RSQ.tab==='place'){if(RSQ.list.length)RSQ.tab='bus';else if(RSQ.stops.length)RSQ.tab='stop'}
@@ -3853,6 +3868,8 @@ $('#res').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
  if(b.dataset.rs!=null){const x=RSQ.list[+b.dataset.rs];if(x)routeOpen(x);return}
  if(b.dataset.ss!=null){const x=RSQ.stops[+b.dataset.ss];if(x)stopOpen(x);return}
  if(b.dataset.sc!=null)return;
+  if(b.dataset.ad!=null){const x=(RSQ.addr||[])[+b.dataset.ad];$('#res').style.display='none';$('#q').blur();if(x)termPop({n:x.n,y:x.y,x:x.x,ic:x.t==='p'?'🏢':'📮',z:17});return}
+  if(b.dataset.pl!=null){const p=PL.d&&PL.d[+b.dataset.pl];$('#res').style.display='none';$('#q').blur();if(p)termPop({n:p[0],y:p[1],x:p[2],k:'',ic:plIc({k:p[3]}),z:/^a[46]$/.test(p[3])?12:/^a[78]$/.test(p[3])?14:16});return}
  if(b.dataset.tm!=null){const t=RL.d&&RL.d.T&&RL.d.T[+b.dataset.tm];$('#res').style.display='none';$('#q').blur();if(t)termPop({n:t[0],y:t[1],x:t[2],k:t[3]});return}
  if(b.dataset.stn!=null){const s0=ST.list.find(s=>s.ri===+b.dataset.stn);$('#res').style.display='none';$('#q').blur();if(s0){map.setView([s0.y,s0.x],Math.max(map.getZoom(),15));stnSheet(s0)}return}
  if(b.dataset.sh!=null){const r0=SH&&SH[+b.dataset.sh];$('#res').style.display='none';$('#q').blur();if(!r0)return;const go=()=>{shRoute(r0,1);shLine(r0,0)};if(!SV.on||SV.mode!=='sh'){SV.mode='sh';if(SV.on){shDrawStops();go()}else shToggle(true).then(go)}else go();return}
@@ -5453,7 +5470,9 @@ function appBanner(){try{if(isApp()||document.getElementById('appban')||localSto
 setTimeout(appBanner,8000);
 // 앱 바로가기(길게 누르기 메뉴): ?go=route|meal|shuttle
 setTimeout(()=>{const g=GO0;const t={route:'route',meal:'meal',shuttle:'shuttle'}[g];const b=t&&document.querySelector(`#tabbar [data-tab=${t}]`);if(b)b.click()},4000);
-const APP_V='v209',CHLOG=[
+const APP_V='v211',CHLOG=[
+ ['v211','📮 주소·건물 검색(브이월드): 도로명주소와 건물·장소 이름으로 찾아요. 통합검색(교외)·길찾기 칸 모두. 서버 v162 + 브이월드 키(VWORLD_KEY)가 있어야 켜져요.'],
+ ['v210','📍 전국 장소 검색: 시도·시군구·읍면동(같은 이름 동은 시군구를 붙여요), 대학교, 공항·여객선터미널·고속도로 휴게소, 병원, 시청·구청·군청·도청. 통합검색(교외)·길찾기 칸에서 찾아요. 처음 검색할 때 한 번만 받아서 지도는 그대로 가벼워요(철도 지도 갱신 때 함께 만들어요).'],
  ['v209','🚌 경기 버스 앞뒤 잇기: 목적지 근처 정류장의 노선을 더 많이(45개까지) 살펴봐요(안중 80·98번처럼 빠지던 일반버스). 같은 버스는 가장 좋은 타는 곳 하나만(수원역에서 탈 수 있는 8471을 오목천까지 가서 타라고 하지 않게). 💰 싸게는 일반버스 길부터.'],
  ['v208','🚍 전국 버스터미널 검색: 통합검색·길찾기 칸에서 고속·시외버스터미널도 찾아요(OSM 데이터, 철도 지도 갱신 때 함께 받아요). 「터미널」로 검색하면 터미널을 맨 위로.'],
  ['v207','🚀 1호선 경인선 급행 배차를 시간대별로: 아침(7~10시)·저녁(17~22시) 약 8분, 낮 약 25분(부평역 시간표 기준). 경부선 급행은 약 30분 그대로.'],
