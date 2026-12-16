@@ -1,0 +1,385 @@
+"""v85: 전국 철도(지하철·전철·경전철·기차) 역과 노선을 OSM에서 받아 rail.json을 만듭니다.
+
+- 노선: OSM의 노선 관계(type=route, route=subway/light_rail/train/monorail/tram)
+- 역: railway=station/halt 노드 + 노선 관계의 정차 지점(stop)
+- 같은 이름의 역이 400m 안에 여러 개면(환승역) 하나로 묶어요. 예) 홍대입구 = 2호선 + 경의중앙선 + 공항철도
+- 선형은 '역과 역 사이 구간' 단위로 한 번만 저장해요(여러 노선이 같은 선로를 지나도 중복 없음). 그래서 파일이 작아요.
+- 수도권 전철은 서울시 실시간 API의 노선 번호(sid, 예: 1002 = 2호선)를 붙여 둬요. 실시간 도착·열차 따라가기에 써요.
+- 받기 실패나 결과가 이상하게 작으면 기존 rail.json을 그대로 둡니다.
+- 사용법: python scripts/update_rail.py --out rail.json   (테스트: --src 저장해 둔 overpass.json)
+"""
+import argparse, json, math, os, re, sys, time, urllib.parse, urllib.request
+
+SERVERS = [
+    "https://overpass-api.de/api/interpreter",
+    "https://overpass.private.coffee/api/interpreter",
+    "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+    "https://overpass.kumi.systems/api/interpreter",
+]
+UA = "durumap-rail-bot/1.0 (+https://github.com/mapsmithlab/durumap; weekly)"
+# v86: 한 번에 받으면 서버가 거절(502/504)해서, ① 노선 목록(선형 없이) ② 선로 선형 ③ 정차 지점을 작게 나눠 받아요.
+Q_RELS = """[out:json][timeout:180];
+area["ISO3166-1"="KR"][admin_level=2]->.kr;
+rel[type=route][route~"^(subway|light_rail|train|monorail|tram)$"](area.kr)->.r;
+.r out body;
+rel(br.r)[type=route_master];
+out tags;"""
+Q_STATIONS = """[out:json][timeout:180];
+area["ISO3166-1"="KR"][admin_level=2]->.kr;
+node[railway~"^(station|halt)$"](area.kr);
+out;"""
+WAY_BATCH, NODE_BATCH = 1500, 3000
+
+# 서울시 실시간 지하철 API 노선 번호. 위에서부터 먼저 맞는 것.
+SID = [
+    ("1077", r"신분당"), ("1075", r"수인|분당선"), ("1092", r"우이신설"), ("1093", r"서해선"), ("1081", r"경강선"),
+    ("1032", r"GTX"), ("1065", r"공항철도|AREX"), ("1063", r"경의|중앙선"), ("1067", r"경춘"), ("1094", r"신림선"),
+]
+LOCAL = r"인천|부산|대구|대전|광주|김포|의정부|용인|에버라인|김해|동해선|우이|신림"
+SID_COLOR = {"1001": "#0052a4", "1002": "#00a84d", "1003": "#ef7c1c", "1004": "#00a5de", "1005": "#996cac", "1006": "#cd7c2f",
+             "1007": "#747f00", "1008": "#e6186c", "1009": "#bdb092", "1063": "#77c4a3", "1065": "#0090d2", "1067": "#0c8e72",
+             "1075": "#fabe00", "1077": "#d4003b", "1092": "#b0ce18", "1093": "#8fc31f", "1081": "#003da5", "1032": "#9a6292", "1094": "#6789ca"}
+
+
+# v185: 🚧 공사 중 선로·역 — 노선(relation)이 아직 없어도 OSM에 railway=construction으로 그려진 선로는 가져와서
+# 두루맵 "🚧 미개통 노선" 버튼으로 점선 표시해요(길찾기에는 안 써요). 실패해도 나머지는 그대로 진행
+Q_CONS = """[out:json][timeout:180];
+area["ISO3166-1"="KR"][admin_level=2]->.kr;
+(
+  way[railway=construction][construction~"^(rail|subway|light_rail|monorail|narrow_gauge|tram)$"](area.kr);
+  way[railway=construction][!construction](area.kr);
+);
+out geom;
+(
+  node[railway=construction][construction~"^(station|halt)$"](area.kr);
+  node["construction:railway"~"^(station|halt)$"](area.kr);
+  node[railway~"^(station|halt)$"][construction](area.kr);
+);
+out;"""
+
+
+def overpass(q, what):
+    body = urllib.parse.urlencode({"data": q}).encode()
+    last = None
+    for i in range(8):
+        url = SERVERS[i % len(SERVERS)]
+        try:
+            req = urllib.request.Request(url, data=body, headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=200) as r:
+                raw = r.read()
+            d = json.loads(raw)
+            if d.get("remark") and "error" in d["remark"].lower():
+                raise RuntimeError("remark: " + d["remark"][:200])
+            print(f"  {what}: {url.split('/')[2]} 성공 · {len(raw)//1024} KB · {len(d.get('elements', []))}개", flush=True)
+            return d.get("elements", [])
+        except Exception as e:  # noqa: BLE001
+            last = e
+            print(f"  {what}: {url.split('/')[2]} 실패 — {e}", file=sys.stderr, flush=True)
+            time.sleep(20 if i < 4 else 60)
+    raise RuntimeError(f"{what} 받기 실패: {last}")
+
+
+def fetch():
+    els = overpass(Q_RELS, "① 노선 목록")
+    rels = [e for e in els if e["type"] == "relation" and e.get("tags", {}).get("type") == "route"]
+    if len(rels) < 30:
+        raise RuntimeError(f"노선이 너무 적어요({len(rels)}개)")
+    time.sleep(5)
+    els += overpass(Q_STATIONS, "② 역")
+    way_ids = sorted({m["ref"] for r in rels for m in r.get("members", []) if m["type"] == "way" and m.get("role", "") in ("", "forward", "backward", "route", "main")})
+    node_ids = sorted({m["ref"] for r in rels for m in r.get("members", []) if m["type"] == "node"})
+    print(f"선로 {len(way_ids)}개 · 정차 지점 {len(node_ids)}개를 나눠서 받아요", flush=True)
+    geo, nodes = {}, {}
+    for k in range(0, len(way_ids), WAY_BATCH):
+        time.sleep(3)
+        ids = ",".join(map(str, way_ids[k:k + WAY_BATCH]))
+        for w in overpass(f"[out:json][timeout:180];way(id:{ids});out geom;", f"③ 선로 {k//WAY_BATCH+1}/{(len(way_ids)-1)//WAY_BATCH+1}"):
+            if w["type"] == "way":
+                geo[w["id"]] = w.get("geometry", [])
+    for k in range(0, len(node_ids), NODE_BATCH):
+        time.sleep(3)
+        ids = ",".join(map(str, node_ids[k:k + NODE_BATCH]))
+        for n in overpass(f"[out:json][timeout:180];node(id:{ids});out;", f"④ 정차 지점 {k//NODE_BATCH+1}/{(len(node_ids)-1)//NODE_BATCH+1}"):
+            if n["type"] == "node":
+                nodes[n["id"]] = n
+    # 한 번에 받았을 때(out geom)와 같은 모양으로 맞춰요
+    for r in rels:
+        for m in r.get("members", []):
+            if m["type"] == "way" and m["ref"] in geo:
+                m["geometry"] = geo[m["ref"]]
+            elif m["type"] == "node" and m["ref"] in nodes:
+                m["lat"], m["lon"] = nodes[m["ref"]]["lat"], nodes[m["ref"]]["lon"]
+    els += [{"type": "node", "id": n["id"], "tags": n.get("tags", {})} for n in nodes.values()]
+    cons = None
+    try:
+        time.sleep(5)
+        cons = build_cons(overpass(Q_CONS, "⑤ 공사 중 선로·역"))
+        print(f"공사 중 선로 {len(cons['w'])}개 · 역 {len(cons['s'])}개", flush=True)
+    except Exception as e:
+        print(f"⑤ 공사 중 선로는 건너뛰어요 — {e}", file=sys.stderr, flush=True)
+    return {"elements": els, "cons": cons}
+
+
+def build_cons(els):
+    """공사 중 선로(way)를 이름별로 모아 단순화하고, 공사 중 역(node)의 이름·위치를 모아요"""
+    W, S = [], []
+    for e in els:
+        t = e.get("tags", {})
+        nm = t.get("name:ko") or t.get("name") or t.get("construction:name") or t.get("ref") or ""
+        if e["type"] == "way":
+            g = [(p["lat"], p["lon"]) for p in e.get("geometry", []) if p]
+            if len(g) < 2 or plen(g) < 150:   # 승강장 조각 같은 아주 짧은 건 빼요
+                continue
+            W.append({"n": nm, "c": t.get("construction", ""), "g": [[round(x, 5), round(y, 5)] for x, y in dp(g, 0.00015)]})
+        elif e["type"] == "node" and "lat" in e:
+            n2 = t.get("name:ko") or t.get("name") or ""
+            if n2:
+                S.append([norm(n2), round(e["lat"], 5), round(e["lon"], 5)])
+    return {"w": W, "s": S}
+
+
+def norm(n):
+    n = re.sub(r"\s*\((?:[^)]*?(?:호선|선|방면|승강장|역|Line|line)[^)]*)\)\s*$", "", n or "")
+    n = re.sub(r"\s*\d+\s*(?:번\s*)?(?:승강장|플랫폼)$", "", n)
+    n = n.strip()
+    if len(n) > 2 and n.endswith("역"):
+        n = n[:-1]
+    return n
+
+
+def dist(a, b):
+    return math.hypot((a[0] - b[0]) * 111000, (a[1] - b[1]) * 88000)
+
+
+def plen(pts):
+    return sum(dist(pts[i - 1], pts[i]) for i in range(1, len(pts)))
+
+
+def dp(pts, eps):
+    if len(pts) < 3:
+        return pts
+    keep = [False] * len(pts)
+    keep[0] = keep[-1] = True
+    st = [(0, len(pts) - 1)]
+    while st:
+        i, j = st.pop()
+        a, b = pts[i], pts[j]
+        dx, dy = b[1] - a[1], b[0] - a[0]
+        L = math.hypot(dx, dy) or 1e-12
+        bi, bd = -1, 0
+        for k in range(i + 1, j):
+            p = pts[k]
+            d = abs(dy * (p[1] - a[1]) - dx * (p[0] - a[0])) / L
+            if d > bd:
+                bi, bd = k, d
+        if bd > eps:
+            keep[bi] = True
+            st += [(i, bi), (bi, j)]
+    return [p for p, k in zip(pts, keep) if k]
+
+
+def chain(ways):
+    """노선 관계의 선로(way)들을 이어 붙여 하나 이상의 선(조각)으로 만들어요."""
+    pieces, cur, nw = [], [], 0
+    near = lambda a, b: dist(a, b) < 30
+    for g in ways:
+        if len(g) < 2:
+            continue
+        if not cur:
+            cur, nw = list(g), 1
+            continue
+        nw += 1
+        if near(cur[-1], g[0]):
+            cur += g[1:]
+        elif near(cur[-1], g[-1]):
+            cur += g[::-1][1:]
+        elif nw == 2 and near(cur[0], g[0]):
+            cur = cur[::-1] + g[1:]
+        elif nw == 2 and near(cur[0], g[-1]):
+            cur = cur[::-1] + g[::-1][1:]
+        else:
+            pieces.append(cur)
+            cur, nw = list(g), 1
+    if cur:
+        pieces.append(cur)
+    return pieces
+
+
+def nearest_idx(piece, p):
+    bi, bd = 0, 1e18
+    for i, q in enumerate(piece):
+        d = (q[0] - p[0]) ** 2 + ((q[1] - p[1]) * 0.79) ** 2
+        if d < bd:
+            bi, bd = i, d
+    return bi, math.sqrt(bd) * 111000
+
+
+def build(d):
+    els = d.get("elements", [])
+    rels = [e for e in els if e["type"] == "relation" and e.get("tags", {}).get("type") == "route"]
+    masters = [e for e in els if e["type"] == "relation" and e.get("tags", {}).get("type") == "route_master"]
+    ntags = {e["id"]: e.get("tags", {}) for e in els if e["type"] == "node"}
+    stations = [e for e in els if e["type"] == "node" and e.get("tags", {}).get("railway") in ("station", "halt") and "lat" in e]
+    print(f"노선 관계 {len(rels)}, 노선 묶음 {len(masters)}, 역 노드 {len(stations)}", flush=True)
+    master_of = {}
+    for m in masters:
+        for mem in m.get("members", []):
+            if mem["type"] == "relation":
+                master_of[mem["ref"]] = m
+
+    # --- 역 묶음(같은 이름, 400m 안) ---
+    S = []  # [name, lat, lon, set(lines)]
+    def find_st(name, p, rad):
+        best, bd = None, rad
+        for i, s in enumerate(S):
+            if s[0] == name:
+                dd = dist((s[1], s[2]), p)
+                if dd < bd:
+                    best, bd = i, dd
+        return best
+    for e in stations:
+        t = e["tags"]
+        n = norm(t.get("name:ko") or t.get("name") or "")
+        if not n:
+            continue
+        p = (e["lat"], e["lon"])
+        i = find_st(n, p, 400)
+        if i is None:
+            S.append([n, p[0], p[1], set(), 1])
+        else:  # 평균 위치
+            s = S[i]
+            s[1] = (s[1] * s[4] + p[0]) / (s[4] + 1)
+            s[2] = (s[2] * s[4] + p[1]) / (s[4] + 1)
+            s[4] += 1
+
+    LINES, SEG = {}, {}
+    for r in rels:
+        t = r.get("tags", {})
+        m = master_of.get(r["id"])
+        mt = m.get("tags", {}) if m else {}
+        nm = mt.get("name:ko") or mt.get("name") or t.get("name:ko") or t.get("name") or t.get("ref") or ""
+        nm = re.sub(r"\s*[:(（].*$", "", nm).strip()
+        nm = re.sub(r"\s*(상행|하행|내선|외선|방면).*$", "", nm).strip() or nm
+        if not nm:
+            continue
+        key = f"m{m['id']}" if m else "n" + re.sub(r"\s+", "", nm)
+        route = t.get("route")
+        net = (t.get("network") or "") + " " + (mt.get("network") or "")
+        full = f"{nm} {t.get('name','')} {t.get('ref','')}"
+        sid = None
+        if route != "train" or re.search(r"수도권|서울|Seoul", net):
+            for s_, rx in SID:
+                if re.search(rx, full):
+                    sid = s_
+                    break
+            if not sid and not re.search(LOCAL, full):
+                mm = re.search(r"(?<!\d)([1-9])\s*호선", full)
+                if mm and (re.search(r"수도권|서울|Seoul", net) or route == "subway"):
+                    sid = "100" + mm.group(1)
+        kind = "hsr" if re.search(r"KTX|SRT", full) else route
+        # v90: 대경선·동해선(부산-울산) 같은 광역전철은 route=train이어도 전철로 묶어요
+        if kind == "train" and (re.search(r"대경선|동해선|광역|전철|도시철도|경전철|GTX", full + " " + net) or t.get("service") in ("commuter", "suburban")) \
+                and not re.search(r"무궁화|ITX|KTX|새마을|누리로|SRT|관광|화물", full):
+            kind = "metro"
+        col = mt.get("colour") or t.get("colour") or SID_COLOR.get(sid or "") or {"hsr": "#1d4ed8", "train": "#64748b"}.get(kind, "#475569")
+        mems = r.get("members", [])
+        ways = [[(g["lat"], g["lon"]) for g in mem.get("geometry", []) if g] for mem in mems
+                if mem["type"] == "way" and mem.get("role", "") in ("", "forward", "backward", "route", "main")]
+        stops = [mem for mem in mems if mem["type"] == "node" and mem.get("role", "").startswith("stop") and "lat" in mem]
+        if len(stops) < 2:
+            stops = [mem for mem in mems if mem["type"] == "node" and mem.get("role", "").startswith("platform") and "lat" in mem]
+        if len(stops) < 2:
+            continue
+        seq = []
+        for mem in stops:
+            tg = ntags.get(mem["ref"], {})
+            n = norm(tg.get("name:ko") or tg.get("name") or "")
+            p = (mem["lat"], mem["lon"])
+            i = find_st(n, p, 1500) if n else None
+            if i is None:  # 이름이 없거나 역 노드가 없으면 가장 가까운 역(300m) → 없으면 새로 만들어요
+                bi, bd = None, 300
+                for k, s in enumerate(S):
+                    dd = dist((s[1], s[2]), p)
+                    if dd < bd:
+                        bi, bd = k, dd
+                i = bi
+                if i is None:
+                    if not n:
+                        continue
+                    S.append([n, p[0], p[1], set(), 1])
+                    i = len(S) - 1
+            if seq and seq[-1] == i:
+                continue
+            seq.append(i)
+        if len(seq) < 2:
+            continue
+        L = LINES.setdefault(key, {"n": nm, "c": col, "k": kind, "q": []})
+        if sid:
+            L["sid"] = sid
+        if seq not in L["q"] and seq[::-1] not in L["q"]:
+            L["q"].append(seq)
+        pieces = chain(ways)
+        for a, b in zip(seq, seq[1:]):
+            k = f"{min(a,b)}-{max(a,b)}"
+            if k in SEG:
+                continue
+            pa, pb = (S[a][1], S[a][2]), (S[b][1], S[b][2])
+            geo = None
+            for pc in pieces:
+                ia, da = nearest_idx(pc, pa)
+                ib, db = nearest_idx(pc, pb)
+                if da < 600 and db < 600 and ia != ib:
+                    g = pc[ia:ib + 1] if ia < ib else pc[ib:ia + 1][::-1]
+                    # v136: 순환선(처음=끝)은 반대 방향으로 도는 쪽이 더 짧을 수 있어요(2호선 충정로–시청)
+                    if len(pc) > 3 and dist(pc[0], pc[-1]) < 50:
+                        alt = (pc[ia:] + pc[1:ib + 1]) if ia > ib else (pc[ia::-1] + pc[-2:ib - 1 if ib > 0 else None:-1])
+                        if alt and plen(alt) < plen(g):
+                            g = alt
+                    cand = [pa] + g + [pb]
+                    # 직선거리보다 터무니없이 길면 잘못 자른 것 → 다른 조각을 찾아보고, 없으면 직선
+                    if plen(cand) > dist(pa, pb) * 2.5 + 500:
+                        continue
+                    geo = cand
+                    break
+            if geo is None:
+                geo = [pa, pb]
+            if a > b:
+                geo = geo[::-1]
+            SEG[k] = [[round(x, 5), round(y, 5)] for x, y in dp(geo, 0.00012)]
+        for i in seq:
+            S[i][3].add(key)
+
+    # 노선이 지나지 않는 역은 빼고, 번호를 다시 매겨요
+    used = [i for i, s in enumerate(S) if s[3]]
+    remap = {o: n for n, o in enumerate(used)}
+    out = {
+        "v": 1,
+        "t": time.strftime("%Y-%m-%d"),
+        "S": [[S[o][0], round(S[o][1], 5), round(S[o][2], 5), sorted(S[o][3])] for o in used],
+        "L": {k: {**v, "q": [[remap[i] for i in q] for q in v["q"]]} for k, v in LINES.items()},
+        "G": {f"{min(remap[int(a)], remap[int(b)])}-{max(remap[int(a)], remap[int(b)])}": (g if remap[int(a)] < remap[int(b)] else g[::-1])
+              for k, g in SEG.items() for a, b in [k.split("-")]},
+    }
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", default="rail.json")
+    ap.add_argument("--src")
+    a = ap.parse_args()
+    d = json.load(open(a.src, encoding="utf-8")) if a.src else fetch()
+    out = build(d)
+    if d.get("cons"):
+        out["C"] = d["cons"]
+    print(f"역 {len(out['S'])}개 · 노선 {len(out['L'])}개 · 구간 {len(out['G'])}개", flush=True)
+    if not a.src and (len(out["S"]) < 300 or len(out["L"]) < 20):
+        print("결과가 너무 작아요 — 기존 파일을 그대로 둡니다", file=sys.stderr)
+        sys.exit(1)
+    s = json.dumps(out, ensure_ascii=False, separators=(",", ":"))
+    open(a.out, "w", encoding="utf-8").write(s)
+    print(f"{a.out} 저장 · {len(s)//1024} KB")
+
+
+if __name__ == "__main__":
+    main()
