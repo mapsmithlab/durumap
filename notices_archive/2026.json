@@ -1,5 +1,5 @@
 {
-"count": 53,
+"count": 55,
 "items": {
 "944606": {
 "cat": "장학",
@@ -424,6 +424,22 @@
 "first_seen": "2026-12-15",
 "title": "2027년 봉앤설 선순환장학금 엘리멘탈 트랙 장학생 모집 안내",
 "url": "https://www.yonsei.ac.kr/bbs/sc/58/945008/artclView.do"
+},
+"945017": {
+"cat": "학사",
+"date": "2026-12-16",
+"dept": "총무처 재무회계팀",
+"first_seen": "2026-12-16",
+"title": "2027-1 학부/일반대학원 등록금 분할납부 신청안내(Tuition Installment Plan for Undergrad & General Grad)",
+"url": "https://www.yonsei.ac.kr/bbs/sc/58/945017/artclView.do"
+},
+"945018": {
+"cat": "학사",
+"date": "2026-12-16",
+"dept": "총무처 재무회계팀",
+"first_seen": "2026-12-16",
+"title": "2027-1 전문/특수대학원 등록금 분할납부 신청안내(Tuition Installment Plan for Special & Professional grad)",
+"url": "https://www.yonsei.ac.kr/bbs/sc/58/945018/artclView.do"
 }
 }
 }

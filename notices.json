@@ -1,7 +1,29 @@
 {
- "updated_at": "2026-12-15T14:03+09:00",
+ "updated_at": "2026-12-16T10:32+09:00",
  "source": "https://www.yonsei.ac.kr/sc/254/subview.do",
  "items": [
+  {
+   "id": "945018",
+   "title": "2027-1 전문/특수대학원 등록금 분할납부 신청안내(Tuition Installment Plan for Special & Professional grad)",
+   "date": "2026-12-16",
+   "time": "10:22",
+   "dept": "총무처 재무회계팀",
+   "cat": "학사",
+   "url": "https://www.yonsei.ac.kr/bbs/sc/58/945018/artclView.do",
+   "summary": "2027-1학기 전문 특수대학원 등록금 분할납부 신청안내 [신청 기간]▶ 2026. 12. 21.(월) ~ 2027. 1. 29.(금) (기간 종료 후 신청 불가) [분할납부 불가대상] : 아래 해당하는 경우 신청하여도 자동 취소됩니다.1. 2027-",
+   "attach": false
+  },
+  {
+   "id": "945017",
+   "title": "2027-1 학부/일반대학원 등록금 분할납부 신청안내(Tuition Installment Plan for Undergrad & General Grad)",
+   "date": "2026-12-16",
+   "time": "10:12",
+   "dept": "총무처 재무회계팀",
+   "cat": "학사",
+   "url": "https://www.yonsei.ac.kr/bbs/sc/58/945017/artclView.do",
+   "summary": "2027-1학기 학부 및 일반대학원 등록금 분할납부 신청안내 [신청 기간]▶ 2026. 12. 21.(월) ~ 2027. 1. 29.(금) (기간 종료 후 신청 불가)[분할납부 불가대상] : 아래 해당하는 경우 신청하여도 자동 취소됩니다.1. 2027",
+   "attach": false
+  },
   {
    "id": "945008",
    "title": "2027년 봉앤설 선순환장학금 엘리멘탈 트랙 장학생 모집 안내",
@@ -528,28 +550,6 @@
    "cat": "학사",
    "url": "https://www.yonsei.ac.kr/bbs/sc/58/944642/artclView.do",
    "summary": "1. 재입학 지원자격 대상 / Qualified Applicants ▪ 미등록, 미복학, 미수강, 성적불량(제적일로부터 2년 경과된 자), 학기초과, 자원퇴학 제적자▪ Students dismissed for the following reasons a",
-   "attach": false
-  },
-  {
-   "id": "944641",
-   "title": "미래 건설교통신기술인 장학사업 안내",
-   "date": "2026-11-13",
-   "time": "11:42",
-   "dept": "학생지원팀(장학)",
-   "cat": "장학",
-   "url": "https://www.yonsei.ac.kr/bbs/sc/58/944641/artclView.do",
-   "summary": "1. 선발대상:ㅇ신청자격 (공통)- 국내 소재 일반 산업 전문대학의 건설교통관련 학과* 학부 재학생 - 직전 정규학기 성적 백분위 80점 이상(최소 12학점 이상 이수)- 장학금 공고일 기준 잔여 정규학기가 1학기 이상인 자- 신입생 등 직전 대학 정",
-   "attach": false
-  },
-  {
-   "id": "944622",
-   "title": "2026년 국제캠퍼스 앵커사업단 4-2. 보물섬 공동창업 아카데미 「로컬 카페 창업 IDEA LAB」 참여자 모집(~11/17)",
-   "date": "2026-11-12",
-   "time": null,
-   "dept": "",
-   "cat": "모집",
-   "url": "https://www.yonsei.ac.kr/bbs/sc/58/944622/artclView.do",
-   "summary": "안녕하세요.연세대학교 국제캠퍼스 앵커사업단입니다.연세융합과학기술원 앵커사업단에서는 보물섬 공동창업 아카데미의 일환으로 「로컬 카페 창업 IDEA LAB」 참가자를 모집합니다.카페 창업에 관심은 있지만 어디서부터 시작해야 할지 고민하고 계신가요?이번 프",
    "attach": false
   }
  ]
