@@ -1,5 +1,5 @@
 {
-"count": 84,
+"count": 85,
 "posts": {
 "foodbus:9125": {
 "board": "foodbus",
@@ -309,6 +309,15 @@
 "idx": 9191,
 "title": "무악2학사 전기히터 위 수건 적재 금지 안내",
 "url": "https://dorm.yonsei.ac.kr/board/?mode=V&idx=9191&id=notice&p=1"
+},
+"notice:9194": {
+"board": "notice",
+"cat": "",
+"date": "2026-12-16",
+"first_seen": "2026-12-16",
+"idx": 9194,
+"title": "2026학년도 겨울학기 생활관 입사 안내 (무악학사, 우정원, 법현학사) (2026 Winter Semester Dormitory Move-in Notice)",
+"url": "https://dorm.yonsei.ac.kr/board/?mode=V&idx=9194&id=notice&p=1"
 },
 "yic-dorm:476370": {
 "board": "yic-dorm",

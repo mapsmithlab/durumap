@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-16T11:59+09:00",
+ "updated_at": "2026-12-16T14:00+09:00",
  "source": "https://dorm.yonsei.ac.kr",
  "stale": [],
  "menus": [
@@ -48,6 +48,12 @@
  ],
  "closures": [],
  "notices": [
+  {
+   "title": "2026학년도 겨울학기 생활관 입사 안내 (무악학사, 우정원, 법현학사) (2026 Winter Semester Dormitory Move-in Notice)",
+   "url": "https://dorm.yonsei.ac.kr/board/?mode=V&idx=9194&id=notice&p=1",
+   "date": "2026-12-16",
+   "pinned": false
+  },
   {
    "title": "무악2학사 전기히터 위 수건 적재 금지 안내",
    "url": "https://dorm.yonsei.ac.kr/board/?mode=V&idx=9191&id=notice&p=1",
@@ -100,12 +106,6 @@
    "title": "공용 공간 개인 물품 보관 금지 안내",
    "url": "https://dorm.yonsei.ac.kr/board/?mode=V&idx=9019&id=notice&p=1",
    "date": "2026-04-06",
-   "pinned": false
-  },
-  {
-   "title": "공용 공간 내 짐 보관 금지 안내",
-   "url": "https://dorm.yonsei.ac.kr/board/?mode=V&idx=8909&id=notice&p=1",
-   "date": "2025-10-27",
    "pinned": false
   }
  ],
