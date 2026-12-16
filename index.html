@@ -157,6 +157,12 @@ button.mealchip.busc.kbusc{border-color:#0f766e!important;background:#e6f6f3!imp
 #gaud small{display:block;color:#64748b;font-size:11px}#gaud .gah small{display:inline}#gaud .gap{color:#334155;margin:8px 0}
 #gaud table{border-collapse:collapse;width:100%}#gaud th,#gaud td{border-bottom:1px solid #e5e7eb;padding:6px;text-align:left;vertical-align:top}#gaud tr.bad td{background:#fff7ed}
 </style>
+<style id="v186">
+.uotog{display:block;width:100%;margin:8px 0 4px;border:2px dashed #7c3aed;background:#f5f3ff;color:#5b21b6;border-radius:12px;padding:10px 12px;font-size:14px;font-weight:800;cursor:pointer;text-align:left}
+.uotog small{display:block;font-weight:500;font-size:11.5px;color:#6d28d9;margin-top:2px}
+.uotog[aria-pressed=true]{background:#7c3aed;color:#fff;border-style:solid}.uotog[aria-pressed=true] small{color:#ede9fe}
+#uobtn{border:2px dashed #7c3aed!important;color:#5b21b6;font-weight:800}#uobtn[aria-pressed=true]{background:#7c3aed!important;color:#fff!important;border-style:solid!important}
+</style>
 </head>
 <body>
 <style>
@@ -175,7 +181,7 @@ h1{font-size:22px;line-height:1.1;margin:0;font-weight:700}
 <header>
 <div class="top"><h1><span class="logo" aria-hidden="true">두</span><span class="ttl">두루맵</span><span class="subttl" data-i18n="연대맵">연대맵</span></h1><span class="tag">비공식 프로토타입 · OSM 데이터</span></div>
 <div class="srow"><div class="sbox"><input id="q" type="search" placeholder="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" data-i18n-ph="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" autocomplete="off"><div id="res"></div></div><button id="rbtn" type="button" aria-label="길찾기" data-i18n-aria="길찾기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 9-9 9-9-9z"/><path d="M9.5 13.5V11a1 1 0 0 1 1-1H15"/><path d="M13 8l2 2-2 2"/></svg><span data-i18n="길찾기">길찾기</span></button><div class="lngw"><button id="lngbtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="언어" title="언어">KO</button><div id="lngmenu" role="menu" hidden><button type="button" data-l="ko" role="menuitem" lang="ko">한국어</button><button type="button" data-l="en" role="menuitem" lang="en">English</button><button type="button" data-l="ja" role="menuitem" lang="ja">日本語</button><button type="button" data-l="zh" role="menuitem" lang="zh">中文</button></div></div></div>
-<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기">SINCE 2026.12.14 · <b>v185</b></button>
+<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기">SINCE 2026.12.14 · <b>v186</b></button>
 </header>
 <style>
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg);scrollbar-width:none}
@@ -3998,13 +4004,16 @@ function shBadge(r){return`<span class="shb" style="background:${esc(r.colour||'
 const shDir=r=>{let d=r.dir||((r.to||'')+' '+tr('방면'));if(LANG!=='ko'&&/방면$/.test(d))d=d.replace(/방면$/,'')+tr('방면');return `<span class="shdir">${esc(d)}</span>`};
 function shNxTxt(r,st){const d=new Date();if(!rT(r,d.getDay()).length)return[tr('오늘 운행 안 함'),true];const n=shNext(r,st,2);if(!n.length)return[tr('오늘 운행 끝'),true];
  const w=Math.round(n[0]-nowMin());return[`${hm(n[0])}${w<=60?' ('+tr('{n}분 후',{n:Math.max(0,w)})+')':''}`,false]}
-function shList(){const T=SV.mode==='tr';const s=shSheet(`<h2>${tr(T?'교통':'셔틀')} <small>${tr(T?'지도에서 역이나 버스정류장을 눌러보세요':'노선이나 지도 위 정류장을 눌러보세요')}</small></h2>${!T?`<div class="trtog"><button type="button" id="shnmt" aria-pressed="${SHN.on}">🏷 ${esc(tr('정류장 이름 표시'))}</button></div>`:''}${T?`<div class="trtog"><button type="button" id="stnmt" aria-pressed="${CST.names}">🏷 ${esc(tr('정류장 이름 표시'))}</button><button type="button" id="kbust" aria-pressed="${KB.on}">🛰 ${esc(tr('초정밀버스'))}</button></div><p class="setnote">${esc(tr('버스정류장 아이콘은 지도를 확대하면 늘 보여요. 역 이름을 누르면 실시간 도착, 정류장 아이콘을 누르면 버스 도착 정보가 떠요.'))}</p>`:''}
+function shList(){const T=SV.mode==='tr';const s=shSheet(`<h2>${tr(T?'교통':'셔틀')} <small>${tr(T?'지도에서 역이나 버스정류장을 눌러보세요':'노선이나 지도 위 정류장을 눌러보세요')}</small></h2>${!T?`<div class="trtog"><button type="button" id="shnmt" aria-pressed="${SHN.on}">🏷 ${esc(tr('정류장 이름 표시'))}</button></div>`:''}${T?`<div class="trtog"><button type="button" id="stnmt" aria-pressed="${CST.names}">🏷 ${esc(tr('정류장 이름 표시'))}</button><button type="button" id="kbust" aria-pressed="${KB.on}">🛰 ${esc(tr('초정밀버스'))}</button></div><button type="button" id="uotog" class="uotog" aria-pressed="${UO.on}">🚧 ${esc(tr('미개통·공사 중 노선 보기'))} <small>${esc(tr('광주 2호선·신안산선 같은 공사 구간을 점선으로'))}</small></button><p class="setnote">${esc(tr('버스정류장 아이콘은 지도를 확대하면 늘 보여요. 역 이름을 누르면 실시간 도착, 정류장 아이콘을 누르면 버스 도착 정보가 떠요.'))}</p>`:''}
  <ul class="shl">${SH.map((r,i)=>[r,i]).filter(([r])=>!r.hidden&&(SV.mode==='tr'?grpN(r)===1:grpN(r)!==1)).sort((a,b)=>grpN(a[0])-grpN(b[0])).map(([r,i],k,arr)=>{const hd=(k===0||grpN(arr[k-1][0])!==grpN(r))?`<li class="shgrp">${tr(['🚌 연세대 셔틀','🟢 마을·시내버스','🏥 세브란스병원 셔틀 (내원객 전용)'][grpN(r)])}</li>`:'';return hd+(()=>{const[nx,off]=shNxTxt(r,r.stops[0]);return`<li><button data-i="${i}"><span class="nx${off?' off':''}">${esc(nx)}</span>${shBadge(r)}${shDir(r)}<span class="t" style="display:block">${esc(r.from||r.stops[0].name)} → ${esc(r.stops[r.stops.length-1].name)}</span><span class="t">${esc(r.name)} · ${tr('정류장 {n}개',{n:r.stops.length})} · ${tr(r.days.length===5&&!r.days.includes(0)&&!r.days.includes(6)?'평일':'운행일 확인')}</span></button></li>`})()}).join('')}</ul>
+ ${T?`<ul class="shl"><li class="shgrp">${tr('🚌 기록하는 노선 (실시간 + 📊 예상시간표)')}</li>${TT_EXTRA.map(no=>`<li><button data-tx="${esc(no)}"><span class="nx">${esc(tr('노선 보기'))} ›</span><span class="shb" style="background:${/^M/.test(no)?'#dc2626':'#53b332'}">${esc(no)}</span><span class="t">${esc(tr(/^M/.test(no)?'광역버스 · 송도 국제캠 ↔ 신촌':'서대문구 마을버스'))} · ${esc(tr('실시간 위치 · 예상시간표'))}</span></button></li>`).join('')}</ul>`:''}
  <p class="bs" style="margin-top:8px;font-size:12px">${tr('시간표 기준 추정이에요. 실제 운행은 교통상황·학사일정에 따라 달라질 수 있어요.')}</p>`);
  s.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const r=SH[+b.dataset.i];shRoute(r,1);shLine(r,0)});
  {const a=s.querySelector('#stnmt');if(a)a.onclick=()=>{CST.names=!CST.names;try{localStorage.setItem('ym_stnm',CST.names?'1':'0')}catch(e){}a.setAttribute('aria-pressed',CST.names);cityStops();if(CST.names&&map.getZoom()<17)toast(tr('정류장 이름은 지도를 많이 확대하면 보여요'))};
   const sn=s.querySelector('#shnmt');if(sn)sn.onclick=()=>{SHN.on=!SHN.on;try{localStorage.setItem('ym_shnm',SHN.on?'1':'0')}catch(e){}sn.setAttribute('aria-pressed',SHN.on);shNmApply()};
-  const k=s.querySelector('#kbust');if(k)k.onclick=()=>{kbusSet(!KB.on);k.setAttribute('aria-pressed',KB.on)}}}
+  const k=s.querySelector('#kbust');if(k)k.onclick=()=>{kbusSet(!KB.on);k.setAttribute('aria-pressed',KB.on)};
+  const u=s.querySelector('#uotog');if(u)u.onclick=()=>{uoSet(!UO.on);u.setAttribute('aria-pressed',UO.on)};
+  s.querySelectorAll('[data-tx]').forEach(b=>b.onclick=()=>trExtraOpen(b.dataset.tx))}}
 // v103: 셔틀 이용 안내 — 송도 셔틀만 사전 예약(연세포털), 나머지 학교 셔틀은 무료·선착순·학생증 확인 없음, 병원 셔틀은 내원객 전용
 const SH_RES={rsv:'https://underwood1.yonsei.ac.kr/com/lgin/SsoCtr/initExtPageWork.do?link=shuttle',tt:'https://www.yonsei.ac.kr/bbs/sc/58/943967/artclView.do?layout=unknown'};
 const shKind=r=>r.kind==='bus'?'':r.kind==='hospital'?'hos':/송도/.test(r.ref||r.name||'')?'rsv':'free';
@@ -4535,7 +4544,11 @@ function lineDraw(m){if(BS.lay)BS.lay.remove();const c=m.color||RTC[m.type]||'#0
  m.stops.forEach((st,i)=>lay.push(rStopMk(st.y,st.x,st.n,c,i===m.focus,()=>m.onStop&&m.onStop(i))));map.getContainer().classList.add('rtline');
  m.bus.forEach(b=>{const a=m.stops[b.i],z=m.stops[b.i+1]||a;const p=b.at?[a.y,a.x]:[(a.y+z.y)/2,(a.x+z.x)/2];lay.push(L.marker(p,{icon:L.divIcon({className:'kbm',html:`<span style="background:${esc(c)}">🚌</span>`,iconSize:[24,24],iconAnchor:[12,12]}),interactive:false}))});
  BS.lay=L.layerGroup(lay).addTo(map);const f=m.stops[m.focus];if(f&&!map.getBounds().contains([f.y,f.x]))map.panTo([f.y,f.x])}
-const TT_EXTRA=['서대문04','M6724'];   // v181: 서버가 기록하는 노선 중 셔틀 데이터에 없는 것
+const TT_EXTRA=['서대문04','M6724'];
+// v186: 교통 목록에서 서대문04·M6724 열기 — 중계 서버가 아는 노선 번호(rid)로 노선 화면, 모르면 검색으로
+async function trExtraOpen(no){try{await liveGet()}catch(e){}const R0=LIVE.d&&LIVE.d.routes&&LIVE.d.routes[no];
+ if(R0&&R0.rid){lineSheet({rid:R0.rid,no,type:/^M/.test(no)?'광역':'마을'});return}
+ RSQ.scope='out';const q=$('#q');if(q){q.value=no;q.dispatchEvent(new Event('input',{bubbles:true}));q.focus()}}   // v181: 서버가 기록하는 노선 중 셔틀 데이터에 없는 것
 async function lineSheet(q,_re){BS.line=q;if(!_re)shSheet(`<div class="kbx2"><h2 class="kbh">${bsBadge(q.type)} ${esc(q.no)}</h2><p class="setnote">${esc(tr('불러오는 중…'))}</p></div>`);
  const lurl=q.tago?`/tline?c=${encodeURIComponent(q.city)}&rid=${encodeURIComponent(q.rid)}&no=${encodeURIComponent(q.no||'')}`:(q.gg?'/gline?rid=':'/line?rid=')+encodeURIComponent(q.rid);const j=await apiGet(lurl);if(BS.line!==q)return;
  if(!j||!j.ok||!j.stops||!j.stops.length){if(q.sh)return shLine(q.sh,q.shi,q.from);toast(tr('노선 정보를 불러오지 못했어요'));if(q.from)bsSheet(q.from);return}
@@ -5254,7 +5267,8 @@ function appBanner(){try{if(isApp()||document.getElementById('appban')||localSto
 setTimeout(appBanner,8000);
 // 앱 바로가기(길게 누르기 메뉴): ?go=route|meal|shuttle
 setTimeout(()=>{const g=GO0;const t={route:'route',meal:'meal',shuttle:'shuttle'}[g];const b=t&&document.querySelector(`#tabbar [data-tab=${t}]`);if(b)b.click()},4000);
-const APP_V='v185',CHLOG=[
+const APP_V='v186',CHLOG=[
+ ['v186','🚧 미개통·공사 중 노선 보기 버튼을 교통 화면 맨 위에도 크게 넣었어요(보라색 점선 테두리). 🚌 교통 목록에 서대문04·M6724가 생겨서 누르면 바로 실시간 위치와 📊 예상시간표를 볼 수 있어요.'],
  ['v185','🚧 미개통 노선 버튼이 OpenStreetMap에 "공사 중 선로"로 그려진 노선도 모두 보여줘요(신안산선·GTX처럼 아직 노선 정보가 없는 공사 구간도). 지하철·경전철은 보라색, 일반 철도는 회색 점선이고, 선을 가리키면 노선 이름이 떠요. 철도 데이터 봇이 매번 새로 가져와요.'],
  ['v184','🚧 아직 개통 안 한 광주 도시철도 2호선이 지도·역 검색·길찾기에 나오던 문제를 고쳤어요. 대신 지도 위 "🚧 미개통 노선" 버튼을 켜면 공사 중인 노선을 점선으로 볼 수 있어요(역 이름에 "공사 중" 표시, 길찾기에는 안 써요).'],
  ['v183','🐛 동명이역을 한 번 더 조심해요(예: 서울 5호선 양평역 ↔ 경의중앙선 양평역): 기차 환승역·중간 정차역 위치를 이름으로 찾을 때 실제 기차역을 먼저 고르고, 고속·시외버스 터미널까지 가는 전철역은 터미널 2km 안의 역만 써요. 전철 환승은 원래대로 500m 안의 같은 이름 역끼리만 이어져요.'],
