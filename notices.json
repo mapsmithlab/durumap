@@ -1,7 +1,18 @@
 {
- "updated_at": "2026-12-16T10:32+09:00",
+ "updated_at": "2026-12-16T11:59+09:00",
  "source": "https://www.yonsei.ac.kr/sc/254/subview.do",
  "items": [
+  {
+   "id": "945023",
+   "title": "2027-2028 브루나이 정부초청 장학생 선발 안내",
+   "date": "2026-12-16",
+   "time": "11:05",
+   "dept": "학생지원팀(장학)",
+   "cat": "장학",
+   "url": "https://www.yonsei.ac.kr/bbs/sc/58/945023/artclView.do",
+   "summary": "1. 모집 과정 및 대상 대학 (2027년 7~8월 개강)- 모집 과정: 전문학사(Diploma), 학사(Undergraduate), 석사(Postgraduate Master's)- 대상 대학 (총 6개교) - Universiti Brunei Daru",
+   "attach": false
+  },
   {
    "id": "945018",
    "title": "2027-1 전문/특수대학원 등록금 분할납부 신청안내(Tuition Installment Plan for Special & Professional grad)",
@@ -10,7 +21,7 @@
    "dept": "총무처 재무회계팀",
    "cat": "학사",
    "url": "https://www.yonsei.ac.kr/bbs/sc/58/945018/artclView.do",
-   "summary": "2027-1학기 전문 특수대학원 등록금 분할납부 신청안내 [신청 기간]▶ 2026. 12. 21.(월) ~ 2027. 1. 29.(금) (기간 종료 후 신청 불가) [분할납부 불가대상] : 아래 해당하는 경우 신청하여도 자동 취소됩니다.1. 2027-",
+   "summary": "2027-1학기 전문 특수대학원 등록금 분할납부 신청안내 [신청 기간]▶ 2026. 12. 21.(월) ~ 2027. 1. 29.(금) 16:00 (기간 종료 후 신청 불가) [분할납부 불가대상] : 아래 해당하는 경우 신청하여도 자동 취소됩니다.1.",
    "attach": false
   },
   {
@@ -21,7 +32,7 @@
    "dept": "총무처 재무회계팀",
    "cat": "학사",
    "url": "https://www.yonsei.ac.kr/bbs/sc/58/945017/artclView.do",
-   "summary": "2027-1학기 학부 및 일반대학원 등록금 분할납부 신청안내 [신청 기간]▶ 2026. 12. 21.(월) ~ 2027. 1. 29.(금) (기간 종료 후 신청 불가)[분할납부 불가대상] : 아래 해당하는 경우 신청하여도 자동 취소됩니다.1. 2027",
+   "summary": "2027-1학기 학부 및 일반대학원 등록금 분할납부 신청안내 [신청 기간]▶ 2026. 12. 21.(월) ~ 2027. 1. 29.(금) 16:00 까지 (기간 종료 후 신청 불가)[분할납부 불가대상] : 아래 해당하는 경우 신청하여도 자동 취소됩니",
    "attach": false
   },
   {
@@ -539,17 +550,6 @@
    "cat": "장학",
    "url": "https://www.yonsei.ac.kr/bbs/sc/58/944647/artclView.do",
    "summary": "- 모집기간: 2026년 11월 23일(월) ~ 12월 13일(일) 22:00까지 21일간- 모집대상: 서울 경기 소재의 사립대학교 (학부 대학원) 8명 - 활동내용: 2027년 1월 1일 ~ 2027년 12월 31일 2027 겨울청년마음훈련 : 20",
-   "attach": false
-  },
-  {
-   "id": "944642",
-   "title": "2027-1 재입학 전형 안내(Re-Admission Application for Spring semester 2027)",
-   "date": "2026-11-13",
-   "time": "14:09",
-   "dept": "교무처 학사지원팀",
-   "cat": "학사",
-   "url": "https://www.yonsei.ac.kr/bbs/sc/58/944642/artclView.do",
-   "summary": "1. 재입학 지원자격 대상 / Qualified Applicants ▪ 미등록, 미복학, 미수강, 성적불량(제적일로부터 2년 경과된 자), 학기초과, 자원퇴학 제적자▪ Students dismissed for the following reasons a",
    "attach": false
   }
  ]

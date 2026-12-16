@@ -1,5 +1,5 @@
 {
-"count": 55,
+"count": 56,
 "items": {
 "944606": {
 "cat": "장학",
@@ -440,6 +440,14 @@
 "first_seen": "2026-12-16",
 "title": "2027-1 전문/특수대학원 등록금 분할납부 신청안내(Tuition Installment Plan for Special & Professional grad)",
 "url": "https://www.yonsei.ac.kr/bbs/sc/58/945018/artclView.do"
+},
+"945023": {
+"cat": "장학",
+"date": "2026-12-16",
+"dept": "학생지원팀(장학)",
+"first_seen": "2026-12-16",
+"title": "2027-2028 브루나이 정부초청 장학생 선발 안내",
+"url": "https://www.yonsei.ac.kr/bbs/sc/58/945023/artclView.do"
 }
 }
 }
