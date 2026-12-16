@@ -84,6 +84,97 @@ def build_terms(els):
         out.append([n, round(la, 5), round(lo, 5), kind])
     return out
 
+# v210: 📍 전국 장소(검색용, places.json — 처음 교외 검색할 때만 받아요). 종류별로 따로 받아서 하나가 실패해도 나머지는 저장, 실패한 종류는 예전 값 유지
+#  a4/a6/a7/a8 = 시도·시군구·구·읍면동, u = 대학교, ap = 공항, fe = 여객선터미널, rs = 휴게소, h = 병원, gv = 시청·구청·군청·도청
+KR = 'area["ISO3166-1"="KR"][admin_level=2]->.kr;'
+PQ = {
+    "adm": KR + 'rel[boundary=administrative][admin_level~"^(4|6|7|8)$"][name](area.kr);out center tags;',
+    "uni": KR + 'nwr[amenity~"^(university|college)$"][name](area.kr);out center tags;',
+    "trn": KR + '(nwr[aeroway=aerodrome][iata][name](area.kr);nwr[amenity=ferry_terminal][name](area.kr);nwr[highway=services][name](area.kr););out center tags;',
+    "hos": KR + 'nwr[amenity=hospital][name](area.kr);out center tags;',
+    "gov": KR + 'nwr[amenity=townhall][name](area.kr);out center tags;',
+}
+
+
+def _pt(e):
+    la = e.get("lat") or (e.get("center") or {}).get("lat")
+    lo = e.get("lon") or (e.get("center") or {}).get("lon")
+    return la, lo
+
+
+def build_places(kind, els):
+    out = []
+    for e in els:
+        t = e.get("tags", {})
+        n = (t.get("name") or "").strip()
+        la, lo = _pt(e)
+        if not n or la is None or lo is None:
+            continue
+        k = None
+        if kind == "adm":
+            k = "a" + str(t.get("admin_level", ""))
+        elif kind == "uni":
+            if re.search(r"캠퍼스|대학|University|College|KAIST|POSTECH|UNIST|DGIST|GIST", n):
+                k = "u"
+        elif kind == "trn":
+            k = "ap" if t.get("aeroway") == "aerodrome" else "fe" if t.get("amenity") == "ferry_terminal" else "rs"
+            if k == "rs" and not re.search(r"휴게소", n):
+                continue
+        elif kind == "hos":
+            if re.search(r"요양|한방|한의|치과|동물|정신|재활", n) or not re.search(r"(병원|의료원)$", n):
+                continue
+            k = "h"
+        elif kind == "gov":
+            if not re.search(r"(시청|구청|군청|도청)(\s*별관|\s*제\d청사)?$", n):
+                continue
+            k = "gv"
+        if k:
+            out.append([n, round(la, 5), round(lo, 5), k])
+    return out
+
+
+def fetch_places():
+    got = {}
+    for kind, q in PQ.items():
+        try:
+            time.sleep(5)
+            got[kind] = build_places(kind, overpass("[out:json][timeout:180];" + q, f"⑦ 장소 {kind}"))
+            print(f"장소 {kind} {len(got[kind])}곳", flush=True)
+        except Exception as e:
+            print(f"⑦ 장소 {kind}은 건너뛰어요(예전 값 유지) — {e}", file=sys.stderr, flush=True)
+    return got
+
+
+def write_places(path, got):
+    KMAP = {"adm": ("a4", "a6", "a7", "a8"), "uni": ("u",), "trn": ("ap", "fe", "rs"), "hos": ("h",), "gov": ("gv",)}
+    old = []
+    try:
+        old = json.load(open(path, encoding="utf-8")).get("P", [])
+    except Exception:
+        pass
+    P = []
+    for kind, ks in KMAP.items():
+        P += got[kind] if kind in got else [x for x in old if x[3] in ks]
+    if not P:
+        return
+    # 읍면동·구 이름 옆에 가장 가까운 시군구를 붙여요(전국에 같은 이름 동이 많아서: 중앙동 · 부산 중구)
+    up = [x for x in P if x[3] in ("a6", "a7")]
+    for x in P:
+        if x[3] in ("a8", "a7") and up and len(x) < 5:
+            best = min((u for u in up if u is not x), key=lambda u: (u[1] - x[1]) ** 2 + ((u[2] - x[2]) * 0.8) ** 2, default=None)
+            if best:
+                x.append(best[0])
+    seen, Q = set(), []
+    for x in P:
+        key = (x[0], round(x[1], 2), round(x[2], 2))
+        if key in seen:
+            continue
+        seen.add(key)
+        Q.append(x)
+    s = json.dumps({"v": 1, "t": time.strftime("%Y-%m-%d"), "P": Q}, ensure_ascii=False, separators=(",", ":"))
+    open(path, "w", encoding="utf-8").write(s)
+    print(f"{path} 저장 · {len(Q)}곳 · {len(s)//1024} KB", flush=True)
+
 
 def overpass(q, what):
     body = urllib.parse.urlencode({"data": q}).encode()
@@ -427,6 +518,11 @@ def main():
     s = json.dumps(out, ensure_ascii=False, separators=(",", ":"))
     open(a.out, "w", encoding="utf-8").write(s)
     print(f"{a.out} 저장 · {len(s)//1024} KB")
+    if not a.src:
+        try:
+            write_places(os.path.join(os.path.dirname(os.path.abspath(a.out)), "places.json"), fetch_places())
+        except Exception as e:
+            print(f"⑦ 장소 저장 실패 — {e}", file=sys.stderr)
 
 
 if __name__ == "__main__":
