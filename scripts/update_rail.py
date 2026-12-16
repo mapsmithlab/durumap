@@ -58,6 +58,32 @@ out geom;
 );
 out;"""
 
+# v208: 🚍 전국 버스터미널(OSM amenity=bus_station, 이름 있는 것) — 길찾기 검색에 터미널도 뜨게
+Q_TERM = """[out:json][timeout:180];
+area["ISO3166-1"="KR"][admin_level=2]->.kr;
+nwr[amenity=bus_station][name](area.kr);
+out center tags;"""
+
+
+def build_terms(els):
+    out, seen = [], set()
+    for e in els:
+        t = e.get("tags", {})
+        n = (t.get("name") or "").strip()
+        la = e.get("lat") or (e.get("center") or {}).get("lat")
+        lo = e.get("lon") or (e.get("center") or {}).get("lon")
+        if not n or la is None or lo is None:
+            continue
+        if re.search(r"차고지|공영차고|회차지|기점$|종점$", n) and not re.search(r"터미널", n):
+            continue
+        k = (n, round(la, 3), round(lo, 3))
+        if k in seen:
+            continue
+        seen.add(k)
+        kind = "고속" if re.search(r"고속", n) else "시외" if re.search(r"시외|공용|종합", n) else ""
+        out.append([n, round(la, 5), round(lo, 5), kind])
+    return out
+
 
 def overpass(q, what):
     body = urllib.parse.urlencode({"data": q}).encode()
@@ -118,7 +144,14 @@ def fetch():
         print(f"공사 중 선로 {len(cons['w'])}개 · 역 {len(cons['s'])}개", flush=True)
     except Exception as e:
         print(f"⑤ 공사 중 선로는 건너뛰어요 — {e}", file=sys.stderr, flush=True)
-    return {"elements": els, "cons": cons}
+    terms = None
+    try:
+        time.sleep(5)
+        terms = build_terms(overpass(Q_TERM, "⑥ 버스터미널"))
+        print(f"버스터미널 {len(terms)}곳", flush=True)
+    except Exception as e:
+        print(f"⑥ 버스터미널은 건너뛰어요 — {e}", file=sys.stderr, flush=True)
+    return {"elements": els, "cons": cons, "terms": terms}
 
 
 def build_cons(els):
@@ -371,8 +404,22 @@ def main():
     a = ap.parse_args()
     d = json.load(open(a.src, encoding="utf-8")) if a.src else fetch()
     out = build(d)
+    # v208: ⑤·⑥이 이번에 실패하면 예전 rail.json에 있던 값을 그대로 이어 써요(지도에서 갑자기 사라지지 않게)
+    old = {}
+    try:
+        old = json.load(open(a.out, encoding="utf-8"))
+    except Exception:
+        pass
     if d.get("cons"):
         out["C"] = d["cons"]
+    elif old.get("C"):
+        out["C"] = old["C"]
+        print("⑤ 공사 중 선로: 예전 값 사용", flush=True)
+    if d.get("terms"):
+        out["T"] = d["terms"]
+    elif old.get("T"):
+        out["T"] = old["T"]
+        print("⑥ 버스터미널: 예전 값 사용", flush=True)
     print(f"역 {len(out['S'])}개 · 노선 {len(out['L'])}개 · 구간 {len(out['G'])}개", flush=True)
     if not a.src and (len(out["S"]) < 300 or len(out["L"]) < 20):
         print("결과가 너무 작아요 — 기존 파일을 그대로 둡니다", file=sys.stderr)
