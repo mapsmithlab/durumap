@@ -187,7 +187,7 @@ h1{font-size:22px;line-height:1.1;margin:0;font-weight:700}
 <header>
 <div class="top"><h1><span class="logo" aria-hidden="true">두</span><span class="ttl">두루맵</span><span class="subttl" data-i18n="연대맵">연대맵</span></h1><span class="tag">비공식 프로토타입 · OSM 데이터</span></div>
 <div class="srow"><div class="sbox"><input id="q" type="search" placeholder="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" data-i18n-ph="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" autocomplete="off"><div id="res"></div></div><button id="rbtn" type="button" aria-label="길찾기" data-i18n-aria="길찾기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 9-9 9-9-9z"/><path d="M9.5 13.5V11a1 1 0 0 1 1-1H15"/><path d="M13 8l2 2-2 2"/></svg><span data-i18n="길찾기">길찾기</span></button><div class="lngw"><button id="lngbtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="언어" title="언어">KO</button><div id="lngmenu" role="menu" hidden><button type="button" data-l="ko" role="menuitem" lang="ko">한국어</button><button type="button" data-l="en" role="menuitem" lang="en">English</button><button type="button" data-l="ja" role="menuitem" lang="ja">日本語</button><button type="button" data-l="zh" role="menuitem" lang="zh">中文</button></div></div></div>
-<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기">SINCE 2026.12.14 · <b>v241</b></button>
+<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기">SINCE 2026.12.14 · <b>v242</b></button>
 </header>
 <style>
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg);scrollbar-width:none}
@@ -4434,7 +4434,7 @@ async function stFac(s,sh){const el=sh.querySelector('#stfac');if(!el)return;con
 // ===== v85: 🚆 전국 철도 (rail.json — 봇이 OSM에서 매주 만들어요) =====
 // 역(S) · 노선(L: 이름·색·정차역 순서 q) · 역 사이 구간 선형(G, 여러 노선이 공유). 수도권 전철은 sid(서울시 실시간 노선 번호)가 있어 실시간·따라가기가 돼요.
 const RL={d:null,st:[],lay:null,hl:null,byName:new Map()};
-const SIDS={'1001':'1','1002':'2','1003':'3','1004':'4','1005':'5','1006':'6','1007':'7','1008':'8','1009':'9','1063':'경의','1065':'공항','1067':'경춘','1075':'수인','1077':'신분','1092':'우이','1093':'서해','1081':'경강','1032':'GTX-A','1094':'신림'};
+const SIDS={'1001':'1','1002':'2','1003':'3','1004':'4','1005':'5','1006':'6','1007':'7','1008':'8','1009':'9','1063':'경의','1065':'공항','1067':'경춘','1075':'수인분당','1077':'신분당','1092':'우이','1093':'서해','1081':'경강','1032':'GTX-A','1094':'신림'};
 const SIDN={'1001':'1호선','1002':'2호선','1003':'3호선','1004':'4호선','1005':'5호선','1006':'6호선','1007':'7호선','1008':'8호선','1009':'9호선','1063':'경의중앙선','1065':'공항철도','1067':'경춘선','1075':'수인분당선','1077':'신분당선','1092':'우이신설선','1093':'서해선','1081':'경강선','1032':'GTX-A','1094':'신림선'};
 // v205: 🚀 1호선 급행을 따로 — OSM 1호선 안에 섞인 급행 계통(역을 건너뛰는 계통: 경인선 동인천~용산, 경부선 서울~천안)을 "1호선 급행" 노선으로 떼어내요.
 // 급행은 표정속도가 빠르고(경인 약 50, 경부 약 57km/h) 배차는 약 30분 → 급행↔완행은 환승으로 계산(갈아타서 이득일 때만 골라요). 9호선은 원래 급행이 따로 있어요
@@ -4478,7 +4478,7 @@ function rlSplit1(){try{const D=RL.d,GI=/^(구일|개봉|오류동|온수|역곡
   const mk=(qs,br,ex)=>{const nk=k+'#'+br;D.L[nk]={...L0,q:qs,br,xp:1,...(ex||{})};qs.forEach(q=>q.forEach(i=>{const S=RL.st[i];if(S&&!S.L.includes(nk))S.L=[...S.L,nk]}))};
   if(gb.length&&gi.length){L0.q=gi;L0.br='경인';mk(gb,'경부')}else if(gb.length){L0.q=gb;L0.br='경부'}else if(gi.length)L0.br='경인';
   if(gm.length){if(gi.length||gb.length)mk(gm,'광명',{hw:90});else{L0.q=gm;L0.br='광명';L0.hw=90}}})}catch(e){console.warn('split1',e)}}
-function rlShort(l){if(l.line&&SIDS[l.line])return SIDS[l.line];if(/부산\s*김해/.test(l.nm||''))return '부산김해경전철';if(/양산선/.test(l.nm||''))return '양산';{const m=/인천[^0-9]*([12])\s*호선/.exec(l.nm||'');if(m&&!l.line)return '인천 '+m[1]}   // v234: 인천 1·2호선은 「인천 1」「인천 2」(수도권 1·2호선과 헷갈리지 않게 · 상용 지도·현지 관례)
+function rlShort(l){if(l.line&&SIDS[l.line])return SIDS[l.line];if(/부산\s*김해/.test(l.nm||''))return '부산김해경전철';if(/양산선/.test(l.nm||''))return '양산';if(/수인.?분당/.test(l.nm||''))return '수인분당';if(/신분당/.test(l.nm||''))return '신분당';{const m=/인천[^0-9]*([12])\s*호선/.exec(l.nm||'');if(m&&!l.line)return '인천 '+m[1]}   // v234: 인천 1·2호선은 「인천 1」「인천 2」(수도권 1·2호선과 헷갈리지 않게 · 상용 지도·현지 관례)
    // v227: 외지인도 알아보게(현지에선 그냥 「경전철」)
 {const m=/(대경|동해)선/.exec(l.nm||'');if(m&&rlMetro(l.nm,l.k))return m[1]}if(l.k==='hsr')return /SRT/.test(l.nm)?'SRT':'KTX';const m=/(\d)\s*호선/.exec(l.nm||'');return m?m[1]+(/급행/.test(l.nm||'')?'급':''):String(l.nm||'').replace(/^(수도권|도시철도|광역철도|전철)\s*/,'').slice(0,2)}
 // v136: 역 사이 선형(G)이 직선거리보다 터무니없이 길면(예: 2호선 충정로→시청 1.3km 구간이 순환선을 반대로 한 바퀴 47.8km 돌아가게 저장됨) 직선으로 바꿔 그려요
@@ -5652,7 +5652,8 @@ function appBanner(){try{if(isApp()||document.getElementById('appban')||localSto
 setTimeout(appBanner,8000);
 // 앱 바로가기(길게 누르기 메뉴): ?go=route|meal|shuttle
 setTimeout(()=>{const g=GO0;const t={route:'route',meal:'meal',shuttle:'shuttle'}[g];const b=t&&document.querySelector(`#tabbar [data-tab=${t}]`);if(b)b.click()},4000);
-const APP_V='v241',CHLOG=[
+const APP_V='v242',CHLOG=[
+ ['v242','🚇 약칭 변경: 신분 → 「신분당」, 수인 → 「수인분당」.'],
  ['v241','🚆 미개통 역 칩에서 지금 다니는 「기차」는 실선으로(서화성·화성시청·향남).'],
  ['v240','🚧 신안산선 향남 연장을 서해선 선로 따라 그려요: 원시~국제테마파크~서화성~화성시청~향남. 국제테마파크·서화성은 서해·신안산, 서화성·화성시청·향남은 기차 표시도 같이.'],
  ['v239','🚆 신창·온양온천·아산역 기차 정차 표시 추가.'],
