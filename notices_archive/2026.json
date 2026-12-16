@@ -1,5 +1,5 @@
 {
-"count": 59,
+"count": 60,
 "items": {
 "944606": {
 "cat": "장학",
@@ -472,6 +472,14 @@
 "first_seen": "2026-12-16",
 "title": "2026학년도 겨울방학 신촌 교내·경복궁역 셔틀버스 운행 시간표",
 "url": "https://www.yonsei.ac.kr/bbs/sc/58/945032/artclView.do"
+},
+"945034": {
+"cat": "일반",
+"date": "2026-12-17",
+"dept": "",
+"first_seen": "2026-12-17",
+"title": "연세메일(Gmail) 로그인 2단계 인증 설정 기한 연장 안내[~12.21.(월) 9시](mail 2-Step Verification Setup Deadline Extension)",
+"url": "https://www.yonsei.ac.kr/bbs/sc/58/945034/artclView.do"
 }
 }
 }
