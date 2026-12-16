@@ -187,7 +187,7 @@ h1{font-size:22px;line-height:1.1;margin:0;font-weight:700}
 <header>
 <div class="top"><h1><span class="logo" aria-hidden="true">두</span><span class="ttl">두루맵</span><span class="subttl" data-i18n="연대맵">연대맵</span></h1><span class="tag">비공식 프로토타입 · OSM 데이터</span></div>
 <div class="srow"><div class="sbox"><input id="q" type="search" placeholder="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" data-i18n-ph="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" autocomplete="off"><div id="res"></div></div><button id="rbtn" type="button" aria-label="길찾기" data-i18n-aria="길찾기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 9-9 9-9-9z"/><path d="M9.5 13.5V11a1 1 0 0 1 1-1H15"/><path d="M13 8l2 2-2 2"/></svg><span data-i18n="길찾기">길찾기</span></button><div class="lngw"><button id="lngbtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="언어" title="언어">KO</button><div id="lngmenu" role="menu" hidden><button type="button" data-l="ko" role="menuitem" lang="ko">한국어</button><button type="button" data-l="en" role="menuitem" lang="en">English</button><button type="button" data-l="ja" role="menuitem" lang="ja">日本語</button><button type="button" data-l="zh" role="menuitem" lang="zh">中文</button></div></div></div>
-<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기">SINCE 2026.12.14 · <b>v248</b></button>
+<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기">SINCE 2026.12.14 · <b>v252</b></button>
 </header>
 <style>
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg);scrollbar-width:none}
@@ -2978,7 +2978,7 @@ function rjDetail(o){const p2=n=>String(n).padStart(2,'0'),clk=d=>p2(d.getHours(
 // 기차역 350m 안 정류장을 찾아 "버스로 닿는 기차역" 후보를 만들어요. 도착 쪽은 거꾸로(기차역 앞 정류장 → 목적지 근처 정류장).
 // 탑승 시간은 정류장 사이 거리×1.3 ÷ 18km/h + 정류장마다 0.4분(예상), 대기는 실시간 도착(없으면 배차의 절반·기본 7분).
 const BJ={line:new Map(),cell:new Map()};
-const BUSTC={'간선':'#3d5bab','지선':'#53b332','광역':'#e60012','마을':'#53b332','순환':'#f2b70a','공항':'#00a0e9','급행':'#e60012'};
+const BUSTC={'시외':'#7c3aed','간선':'#3d5bab','지선':'#53b332','광역':'#e60012','마을':'#53b332','순환':'#f2b70a','공항':'#00a0e9','급행':'#e60012'};
 const bjInSeoul=ll=>ll.lat>37.42&&ll.lat<37.72&&ll.lng>126.76&&ll.lng<127.19;
 async function bjStops(ll){const ci=Math.floor(ll.lat/0.004),cj=Math.floor(ll.lng/0.005),cs=[];for(let di=-1;di<=1;di++)for(let dj=-1;dj<=1;dj++)cs.push(`${ci+di}_${String(cj+dj).padStart(5,'0')}`);
  const res=await Promise.all(cs.map(async c=>{if(!BJ.cell.has(c))BJ.cell.set(c,await apiGet('/stops?cell='+c));return BJ.cell.get(c)}));
@@ -2992,14 +2992,19 @@ const GJ={line:new Map()};
 async function ggLineGet(key,url){if(!GJ.line.has(key)){const j=await apiGet(url);GJ.line.set(key,j&&j.ok&&j.stops&&j.stops.length?j:null)}return GJ.line.get(key)}
 // v204: 버스 기본요금(카드, 대략) — 좌석·직행좌석은 일반버스보다 비싸요
 const ggBase=t=>/광역급행|M버스/.test(t||'')?3000:/직행/.test(t||'')?2800:/좌석/.test(t||'')?2450:/마을/.test(t||'')?1450:/광역/.test(t||'')?3000:1500;
-const ggType=t=>/직행|광역|좌석|급행/.test(t||'')?'광역':/마을/.test(t||'')?'마을':/간선/.test(t||'')?'간선':'지선';
+const ggType=t=>/시외|고속/.test(t||'')?'시외':/직행|광역|좌석|급행/.test(t||'')?'광역':/마을/.test(t||'')?'마을':/간선/.test(t||'')?'간선':'지선';
 const bjInIncheon=ll=>ll.lat>37.36&&ll.lat<37.62&&ll.lng>126.35&&ll.lng<126.765;
 const XSRC={
  gg:{near:ll=>`/gnear?lat=${ll.lat.toFixed(6)}&lon=${ll.lng.toFixed(6)}`,arr:s=>'/gstop?sid='+s.id,line:(s,r)=>[r.rid,`/gline?rid=${r.rid}&bus=0`],spd:22},
  tg:{near:ll=>`/tnear?lat=${ll.lat.toFixed(6)}&lon=${ll.lng.toFixed(6)}`,arr:s=>`/tstop?c=${encodeURIComponent(s.c)}&n=${encodeURIComponent(s.id)}`,line:(s,r)=>['t'+s.c+':'+r.rid,`/tline?c=${encodeURIComponent(s.c)}&rid=${encodeURIComponent(r.rid)}&bus=0`],spd:20}};
+// v251: 버스 첫차·막차(경기 노선 정보) → 이 정류장에 첫차·막차가 대략 몇 시에 오는지(분). 기점(up)·종점(down) 출발 시각 + 거기서 여기까지 걸리는 시간
+const ggHM=t=>{const m=/^(\d{1,2}):?(\d{2})/.exec(String(t||''));return m?+m[1]*60+ +m[2]:null};
+const ggT0=()=>{const t=R&&R.when?new Date(R.when):new Date();return t.getHours()*60+t.getMinutes()};
+function ggWin(L0,sl,i0,sp,df){if(!L0||!(L0.l1||L0.l2))return null;const ti=sl.findIndex(x=>x.turn),down=ti>=0&&i0>ti,st=down?ti:0,f=ggHM(down?L0.f2:L0.f1),l=ggHM(down?L0.l2:L0.l1);if(f==null||l==null)return null;
+ let d=0,c=0,pv=null;for(let i=st;i<=i0;i++){const q=sl[i];if(!(q.y>30&&q.x>120))continue;if(pv)d+=Math.hypot((q.y-pv.y)*111,(q.x-pv.x)*88);pv=q;c++}const off=d*df/sp*60+c*0.3;let F=f+off,Lm=l+off;if(Lm<F)Lm+=1440;return {f:F,l:Lm}}
 async function xHubs(ll,side,opt,H,byName,src){const X=XSRC[src],j=await apiGet(X.near(ll));if(!j||!j.ok)return [];
  if(!H.length)return [];
- const stops=(j.stops||[]).filter(s=>s.dist<=500&&!/가상/.test(s.n||'')).slice(0,5);if(!stops.length)return [];
+ const stops=(j.stops||[]).filter(s=>s.dist<=500&&!/가상/.test(s.n||'')&&!kbSkip(s.n)).slice(0,5);if(!stops.length)return [];
  const LV0=side==='a'&&!(opt&&opt.live===false);const arrs=LV0?await Promise.all(stops.map(s=>apiGet(X.arr(s)).catch(()=>null))):[];
  const routes=new Map();stops.forEach((s,k)=>{const its=(arrs[k]&&arrs[k].items)||[],am=new Map(its.map(it=>[it.rid,(it.a||[]).filter(x=>x.sec!=null).map(x=>x.sec)])),pm=new Map(its.map(it=>[it.rid,(it.a||[]).filter(x=>x.sec!=null).map(x=>x.plate||'')]));
   const rs=(s.routes&&s.routes.length?s.routes:its.map(it=>({rid:it.rid,no:it.no,type:it.type||''})));
@@ -3007,13 +3012,14 @@ async function xHubs(ll,side,opt,H,byName,src){const X=XSRC[src],j=await apiGet(
  const RS=[...routes.values()].slice(0,45),lines=await Promise.all(RS.map(r=>{const [k,u]=X.line(r.s0,r);return ggLineGet(k,u).catch(()=>null)}));
  const best=new Map(),km=(p,q)=>Math.hypot((p.y-q.y)*111,(p.x-q.x)*88);
  RS.forEach((r0,k)=>{const L0=lines[k];if(!L0)return;const sl=L0.stops,dir=side==='a'?1:-1;
-  const cs=r0.cs.slice().sort((p,q)=>p.stop.d-q.stop.d).find(c=>sl.some(x=>x.id===c.stop.a));if(!cs)return;
+  const cs=r0.cs.slice().sort((p,q)=>p.stop.d-q.stop.d).find(c=>!kbSkip(c.stop.n)&&sl.some(x=>x.id===c.stop.a&&!kbSkip(x.n)));if(!cs)return;
   const wk0=cs.stop.d/WSPD/60,ci=(cs.secs||[]).findIndex(v=>v/60>=wk0),cat=ci>=0?cs.secs[ci]/60:null;const r={...r0,stop:cs.stop,arr:cat!=null?cat:null,plate:ci>=0&&cs.pls?cs.pls[ci]:''};
-  sl.forEach((x,i0)=>{if(x.id!==r.stop.a)return;let d=0;
-   const fast=r.type==='광역',sp=fast?36:X.spd,df=fast?1.2:1.3;   // v200: 좌석·직행좌석·광역은 고속도로를 타니 더 빠르게(사당 → 안중 5503 같은 긴 노선)
-   for(let i=i0+dir,c=1;i>=0&&i<sl.length&&c<=130;i+=dir,c++){const q=sl[i];d+=km(sl[i-dir],q);if(/가상/.test(q.n||''))continue;
+  sl.forEach((x,i0)=>{if(x.id!==r.stop.a)return;let d=0,pv=sl[i0];
+   const fast=r.type==='광역'||r.type==='시외',sp=fast?36:X.spd,df=fast?1.2:1.3,win=ggWin(L0,sl,i0,sp,df);   // v200: 좌석·직행좌석·광역은 고속도로를 타니 더 빠르게(사당 → 안중 5503 같은 긴 노선)
+   for(let i=i0+dir,c=1;i>=0&&i<sl.length&&c<=130;i+=dir,c++){const q=sl[i];if(!(q.y>30&&q.x>120))continue;d+=km(pv,q);pv=q;if(/가상/.test(q.n||'')||kbSkip(q.n))continue;   // v251: 좌표 없는 정류장(IC·미정차 등)은 거리에서 빼요
     H.forEach(S=>{const dy=(q.y-S.y)*111000;if(dy>350||dy<-350)return;const off=Math.hypot(dy,(q.x-S.x)*88500);if(off>350)return;
-     const ride=d*df/sp*60+c*(fast?0.25:0.35),hw=L0.hw?L0.hw/2:10,walk=r.stop.d,LV=LV0&&r.arr!=null,wait=LV?r.arr-walk/WSPD/60:hw,t=walk/WSPD/60+wait+ride+off/WSPD/60;
+     if(win){let bm=ggT0()+(side==='a'?r.stop.d/WSPD/60:(R.a?Math.hypot((R.a.ll.lat-S.y)*111,(R.a.ll.lng-S.x)*88)*1.4/30*60+10:30)+(side==='a'?0:0));if(side==='b'&&bm<win.f-60)bm+=0;if(bm<240&&win.l>1440)bm+=1440;if(bm>win.l+3||bm<win.f-90)return}   // 첫차 전·막차 뒤면 이 버스는 안 써요
+     const ride=d*df/sp*60+c*(fast?0.25:0.35),hw=r.type==='시외'&&L0.hw2?L0.hw2/2:L0.hw?L0.hw/2:10,walk=r.stop.d,LV=LV0&&r.arr!=null,wait=LV?r.arr-walk/WSPD/60:hw,t=walk/WSPD/60+wait+ride+off/WSPD/60;
      const seg=(side==='a'?sl.slice(i0,i+1):sl.slice(i,i0+1)).map(z=>[z.y,z.x]);
      const on=side==='a'?{n:r.stop.n,y:r.stop.y,x:r.stop.x}:{n:q.n,y:q.y,x:q.x},offS=side==='a'?{n:q.n,y:q.y,x:q.x}:{n:r.stop.n,y:r.stop.y,x:r.stop.x};
      const bk=byName?S.n:S.i,o=best.get(bk);if(!o||t<o.t)best.set(bk,{n:S.n,t,walk,ride:ride+wait,from:{n:r.stop.n,y:r.stop.y,x:r.stop.x},to:S,legs:[],xf:'',w0:0,
@@ -3026,7 +3032,7 @@ async function busReal(list,kind){if(kind!=='se'&&kind!=='gg')return list;const 
  L0.forEach(o=>{const j=res.get(o.bus.offK),it=j&&(j.items||[]).find(x=>String(x.rid)===String(o.bus.rid)),a=it&&(it.a||[]).find(x=>x.plate&&x.plate===o.bus.plate&&x.sec!=null);if(!a)return;
   const rr=a.sec/60-o.bus.arr;if(!(rr>=0.5)||rr>o.bus.ride*3+15)return;const dl=rr-o.bus.ride;o.bus.ride=rr;o.bus.real=1;o.t+=dl;if(o.ride!=null)o.ride+=dl});
  return list.sort((p,q)=>p.t-q.t)}
-async function bjHubs(ll,major,side,opt){const r=await bjHubs0(ll,major,side,opt);return window.EX.gw?r.filter(o=>!(o.bus&&o.bus.type==='광역')):r}   // v223: 광역버스 제외
+async function bjHubs(ll,major,side,opt){const r=await bjHubs0(ll,major,side,opt);return r.filter(o=>!(o.bus&&((window.EX.gw&&o.bus.type==='광역')||(window.EX.xb&&o.bus.type==='시외'))))}   // v251: 고속·시외 제외면 경기 시외버스(8131·8143 등)도 빼요   // v223: 광역버스 제외
 async function bjHubs0(ll,major,side,opt){if(!RL.st)return [];
  if(!bjInSeoul(ll)){const H=opt&&opt.H?opt.H.filter(S=>ll.distanceTo([S.y,S.x])<90000):RL.st.filter(S=>rjTrainIdx(major).has(S.i)&&ll.distanceTo([S.y,S.x])<25000);if(!H.length)return [];
   const by=!(opt&&opt.H),order=rjCapLL(ll.lat,ll.lng)&&!bjInIncheon(ll)?['gg','tg']:['tg','gg'].filter(x=>x==='tg'||rjCapLL(ll.lat,ll.lng));
@@ -3039,10 +3045,10 @@ async function bjHubs0(ll,major,side,opt){if(!RL.st)return [];
  const RS=[...routes.values()].sort((p,q)=>p.stop.d-q.stop.d).slice(0,16),lines=await Promise.all(RS.map(r=>bjLine(r.rid)));
  const best=new Map(),km=(p,q)=>Math.hypot((p.y-q.y)*111,(p.x-q.x)*88);
  RS.forEach((r0,k)=>{const L0=lines[k];if(!L0)return;const sl=L0.stops,dir=side==='a'?1:-1;
-  const cs=r0.cs.slice().sort((p,q)=>p.stop.d-q.stop.d).find(c=>!/가상/.test(c.stop.n||'')&&sl.some(x=>x.ars===c.stop.a));if(!cs)return;// v156: 걸어서 정류장에 닿기 전에 오는 버스는 못 타요 → 도착 시각이 걷는 시간 이후인 첫 버스
+  const cs=r0.cs.slice().sort((p,q)=>p.stop.d-q.stop.d).find(c=>!/가상/.test(c.stop.n||'')&&!kbSkip(c.stop.n)&&sl.some(x=>x.ars===c.stop.a));if(!cs)return;// v156: 걸어서 정류장에 닿기 전에 오는 버스는 못 타요 → 도착 시각이 걷는 시간 이후인 첫 버스
   const wk0=cs.stop.d/WSPD/60,ci=(cs.secs||[]).findIndex(v=>v/60>=wk0),cat=ci>=0?cs.secs[ci]/60:null;const r={...r0,stop:cs.stop,sec:cs.sec,arr:cat!=null?cat:null,plate:ci>=0&&cs.pls?cs.pls[ci]:''};   // 노선 정류장 목록에 실제로 있는 가장 가까운 정류장
   sl.forEach((x,i0)=>{if(x.ars!==r.stop.a)return;let d=0;
-   for(let i=i0+dir,c=1;i>=0&&i<sl.length&&c<=45;i+=dir,c++){const q=sl[i];d+=km(sl[i-dir],q);if(/가상/.test(q.n||''))continue;   // v192: (가상) 정류장은 실제로 안 서요
+   for(let i=i0+dir,c=1;i>=0&&i<sl.length&&c<=45;i+=dir,c++){const q=sl[i];d+=km(sl[i-dir],q);if(/가상/.test(q.n||'')||kbSkip(q.n))continue;   // v192: (가상) 정류장은 실제로 안 서요
     H.forEach(S=>{const off=L.latLng(q.y,q.x).distanceTo([S.y,S.x]);if(off>350)return;
      const ride=d*1.3/18*60+c*0.4,hw=r.term?r.term/2:7,walk=r.stop.d,LV=side==='a'&&r.arr!=null&&!(opt&&opt.live===false),wait=LV?r.arr-walk/WSPD/60:hw,t=walk/WSPD/60+wait+ride+off/WSPD/60;
      const seg=(side==='a'?sl.slice(i0,i+1):sl.slice(i,i0+1)).map(z=>[z.y,z.x]);
@@ -4528,13 +4534,14 @@ const uoCol=(nm,osm,kind,rel)=>{const e=UO_COL.find(([re])=>re.test(nm||''));if(
 const UO_XF={'수원월드컵경기장':['동탄인덕원선'],'인덕원':['경강선','동탄인덕원선'],'삼성':['수도권광역급행철도에이선'],'가양':['대장홍대선'],'월계':['동북선'],'안양':['경강선']};
 const UO_LB={'회천중앙':[['1','수도권 1호선','수도권 1호선 회천중앙역']],'국제테마파크':[['서해','서해선','서해선'],['신안산','신안산선','신안산선']]};   // v238: 공사 중 역 칩 노선 이름을 직접 정해요(회천중앙 = 1호선 경원선 신설역)
 const UO_VIA={   // v239: 선로 모양 — 두 역 사이 꺾이는 점(형이 OSM에서 찍어 준 좌표)
- '102|103':[[37.577679,127.057926]],'105|면목':[[37.58662,127.07976]],'108|109':[[37.6066,127.09534]],'109|신내':[[37.60903,127.103]],
+ '청량리|102':[[37.58528,127.051402]],'102|103':[[37.577679,127.057926]],'105|면목':[[37.58662,127.07976]],'108|109':[[37.6066,127.09534]],'109|신내':[[37.60903,127.103]],
  '원시|국제테마파크':[[37.29548,126.78366],[37.29041,126.78489],[37.28638,126.78682]],
  '서화성|화성시청':[[37.24074,126.78699],[37.23662,126.78785],[37.23289,126.79029],[37.21714,126.80231]],
  '화성시청|향남':[[37.182,126.82587],[37.17537,126.83235],[37.17075,126.84072],[37.16029,126.86771],[37.15314,126.87475],[37.13665,126.88806],[37.13064,126.89427]]};
+const UO_JOIN=[['서울','수도권광역급행철도에이선',[37.555,126.972]]];   // [역, 공사 선로 이름, 대략 위치]
 const UO_NAME={'100':'대장'};   // 공사 중 역 점이 번호로만 된 곳의 이름
 const UO_NX={'서화성':['서해','기차'],'화성시청':['기차'],'향남':['기차'],'왕숙':['경춘'],'풍양':['4'],'946':['경의중앙']};   // v237: 새로 생길 역이 이미 다니는 노선에 생기는 경우(왕숙 = 경춘선, 풍양 = 4호선 진접선)
-const UO_PT={'102':[37.58528,127.051402],'103':[37.577891,127.060527],'104':[37.57881,127.071991],'105':[37.58137,127.07972],'107':[37.5905,127.09757],'108':[37.59914,127.09763],'109':[37.60791,127.09843],'향남':[37.122899,126.9127815],'서화성':[37.24861,126.787],'화성시청':[37.1896888,126.8206138],'943':[37.565941,127.177404],'944':[37.5721621,127.1821808],'945':[37.599808,127.173932],'946':[37.614571,127.178491],'왕숙':[37.6555022,127.1625683],'948':[37.667254,127.161328],'949':[37.681613,127.162908],'풍양':[37.695809,127.171003]};   // v236: 아직 철도 데이터에 없는 역의 대략 위치(봇 데이터에 생기면 그쪽을 써요)
+const UO_PT={'102':[37.583673,127.053562],'103':[37.577891,127.060527],'104':[37.57881,127.071991],'105':[37.58137,127.07972],'107':[37.5905,127.09757],'108':[37.59914,127.09763],'109':[37.60791,127.09843],'향남':[37.122899,126.9127815],'서화성':[37.24861,126.787],'화성시청':[37.1896888,126.8206138],'943':[37.565941,127.177404],'944':[37.5721621,127.1821808],'945':[37.599808,127.173932],'946':[37.614571,127.178491],'왕숙':[37.6555022,127.1625683],'948':[37.667254,127.161328],'949':[37.681613,127.162908],'풍양':[37.695809,127.171003]};   // v236: 아직 철도 데이터에 없는 역의 대략 위치(봇 데이터에 생기면 그쪽을 써요)
 const uoGtx=nm=>{const n=String(nm||'');return /광역급행철도\s*(에이|A)\s*선|GTX\s*-?\s*A/i.test(n)?'GTX-A':/광역급행철도\s*(비|B)\s*선|GTX\s*-?\s*B/i.test(n)?'GTX-B':/광역급행철도\s*(씨|C)\s*선|GTX\s*-?\s*C/i.test(n)?'GTX-C':null};
 // v220: 기존선을 함께 쓰는 GTX 정차역(예정) — 지도 표시용(길찾기엔 안 써요)
 const UO_PLAN=[{n:'면목',k:'면목선',lines:[['청량리','102','103','104','105','면목','107','108','109','신내']]},   // v248: 면목선(형이 준 좌표)
@@ -4628,6 +4635,9 @@ const lay=[];
     ids.forEach(S=>{const tip=`🚉 ${esc(S.n)} — ${tip0}`;if((S.L||[]).length&&!UO.lo){uoX(S,P.n,col,P.k);return}if(UO.lo){lay.push(uoClk(L.circleMarker([S.y,S.x],{pane:'uo',radius:4,color:'#fff',weight:1.5,fillColor:col,fillOpacity:1}).bindTooltip(tip,{direction:'top',className:'stoptip'}),[P.k],S.n,37.5,127.0));return}
      if((S.L||[]).length)uoX(S,P.n,col,P.k);
      else if((()=>{const z=cl.find(z=>z.n===S.n&&Math.hypot((z.y-S.y)*111,(z.x-S.x)*88)<0.7);if(z&&!z.b.some(b=>b[0]===P.n))z.b.push([P.n,col,P.k]);return !!z})())return;else{let g=pc.get(S.n);if(!g){g={S,b:[],ln:[],tip};pc.set(S.n,g)}if(!g.b.some(z=>z[0]===P.n)){g.b.push([P.n,col]);g.ln.push(P.k)}}})})});pc.forEach(g=>{(UO_NX[g.S.n]||[]).forEach(t=>{if(g.b.some(z=>z[0]===t))return;const L1=Object.values(RL.d.L).find(L0=>!L0.xp&&rlShort({nm:L0.n,k:L0.k,line:L0.sid})===t&&(L0.q||[]).flat().some(i=>RL.st[i]&&Math.hypot((RL.st[i].y-g.S.y)*111,(RL.st[i].x-g.S.x)*88)<8));g.b.push([t,L1?L1.c:'#64748b'])});lay.push(uoChip(g.S.y,g.S.x,g.b,g.S.n,g.tip,g.ln))})}   // 같은 새 역(왕숙 = GTX-B·9호선)은 칩 하나로
+ // v250: 공사 선로(OSM)가 역 조금 앞에서 끊긴 곳은 역까지 이어 그려요(예: GTX-A 서울역 남쪽)
+ if(C&&RL.byName)UO_JOIN.forEach(([nm,ln,ref])=>{const S=(RL.byName.get(nm)||[]).map(i=>RL.st[i]).sort((a,b)=>Math.hypot(a.y-ref[0],a.x-ref[1])-Math.hypot(b.y-ref[0],b.x-ref[1]))[0];if(!S)return;let bp=null,bd=1.5,bw=null;(C.w||[]).forEach(w=>{if(String(w.n||'').replace(/\s/g,'')!==ln)return;[w.g[0],w.g[w.g.length-1]].forEach(p=>{const d=Math.hypot((p[0]-S.y)*111,(p[1]-S.x)*88);if(d<bd){bd=d;bp=p;bw=w}})});if(!bp||bd<0.05)return;
+  const m=bw.g[Math.floor(bw.g.length/2)],st=uoStat(bw.n,m[0],m[1]),ds=uoDash(st),g=[[S.y,S.x],bp];lay.push(L.polyline(g,{pane:'uo',renderer:UO.R,color:'#fff',weight:ds.w+2.5,opacity:ds.o*.8,interactive:false}),uoClk(L.polyline(g,{pane:'uo',renderer:UO.R,color:uoCol(bw.n,bw.col,bw.c),weight:ds.w,dashArray:ds.d,opacity:ds.o}).bindTooltip(uoTip(bw.n,st),{sticky:true,className:'stoptip'}),[bw.n],null,S.y,S.x))});
  drawCl();UO.lay=L.layerGroup(lay).addTo(map);if(UO.x.size||hadX)uoRepaintSt()}
 function uoSet(on){UO.on=!!on;try{localStorage.setItem('ym_unopen',UO.on?'1':'0')}catch(e){}const b=document.getElementById('uobtn');if(b)b.setAttribute('aria-pressed',UO.on);uoDraw();
  if(UO.on){const C=RL.d&&RL.d.C,bn=new Set();((C&&C.w)||[]).forEach(w=>{const m=w.g[Math.floor(w.g.length/2)],st=w.n&&uoStat(w.n,m[0],m[1]);if(st&&st.c==='B')bn.add(w.n)});const n=[...Object.values(RL.uo||{}).map(L0=>L0.n),...bn].slice(0,6);toast(n.length?tr('🏗 건설 중: {n} 등 · 선을 가리키면 상태(건설·설계·추진)와 개통 목표가 떠요 · 길찾기에는 안 써요',{n:n.join(', ')}):tr('지금 표시할 미개통 노선이 없어요'))}}
@@ -5660,7 +5670,11 @@ function appBanner(){try{if(isApp()||document.getElementById('appban')||localSto
 setTimeout(appBanner,8000);
 // 앱 바로가기(길게 누르기 메뉴): ?go=route|meal|shuttle
 setTimeout(()=>{const g=GO0;const t={route:'route',meal:'meal',shuttle:'shuttle'}[g];const b=t&&document.querySelector(`#tabbar [data-tab=${t}]`);if(b)b.click()},4000);
-const APP_V='v248',CHLOG=[
+const APP_V='v252',CHLOG=[
+ ['v252','🚌 경기 버스 첫차·막차를 반영해요: 막차가 지난 시외버스(8143 등)는 안내 안 해요. 시외버스 기다리는 시간은 배차 간격(긴 쪽)으로. IC·미정차처럼 좌표 없는 정류장 때문에 소요시간이 터무니없이 길어지던 것 수정. (서버 v166 필요)'],
+ ['v251','🚌 길찾기: 경기 시외버스(8131·8143 등)를 「시외」로 구분해 「고속·시외 제외」를 누르면 빼요. 「(미정차)」「(경유)」·IC·JC 정류장에서는 타고 내리지 않아요(청계산입구역 등).'],
+ ['v250','🚧 GTX-A 점선이 서울역 남쪽에서 끊기던 것 이어 그림.'],
+ ['v249','🚧 면목선 102역 위치 수정(그전 점은 선로가 지나는 꺾임점).'],
  ['v248','🚧 면목선 표시: 청량리~102~103~104~105~면목~107~108~109~신내.'],
  ['v247','🚧 서부권 광역급행철도(서부광역) 표시: 장기~신검단중앙~계양~대장~부천종합운동장~(GTX-B 선로 공용)~신도림·여의도·용산·서울·청량리.'],
  ['v246','🚇 경의중앙선 약칭을 「경의」 → 「경의중앙」으로.'],
