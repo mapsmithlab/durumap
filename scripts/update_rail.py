@@ -41,6 +41,24 @@ SID_COLOR = {"1001": "#0052a4", "1002": "#00a84d", "1003": "#ef7c1c", "1004": "#
              "1075": "#fabe00", "1077": "#d4003b", "1092": "#b0ce18", "1093": "#8fc31f", "1081": "#003da5", "1032": "#9a6292", "1094": "#6789ca"}
 
 
+# v185: 🚧 공사 중 선로·역 — 노선(relation)이 아직 없어도 OSM에 railway=construction으로 그려진 선로는 가져와서
+# 두루맵 "🚧 미개통 노선" 버튼으로 점선 표시해요(길찾기에는 안 써요). 실패해도 나머지는 그대로 진행
+Q_CONS = """[out:json][timeout:180];
+area["ISO3166-1"="KR"][admin_level=2]->.kr;
+(
+  way[railway=construction][construction~"^(rail|subway|light_rail|monorail|narrow_gauge|tram)$"](area.kr);
+  way[railway=construction][!construction](area.kr);
+  way["construction:railway"~"^(rail|subway|light_rail|monorail|narrow_gauge|tram)$"](area.kr);
+);
+out geom;
+(
+  node[railway=construction][construction~"^(station|halt)$"](area.kr);
+  node["construction:railway"~"^(station|halt)$"](area.kr);
+  node[railway~"^(station|halt)$"][construction](area.kr);
+);
+out;"""
+
+
 def overpass(q, what):
     body = urllib.parse.urlencode({"data": q}).encode()
     last = None
@@ -93,7 +111,32 @@ def fetch():
             elif m["type"] == "node" and m["ref"] in nodes:
                 m["lat"], m["lon"] = nodes[m["ref"]]["lat"], nodes[m["ref"]]["lon"]
     els += [{"type": "node", "id": n["id"], "tags": n.get("tags", {})} for n in nodes.values()]
-    return {"elements": els}
+    cons = None
+    try:
+        time.sleep(5)
+        cons = build_cons(overpass(Q_CONS, "⑤ 공사 중 선로·역"))
+        print(f"공사 중 선로 {len(cons['w'])}개 · 역 {len(cons['s'])}개", flush=True)
+    except Exception as e:
+        print(f"⑤ 공사 중 선로는 건너뛰어요 — {e}", file=sys.stderr, flush=True)
+    return {"elements": els, "cons": cons}
+
+
+def build_cons(els):
+    """공사 중 선로(way)를 이름별로 모아 단순화하고, 공사 중 역(node)의 이름·위치를 모아요"""
+    W, S = [], []
+    for e in els:
+        t = e.get("tags", {})
+        nm = t.get("name:ko") or t.get("name") or t.get("construction:name") or t.get("ref") or ""
+        if e["type"] == "way":
+            g = [(p["lat"], p["lon"]) for p in e.get("geometry", []) if p]
+            if len(g) < 2 or plen(g) < 150:   # 승강장 조각 같은 아주 짧은 건 빼요
+                continue
+            W.append({"n": nm, "c": t.get("construction") or t.get("construction:railway", ""), "g": [[round(x, 5), round(y, 5)] for x, y in dp(g, 0.00015)]})
+        elif e["type"] == "node" and "lat" in e:
+            n2 = t.get("name:ko") or t.get("name") or ""
+            if n2:
+                S.append([norm(n2), round(e["lat"], 5), round(e["lon"], 5)])
+    return {"w": W, "s": S}
 
 
 def norm(n):
@@ -328,6 +371,8 @@ def main():
     a = ap.parse_args()
     d = json.load(open(a.src, encoding="utf-8")) if a.src else fetch()
     out = build(d)
+    if d.get("cons"):
+        out["C"] = d["cons"]
     print(f"역 {len(out['S'])}개 · 노선 {len(out['L'])}개 · 구간 {len(out['G'])}개", flush=True)
     if not a.src and (len(out["S"]) < 300 or len(out["L"]) < 20):
         print("결과가 너무 작아요 — 기존 파일을 그대로 둡니다", file=sys.stderr)
