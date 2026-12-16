@@ -163,6 +163,10 @@ button.mealchip.busc.kbusc{border-color:#0f766e!important;background:#e6f6f3!imp
 .uotog[aria-pressed=true]{background:#7c3aed;color:#fff;border-style:solid}.uotog[aria-pressed=true] small{color:#ede9fe}
 #uobtn{border:2px dashed #7c3aed!important;color:#5b21b6;font-weight:800}#uobtn[aria-pressed=true]{background:#7c3aed!important;color:#fff!important;border-style:solid!important}
 </style>
+<style id="v191">
+.stnm.uostn span{opacity:.92}.stnm.uostn b{font-style:italic}
+.stnm.uostn i{outline:1.5px dashed #fff;outline-offset:-3px}
+</style>
 </head>
 <body>
 <style>
@@ -181,7 +185,7 @@ h1{font-size:22px;line-height:1.1;margin:0;font-weight:700}
 <header>
 <div class="top"><h1><span class="logo" aria-hidden="true">두</span><span class="ttl">두루맵</span><span class="subttl" data-i18n="연대맵">연대맵</span></h1><span class="tag">비공식 프로토타입 · OSM 데이터</span></div>
 <div class="srow"><div class="sbox"><input id="q" type="search" placeholder="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" data-i18n-ph="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" autocomplete="off"><div id="res"></div></div><button id="rbtn" type="button" aria-label="길찾기" data-i18n-aria="길찾기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 9-9 9-9-9z"/><path d="M9.5 13.5V11a1 1 0 0 1 1-1H15"/><path d="M13 8l2 2-2 2"/></svg><span data-i18n="길찾기">길찾기</span></button><div class="lngw"><button id="lngbtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="언어" title="언어">KO</button><div id="lngmenu" role="menu" hidden><button type="button" data-l="ko" role="menuitem" lang="ko">한국어</button><button type="button" data-l="en" role="menuitem" lang="en">English</button><button type="button" data-l="ja" role="menuitem" lang="ja">日本語</button><button type="button" data-l="zh" role="menuitem" lang="zh">中文</button></div></div></div>
-<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기">SINCE 2026.12.14 · <b>v190</b></button>
+<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기">SINCE 2026.12.14 · <b>v191</b></button>
 </header>
 <style>
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg);scrollbar-width:none}
@@ -4270,13 +4274,24 @@ const uoReg=(y,x)=>y>36.85&&x<127.95?'cap':y>36.15&&y<36.75&&x>127.1&&x<127.65?'
 function uoStat(nm,y,x){const r=uoReg(y,x),n=String(nm||'');if(!n)return null;const e=UO_ST.find(([g,re])=>g===r&&re.test(n));return e?{c:e[2],y:e[3]||''}:null}
 const uoTip=(nm,st)=>st?`${UO_IC[st.c]} ${esc(nm)} · ${esc(tr(UO_NM[st.c]))}${st.y?` ('${esc(st.y)} ${esc(tr('개통 목표'))})`:''}`:`🚧 ${esc(nm)} · ${esc(tr('OSM 기준 공사·계획 구간'))}`;
 const uoDash=st=>!st||st.c==='B'?{d:'6 7',w:3.5,o:.9}:st.c==='N'?{d:'1 9',w:3,o:.55}:{d:'3 8',w:3,o:.75};   // v190: 착공 보류도 설계·추진처럼 잘 보이게
+// v191: 미개통 노선 색 — ① 확정된 노선색(아래 표) → ② OSM colour 태그 → ③ 기본(지하철·경전철 보라, 철도 회색)
+const UO_COL=[[/양산/,'#2ec4b6']];   // 양산선(양산 도시철도) 민트 확정
+const uoCol=(nm,osm,kind)=>{const e=UO_COL.find(([re])=>re.test(nm||''));if(e)return e[1];if(osm&&/^#?[0-9a-f]{3,8}$/i.test(osm))return osm[0]==='#'?osm:'#'+osm;return /subway|light_rail|monorail|tram/.test(kind||'')?'#7c3aed':'#64748b'};
+const uoShort=nm=>{const n=String(nm||'');const m=/([0-9])\s*호선/.exec(n);if(m)return m[1];return n.replace(/^(서울|부산|대구|대전|광주|울산|수도권|경기도)\s*/,'').replace(/(도시철도|경전철|광역철도|광역급행철도|선|트램)$/,'').replace(/\s/g,'').slice(0,3)||'🚧'};
+function uoChip(y,x,badges,name,tip){return L.marker([y,x],{pane:'uo',bubblingMouseEvents:false,riseOnHover:true,icon:L.divIcon({className:'stnm uostn',iconSize:null,html:`<span>${badges.map(([t,c])=>`<i style="background:${esc(c)}">${esc(t)}</i>`).join('')}<b>${esc(name)}</b></span>`})}).bindTooltip(tip,{direction:'top',offset:[0,-10],className:'stoptip'})}
+map.on('zoomend',()=>{if(UO.on&&((map.getZoom()<12)!==UO.lo))uoDraw()});
 function uoDraw(){if(UO.lay){UO.lay.remove();UO.lay=null}if(!UO.on||!RL.uo)return;if(!map.getPane('uo')){map.createPane('uo').style.zIndex=392}const lay=[];
- Object.values(RL.uo).forEach(L0=>{const segs=rlSegsOf(L0);lay.push(L.polyline(segs,{pane:'uo',color:'#fff',weight:7,opacity:.8,interactive:false}),L.polyline(segs,{pane:'uo',color:L0.c||'#64748b',weight:4,dashArray:'8 8',opacity:.85,interactive:false}));
-  const seen=new Set();L0.q.forEach(q=>q.forEach(i=>{if(seen.has(i))return;seen.add(i);const S=RL.st[i];const st0=uoStat(L0.n,S.y,S.x);lay.push(L.circleMarker([S.y,S.x],{pane:'uo',radius:4,color:L0.c||'#64748b',weight:2,fillColor:'#fff',fillOpacity:1,dashArray:'2 2'}).bindTooltip(`${esc(S.n)} — ${uoTip(L0.n,st0)}`,{direction:'top',offset:[0,-4],className:'stoptip'}))}))});
+ UO.lo=map.getZoom()<12;Object.values(RL.uo).forEach(L0=>{const segs=rlSegsOf(L0);lay.push(L.polyline(segs,{pane:'uo',color:'#fff',weight:7,opacity:.8,interactive:false}),L.polyline(segs,{pane:'uo',color:uoCol(L0.n,L0.c,L0.k),weight:4,dashArray:'8 8',opacity:.9,interactive:false}));
+  const seen=new Set(),col=uoCol(L0.n,L0.c,L0.k);L0.q.forEach(q=>q.forEach(i=>{if(seen.has(i))return;seen.add(i);const S=RL.st[i];const st0=uoStat(L0.n,S.y,S.x),tip=`${esc(S.n)} — ${uoTip(L0.n,st0)}`;
+   if((S.L||[]).length)return;   // 이미 개통한 노선의 역(예: 광주 1호선 상무)은 원래 역 표시가 있어요
+   lay.push(UO.lo?L.circleMarker([S.y,S.x],{pane:'uo',radius:4,color:'#fff',weight:1.5,fillColor:col,fillOpacity:1}).bindTooltip(tip,{direction:'top',className:'stoptip'}):uoChip(S.y,S.x,[[rlShort({nm:L0.n,k:L0.k,line:L0.sid})||uoShort(L0.n),col]],S.n,tip))}))});
  // v185: OSM에 railway=construction으로 그려진 공사 중 선로·역(철도 봇이 rail.json의 C에 넣어 줘요) — 노선 묶음이 없어도 보여요
  const C=RL.d&&RL.d.C;if(C){UO.R=UO.R||L.canvas({pane:'uo'});(C.w||[]).forEach(w=>{const nm=w.n||tr('이름 없는 선로'),m=w.g[Math.floor(w.g.length/2)],st=uoStat(w.n,m[0],m[1]),ds=uoDash(st);if(st&&st.c==='L')return;/* v189: 계획 중(회색 표)은 안 그려요 */lay.push(L.polyline(w.g,{pane:'uo',renderer:UO.R,color:'#fff',weight:ds.w+2.5,opacity:ds.o*.8,interactive:false}),
-   L.polyline(w.g,{pane:'uo',renderer:UO.R,color:w.c==='subway'||w.c==='light_rail'||w.c==='monorail'||w.c==='tram'?'#7c3aed':'#64748b',weight:ds.w,dashArray:ds.d,opacity:ds.o}).bindTooltip(uoTip(nm,st),{sticky:true,className:'stoptip'}))});
-  (C.s||[]).forEach(([n,y,x])=>lay.push(L.circleMarker([y,x],{pane:'uo',renderer:UO.R,radius:4,color:'#7c3aed',weight:2,fillColor:'#fff',fillOpacity:1}).bindTooltip(`🚉 ${esc(n)} (${esc(tr('예정 역'))})`,{direction:'top',offset:[0,-4],className:'stoptip'})))}
+   L.polyline(w.g,{pane:'uo',renderer:UO.R,color:uoCol(w.n,w.col,w.c),weight:ds.w,dashArray:ds.d,opacity:ds.o}).bindTooltip(uoTip(nm,st),{sticky:true,className:'stoptip'}))});
+  (C.s||[]).forEach(([n,y,x])=>{let bw=null,bd=0.35;(C.w||[]).forEach(w=>{for(const p of w.g){const d=Math.hypot((p[0]-y)*111,(p[1]-x)*88);if(d<bd){bd=d;bw=w}}});   // 가장 가까운 공사 중 선로(350m 안)의 노선으로 칩을 달아요
+   const m=bw&&bw.g[Math.floor(bw.g.length/2)],st=bw&&bw.n?uoStat(bw.n,m[0],m[1]):null;if(st&&st.c==='L')return;
+   const col=bw?uoCol(bw.n,bw.col,bw.c):'#7c3aed',tip=`🚉 ${esc(n)} — ${bw&&bw.n?uoTip(bw.n,st):esc(tr('예정 역'))}`;
+   lay.push(UO.lo?L.circleMarker([y,x],{pane:'uo',renderer:UO.R,radius:4,color:'#fff',weight:1.5,fillColor:col,fillOpacity:1}).bindTooltip(tip,{direction:'top',className:'stoptip'}):uoChip(y,x,[[bw&&bw.n?uoShort(bw.n):'🚧',col]],n,tip))})}
  UO.lay=L.layerGroup(lay).addTo(map)}
 function uoSet(on){UO.on=!!on;try{localStorage.setItem('ym_unopen',UO.on?'1':'0')}catch(e){}const b=document.getElementById('uobtn');if(b)b.setAttribute('aria-pressed',UO.on);uoDraw();
  if(UO.on){const C=RL.d&&RL.d.C,bn=new Set();((C&&C.w)||[]).forEach(w=>{const m=w.g[Math.floor(w.g.length/2)],st=w.n&&uoStat(w.n,m[0],m[1]);if(st&&st.c==='B')bn.add(w.n)});const n=[...Object.values(RL.uo||{}).map(L0=>L0.n),...bn].slice(0,6);toast(n.length?tr('🏗 건설 중: {n} 등 · 선을 가리키면 상태(건설·설계·추진)와 개통 목표가 떠요 · 길찾기에는 안 써요',{n:n.join(', ')}):tr('지금 표시할 미개통 노선이 없어요'))}}
@@ -5289,7 +5304,8 @@ function appBanner(){try{if(isApp()||document.getElementById('appban')||localSto
 setTimeout(appBanner,8000);
 // 앱 바로가기(길게 누르기 메뉴): ?go=route|meal|shuttle
 setTimeout(()=>{const g=GO0;const t={route:'route',meal:'meal',shuttle:'shuttle'}[g];const b=t&&document.querySelector(`#tabbar [data-tab=${t}]`);if(b)b.click()},4000);
-const APP_V='v190',CHLOG=[
+const APP_V='v191',CHLOG=[
+ ['v191','🚧 미개통 노선도 개통 노선처럼 역마다 노선 칩과 역 이름이 보여요(선만 점선, 넓게 보면 점). 노선 색은 확정된 색이 있으면 그 색(예: 양산선 민트), 없으면 OSM에 적힌 색을 써요.'],
  ['v190','🐛 v189에서 미개통 노선 그리기 코드에 오타가 들어가 화면이 깨질 수 있던 문제를 고쳤어요. ⏸ 착공 보류 노선(대구 4호선·대전 1호선 식장산 연장 등)은 설계·추진 중 노선처럼 잘 보이게 그려요.'],
  ['v189','🚧 미개통 노선에서 "계획 중" 단계 노선은 빼고, 건설 중·착공 예정·설계 중·추진 중·착공 보류만 보여줘요.'],
  ['v188','🚧 미개통 노선에 상태가 붙어요: 선을 가리키면 건설 중(개통 목표 연도) · 착공 예정 · 설계 중 · 추진 중 · 착공 보류 · 계획 중이 떠요(전국 전철 미개통 노선 표 기준). 건설 중은 진한 점선, 설계·추진은 연한 점선, 계획은 흐린 점선이에요.'],
