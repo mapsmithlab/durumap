@@ -185,7 +185,7 @@ h1{font-size:22px;line-height:1.1;margin:0;font-weight:700}
 <header>
 <div class="top"><h1><span class="logo" aria-hidden="true">두</span><span class="ttl">두루맵</span><span class="subttl" data-i18n="연대맵">연대맵</span></h1><span class="tag">비공식 프로토타입 · OSM 데이터</span></div>
 <div class="srow"><div class="sbox"><input id="q" type="search" placeholder="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" data-i18n-ph="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" autocomplete="off"><div id="res"></div></div><button id="rbtn" type="button" aria-label="길찾기" data-i18n-aria="길찾기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 9-9 9-9-9z"/><path d="M9.5 13.5V11a1 1 0 0 1 1-1H15"/><path d="M13 8l2 2-2 2"/></svg><span data-i18n="길찾기">길찾기</span></button><div class="lngw"><button id="lngbtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="언어" title="언어">KO</button><div id="lngmenu" role="menu" hidden><button type="button" data-l="ko" role="menuitem" lang="ko">한국어</button><button type="button" data-l="en" role="menuitem" lang="en">English</button><button type="button" data-l="ja" role="menuitem" lang="ja">日本語</button><button type="button" data-l="zh" role="menuitem" lang="zh">中文</button></div></div></div>
-<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기">SINCE 2026.12.14 · <b>v227</b></button>
+<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기">SINCE 2026.12.14 · <b>v228</b></button>
 </header>
 <style>
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg);scrollbar-width:none}
@@ -2947,7 +2947,7 @@ function rjDetail(o){const p2=n=>String(n).padStart(2,'0'),clk=d=>p2(d.getHours(
  const walkRow=(min,txt,q)=>rows.push(`<li class="odx w" data-fx="${q}"><span class="lc">🚶<br>${mn(min)}${tr('분')}</span><i class="ln"></i><div><span class="g">${esc(txt)}</span></div></li>`);
  const metro=(legs,startAt)=>{legs.forEach((g,i)=>{const c=g.line.c||'#475569',w=i===0&&startAt?(startAt-tm)/6e4:rjHw(g.line)/2;if(i>0){walkRow(5,tr('{n} 환승',{n:nm(g.ids[0])}),fx(g.ids[0]));tm+=5*6e4}
   const bt=i===0&&startAt?startAt:tm+w*6e4,mid=g.ids.slice(1,-1);tm=bt;
-  rows.push(`<li class="odx b" style="--c:${esc(c)}" data-fx="${fx(g.ids[0])}"><span class="lc">🚇<br>${mn(g.ride)}${tr('분')}</span><i class="dot ring"></i><div><b><span style="color:${esc(c)}">${esc(lnm(g.line))}</span> ${esc(nm(g.ids[0]))} ${tr('승차')}</b>${g.ids[1]!=null?`<p>${esc(tr('{n} 방면',{n:nm(g.ids[1])}))}</p>`:''}<p class="g">${clk(new Date(bt))} ${tr(i===0&&startAt?'출발 (시간표)':'출발 예정')}${(()=>{const d=new Date(bt),m=d.getHours()*60+d.getMinutes();return m>=(g.line.sid?60:0)&&m<330?' · <b style="color:#dc2626">⚠️ '+tr('막차가 끝났을 수 있어요')+'</b>':''})()}${!(i===0&&startAt)&&w>1?' · '+tr('배차 약 {n}분',{n:Math.round(w*2)}):''}</p>
+  rows.push(`<li class="odx b" style="--c:${esc(c)}" data-fx="${fx(g.ids[0])}"><span class="lc">🚇<br>${mn(g.ride)}${tr('분')}</span><i class="dot ring"></i><div><b><span style="color:${esc(c)}">${esc(lnm(g.line))}</span> ${esc(nm(g.ids[0]))} ${tr('승차')}</b>${g.ids[1]!=null?`<p>${esc(tr('{n} 방면',{n:nm(g.ids[1])}))}</p>`:''}<p class="g">${clk(new Date(bt))} ${tr(i===0&&startAt?'출발 (시간표)':'출발 예정')}${(()=>{const d=new Date(bt),m=d.getHours()*60+d.getMinutes();return mtLate(g.line,bt)?' · <b style="color:#dc2626">⚠️ '+tr('막차가 끝났을 수 있어요')+'</b>':''})()}${!(i===0&&startAt)&&w>1?' · '+tr('배차 약 {n}분',{n:Math.round(w*2)}):''}</p>
    <div class="odmvr">${mid.length?`<details><summary>${tr('{c}개 역 이동',{c:g.ids.length-1})}</summary><ol class="odmid">${mid.map(k=>`<li data-fx="${fx(k)}">${esc(nm(k))}</li>`).join('')}</ol></details>`:`<span class="g">${tr('{c}개 역 이동',{c:g.ids.length-1})}</span>`}</div></div></li>`);
   tm+=g.ride*6e4;rows.push(`<li class="odx o" style="--c:${esc(c)}" data-fx="${fx(g.ids[g.ids.length-1])}"><span class="lc"><time>${clk(new Date(tm))}</time></span><i class="dot ring"></i><div><b>${esc(nm(g.ids[g.ids.length-1]))} ${tr('하차')}</b></div></li>`)})};
  const wA=o.a.walk/WSPD/60;
@@ -3104,7 +3104,7 @@ function mjDetail(o){const p2=n=>String(n).padStart(2,'0'),clk=d=>p2(d.getHours(
  o.legs.forEach((g,i)=>{const c=g.line.c||'#475569';if(i>0){const xm=g.xm||5;walkRow(xm,tr('{n} 환승',{n:nm(g.ids[0])}),fx(g.ids[0]));tm+=xm*6e4}
   const bt=g.kd?g.kd.getTime():i===0?o.board.getTime():tm+rjHw(g.line)/2*6e4,at=g.ka?g.ka.getTime():bt+g.ride*6e4,mid=g.ids.slice(1,-1);
   const src=g.kd?(g.ksrc==='kr'?tr('레일포털 시각표'):tr('서울시 시간표')):i===0?(o.src==='rt'?tr('실시간'):o.src==='tt'?tr('시간표'):o.src==='first'?tr('첫차'):tr('예상')):tr('예상');
-  rows.push(`<li class="odx b" style="--c:${esc(c)}" data-fx="${fx(g.ids[0])}"><span class="lc">🚇<br>${mn((at-bt)/6e4)}${tr('분')}</span><i class="dot ring"></i><div><b><span style="color:${esc(c)}">${esc(lnm(g.line))}</span> ${esc(nm(g.ids[0]))} ${tr('승차')}</b>${g.ids[1]!=null?`<p>${esc(tr('{n} 방면',{n:nm(g.ids[1])}))}</p>`:''}<p class="g">${clk(new Date(bt))} ${tr('출발')} (${src})${g.kno?' · 🚆 '+tr('열차 {n}',{n:g.kno}):''}</p>
+  rows.push(`<li class="odx b" style="--c:${esc(c)}" data-fx="${fx(g.ids[0])}"><span class="lc">🚇<br>${mn((at-bt)/6e4)}${tr('분')}</span><i class="dot ring"></i><div><b><span style="color:${esc(c)}">${esc(lnm(g.line))}</span> ${esc(nm(g.ids[0]))} ${tr('승차')}</b>${g.ids[1]!=null?`<p>${esc(tr('{n} 방면',{n:nm(g.ids[1])}))}</p>`:''}<p class="g">${clk(new Date(bt))} ${tr('출발')} (${src})${g.kno?' · 🚆 '+tr('열차 {n}',{n:g.kno}):''}${mtLate(g.line,bt)?' · <b style="color:#dc2626">⚠️ '+tr('막차가 끝났을 수 있어요')+'</b>':''}</p>
    <div class="odmvr">${mid.length?`<details><summary>${tr('{c}개 역 이동',{c:g.ids.length-1})}</summary><ol class="odmid">${mid.map(k=>`<li data-fx="${fx(k)}">${esc(nm(k))}</li>`).join('')}</ol></details>`:`<span class="g">${tr('{c}개 역 이동',{c:g.ids.length-1})}</span>`}</div></div></li>`);
   tm=at;rows.push(`<li class="odx o" style="--c:${esc(c)}" data-fx="${fx(g.ids[g.ids.length-1])}"><span class="lc"><time>${clk(new Date(tm))}</time></span><i class="dot ring"></i><div><b>${esc(nm(g.ids[g.ids.length-1]))} ${tr('하차')}</b></div></li>`)});
  if(o.busB){const B=o.busB;walkRow(Math.max(1,B.stw),tr('{n} 정류장까지 도보 {d}',{n:B.on.n,d:fmtM(B.stwm)}),`${B.on.y},${B.on.x}`);tm+=Math.max(1,B.stw)*6e4;busRows(B,tm+(B.wait||0)*6e4,false)}
@@ -3127,8 +3127,17 @@ function dayRender(){const box=$('#rsum');if(!box||DAYS.tok!==RTOK)return;const 
  const rows=keep.map(o=>{const m=(o.fin-o.leave)/6e4,slow=(o.fin-o.leave)>fast*1.5+36e5;return `<li${o.leave<now?' class="past"':''}><b>${clk(o.leave)}</b><span>→ ${clk(o.fin)} ${tr('도착')} <small>${hm2(m)}</small></span><em style="--c:${gc(o.g)}">${esc(o.g||'')}${o.g2&&o.g2!==o.g?'→'+esc(o.g2):''}</em><small class="dyw">${esc(o.a)}${o.x?' → '+esc(o.x):''} → ${esc(o.b)} · ${clk(o.dep)}${slow?' · 🐢':''}</small></li>`}).join('');
  const html=`<details class="oddays"${keep.length<=12?' open':''}><summary class="odsec">📅 ${tr('이날 갈 수 있는 시간대')} <small>${tr('하루 {n}번',{n:keep.length})}${left.length<keep.length?' · '+tr('지금부터 {n}번',{n:left.length}):''}${keep.length?' · '+tr('마지막 {t} 출발',{t:clk(keep[keep.length-1].leave)}):''}</small></summary>${bar}<ol class="dyl">${rows}</ol><p class="setnote">${tr('기차·고속·시외버스 시간표로 "늦어도 이때 나서면 이때 닿는" 시간대를 모았어요(다른 차보다 늦게 나서고 일찍 닿는 것만). 나서는 시각은 역·터미널까지 가는 시간을 더한 대략이에요. 🐢 = 가장 빠른 것보다 한참 오래 걸려요.')}</p></details>`;
  const an=box.querySelector('.odrj')||box.querySelector('.odxj');if(an)an.insertAdjacentHTML('beforebegin',html);else box.insertAdjacentHTML('beforeend',html)}
-// v227: 🌙 막차 — 시간표가 없는 도시철도도 대략 운행 시간(05:30~24:00, 서울시 지하철 노선은 ~01:00) 밖이면 「막차 끝났을 수 있어요」
-function rjLate(b,arr,bB){if(!b||!b.legs||!b.legs.length)return false;const d=new Date(arr.getTime()+bB*6e4),m=d.getHours()*60+d.getMinutes(),lc=b.legs.some(g=>g.line&&g.line.sid)?60:0;return m>=lc&&m<330}
+// v228: 🌙 노선별 막차(대략, 2025~26 공개 시간표·운영기관 안내 기준) — 이 시각 넘어서 타면 「막차가 끝났을 수 있어요」. 분 = 자정 기준(24:50 = 1490)
+// 서울교통공사·9호선·우이·신림·인천 1·2호선: 평일 종착역 01:00(주말·공휴일 24:00) → 탈 때 기준 약 00:50/23:50
+// 코레일 광역전철(1호선 서울 밖·경의중앙·수인분당·경춘·경강·서해): 서울 시내에서 바깥 방향 막차 23:15~23:45쯤 → 24:00
+// 부산 1·2호선 23:50 · 3호선 24:00 · 4호선 00:20 · 부산김해경전철 23:50 · 동해선 23:00 · 대구 24:00 · 대전 00:20 · 광주 24:00 · 대경선 23:30
+function mtCut(L0,d){const n=String((L0&&L0.n)||''),we=d.getDay()===0||d.getDay()===6||(typeof isPH==='function'&&isPH(d));
+ if(/부산\s*김해/.test(n))return 1430;if(/동해선/.test(n))return 1380;if(/대경선/.test(n))return 1410;if(/부산[^0-9]*4\s*호선/.test(n))return 1460;if(/부산[^0-9]*3\s*호선/.test(n))return 1440;if(/부산/.test(n))return 1430;
+ if(/대전/.test(n))return 1460;if(/대구|광주/.test(n))return 1440;if(/공항/.test(n))return 1440;if(/김포|의정부|용인|에버라인/.test(n))return 1470;if(/신분당/.test(n))return we?1440:1470;
+ if(/경의|중앙선|수인|분당|경춘|경강|서해/.test(n))return 1440;if(/1\s*호선/.test(n)&&!/인천/.test(n))return we?1430:1450;   // 1호선은 서울 구간 기준(바깥 방향은 더 일찍 끝나요)
+ return we?1430:1490}
+function mtLate(L0,t){const d=new Date(t);let m=d.getHours()*60+d.getMinutes();if(m<330)m+=1440;return m>mtCut(L0,d)&&m<1440+330}
+function rjLate(b,arr,bB){if(!b||!b.legs||!b.legs.length)return false;const g=b.legs[b.legs.length-1];return mtLate(g.line,arr.getTime()+bB*6e4)}
 async function rjBlock(){if(window.ENG==='od'||window.EX.trn)return;if(!R.a||!R.b||!RL.d||!RL.st)return;const D=R.a.ll.distanceTo(R.b.ll);if(D<30000)return;const AB=rjArr();
  const major=D>=100000,nh=major?4:3,[BA,BB]=await Promise.all([bjHubs(R.a.ll,major,'a').catch(()=>[]),bjHubs(R.b.ll,major,'b').catch(()=>[])]),HA=rjMerge(rjHubs(R.a.ll,major,nh),BA,nh),HB=rjMerge(rjHubs(R.b.ll,major,nh),BB,nh);if(!HA.length||!HB.length)return;
  const pairs=[];HA.forEach(a=>HB.forEach(b=>{if(a.n!==b.n)pairs.push([a,b])}));if(!pairs.length)return;const pn=[...new Set(pairs.map(x=>x[0].n+'>'+x[1].n))];
@@ -3307,6 +3316,7 @@ async function mjBlock(){if(window.ENG==='od'||!R.a||!R.b||!RL.d||!RL.st)return;
     if(best){g.kd=dOf(best.dep);g.ka=dOf(best.arr);g.kno=best.no;g.ksrc=best.src;ok++;t=best.arr}else{g.kd=g.ka=null;t+=rjHw(g.line)/2+g.ride}}
    if(ok){const g0=o.legs[0];o.kt=ok;if(g0.kd){o.board=g0.kd;if(!o.bus)o.leave=new Date(g0.kd.getTime()-o.wAm*6e4)}o.fin=new Date(dOf(t).getTime()+o.cE*6e4);o.tot=(o.fin-o.leave)/6e4}});
   if(window.MJS==='cheap')opts.sort((p,q)=>(p.fare||0)-(q.fare||0)||p.fin-q.fin);else if(window.MJS!=='xf'&&window.MJS!=='walk')opts.sort((p,q)=>p.fin-q.fin)}
+ opts.forEach(o=>{let t=o.board.getTime();o.legs.forEach((g,k)=>{if(k)t+=((g.xm||5)+rjHw(g.line)/2)*6e4;const bt=g.kd?g.kd.getTime():t;if(mtLate(g.line,bt)){o.miss=true;g.late=1}t=g.ka?g.ka.getTime():bt+g.ride*6e4})});   // v228: 노선별 막차
  MJ.opts=opts;const box=$('#rsum');if(!box)return;const old=box.querySelector('.odmj');if(old)old.remove();
  const lnm=L0=>rlShort({nm:L0.n,k:L0.k,line:L0.sid})||L0.n;
  const card=(o,i)=>{const L=o.legs;let pre=o.board;const xw=[];for(let k=1;k<L.length;k++)xw.push(5+rjHw(L[k].line)/2);
@@ -5529,7 +5539,8 @@ function appBanner(){try{if(isApp()||document.getElementById('appban')||localSto
 setTimeout(appBanner,8000);
 // 앱 바로가기(길게 누르기 메뉴): ?go=route|meal|shuttle
 setTimeout(()=>{const g=GO0;const t={route:'route',meal:'meal',shuttle:'shuttle'}[g];const b=t&&document.querySelector(`#tabbar [data-tab=${t}]`);if(b)b.click()},4000);
-const APP_V='v227',CHLOG=[
+const APP_V='v228',CHLOG=[
+ ['v228','🌙 노선별 막차 표(대략): 서울 지하철·인천 1·2호선 평일 00:50쯤(주말 23:50), 코레일 광역전철 24:00, 부산 1·2호선 23:50·3호선 24:00·4호선 00:20, 부산김해경전철 23:50, 동해선 23:00, 대구·광주 24:00, 대전 00:20 등. 철도로 잇기·전철로 가기에서 이 시각 넘어 타는 구간은 ⚠️ 막차 경고.'],
  ['v227','🌙 철도로 잇기: 기차에서 내린 뒤 갈아탈 도시철도가 운행 시간 밖이면(대략 24시 이후, 서울 지하철은 1시 이후) ⚠️ 막차 경고. 부산김해경전철은 「부산」 대신 「부산김해경전철」로 표기.'],
  ['v226','🚉 큰 오류 수정: 1호선 경인선(인천~구로) 열차는 경부선(구로~광명·수원·천안) 쪽으로 안 넘어가요. 이제 부평 → 광명처럼 두 계통을 오가면 구로(또는 신도림)에서 갈아타는 걸로 계산해요.'],
  ['v225','🚫 빼고 찾기를 열차 등급별로: 🚄 KTX(SRT 포함) · 🚆 ITX·새마을(ITX-새마을·ITX-마음·새마을호) · 🚃 무궁화·누리로 · 🚍 고속·시외 · 🚌 광역·좌석버스.'],
