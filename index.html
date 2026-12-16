@@ -169,7 +169,7 @@ h1{font-size:22px;line-height:1.1;margin:0;font-weight:700}
 <header>
 <div class="top"><h1><span class="logo" aria-hidden="true">두</span><span class="ttl">두루맵</span><span class="subttl" data-i18n="연대맵">연대맵</span></h1><span class="tag">비공식 프로토타입 · OSM 데이터</span></div>
 <div class="srow"><div class="sbox"><input id="q" type="search" placeholder="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" data-i18n-ph="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" autocomplete="off"><div id="res"></div></div><button id="rbtn" type="button" aria-label="길찾기" data-i18n-aria="길찾기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 9-9 9-9-9z"/><path d="M9.5 13.5V11a1 1 0 0 1 1-1H15"/><path d="M13 8l2 2-2 2"/></svg><span data-i18n="길찾기">길찾기</span></button><div class="lngw"><button id="lngbtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="언어" title="언어">KO</button><div id="lngmenu" role="menu" hidden><button type="button" data-l="ko" role="menuitem" lang="ko">한국어</button><button type="button" data-l="en" role="menuitem" lang="en">English</button><button type="button" data-l="ja" role="menuitem" lang="ja">日本語</button><button type="button" data-l="zh" role="menuitem" lang="zh">中文</button></div></div></div>
-<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기">SINCE 2026.12.14 · <b>v150</b></button>
+<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기">SINCE 2026.12.14 · <b>v151</b></button>
 </header>
 <style>
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg);scrollbar-width:none}
@@ -3784,7 +3784,7 @@ function shStops(){const seen=[];const near=(a,b,m)=>Math.hypot((a.x-b.x)*88000,
   if(!g){const twin=seen.find(x=>x.name===st.name&&near(x,st,120));g={id:st.id,name:st.name,x:st.x,y:st.y,rs:[],side:twin?(twin.x<st.x?'right':'left'):null};if(twin&&!twin.side)twin.side=twin.x<st.x?'left':'right';seen.push(g)}
   g.rs.push([r,st])}return seen}
 function shNext(r,st,n,t0){const d=t0||new Date(),RT=rT(r,d.getDay());if(!RT.length)return null;const m=d.getHours()*60+d.getMinutes()+d.getSeconds()/60,o=st?st.pos/shV(r)/60:0;return RT.map(T=>T+(st?shOff(r,st,T,d.getDay(),o):0)).filter(t=>t>=m-.5).slice(0,n||3)}
-function shClear(){if(typeof bsClear==='function')bsClear();if(SV.L){SV.L.remove();SV.L=null}if(SV.R){SV.R.remove();SV.R=null}}
+function shClear(){if(typeof bsClear==='function')bsClear();if(SV.L){SV.L.remove();SV.L=null}if(SV.R){SV.R.remove();SV.R=null}setTimeout(()=>shDef(),0)}
 // v76: 정류장 동그라미뿐 아니라 이름표(네모칸)를 눌러도 정류장 정보가 떠요
 function stopTap(m,fn){m.on('click',fn);const t=m.getTooltip();if(t)t.on('click',e=>{if(e&&e.originalEvent)L.DomEvent.stopPropagation(e.originalEvent);fn()});return m}
 function shStopOf(st){const near=(a,b)=>Math.hypot((a.x-b.x)*88000,(a.y-b.y)*111000)<8;return shStops().find(x=>(st.id&&x.id===st.id)||(x.name===st.name&&near(x,st)))}
@@ -3795,9 +3795,15 @@ function busStopMk(y,x,n,fn){if(!map.getPane('cstop')){map.createPane('cstop').s
 // v137: 교내 셔틀 정류장도 시내버스 정류장처럼 버스 아이콘(남색). 이름은 많이 확대(17 이상)했거나 "정류장 이름 표시"를 켰을 때만
 const SHN={on:false};try{SHN.on=localStorage.getItem('ym_shnm')==='1'}catch(e){}
 function shNmApply(){map.getContainer().classList.toggle('shnm',SHN.on)}
-function shDrawStops(){if(SV.L)SV.L.remove();SV.L=null;if(SV.mode==='tr')return;if(!map.getPane('shstop')){map.createPane('shstop').style.zIndex=665}shNmApply();
- SV.L=L.layerGroup(shStops().map(g=>{const sd=g.side==='left'?' l':g.side==='right'?' r':'';return L.marker([g.y,g.x],{pane:'shstop',bubblingMouseEvents:false,title:g.name,icon:L.divIcon({className:'cstmw',iconSize:[20,20],iconAnchor:[10,10],html:`<div class="cstm shsm${sd}"><i></i><b>${esc(g.name)}</b></div>`})}).on('click',e=>{if(e&&e.originalEvent)L.DomEvent.stopPropagation(e.originalEvent);shStopSheet(g)})})).addTo(map);
-}
+function shDrawStops(){if(SV.L)SV.L.remove();SV.L=null;shDef();if(SV.mode==='tr')return;SV.L=shStopLay().addTo(map)}
+// v151: 셔틀 탭을 안 켜도 기본 지도에 교내 셔틀 정류장 아이콘을 늘 보여줘요(축척 15 이상). 셔틀 탭을 켜면 그쪽 그림으로 바뀌어요
+const SVD={L:null};
+async function shDef(){const want=map.getZoom()>=15&&!(SV.on&&SV.mode!=='tr');
+ if(!want){if(SVD.L){SVD.L.remove();SVD.L=null}return}if(SVD.L)return;
+ if(!SH){try{SH=await loadSH()}catch(e){return}}if(SVD.L||map.getZoom()<15||(SV.on&&SV.mode!=='tr'))return;SVD.L=shStopLay().addTo(map)}
+function shStopLay(){if(!map.getPane('shstop')){map.createPane('shstop').style.zIndex=665}shNmApply();
+ return L.layerGroup(shStops().map(g=>{const sd=g.side==='left'?' l':g.side==='right'?' r':'';return L.marker([g.y,g.x],{pane:'shstop',bubblingMouseEvents:false,title:g.name,icon:L.divIcon({className:'cstmw',iconSize:[20,20],iconAnchor:[10,10],html:`<div class="cstm shsm${sd}"><i></i><b>${esc(g.name)}</b></div>`})}).on('click',e=>{if(e&&e.originalEvent)L.DomEvent.stopPropagation(e.originalEvent);shStopSheet(g)})}))}
+map.on('zoomend',()=>shDef());setTimeout(()=>shDef(),1500);
 async function shToggle(on){SV.on=on;$('#busbtn').setAttribute('aria-pressed',on);
  if(!on){shClear();const s=$('#sheet');if(s.dataset.k==='sh'){s.style.display='none';s.dataset.k=''}return}
  if(!SH){try{SH=await loadSH()}catch(e){toast(tr('셔틀 데이터를 불러오지 못했어요'));SV.on=false;$('#busbtn').setAttribute('aria-pressed',false);return}}
@@ -5044,7 +5050,8 @@ function appBanner(){try{if(isApp()||document.getElementById('appban')||localSto
 setTimeout(appBanner,8000);
 // 앱 바로가기(길게 누르기 메뉴): ?go=route|meal|shuttle
 setTimeout(()=>{const g=GO0;const t={route:'route',meal:'meal',shuttle:'shuttle'}[g];const b=t&&document.querySelector(`#tabbar [data-tab=${t}]`);if(b)b.click()},4000);
-const APP_V='v150',CHLOG=[
+const APP_V='v151',CHLOG=[
+ ['v151','🚌 교내 셔틀 정류장 아이콘이 셔틀 탭을 켜지 않아도 기본 지도에 늘 떠요(캠퍼스가 보일 만큼 확대했을 때). 아이콘을 누르면 바로 셔틀 도착 정보가 나와요.'],
  ['v150','⏱ 신촌역 셔틀(신촌역→백양누리) 실측 기록을 하나 더 반영해 세 번 평균(9·10·13분)으로 맞췄어요: 동문 6분·새천년관 7분·성암관 8분·경영관 9~10분·백양누리 약 11분.'],
  ['v149','⏱ 신촌역 셔틀(신촌역→백양누리) 실측 기록을 하나 더 반영해 두 번 평균으로 맞췄어요: 동문 7분·새천년관 8분·성암관 9분·경영관 10분·백양누리 약 11~12분(10분·13분).'],
  ['v148','⏱ 신촌역 셔틀도 실제 탑승 기록으로 소요시간을 맞췄어요. 신촌역→동문 8분·새천년관 9분·성암관 10분·경영관 11~12분·백양누리 13분, 백양누리→경영관 2분·성암관 4분·새천년관 5분·동문 6분·신촌역 약 20분(18~23분). 이제 모든 교내 셔틀이 실측 기준이에요.'],
