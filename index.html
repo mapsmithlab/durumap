@@ -218,7 +218,7 @@ h1{font-size:22px;line-height:1.1;margin:0;font-weight:700}
 <header>
 <div class="top"><h1><span class="logo" aria-hidden="true">두</span><span class="ttl">두루맵</span><span class="subttl" data-i18n="연대맵">연대맵</span></h1><span class="tag">비공식 프로토타입 · OSM 데이터</span></div>
 <div class="srow"><div class="sbox"><input id="q" type="search" placeholder="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" data-i18n-ph="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" autocomplete="off"><div id="res"></div></div><button id="rbtn" type="button" aria-label="길찾기" data-i18n-aria="길찾기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 9-9 9-9-9z"/><path d="M9.5 13.5V11a1 1 0 0 1 1-1H15"/><path d="M13 8l2 2-2 2"/></svg><span data-i18n="길찾기">길찾기</span></button><div class="lngw"><button id="lngbtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="언어" title="언어">KO</button><div id="lngmenu" role="menu" hidden><button type="button" data-l="ko" role="menuitem" lang="ko">한국어</button><button type="button" data-l="en" role="menuitem" lang="en">English</button><button type="button" data-l="ja" role="menuitem" lang="ja">日本語</button><button type="button" data-l="zh" role="menuitem" lang="zh">中文</button></div></div></div>
-<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기"><small class="ver17" data-i18n="개발자의 데이터 기여 SINCE 2017">개발자의 데이터 기여 SINCE 2017</small>SINCE 2026.12.14 · <b>v319</b></button>
+<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기"><small class="ver17" data-i18n="개발자의 데이터 기여 SINCE 2017">개발자의 데이터 기여 SINCE 2017</small>SINCE 2026.12.14 · <b>v320</b></button>
 </header>
 <style>
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg);scrollbar-width:none}
@@ -3340,7 +3340,9 @@ const XSRC={
 // v251: 버스 첫차·막차(경기 노선 정보) → 이 정류장에 첫차·막차가 대략 몇 시에 오는지(분). 기점(up)·종점(down) 출발 시각 + 거기서 여기까지 걸리는 시간
 const ggHM=t=>{const m=/^(\d{1,2}):?(\d{2})/.exec(String(t||''));return m?+m[1]*60+ +m[2]:null};
 const ggT0=()=>{const t=R&&R.when?new Date(R.when):new Date();return t.getHours()*60+t.getMinutes()};
-function ggWin(L0,sl,i0,sp,df){if(!L0||!(L0.l1||L0.l2))return null;const ti=sl.findIndex(x=>x.turn),down=ti>=0&&i0>ti,st=down?ti:0,f=ggHM(down?L0.f2:L0.f1),l=ggHM(down?L0.l2:L0.l1);if(f==null||l==null)return null;
+// v320: 회차지 — 'turn' 표시가 없으면, 처음과 끝 정류장이 가까운 왕복 노선에서 기점에서 가장 먼 정류장으로
+function ggTurn(sl){if(sl._ti!=null)return sl._ti;let t=sl.findIndex(x=>x.turn);if(t<0&&sl.length>4){const A=sl[0],Z=sl[sl.length-1],km=(p,q)=>Math.hypot((p.y-q.y)*111,(p.x-q.x)*88);if(A.y>30&&Z.y>30&&km(A,Z)<1.5){let bd=-1;sl.forEach((q,i)=>{if(q.y>30&&q.x>120){const d=km(A,q);if(d>bd){bd=d;t=i}}})}}try{Object.defineProperty(sl,'_ti',{value:t,enumerable:false})}catch(e){}return t}
+function ggWin(L0,sl,i0,sp,df){if(!L0||!(L0.l1||L0.l2))return null;const ti=ggTurn(sl),down=ti>=0&&i0>ti,st=down?ti:0,f=ggHM(down?L0.f2:L0.f1),l=ggHM(down?L0.l2:L0.l1);if(f==null||l==null)return null;
  let d=0,c=0,pv=null;for(let i=st;i<=i0;i++){const q=sl[i];if(!(q.y>30&&q.x>120))continue;if(pv)d+=Math.hypot((q.y-pv.y)*111,(q.x-pv.x)*88);pv=q;c++}const off=d*df/sp*60+c*0.3;let F=f+off,Lm=l+off;if(Lm<F)Lm+=1440;return {f:F,l:Lm}}
 async function xHubs(ll,side,opt,H,byName,src){const X=XSRC[src],j=await apiGet(X.near(ll));if(!j||!j.ok)return [];
  if(!H.length)return [];
@@ -3356,7 +3358,9 @@ async function xHubs(ll,side,opt,H,byName,src){const X=XSRC[src],j=await apiGet(
   const wk0=cs.stop.d/WSPD/60,ci=(cs.secs||[]).findIndex(v=>v/60>=wk0),cat=ci>=0?cs.secs[ci]/60:null;const r={...r0,stop:cs.stop,arr:cat!=null?cat:null,plate:ci>=0&&cs.pls?cs.pls[ci]:''};
   sl.forEach((x,i0)=>{if(x.id!==r.stop.a)return;let d=0,pv=sl[i0];
    const fast=r.type==='광역'||r.type==='시외',sp=fast?36:X.spd,df=fast?1.2:1.3,win=ggWin(L0,sl,i0,sp,df),WB=new Map();   // v200: 좌석·직행좌석·광역은 고속도로를 타니 더 빠르게(긴 광역 노선)
-   for(let i=i0+dir,c=1;i>=0&&i<sl.length&&c<=130;i+=dir,c++){const q=sl[i];if(!(q.y>30&&q.x>120))continue;d+=km(pv,q);pv=q;if(/가상/.test(q.n||'')||kbSkip(q.n))continue;   // v251: 좌표 없는 정류장(IC·미정차 등)은 거리에서 빼요
+   const tI=ggTurn(sl);
+   for(let i=i0+dir,c=1;i>=0&&i<sl.length&&c<=130;i+=dir,c++){if(fast&&tI>=0&&Math.min(i,i0)<tI&&tI<Math.max(i,i0))break;   // v320: 광역·시외는 회차지를 넘어서 타는 경로를 안 써요(반대 방향 정류장에서 타서 종점 돌아오는 99분짜리 경로·막차 오판 방지)
+    const q=sl[i];if(!(q.y>30&&q.x>120))continue;d+=km(pv,q);pv=q;if(/가상/.test(q.n||'')||kbSkip(q.n))continue;   // v251: 좌표 없는 정류장(IC·미정차 등)은 거리에서 빼요
     H.forEach(S=>{const dy=(q.y-S.y)*111000;if(dy>350||dy<-350)return;const off=Math.hypot(dy,(q.x-S.x)*88500);if(off>350)return;
      const wB=side==='a'?win:(WB.has(i)?WB.get(i):(WB.set(i,ggWin(L0,sl,i,sp,df)),WB.get(i)));   // v319: 내릴 쪽 버스는 '타는 정류장'(역 앞) 기준 막차. 예전엔 도착지 정류장 기준이라 막차 뒤 버스를 추천했어요
      if(wB){const win=wB;let bm=ggT0()+(side==='a'?r.stop.d/WSPD/60:(R.a?Math.hypot((R.a.ll.lat-S.y)*111,(R.a.ll.lng-S.x)*88)*1.4/30*60+10:30)+(side==='a'?0:0));if(side==='b'&&bm<win.f-60)bm+=0;if(bm<240&&win.l>1440)bm+=1440;if(bm>win.l+3||bm<win.f-90)return}   // 첫차 전·막차 뒤면 이 버스는 안 써요
@@ -6462,7 +6466,8 @@ function appBanner(){try{if(isApp()||document.getElementById('appban')||localSto
 setTimeout(appBanner,8000);
 // 앱 바로가기(길게 누르기 메뉴): ?go=route|meal|shuttle
 setTimeout(()=>{const g=GO0;const t={route:'route',meal:'meal',shuttle:'shuttle'}[g];const b=t&&document.querySelector(`#tabbar [data-tab=${t}]`);if(b)b.click()},4000);
-const APP_V='v319',CHLOG=[
+const APP_V='v320',CHLOG=[
+ ['v320','길찾기 버그 수정: 광역·시외버스를 반대 방향 정류장에서 타서 회차지를 돌아오는 경로를 만들지 않게 (막차 지난 버스를 반대편 정류장으로 우회해 추천하던 문제)'],
  ['v319','길찾기 버그 수정: 전철 내린 뒤 타는 광역버스의 막차를 「도착지 정류장」이 아니라 「타는 정류장」 기준으로 계산해서 막차 지난 버스를 추천하지 않게, 막차 안내(늦어도 몇 시 출발)에 버스 막차도 반영, 시간 지정 길찾기에서 「n분 남음」이 현재 시각 기준으로 나오던 문제, 버스 하차보다 도착 시각이 1분 빠르게 나오던 문제'],
  ['v318','수도권 광역버스 이용객 TOP 10 노선 화면에 첫차·막차·배차간격·하루 평균 승차 인원·가장 붐비는 시간 표시 (경기도 승하차 인원 공공데이터를 봇이 매달 집계해 저장)'],
  ['v317','🚌🚇 비행기·배로 잇기 앞뒤를 시내버스 1번으로도, 배는 전철(환승 3번까지)로도(부산·인천 연안여객터미널): 출발지 근처 정류장에서 공항·항구 앞에 서는 버스(환승 없음), 내려서 도착지까지 가는 버스를 찾아 전철·택시보다 빠르면 그 길로 안내해요(서울·경기·전국 버스, 출발 쪽은 실시간 도착 반영).'],
