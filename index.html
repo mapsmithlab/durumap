@@ -217,7 +217,7 @@ h1{font-size:22px;line-height:1.1;margin:0;font-weight:700}
 <header>
 <div class="top"><h1><span class="logo" aria-hidden="true">두</span><span class="ttl">두루맵</span><span class="subttl" data-i18n="연대맵">연대맵</span></h1><span class="tag">비공식 프로토타입 · OSM 데이터</span></div>
 <div class="srow"><div class="sbox"><input id="q" type="search" placeholder="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" data-i18n-ph="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" autocomplete="off"><div id="res"></div></div><button id="rbtn" type="button" aria-label="길찾기" data-i18n-aria="길찾기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 9-9 9-9-9z"/><path d="M9.5 13.5V11a1 1 0 0 1 1-1H15"/><path d="M13 8l2 2-2 2"/></svg><span data-i18n="길찾기">길찾기</span></button><div class="lngw"><button id="lngbtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="언어" title="언어">KO</button><div id="lngmenu" role="menu" hidden><button type="button" data-l="ko" role="menuitem" lang="ko">한국어</button><button type="button" data-l="en" role="menuitem" lang="en">English</button><button type="button" data-l="ja" role="menuitem" lang="ja">日本語</button><button type="button" data-l="zh" role="menuitem" lang="zh">中文</button></div></div></div>
-<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기"><small class="ver17" data-i18n="개발자의 데이터 기여 SINCE 2017">개발자의 데이터 기여 SINCE 2017</small>SINCE 2026.12.14 · <b>v302</b></button>
+<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기"><small class="ver17" data-i18n="개발자의 데이터 기여 SINCE 2017">개발자의 데이터 기여 SINCE 2017</small>SINCE 2026.12.14 · <b>v305</b></button>
 </header>
 <style>
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg);scrollbar-width:none}
@@ -811,6 +811,9 @@ const I18N={
 '🚐 연세대 셔틀 제외':['🚐 No Yonsei shuttle','🚐 延世シャトル除外','🚐 不含延世班车'],
 '찾는 중…':['Locating…','検索中…','定位中…'],'GPS가 잘 안 잡혀요. 지도를 움직여 내 위치를 맞춰 주세요':['GPS is weak. Move the map to set your location','GPSが不安定です。地図を動かして現在地を合わせてください','GPS信号弱。请移动地图设置位置'],'위치 권한이 꺼져 있어요. 지도를 움직여 내 위치를 맞추거나, 브라우저 설정에서 위치를 허용해 주세요':['Location permission is off. Move the map to set your location, or allow it in browser settings','位置情報の許可がオフです。地図で合わせるか、ブラウザ設定で許可してください','位置权限已关闭。请移动地图设置位置，或在浏览器设置中允许'],'이 브라우저는 위치 기능을 지원하지 않아요. 지도를 움직여 내 위치를 맞춰 주세요':['This browser has no location. Move the map to set your location','このブラウザは位置情報非対応です。地図で合わせてください','此浏览器不支持定位。请移动地图设置位置'],
 '층 막대':['Floor bar','階バー','楼层栏'],
+'서버에 항공 정보 키가 아직 없어요':['Flight data key not set on server','サーバーに航空情報キーがありません','服务器尚无航班数据密钥'],'항공 운항 정보를 받아오지 못했어요. 잠시 뒤 다시 해 보세요':['Could not load flight data. Try again shortly','運航情報を取得できませんでした','无法获取航班信息'],'오늘·내일 이 공항 사이에 탈 수 있는 국내선이 없어요':['No domestic flights between these airports today or tomorrow','今日・明日この空港間の国内線はありません','今明两天这两个机场之间没有国内航班'],
+'기타 편의시설':['Other facilities','その他の設備','其他设施'],'레일포털에서 편의시설 불러오기':['Load facilities from Rail Portal','鉄道ポータルから設備を読み込む','从铁路门户加载设施'],'서버에 레일포털 키가 아직 없어요':['Rail Portal key not set on server','サーバーに鉄道ポータルのキーがありません','服务器尚无铁路门户密钥'],'레일포털에 이 역 자료가 없어요 (도시·광역철도 역만 있어요)':['No Rail Portal data for this station (urban/metro rail only)','この駅のデータはありません（都市・広域鉄道のみ）','铁路门户无此站数据（仅城市/广域铁路）'],'운영기관이 편의시설 자료를 아직 안 냈어요':['The operator has not provided facility data yet','運営機関の設備データがまだありません','运营机构尚未提供设施数据'],'편의시설: 레일포털(철도산업정보센터) · 분기·반기마다 갱신돼요':['Facilities: Rail Portal (KRIC) · updated quarterly/semiannually','設備：鉄道ポータル（KRIC）・四半期/半期更新','设施：铁路门户（KRIC）·按季度/半年更新'],
+'출구별 주변 정보 · 주변 버스 (레일포털)':['Exit info & nearby buses (Rail Portal)','出口周辺情報・周辺バス（鉄道ポータル）','出口周边信息·周边公交（铁路门户）'],'출구별 주변':['Around each exit','出口ごとの周辺','各出口周边'],'역 주변 대중교통':['Transit near station','駅周辺の公共交通','车站周边公共交通'],'운영기관이 출구 자료를 아직 안 냈어요':['The operator has not provided exit data yet','運営機関の出口データがまだありません','运营机构尚未提供出口数据'],'출구·주변 정보: 레일포털(철도산업정보센터) · 분기·반기마다 갱신돼요':['Exit info: Rail Portal (KRIC) · updated quarterly/semiannually','出口情報：鉄道ポータル（KRIC）','出口信息：铁路门户（KRIC）'],
 '실시간 도착·시간표는 수도권 전철만 돼요':["Live arrivals & timetables only for Seoul metro lines", "リアルタイム到着・時刻表は首都圏電鉄のみ", "实时到站和时刻表仅支持首都圈地铁"],
 '이 역에 서는 노선':["Lines at this station", "この駅に停まる路線", "经停本站的线路"],
 '지나는 노선 모두 지도에 보기':["Show all lines on the map", "全路線を地図に表示", "在地图上显示所有线路"],
@@ -3338,21 +3341,27 @@ async function airBlock(){if(window.ENG==='od'||(window.EX&&window.EX.air)||!R.a
    if(st){const TSx=new Set([st]);TSx.idx=new Set((RL.byName.get(st)||[]).filter(i=>P.distanceTo([RL.st[i].y,RL.st[i].x])<2500));const H=TSx.idx.size?rjHubs(ll,false,1,TSx)[0]:null;if(H){const w2=L.latLng(H.to.y,H.to.x).distanceTo(P);if(w2<2500)r={...H,t:H.t+Math.min(w2,800)/WSPD/60,w2}}}
    if(!r)r={t:Math.max(15,dd/1000*1.3/28*60+10),legs:[],car:true,dd};acc.set(ck,r);return r};
  const pairs=[];As.forEach(a=>Bs.forEach(b=>{if(a.id!==b.id)pairs.push([a,b])}));if(!pairs.length)return;
- const res=await Promise.all(pairs.map(([a,b])=>apiGet(`/air?dep=${a.id}&arr=${b.id}&date=${day}`).then(j=>({a,b,j})).catch(()=>null)));if(tok!==RTOK)return;
- const opts=[];res.forEach(x=>{if(!x||!x.j||!x.j.ok)return;const A=access(R.a.ll,x.a),B=access(R.b.ll,x.b);(x.j.list||[]).forEach(f=>{const dep=T(f.dep),arr=T(f.arr);if(arr<=dep)return;const leave=new Date(dep.getTime()-(A.t+40)*6e4);if(leave<t0)return;const fin=new Date(arr.getTime()+(15+B.t)*6e4);if(AB&&fin>AB)return;opts.push({f,a:x.a,b:x.b,A,B,dep,arr,leave,fin,tot:(fin-leave)/6e4})})});
+ // v303: 오늘 남은 비행기가 없으면 다음 날 것도 찾아요(밤·새벽 검색). 못 찾으면 이유를 카드로 알려줘요
+ const getDay=async dd=>(await Promise.all(pairs.map(([a,b])=>apiGet(`/air?dep=${a.id}&arr=${b.id}&date=${dd}`).then(j=>({a,b,j})).catch(()=>null))));
+ let res=await getDay(day);if(tok!==RTOK)return;let nextDay=false;
+ const opts=[];const fill=res=>res.forEach(x=>{if(!x||!x.j||!x.j.ok)return;const A=access(R.a.ll,x.a),B=access(R.b.ll,x.b);(x.j.list||[]).forEach(f=>{const dep=T(f.dep),arr=T(f.arr);if(arr<=dep)return;const leave=new Date(dep.getTime()-(A.t+40)*6e4);if(leave<t0)return;const fin=new Date(arr.getTime()+(15+B.t)*6e4);if(AB&&fin>AB)return;opts.push({f,a:x.a,b:x.b,A,B,dep,arr,leave,fin,tot:(fin-leave)/6e4})})});fill(res);
+ if(!opts.length&&!AB&&!R.when){const t1=new Date(t0.getTime()+864e5),d1=`${t1.getFullYear()}${p2(t1.getMonth()+1)}${p2(t1.getDate())}`;const r2=await getDay(d1);if(tok!==RTOK)return;fill(r2);if(opts.length)nextDay=true;res=res.concat(r2)}
  {const tokD=RTOK,dl=[];opts.forEach(o=>dl.push({k:'air',leave:o.leave,fin:o.fin,dep:o.dep,arr:o.arr,g:'비행기',a:o.a.a[0],b:o.b.a[0]}));try{dayAdd('air',dl,tokD)}catch(e){}}
- if(!opts.length)return;if(AB)opts.sort((p,q)=>q.leave-p.leave);else opts.sort((p,q)=>p.fin-q.fin);const L3=[],seen=new Set();for(const o of opts){const k=o.f.no+o.f.dep;if(seen.has(k))continue;seen.add(k);L3.push(o);if(L3.length>=3)break}
+ const box0=$('#rsum');if(!opts.length){if(!box0)return;const o0=box0.querySelector('.odair');if(o0)o0.remove();const bad=res.filter(x=>!x||!x.j||!x.j.ok),why=bad.length===res.length?((bad.find(x=>x&&x.j)||{}).j||{}):null;
+  box0.insertAdjacentHTML('beforeend',`<div class="odair"><h3 class="odsec"><em class="engtag du">${tr('두루맵 엔진')}</em>${tr('비행기로 잇기')} <small>${esc(As[0].a[0])} → ${esc(Bs[0].a[0])}</small></h3><p class="setnote">${why?esc(why.error==='no_key'?tr('서버에 항공 정보 키가 아직 없어요'):tr('항공 운항 정보를 받아오지 못했어요. 잠시 뒤 다시 해 보세요')+(why.why?' ('+String(why.why).slice(0,60)+')':'')):esc(tr('오늘·내일 이 공항 사이에 탈 수 있는 국내선이 없어요'))}</p></div>`);return}
+ if(AB)opts.sort((p,q)=>q.leave-p.leave);else opts.sort((p,q)=>p.fin-q.fin);const L3=[],seen=new Set();for(const o of opts){const k=o.f.no+o.f.dep;if(seen.has(k))continue;seen.add(k);L3.push(o);if(L3.length>=3)break}
  const box=$('#rsum');if(!box)return;const old=box.querySelector('.odair');if(old)old.remove();
  const lnm=L0=>rlShort({nm:L0.n,k:L0.k,line:L0.sid})||L0.n,legsTxt=(H,rev)=>(rev?H.legs.slice().reverse().map(g=>({...g,ids:g.ids.slice().reverse()})):H.legs).map(g=>`<div><b style="color:${esc(g.line.c||'#475569')}">🚇 ${esc(lnm(g.line))}</b><span>${esc(RL.st[g.ids[0]].n)} → ${esc(RL.st[g.ids[g.ids.length-1]].n)} · ${tr('약 {n}',{n:hm2(g.ride)})}</span></div>`).join(''),carTxt=(H,nm,to)=>H.car?`<div><b class="odoff">🚕</b><span>${to?tr('{a}공항까지 버스·택시 약 {n}',{a:nm,n:hm2(H.t)}):tr('{a}공항에서 버스·택시 약 {n}',{a:nm,n:hm2(H.t)})}</span></div>`:'';
  const html=`<div class="odair"><h3 class="odsec"><em class="engtag du">🧭 ${tr('두루맵 엔진')}</em>✈️ ${tr('비행기로 잇기')} <small>${tr('국내선 · 국토부 운항 시간표')}</small></h3>${L3.map(o=>{const ft=(o.arr-o.dep)/6e4,fare=o.f.fare?o.f.fare+rjMetroFare(o.A)+rjMetroFare(o.B):0;
-  return `<div class="odcard" data-fin="${o.fin.getTime()}" data-leave="${o.leave.getTime()}"><em class="odtag">✈️ ${tr('비행기')}</em><div class="odt"><b>${hm2(o.tot)}</b><span>${clk(o.leave)} ${tr('출발')} → ${clk(o.fin)} ${tr('도착')}</span>${fare?`<span>${tr('총 약 {n}원~',{n:fare.toLocaleString()})}</span>`:''}</div>
+  return `<div class="odcard" data-fin="${o.fin.getTime()}" data-leave="${o.leave.getTime()}"><em class="odtag">✈️ ${tr('비행기')}${nextDay?' · '+tr('내일'):''}</em><div class="odt"><b>${hm2(o.tot)}</b><span>${clk(o.leave)} ${tr('출발')} → ${clk(o.fin)} ${tr('도착')}</span>${fare?`<span>${tr('총 약 {n}원~',{n:fare.toLocaleString()})}</span>`:''}</div>
    <div class="odbar"><span class="w" style="flex-grow:${Math.max(o.A.t+40,3)}"><em>${Math.round(o.A.t+40)}${tr('분')}</em></span><span class="r" style="flex-grow:${Math.max(ft,5)};--c:#0ea5e9"><i class="bl">✈️</i><em>${Math.round(ft)}${tr('분')}</em></span><span class="w" style="flex-grow:${Math.max(o.B.t+15,3)}"><em>${Math.round(o.B.t+15)}${tr('분')}</em></span></div>
    <div class="odrows">${o.leave-t0>10*6e4?`<div><b class="odoff">🕒 ${tr('출발')}</b><span>${tr('늦어도 {t}에 출발하면 돼요',{t:clk(o.leave)})}</span></div>`:''}${legsTxt(o.A)}${carTxt(o.A,o.a.a[0],1)}
     <div><b style="color:#0284c7">✈️ ${esc(o.f.al||tr('비행기'))} ${esc(o.f.no)}</b><span>${esc(o.a.a[0])} ${clk(o.dep)} → ${esc(o.b.a[0])} ${clk(o.arr)}</span></div>
     ${carTxt(o.B,o.b.a[0],0)}${legsTxt(o.B,1)}</div></div>`}).join('')}
   <p class="setnote">${tr('공항까지 가는 시간은 예상이에요. 탑승 수속 40분, 내려서 15분을 넣었어요. 운임은 일반석 기준 참고값이고, 예매는 항공사에서 해요.')}</p></div>`;
  const an=box.querySelector('.odxj')||box.querySelector('.odib');if(an)an.insertAdjacentHTML('beforebegin',html);else{const a2=box.querySelector('.odopts');if(a2)a2.insertAdjacentHTML('beforebegin',html);else box.insertAdjacentHTML('beforeend',html)}if(window.wayApply)wayApply()}
-async function xjBlock(){if(window.ENG==='od'||window.EX.xb||!R.a||!R.b||!RL.st)return;const D=R.a.ll.distanceTo(R.b.ll);if(D<30000)return;
+const seaX=()=>!!(R.a&&R.b&&((R.a.ll.lat<33.65)!==(R.b.ll.lat<33.65)));   // v303: 제주처럼 바다 건너는 길엔 버스·기차 블록을 안 띄워요
+async function xjBlock(){if(window.ENG==='od'||window.EX.xb||!R.a||!R.b||!RL.st||seaX())return;const D=R.a.ll.distanceTo(R.b.ll);if(D<30000)return;
  for(let i=0;i<20&&!(OD.ib&&OD.ib.j);i++)await new Promise(r=>setTimeout(r,250));const j=OD.ib&&OD.ib.j;if(!j||!j.ok||!(j.list||[]).length)return;
  const AB=rjArr(),t0=AB?new Date(AB.getTime()-Math.min(660,Math.max(180,D/1000*1.0+120))*6e4):R.when?new Date(R.when):new Date(),p2=n=>String(n).padStart(2,'0'),clk=d=>p2(d.getHours())+':'+p2(d.getMinutes()),T=t=>new Date(+t.slice(0,4),+t.slice(4,6)-1,+t.slice(6,8),+t.slice(8,10),+t.slice(10,12)),hm2=m=>(m=Math.round(m))>=60?tr('{h}시간 {m}분',{h:Math.floor(m/60),m:m%60}):tr('{n}분',{n:m});
  const acc=new Map(),access=(ll,key)=>{const ck=(ll===R.a.ll?'a':'b')+key;if(acc.has(ck))return acc.get(ck);const [y,x,st]=XBT[key],P=L.latLng(y,x),dd=ll.distanceTo(P);let r=null;
@@ -3436,7 +3445,7 @@ function mtCut(L0,d){const n=String((L0&&L0.n)||''),we=d.getDay()===0||d.getDay(
  return we?1430:1490}
 function mtLate(L0,t){const d=new Date(t);let m=d.getHours()*60+d.getMinutes();if(m<330)m+=1440;return m>mtCut(L0,d)&&m<1440+330}
 function rjLate(b,arr,bB){if(!b||!b.legs||!b.legs.length)return false;const g=b.legs[b.legs.length-1];return mtLate(g.line,arr.getTime()+bB*6e4)}
-async function rjBlock(){if(window.ENG==='od'||window.EX.trn)return;if(!R.a||!R.b||!RL.d||!RL.st)return;const D=R.a.ll.distanceTo(R.b.ll);if(D<30000)return;const AB=rjArr();
+async function rjBlock(){if(seaX()||window.ENG==='od'||window.EX.trn)return;if(!R.a||!R.b||!RL.d||!RL.st)return;const D=R.a.ll.distanceTo(R.b.ll);if(D<30000)return;const AB=rjArr();
  const major=D>=100000,nh=major?4:3,[BA,BB]=await Promise.all([bjHubs(R.a.ll,major,'a').catch(()=>[]),bjHubs(R.b.ll,major,'b').catch(()=>[])]),HA=rjMerge(rjHubs(R.a.ll,major,nh),BA,nh),HB=rjMerge(rjHubs(R.b.ll,major,nh),BB,nh);if(!HA.length||!HB.length)return;
  const pairs=[];HA.forEach(a=>HB.forEach(b=>{if(a.n!==b.n)pairs.push([a,b])}));if(!pairs.length)return;const pn=[...new Set(pairs.map(x=>x[0].n+'>'+x[1].n))];
  const t0=AB?new Date(AB.getTime()-Math.min(600,Math.max(150,D/1000*0.9+90))*6e4):R.when?new Date(R.when):new Date(),p2=n=>String(n).padStart(2,'0'),ymd=`${t0.getFullYear()}${p2(t0.getMonth()+1)}${p2(t0.getDate())}`;   // 도착 기준이면 넉넉히 앞에서부터 찾아요
@@ -4879,7 +4888,7 @@ async function stnSheet(s,li,tab){clearInterval(ST.iv);ST.cur=s;li=li||0;tab=tab
  const head=`<h2 class="kbh">${esc(s.n)}역 ${s.lines.map((x,i)=>`<button type="button" class="stln${i===li?' on':''}" data-li="${i}" style="--c:${esc(x.c)}">${esc(tr(x.nm))}</button>`).join('')}</h2>`;
  const sh=shSheet(`<div class="stx">${head}${nbHtml}${plfLayHtml(s)}${l.line||l.lt||SID?`<div class="sttab">${l.line?`<button type="button" data-t="rt" aria-pressed="${tab==='rt'}">${esc(tr('실시간'))}</button>`:''}<button type="button" data-t="tt" aria-pressed="${tab==='tt'}">${esc(tr('시간표'))}</button><button type="button" class="kbre" id="stre">↻</button></div><div id="stbody"><p class="setnote">${esc(tr('불러오는 중…'))}</p></div>`:`<p class="scno">${esc(tr('실시간 도착·시간표는 수도권 전철만 돼요'))}</p>`}
   ${s.all?`<h3 class="fvh">〰 ${esc(tr('이 역에 서는 노선'))} <small>${s.all.length}</small></h3><div class="stleg">${s.all.map((x,i)=>`<button type="button" data-rl="${i}" style="--c:${esc(x.c)}"><i>${esc(rlShort(x))}</i>${esc(x.nm)}</button>`).join('')}</div><div class="stact">${(()=>{const tn=s.all.filter(x=>!rlMetro(x.nm,x.k,x.line)).length;return tn&&tn<s.all.length?`<div class="stall3"><button type="button" data-sa="m">🚇 ${esc(tr('전철만'))}</button><button type="button" data-sa="t">🚆 ${esc(tr('기차만'))}</button><button type="button" data-sa="a">🗺 ${esc(tr('전철+기차'))}</button></div>`:`<button type="button" id="stall">🗺 ${esc(tr('지나는 노선 모두 지도에 보기'))}</button>`})()}</div>${rlOptsHtml()}`:''}
-  ${uoStnHtml(s)}${s.lines.some(x=>/^100[1-8]$/.test(x.line||'')||(x.lt&&x.lt.op==='bs'))?`<h3 class="fvh">🚻 ${esc(tr('역 편의시설'))}</h3><div id="stfac"><p class="setnote">${esc(tr('불러오는 중…'))}</p></div>`:''}<h3 class="fvh">🚪 ${esc(tr('출구'))}</h3><div id="stex"></div>
+  ${uoStnHtml(s)}${(s.lines.some(x=>/^100[1-8]$/.test(x.line||'')||(x.lt&&x.lt.op==='bs'))||krfLine(s))?`<h3 class="fvh">🚻 ${esc(tr('역 편의시설'))}</h3><div id="stfac"><p class="setnote">${esc(tr('불러오는 중…'))}</p></div>`:''}<h3 class="fvh">🚪 ${esc(tr('출구'))}</h3><div id="stex"></div>
   <div class="kbf"><span></span><button type="button" class="kbgo" data-r="a">${esc(tr('출발'))}</button><button type="button" class="kbgo" data-r="b">${esc(tr('도착'))}</button></div>
   <p class="setnote">${esc(tr(l.lt?(l.lt.op==='bs'?'시간표: 부산교통공사 (실시간 아님) · 역 위치: OpenStreetMap':l.lt.op==='dj'?'시간표: 대전교통공사 (실시간 아님) · 역 위치: OpenStreetMap':l.lt.op==='gj'?'시간표: 광주교통공사 (실시간 아님) · 역 위치: OpenStreetMap':'시간표: 대구교통공사 (실시간 아님) · 역 위치: OpenStreetMap'):'도착·시간표: 서울 열린데이터광장 · 역 위치·출구: OpenStreetMap'))}</p></div>`);
  sh.querySelector('.x').onclick=()=>{clearInterval(ST.iv);stnExits(s,false);rlHlClear();shToggle(false)};
@@ -4895,6 +4904,7 @@ async function stnSheet(s,li,tab){clearInterval(ST.iv);ST.cur=s;li=li||0;tab=tab
  stFac(s,sh);if(l.lt&&l.lt.op==='bs')apiGet('/bsnotice').then(j=>{const el=sh.querySelector('#stntc');if(!el||!j||!j.ok||!j.items.length)return;el.innerHTML=`<div class="stntc"><b>⚠ ${esc(tr('부산 도시철도 알림'))}</b>${j.items.slice(0,3).map(x=>`<p>${esc(x.title)}${x.body?`<small>${esc(x.body)}</small>`:''}</p>`).join('')}</div>`});const ex=stnExits(s,true),exEl=sh.querySelector('#stex');
  exEl.innerHTML=ex.length?`<div class="stexl">${ex.map((e,i)=>`<button type="button" data-ex="${i}"><span>${esc(e.ref||'?')}</span>${e.w==='yes'?'♿':e.w==='limited'?'♿⚠':''}</button>`).join('')}</div>${ex.some(e=>!e.ref)?`<p class="setnote">${esc(tr('번호(ref)가 없는 출구는 ?로 보여요'))}</p>`:''}`:`<p class="scno">${esc(tr('지도에 그려진 출구가 없어요'))}</p>`;
  exEl.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{const e=ex[+b.dataset.ex];map.setView([e.y,e.x],Math.max(map.getZoom(),18))});
+ if(krfLine(s)){exEl.insertAdjacentHTML('beforeend','<div class="krgate"></div>');const kg=exEl.querySelector('.krgate');kg.innerHTML=`<button type="button" class="krfbtn">🚪 ${esc(tr('출구별 주변 정보 · 주변 버스 (레일포털)'))}</button>`;kg.querySelector('.krfbtn').onclick=()=>krGate(s,kg)}
  const body=()=>sh.querySelector('#stbody');
  const paintRt=()=>{const d=ST.d;if(ST.cur!==s||!body())return;if(!d||!d.ok){body().innerHTML=`<p class="scno">${esc(tr(d&&d.error==='worker_old'?'준비 중이에요':'지금은 못 받아왔어요'))}</p>`;return}
   const sides=[[],[],[]],rbr=t=>l.line==='1002'&&/까치산|신설동/.test(String(t.to||'').split(' - ')[0]);(d.trains||[]).forEach(t=>sides[rbr(t)?2:stnSide(t)].push(t));const rk=BRN||(sides[2].length&&(sides[0].length||sides[1].length))?[0,1,2]:[0,1];if(rk.length<3)sides[2].forEach(t=>sides[stnSide(t)].push(t));   // v282: 2호선 지선 열차(까치산·신설동행)는 순환선과 따로 칸을 만들어요
@@ -4969,9 +4979,43 @@ function facTxt(r){const nmc=String(r.fcltNm||'').replace(/^[^)]*\)/,'').replace
  let txt=[gate,loc].filter(Boolean).join(' · ');
  if(!txt){txt=Object.entries(r).filter(([k,v])=>!/^(k|stnNm|stnCd|lineNm|stnNo|rowNum|crtrYmd|mngNo|fcltNo|.*Sn|.*Cd|.*Id|.*No|pscp.*)$/.test(k)&&String(v).length>1).slice(0,3).map(([,v])=>v).join(' · ')}
  return {txt,meta:[fl,ex,r.lineNm||''].filter(Boolean).join(' · '),st}}
-async function stFac(s,sh){const el=sh.querySelector('#stfac');if(!el)return;const bl=!s.lines.some(x=>/^100[1-8]$/.test(x.line||''))&&s.lines.find(x=>x.lt&&x.lt.op==='bs');const j=await apiGet(bl?`/bsfac?ln=${bl.lt.ln}&st=${encodeURIComponent(s.n)}`:'/stfac?st='+encodeURIComponent(s.n));if(!el.isConnected)return;
- if(!j||!j.ok){el.innerHTML=`<p class="scno">${esc(tr(j&&j.error==='worker_old'?'준비 중이에요':'지금은 못 받아왔어요'))}</p>`;return}
- if(!j.items.length){el.innerHTML=`<p class="scno">${esc(tr('등록된 편의시설 정보가 없어요'))}</p>`;return}
+// v304: 🚻 레일포털(KRIC) 역 편의시설 — 서울교통공사·부산 자료가 없는 역(코레일 광역전철·9호선·신분당·공항철도·경의중앙 등)은 「불러오기」를 눌렀을 때만 레일포털에서 받아요(서버 90일 저장)
+const krfLine=s=>{const x=(s.all||[]).find(v=>typeof rlMetro==='function'&&rlMetro(v.nm,v.k,v.line));return x?x.nm:null};
+FACK.cnv=['ℹ️','기타 편의시설'];
+function krFacTxt(r){const skip=/^(k|railOprIsttCd|railOprIsttNm|lnCd|lnNm|stinCd|stinNm|mreaWideCd|routNm|stinConsOrdr|.*Cd|.*Id|rowNum|totalCount|resultCode|resultMsg)$/;
+ const pref=['grndDvNm','stinFlor','gateInotDvNm','dtlLoc','exitNo','mlFmlDvNm','runStinFlorFr','runStinFlorTo','dtlLc','lcDtl','plcNm','fcltNm','toltNum','diapExchNum','telNo','oprtTm'];
+ const val=k=>{const v=r[k];return v==null?'':String(v).trim()};const used=new Set(),parts=[];
+ {const gd=val('grndDvNm'),fl=val('stinFlor');if(fl&&/^\d+$/.test(fl)&&gd){parts.push((/지하/.test(gd)?'B':'')+fl+(/지하/.test(gd)?'':'F'));used.add(gd);used.add(fl)}const gi=val('gateInotDvNm');if(gi){parts.push(/내/.test(gi)?tr('개찰구 안'):/외/.test(gi)?tr('개찰구 밖'):gi);used.add(gi)}}
+ pref.forEach(k=>{const v=val(k);if(!v||v==='-'||used.has(v))return;used.add(v);parts.push(k==='stinFlor'?(/^\d+$/.test(v)?v+'층':v):k==='exitNo'?(/^\d+$/.test(v)?tr('{n}번 출구 근처',{n:v}):v):v)});
+ if(parts.length<2)Object.keys(r).forEach(k=>{if(skip.test(k)||pref.includes(k))return;const v=val(k);if(!v||v.length>60||used.has(v)||/^-?$/.test(v))return;used.add(v);if(parts.length<4)parts.push(v)});
+ return {txt:parts.join(' · '),meta:'',st:''}}
+async function krFac(s,el){const ln=krfLine(s);el.innerHTML=`<p class="setnote">${esc(tr('불러오는 중…'))}</p>`;
+ const j=await apiGet(`/kfac?st=${encodeURIComponent(s.n)}${ln?'&ln='+encodeURIComponent(ln):''}`);if(!el.isConnected)return;
+ if(!j||!j.ok){el.innerHTML=`<p class="scno">${esc(tr(j&&j.error==='no_key'?'서버에 레일포털 키가 아직 없어요':'지금은 못 받아왔어요'))}</p>`;return}
+ if(!(j.items||[]).length){el.innerHTML=`<p class="scno">${esc(tr(j.none?'레일포털에 이 역 자료가 없어요 (도시·광역철도 역만 있어요)':'운영기관이 편의시설 자료를 아직 안 냈어요'))}</p>`;return}
+ const g={};j.items.forEach(r=>(g[r.k]=g[r.k]||[]).push(r));
+ el.innerHTML=Object.keys(FACK).filter(k=>g[k]).map(k=>{const L=[...new Set(g[k].map(r=>krFacTxt(r).txt||'-'))];return `<details class="stfc"><summary>${FACK[k][0]} ${esc(tr(FACK[k][1]))} <b>${L.length}</b></summary><ul>${L.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></details>`}).join('')+`<p class="setnote">${esc(tr('편의시설: 레일포털(철도산업정보센터) · 분기·반기마다 갱신돼요'))}</p>`}
+function krFacBtn(s,el,msg){if(!krfLine(s)){if(msg)el.innerHTML=msg;return}el.innerHTML=(msg||'')+`<button type="button" class="krfbtn">🚻 ${esc(tr('레일포털에서 편의시설 불러오기'))}</button>`;el.querySelector('.krfbtn').onclick=()=>krFac(s,el)}
+// v305: 🚪 레일포털 출구별 주변 정보 + 역 주변 대중교통 — 누를 때만(서버 90일 저장). 칸 이름이 달라도 읽히게 넓게 봐요
+function krSkipK(k){return /^(k|railOprIsttCd|railOprIsttNm|lnCd|lnNm|stinCd|stinNm|mreaWideCd|routNm|stinConsOrdr|.*Cd|.*Id|rowNum|totalCount|resultCode|resultMsg|.*Seq|.*Sn)$/.test(k)}
+async function krGate(s,el){const ln=krfLine(s);el.innerHTML=`<p class="setnote">${esc(tr('불러오는 중…'))}</p>`;
+ const j=await apiGet(`/kfac?set=gate&st=${encodeURIComponent(s.n)}${ln?'&ln='+encodeURIComponent(ln):''}`);if(!el.isConnected)return;
+ if(!j||!j.ok){el.innerHTML=`<p class="scno">${esc(tr(j&&j.error==='no_key'?'서버에 레일포털 키가 아직 없어요':'지금은 못 받아왔어요'))}</p>`;return}
+ const G=(j.items||[]).filter(r=>r.k==='gate'),P=(j.items||[]).filter(r=>r.k==='pt');
+ if(!G.length&&!P.length){el.innerHTML=`<p class="scno">${esc(tr(j.none?'레일포털에 이 역 자료가 없어요 (도시·광역철도 역만 있어요)':'운영기관이 출구 자료를 아직 안 냈어요'))}</p>`;return}
+ const exK=r=>Object.keys(r).find(k=>/exit|gate|exno|outno|ex.?no/i.test(k)&&!krSkipK(k)&&String(r[k]).trim()!=='');
+ const byEx=new Map();G.forEach(r=>{const ek=exK(r),ex=ek?String(r[ek]).trim():'?',nm=Object.keys(r).filter(k=>k!==ek&&!krSkipK(k)).map(k=>String(r[k]??'').trim()).filter(v=>v&&v.length<=40&&!/^-?$/.test(v)&&v!==ex);
+  if(!byEx.has(ex))byEx.set(ex,new Set());nm.slice(0,2).forEach(v=>byEx.get(ex).add(v))});
+ const exs=[...byEx.keys()].sort((a,b)=>(parseFloat(a)||999)-(parseFloat(b)||999)||String(a).localeCompare(String(b)));
+ const gh=exs.length?`<details class="stfc" open><summary>🚪 ${esc(tr('출구별 주변'))} <b>${exs.length}</b></summary><ul>${exs.map(e=>`<li><b class="krexn">${esc(/^\d/.test(e)?e+tr('번'):e)}</b> ${esc([...byEx.get(e)].slice(0,8).join(' · ')||'-')}</li>`).join('')}</ul></details>`:'';
+ const PL=[...new Set(P.map(r=>krFacTxt(r).txt).filter(Boolean))];
+ const ph=PL.length?`<details class="stfc"><summary>🚌 ${esc(tr('역 주변 대중교통'))} <b>${PL.length}</b></summary><ul>${PL.slice(0,40).map(t=>`<li>${esc(t)}</li>`).join('')}</ul></details>`:'';
+ el.innerHTML=gh+ph+`<p class="setnote">${esc(tr('출구·주변 정보: 레일포털(철도산업정보센터) · 분기·반기마다 갱신돼요'))}</p>`}
+async function stFac(s,sh){const el=sh.querySelector('#stfac');if(!el)return;
+ if(!s.lines.some(x=>/^100[1-8]$/.test(x.line||'')||(x.lt&&x.lt.op==='bs'))){krFacBtn(s,el,'');return}
+ const bl=!s.lines.some(x=>/^100[1-8]$/.test(x.line||''))&&s.lines.find(x=>x.lt&&x.lt.op==='bs');const j=await apiGet(bl?`/bsfac?ln=${bl.lt.ln}&st=${encodeURIComponent(s.n)}`:'/stfac?st='+encodeURIComponent(s.n));if(!el.isConnected)return;
+ if(!j||!j.ok){krFacBtn(s,el,`<p class="scno">${esc(tr(j&&j.error==='worker_old'?'준비 중이에요':'지금은 못 받아왔어요'))}</p>`);return}
+ if(!j.items.length){krFacBtn(s,el,`<p class="scno">${esc(tr('등록된 편의시설 정보가 없어요'))}</p>`);return}
  const g={};j.items.forEach(r=>(g[r.k]=g[r.k]||[]).push(r));
  el.innerHTML=Object.keys(FACK).filter(k=>g[k]).map(k=>`<details class="stfc"><summary>${FACK[k][0]} ${esc(tr(FACK[k][1]))} <b>${g[k].length}</b>${g[k].some(r=>facTxt(r).st)?' <em>⚠</em>':''}</summary><ul>${g[k].map(r=>{const t=facTxt(r);return `<li>${esc(t.txt||'-')}${t.st?` <em>${esc(t.st)}</em>`:''}${t.meta?`<small>${esc(t.meta)}</small>`:''}</li>`}).join('')}</ul></details>`).join('')+`<p class="setnote">${esc(tr(j.src==='bs'?'편의시설: 부산교통공사 (공공데이터포털)':'편의시설: 서울교통공사 (공공데이터포털)'))}</p>`}
 // ===== v85: 🚆 전국 철도 (rail.json — 봇이 OSM에서 매주 만들어요) =====
@@ -6246,7 +6290,10 @@ function appBanner(){try{if(isApp()||document.getElementById('appban')||localSto
 setTimeout(appBanner,8000);
 // 앱 바로가기(길게 누르기 메뉴): ?go=route|meal|shuttle
 setTimeout(()=>{const g=GO0;const t={route:'route',meal:'meal',shuttle:'shuttle'}[g];const b=t&&document.querySelector(`#tabbar [data-tab=${t}]`);if(b)b.click()},4000);
-const APP_V='v302',CHLOG=[
+const APP_V='v305',CHLOG=[
+ ['v305','🚪 역 화면 「출구」에 레일포털 출구 정보: 「출구별 주변 정보 · 주변 버스」를 누르면 출구 번호마다 근처 건물·장소와 역 주변 버스 정류장·노선을 보여줘요(수도권 전철역). 누를 때만 불러오고 서버에 90일 저장해요(서버 v175 필요).'],
+ ['v304','🚻 역 편의시설을 레일포털(철도산업정보센터)에서도: 서울교통공사·부산 자료가 없는 수도권 전철역(코레일 광역전철·9호선·신분당·공항철도·경의중앙 등)도 「레일포털에서 편의시설 불러오기」를 누르면 화장실·엘리베이터·에스컬레이터·휠체어리프트·수유실·물품보관함·유실물센터·자전거 주차·기타 편의시설을 보여줘요. 누를 때만 불러오고 서버에 90일 저장해요(서버 v174 필요).'],
+ ['v303','✈️ 비행기로 잇기 고침: 오늘 남은 항공편이 없으면(밤·새벽 검색) 내일 항공편을 「내일」 표시와 함께 보여줘요. 항공편을 못 찾으면 이유(서버 키 없음·정보 못 받음·운항 없음)를 카드로 알려줘요. 제주처럼 바다를 건너는 길에는 고속·시외버스, 기차 칸을 띄우지 않아요. (서버 v173: 항공 정보 오류를 빈 목록으로 숨기던 것 수정)'],
  ['v302','🔍 지도 확대·축소를 연속으로: 두 손가락·트랙패드·마우스 휠이 한 칸씩 뚝뚝 끊기지 않고 부드럽게, 손을 뗀 크기 그대로 멈춰요(+/− 버튼은 지금처럼 한 단계씩).'],
  ['v301','🏢 오른쪽 층 막대는 「실내지도」를 켰을 때만 보여요. 지도 표시 창에 「층 막대」 버튼도 생겨서 따로 켜고 끌 수 있어요(기기에 기억). 끄면 층 보기는 「전체」로 돌아가요.'],
  ['v300','📱 모바일: 「어느 층인가요?」 창을 확 줄였어요(설명 줄 빼고, 한 층 한 줄, 3~4줄 넘으면 스크롤). 창이 오른쪽 층 막대·아래 길찾기 창에 가려 출발/도착 버튼을 못 누르던 것도 비켜서 열려요. 오른쪽 층 막대도 날씬하고 짧게(스크롤로 넘겨요).'],
@@ -8317,6 +8364,9 @@ body.v64 nav.chips{display:none}
 <style id="v134">.odway{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 6px}.odway button{flex:1 1 auto;border:1px solid var(--line);background:var(--bg);color:var(--sub);border-radius:12px;padding:8px 10px;font-size:13px;font-weight:800;cursor:pointer}.odway button[aria-pressed=true]{background:#0b2a5b;border-color:#0b2a5b;color:#fff}.odway button:disabled{opacity:.4;cursor:default}
 .odjoin{display:flex;flex-direction:column}.odjoin.mix>.odrj,.odjoin.mix>.odxj{display:contents}.odjoin.mix .odrj>h3,.odjoin.mix .odxj>h3{order:1}.odjoin.mix .rjopt{order:2}.odjoin.mix .odrj>p.setnote,.odjoin.mix .odxj>p.setnote{order:999}.odjoin.mix .odxj>h3{display:none}</style>
 <style id="v131">.rjopt{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px}.rjopt button{border:1px solid var(--line);background:var(--bg);color:var(--sub);border-radius:999px;padding:5px 10px;font-size:12.5px;font-weight:800;cursor:pointer}.rjopt button[aria-pressed=true]{background:#0b2a5b;border-color:#0b2a5b;color:#fff}</style>
+<style id="v304">.krexn{display:inline-block;min-width:34px;font-weight:800;color:#1e3a8a}.krgate{margin-top:6px}
+.krfbtn{display:block;width:100%;margin:4px 0 6px;border:1px solid light-dark(#c9d6f2,#33477a);background:light-dark(#eef3fd,#16233a);color:light-dark(#1e3a8a,#c7d7fb);border-radius:12px;padding:9px 10px;font-weight:800;font-size:13px;cursor:pointer}
+</style>
 <style id="v301">body.noin #lv,body.nolv #lv{display:none!important}
 </style>
 <style id="v300">
