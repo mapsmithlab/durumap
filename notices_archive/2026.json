@@ -1,5 +1,5 @@
 {
-"count": 60,
+"count": 61,
 "items": {
 "944606": {
 "cat": "장학",
@@ -480,6 +480,14 @@
 "first_seen": "2026-12-17",
 "title": "연세메일(Gmail) 로그인 2단계 인증 설정 기한 연장 안내[~12.21.(월) 9시](mail 2-Step Verification Setup Deadline Extension)",
 "url": "https://www.yonsei.ac.kr/bbs/sc/58/945034/artclView.do"
+},
+"945040": {
+"cat": "장학",
+"date": "2026-12-17",
+"dept": "장학취업팀",
+"first_seen": "2026-12-17",
+"title": "2027학년도 1학기 대학배정장학금 (진리/자유) 1차 신청 안내",
+"url": "https://www.yonsei.ac.kr/bbs/sc/58/945040/artclView.do"
 }
 }
 }
