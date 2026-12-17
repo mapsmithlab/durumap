@@ -217,7 +217,7 @@ h1{font-size:22px;line-height:1.1;margin:0;font-weight:700}
 <header>
 <div class="top"><h1><span class="logo" aria-hidden="true">두</span><span class="ttl">두루맵</span><span class="subttl" data-i18n="연대맵">연대맵</span></h1><span class="tag">비공식 프로토타입 · OSM 데이터</span></div>
 <div class="srow"><div class="sbox"><input id="q" type="search" placeholder="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" data-i18n-ph="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" autocomplete="off"><div id="res"></div></div><button id="rbtn" type="button" aria-label="길찾기" data-i18n-aria="길찾기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 9-9 9-9-9z"/><path d="M9.5 13.5V11a1 1 0 0 1 1-1H15"/><path d="M13 8l2 2-2 2"/></svg><span data-i18n="길찾기">길찾기</span></button><div class="lngw"><button id="lngbtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="언어" title="언어">KO</button><div id="lngmenu" role="menu" hidden><button type="button" data-l="ko" role="menuitem" lang="ko">한국어</button><button type="button" data-l="en" role="menuitem" lang="en">English</button><button type="button" data-l="ja" role="menuitem" lang="ja">日本語</button><button type="button" data-l="zh" role="menuitem" lang="zh">中文</button></div></div></div>
-<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기"><small class="ver17" data-i18n="개발자의 데이터 기여 SINCE 2017">개발자의 데이터 기여 SINCE 2017</small>SINCE 2026.12.14 · <b>v305</b></button>
+<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기"><small class="ver17" data-i18n="개발자의 데이터 기여 SINCE 2017">개발자의 데이터 기여 SINCE 2017</small>SINCE 2026.12.14 · <b>v307</b></button>
 </header>
 <style>
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg);scrollbar-width:none}
@@ -814,6 +814,7 @@ const I18N={
 '서버에 항공 정보 키가 아직 없어요':['Flight data key not set on server','サーバーに航空情報キーがありません','服务器尚无航班数据密钥'],'항공 운항 정보를 받아오지 못했어요. 잠시 뒤 다시 해 보세요':['Could not load flight data. Try again shortly','運航情報を取得できませんでした','无法获取航班信息'],'오늘·내일 이 공항 사이에 탈 수 있는 국내선이 없어요':['No domestic flights between these airports today or tomorrow','今日・明日この空港間の国内線はありません','今明两天这两个机场之间没有国内航班'],
 '기타 편의시설':['Other facilities','その他の設備','其他设施'],'레일포털에서 편의시설 불러오기':['Load facilities from Rail Portal','鉄道ポータルから設備を読み込む','从铁路门户加载设施'],'서버에 레일포털 키가 아직 없어요':['Rail Portal key not set on server','サーバーに鉄道ポータルのキーがありません','服务器尚无铁路门户密钥'],'레일포털에 이 역 자료가 없어요 (도시·광역철도 역만 있어요)':['No Rail Portal data for this station (urban/metro rail only)','この駅のデータはありません（都市・広域鉄道のみ）','铁路门户无此站数据（仅城市/广域铁路）'],'운영기관이 편의시설 자료를 아직 안 냈어요':['The operator has not provided facility data yet','運営機関の設備データがまだありません','运营机构尚未提供设施数据'],'편의시설: 레일포털(철도산업정보센터) · 분기·반기마다 갱신돼요':['Facilities: Rail Portal (KRIC) · updated quarterly/semiannually','設備：鉄道ポータル（KRIC）・四半期/半期更新','设施：铁路门户（KRIC）·按季度/半年更新'],
 '출구별 주변 정보 · 주변 버스 (레일포털)':['Exit info & nearby buses (Rail Portal)','出口周辺情報・周辺バス（鉄道ポータル）','出口周边信息·周边公交（铁路门户）'],'출구별 주변':['Around each exit','出口ごとの周辺','各出口周边'],'역 주변 대중교통':['Transit near station','駅周辺の公共交通','车站周边公共交通'],'운영기관이 출구 자료를 아직 안 냈어요':['The operator has not provided exit data yet','運営機関の出口データがまだありません','运营机构尚未提供出口数据'],'출구·주변 정보: 레일포털(철도산업정보센터) · 분기·반기마다 갱신돼요':['Exit info: Rail Portal (KRIC) · updated quarterly/semiannually','出口情報：鉄道ポータル（KRIC）','出口信息：铁路门户（KRIC）'],
+'국내선 · 한국공항공사 운항 정보':['Domestic · Korea Airports Corp. data','国内線・韓国空港公社','国内航线·韩国机场公社'],'예상 출발 {t}':['Est. departure {t}','出発予想 {t}','预计出发 {t}'],
 '실시간 도착·시간표는 수도권 전철만 돼요':["Live arrivals & timetables only for Seoul metro lines", "リアルタイム到着・時刻表は首都圏電鉄のみ", "实时到站和时刻表仅支持首都圈地铁"],
 '이 역에 서는 노선':["Lines at this station", "この駅に停まる路線", "经停本站的线路"],
 '지나는 노선 모두 지도에 보기':["Show all lines on the map", "全路線を地図に表示", "在地图上显示所有线路"],
@@ -3024,7 +3025,7 @@ async function trnBlock(){if(window.ENG==='od'||window.EX.trn)return;const a=trn
  const an=box.querySelector('.odopts');if(an)an.insertAdjacentHTML('beforebegin',html);else box.insertAdjacentHTML('beforeend',html);
  box.querySelectorAll('.odtrn [data-ti]').forEach(el=>el.onclick=async()=>{const nx=el.nextElementSibling;if(nx&&nx.classList.contains('rjst')){nx.remove();return}el.insertAdjacentHTML('afterend',`<div class="rjst">${tr('중간 정차역 찾는 중…')}</div>`);const x=list[+el.dataset.ti],L0=await trnStops(a.n,b.n,x,x.dep.slice(0,8));const d=el.nextElementSibling;if(d&&d.classList.contains('rjst'))d.innerHTML=trnStopsHtml(L0,x)})}
 // v101: 🚍 출발·도착 도시가 다르고 20km 넘으면, 국토교통부 고속·시외버스 시간표로 두 도시 터미널 사이 오늘 남은 버스를 보여줘요
-async function ibBlock(){if(window.ENG==='od'||window.EX.xb)return;if(!R.a||!R.b||R.a.ll.distanceTo(R.b.ll)<20000)return;const a=R.a.ll,b=R.b.ll,key=`${a.lat.toFixed(4)},${a.lng.toFixed(4)}>${b.lat.toFixed(4)},${b.lng.toFixed(4)}`;
+async function ibBlock(){if(window.ENG==='od'||window.EX.xb||(typeof seaX==='function'&&seaX()))return;if(!R.a||!R.b||R.a.ll.distanceTo(R.b.ll)<20000)return;const a=R.a.ll,b=R.b.ll,key=`${a.lat.toFixed(4)},${a.lng.toFixed(4)}>${b.lat.toFixed(4)},${b.lng.toFixed(4)}`;
  let j=OD.ib&&OD.ib.k===key?OD.ib.j:null;
  if(!j){j=await apiGet(`/ibus?a=${a.lat.toFixed(5)},${a.lng.toFixed(5)}&b=${b.lat.toFixed(5)},${b.lng.toFixed(5)}`);OD.ib={k:key,j}}
  const box=$('#rsum');if(!box||!j||!j.ok||!j.ca||!j.cb||j.ca===j.cb)return;const old=box.querySelector('.odib');if(old)old.remove();
@@ -3352,11 +3353,11 @@ async function airBlock(){if(window.ENG==='od'||(window.EX&&window.EX.air)||!R.a
  if(AB)opts.sort((p,q)=>q.leave-p.leave);else opts.sort((p,q)=>p.fin-q.fin);const L3=[],seen=new Set();for(const o of opts){const k=o.f.no+o.f.dep;if(seen.has(k))continue;seen.add(k);L3.push(o);if(L3.length>=3)break}
  const box=$('#rsum');if(!box)return;const old=box.querySelector('.odair');if(old)old.remove();
  const lnm=L0=>rlShort({nm:L0.n,k:L0.k,line:L0.sid})||L0.n,legsTxt=(H,rev)=>(rev?H.legs.slice().reverse().map(g=>({...g,ids:g.ids.slice().reverse()})):H.legs).map(g=>`<div><b style="color:${esc(g.line.c||'#475569')}">🚇 ${esc(lnm(g.line))}</b><span>${esc(RL.st[g.ids[0]].n)} → ${esc(RL.st[g.ids[g.ids.length-1]].n)} · ${tr('약 {n}',{n:hm2(g.ride)})}</span></div>`).join(''),carTxt=(H,nm,to)=>H.car?`<div><b class="odoff">🚕</b><span>${to?tr('{a}공항까지 버스·택시 약 {n}',{a:nm,n:hm2(H.t)}):tr('{a}공항에서 버스·택시 약 {n}',{a:nm,n:hm2(H.t)})}</span></div>`:'';
- const html=`<div class="odair"><h3 class="odsec"><em class="engtag du">🧭 ${tr('두루맵 엔진')}</em>✈️ ${tr('비행기로 잇기')} <small>${tr('국내선 · 국토부 운항 시간표')}</small></h3>${L3.map(o=>{const ft=(o.arr-o.dep)/6e4,fare=o.f.fare?o.f.fare+rjMetroFare(o.A)+rjMetroFare(o.B):0;
+ const html=`<div class="odair"><h3 class="odsec"><em class="engtag du">🧭 ${tr('두루맵 엔진')}</em>✈️ ${tr('비행기로 잇기')} <small>${tr('국내선 · 한국공항공사 운항 정보')}</small></h3>${L3.map(o=>{const ft=(o.arr-o.dep)/6e4,fare=o.f.fare?o.f.fare+rjMetroFare(o.A)+rjMetroFare(o.B):0;
   return `<div class="odcard" data-fin="${o.fin.getTime()}" data-leave="${o.leave.getTime()}"><em class="odtag">✈️ ${tr('비행기')}${nextDay?' · '+tr('내일'):''}</em><div class="odt"><b>${hm2(o.tot)}</b><span>${clk(o.leave)} ${tr('출발')} → ${clk(o.fin)} ${tr('도착')}</span>${fare?`<span>${tr('총 약 {n}원~',{n:fare.toLocaleString()})}</span>`:''}</div>
    <div class="odbar"><span class="w" style="flex-grow:${Math.max(o.A.t+40,3)}"><em>${Math.round(o.A.t+40)}${tr('분')}</em></span><span class="r" style="flex-grow:${Math.max(ft,5)};--c:#0ea5e9"><i class="bl">✈️</i><em>${Math.round(ft)}${tr('분')}</em></span><span class="w" style="flex-grow:${Math.max(o.B.t+15,3)}"><em>${Math.round(o.B.t+15)}${tr('분')}</em></span></div>
    <div class="odrows">${o.leave-t0>10*6e4?`<div><b class="odoff">🕒 ${tr('출발')}</b><span>${tr('늦어도 {t}에 출발하면 돼요',{t:clk(o.leave)})}</span></div>`:''}${legsTxt(o.A)}${carTxt(o.A,o.a.a[0],1)}
-    <div><b style="color:#0284c7">✈️ ${esc(o.f.al||tr('비행기'))} ${esc(o.f.no)}</b><span>${esc(o.a.a[0])} ${clk(o.dep)} → ${esc(o.b.a[0])} ${clk(o.arr)}</span></div>
+    <div><b style="color:#0284c7">✈️ ${esc(o.f.al||tr('비행기'))} ${esc(o.f.no)}</b><span>${esc(o.a.a[0])} ${clk(o.dep)} → ${esc(o.b.a[0])} ${clk(o.arr)}${o.f.est&&o.f.est.length>=12&&o.f.est!==o.f.dep?` <em style="color:#dc2626;font-style:normal;font-weight:700">(${esc(tr('예상 출발 {t}',{t:clk(T(o.f.est))}))})</em>`:''}${o.f.st&&!/^(출발|도착)?$/.test(o.f.st)?` · ${esc(o.f.st)}`:''}</span></div>
     ${carTxt(o.B,o.b.a[0],0)}${legsTxt(o.B,1)}</div></div>`}).join('')}
   <p class="setnote">${tr('공항까지 가는 시간은 예상이에요. 탑승 수속 40분, 내려서 15분을 넣었어요. 운임은 일반석 기준 참고값이고, 예매는 항공사에서 해요.')}</p></div>`;
  const an=box.querySelector('.odxj')||box.querySelector('.odib');if(an)an.insertAdjacentHTML('beforebegin',html);else{const a2=box.querySelector('.odopts');if(a2)a2.insertAdjacentHTML('beforebegin',html);else box.insertAdjacentHTML('beforeend',html)}if(window.wayApply)wayApply()}
@@ -6290,7 +6291,9 @@ function appBanner(){try{if(isApp()||document.getElementById('appban')||localSto
 setTimeout(appBanner,8000);
 // 앱 바로가기(길게 누르기 메뉴): ?go=route|meal|shuttle
 setTimeout(()=>{const g=GO0;const t={route:'route',meal:'meal',shuttle:'shuttle'}[g];const b=t&&document.querySelector(`#tabbar [data-tab=${t}]`);if(b)b.click()},4000);
-const APP_V='v305',CHLOG=[
+const APP_V='v307',CHLOG=[
+ ['v307','✈️ 비행기로 잇기 데이터를 한국공항공사 운항 정보로 바꿨어요(국토부 항공 API가 폐기됨). 오늘부터 6일 뒤까지 국내선 편명·출발·도착 시각을 이어 보여주고, 지연이 예상되면 예상 출발 시각도, 결항편은 빼요. 인천공항 국내선은 빠져요(서버 v179 필요).'],
+ ['v306','🚍 제주처럼 바다를 건너는 길에서 「고속·시외버스(인천 → 제주도)」 칸이 뜨던 것을 마저 뺐어요.'],
  ['v305','🚪 역 화면 「출구」에 레일포털 출구 정보: 「출구별 주변 정보 · 주변 버스」를 누르면 출구 번호마다 근처 건물·장소와 역 주변 버스 정류장·노선을 보여줘요(수도권 전철역). 누를 때만 불러오고 서버에 90일 저장해요(서버 v175 필요).'],
  ['v304','🚻 역 편의시설을 레일포털(철도산업정보센터)에서도: 서울교통공사·부산 자료가 없는 수도권 전철역(코레일 광역전철·9호선·신분당·공항철도·경의중앙 등)도 「레일포털에서 편의시설 불러오기」를 누르면 화장실·엘리베이터·에스컬레이터·휠체어리프트·수유실·물품보관함·유실물센터·자전거 주차·기타 편의시설을 보여줘요. 누를 때만 불러오고 서버에 90일 저장해요(서버 v174 필요).'],
  ['v303','✈️ 비행기로 잇기 고침: 오늘 남은 항공편이 없으면(밤·새벽 검색) 내일 항공편을 「내일」 표시와 함께 보여줘요. 항공편을 못 찾으면 이유(서버 키 없음·정보 못 받음·운항 없음)를 카드로 알려줘요. 제주처럼 바다를 건너는 길에는 고속·시외버스, 기차 칸을 띄우지 않아요. (서버 v173: 항공 정보 오류를 빈 목록으로 숨기던 것 수정)'],
