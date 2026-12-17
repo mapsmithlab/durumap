@@ -217,7 +217,7 @@ h1{font-size:22px;line-height:1.1;margin:0;font-weight:700}
 <header>
 <div class="top"><h1><span class="logo" aria-hidden="true">두</span><span class="ttl">두루맵</span><span class="subttl" data-i18n="연대맵">연대맵</span></h1><span class="tag">비공식 프로토타입 · OSM 데이터</span></div>
 <div class="srow"><div class="sbox"><input id="q" type="search" placeholder="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" data-i18n-ph="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" autocomplete="off"><div id="res"></div></div><button id="rbtn" type="button" aria-label="길찾기" data-i18n-aria="길찾기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 9-9 9-9-9z"/><path d="M9.5 13.5V11a1 1 0 0 1 1-1H15"/><path d="M13 8l2 2-2 2"/></svg><span data-i18n="길찾기">길찾기</span></button><div class="lngw"><button id="lngbtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="언어" title="언어">KO</button><div id="lngmenu" role="menu" hidden><button type="button" data-l="ko" role="menuitem" lang="ko">한국어</button><button type="button" data-l="en" role="menuitem" lang="en">English</button><button type="button" data-l="ja" role="menuitem" lang="ja">日本語</button><button type="button" data-l="zh" role="menuitem" lang="zh">中文</button></div></div></div>
-<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기"><small class="ver17" data-i18n="개발자의 데이터 기여 SINCE 2017">개발자의 데이터 기여 SINCE 2017</small>SINCE 2026.12.14 · <b>v297</b></button>
+<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기"><small class="ver17" data-i18n="개발자의 데이터 기여 SINCE 2017">개발자의 데이터 기여 SINCE 2017</small>SINCE 2026.12.14 · <b>v302</b></button>
 </header>
 <style>
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg);scrollbar-width:none}
@@ -440,7 +440,7 @@ body.routing .legend{display:none}
  <div class="seg rmode" id="rtype"><button data-t="walk" aria-pressed="true" data-i18n="도보">도보</button><button data-t="car" aria-pressed="false" data-i18n="자동차">자동차</button><button data-t="bus" aria-pressed="false" data-i18n="대중교통">대중교통</button><button data-t="bike" aria-pressed="false" data-i18n="자전거">자전거</button></div>
  <div class="seg rmode reng" id="reng" style="display:none" title="대중교통 길찾기 엔진 (둘 다 켜면 비교)"><button data-e="own" aria-pressed="true">🧭 두루맵 엔진</button><button data-e="od" aria-pressed="false">🌐 외부 엔진(ODsay)</button></div>
  <p class="rbusn" id="rbusn" style="display:none" data-i18n="🚐 연세대 교내 셔틀버스도 대중교통에 넣어서 같이 계산해요">🚐 연세대 교내 셔틀버스도 대중교통에 넣어서 같이 계산해요</p>
- <div class="rexb" id="rex" style="display:none" role="group" aria-label="빼고 찾기"><button type="button" data-x="ktx">🚄 KTX 제외</button><button type="button" data-x="itx">🚆 ITX·새마을 제외</button><button type="button" data-x="mgh">🚃 무궁화·누리로 제외</button><button type="button" data-x="xb">🚍 고속·시외 제외</button><button type="button" data-x="gw">🚌 광역·좌석버스 제외</button></div>
+ <div class="rexb" id="rex" style="display:none" role="group" aria-label="빼고 찾기"><button type="button" data-x="ktx">🚄 KTX 제외</button><button type="button" data-x="itx">🚆 ITX·새마을 제외</button><button type="button" data-x="mgh">🚃 무궁화·누리로 제외</button><button type="button" data-x="xb">🚍 고속·시외 제외</button><button type="button" data-x="gw">🚌 광역·좌석버스 제외</button><button type="button" data-x="sh">🚐 연세대 셔틀 제외</button></div>
  <div class="seg rmode" id="rmode"><button data-m="short" aria-pressed="true" data-i18n="최단">최단</button><button data-m="indoor" aria-pressed="false" data-i18n="실내 우선">실내 우선</button><button data-m="nostairs" aria-pressed="false" data-i18n="계단 피하기">계단 피하기</button><button data-m="shade" aria-pressed="false" data-i18n="🌳 그늘로">🌳 그늘로</button><button data-m="sun" aria-pressed="false" data-i18n="☀️ 햇볕으로">☀️ 햇볕으로</button></div>
  <div id="rsum"></div>
 </div>
@@ -807,6 +807,10 @@ const I18N={
 '경로 옵션':['Route options','ルートオプション','路线选项'],'계단 없음':['No stairs','階段なし','无楼梯'],'최단과 같은 길':['Same as shortest','最短と同じ道','与最短相同'],
 '쉬는 10분 중 도보 {n}분':['{n} min walk of a 10-min break','休憩10分中 徒歩{n}分','课间10分钟中步行{n}分钟'],
 '출발지 근처 버스는 찾았지만, 지금은 버스를 타는 게 걷는 것보다 느려요 (실시간 도착 기준)':['Buses found nearby, but walking is faster right now (live arrivals)','近くのバスは見つかりましたが、今は歩く方が速いです（リアルタイム）','找到了附近的公交，但现在步行更快（实时）'],'출발지 근처 정류장에서 전철역 앞까지 가는 버스를 찾지 못했어요':['No bus from nearby stops reaches a station','近くの停留所から駅前へ行くバスが見つかりません','附近车站没有到地铁站的公交'],'버스 정보를 받아오지 못했어요. 잠시 뒤 다시 해 보세요':['Could not load bus info. Try again shortly','バス情報を取得できませんでした','无法获取公交信息'],
+'같은 구간 버스':['Buses on this stretch','同じ区間のバス','同路段公交'],'{n}정류장':['{n} stops away','{n}停留所前','{n}站'],'{n}개 정류장 이동':['{n} stops','{n}停留所','{n}站'],'곧 도착':['Arriving','まもなく到着','即将到站'],'여유':['Not crowded','空き','空闲'],'보통':['Normal','普通','一般'],'혼잡':['Crowded','混雑','拥挤'],'매우혼잡':['Very crowded','大変混雑','非常拥挤'],'막차':['Last bus','最終','末班'],'정보 없음':['No info','情報なし','无信息'],
+'🚐 연세대 셔틀 제외':['🚐 No Yonsei shuttle','🚐 延世シャトル除外','🚐 不含延世班车'],
+'찾는 중…':['Locating…','検索中…','定位中…'],'GPS가 잘 안 잡혀요. 지도를 움직여 내 위치를 맞춰 주세요':['GPS is weak. Move the map to set your location','GPSが不安定です。地図を動かして現在地を合わせてください','GPS信号弱。请移动地图设置位置'],'위치 권한이 꺼져 있어요. 지도를 움직여 내 위치를 맞추거나, 브라우저 설정에서 위치를 허용해 주세요':['Location permission is off. Move the map to set your location, or allow it in browser settings','位置情報の許可がオフです。地図で合わせるか、ブラウザ設定で許可してください','位置权限已关闭。请移动地图设置位置，或在浏览器设置中允许'],'이 브라우저는 위치 기능을 지원하지 않아요. 지도를 움직여 내 위치를 맞춰 주세요':['This browser has no location. Move the map to set your location','このブラウザは位置情報非対応です。地図で合わせてください','此浏览器不支持定位。请移动地图设置位置'],
+'층 막대':['Floor bar','階バー','楼层栏'],
 '실시간 도착·시간표는 수도권 전철만 돼요':["Live arrivals & timetables only for Seoul metro lines", "リアルタイム到着・時刻表は首都圏電鉄のみ", "实时到站和时刻表仅支持首都圈地铁"],
 '이 역에 서는 노선':["Lines at this station", "この駅に停まる路線", "经停本站的线路"],
 '지나는 노선 모두 지도에 보기':["Show all lines on the map", "全路線を地図に表示", "在地图上显示所有线路"],
@@ -1664,7 +1668,7 @@ const LOGIN_HASH=location.hash==='#login'&&(()=>{try{history.replaceState(null,'
 let CAMP=CAMPS[new URLSearchParams(location.search).get('c')]||CAMPS[location.hash==='#songdo'?'songdo':(()=>{try{return JSON.parse(localStorage.getItem('ym_camp'))||'sinchon'}catch(e){return 'sinchon'}})()]||CAMPS.sinchon;
 document.title=tr(BRAND)+' · '+tr('연대맵')+' '+campName(CAMP);
 // 신촌·송도 사이는 OSM 배경 지도로 그냥 끌어서 이동할 수 있어요
-const map=L.map('map',{tapHold:true,zoomControl:false,minZoom:6,maxBounds:[[32.6,123.8],[39.2,132.2]],maxBoundsViscosity:.6,   /* v84: 배경지도는 전국(대한민국)으로. 건물·시설 상세 데이터는 지금처럼 캠퍼스만 */maxZoom:21,preferCanvas:true,attributionControl:true});
+const map=L.map('map',{tapHold:true,zoomControl:false,zoomSnap:0,zoomDelta:1,wheelPxPerZoomLevel:90,wheelDebounceTime:12,   /* v302: 연속 확대·축소(네이버·카카오·구글처럼) — 두 손가락·트랙패드·휠이 단계 없이 부드럽게, +/− 버튼은 한 단계씩 */minZoom:6,maxBounds:[[32.6,123.8],[39.2,132.2]],maxBoundsViscosity:.6,   /* v84: 배경지도는 전국(대한민국)으로. 건물·시설 상세 데이터는 지금처럼 캠퍼스만 */maxZoom:21,preferCanvas:true,attributionControl:true});
 map.attributionControl.setPrefix(false).addAttribution(`${tr('지도 데이터')} © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> ${tr('기여자')} (ODbL)`);
 L.control.zoom({position:'bottomright'}).addTo(map);
 map.fitBounds(CAMP.fit);
@@ -2614,7 +2618,7 @@ function buildGraph(){
  for(const n of G.values()){for(const e of n.e){if(!e.ind&&!e.st)n.out=1;else if(e.lv!=null)(n.lv||(n.lv=new Set())).add(e.lv)}}
  gateMap();bindBld();
 }
-try{window.__ymr={get R(){return R},shChain:(r,T)=>shChain(r,T),get BRD(){return BRD},brdFill:r=>brdFill(r),brdBox:o=>brdBox(o),wkLine:(a,b)=>wkLine(a,b),rjDetail:o=>rjDetail(o),edScan:()=>edScan(),get ED(){return ED},edDraw:()=>edDraw(),shGet:async()=>{if(!SH)SH=await loadSH();return SH},shLine:(...a)=>shLine(...a),showER:(...a)=>showER(...a),get BFX(){return BF},bfUpdate:(...a)=>bfUpdate(...a),bfSet:(...a)=>bfSet(...a),get R(){return R},findRoute:(...a)=>findRoute(...a),get SHX(){return SHX},lineSheet:(...a)=>lineSheet(...a),stnSheet:(...a)=>stnSheet(...a),get RL(){return RL},get ST(){return ST},trnPoll:()=>trnPoll(),get FOL(){return FOL},folMove:(...a)=>folMove(...a),get SH(){return SH},get YRD(){return YRD},detourAt:(...a)=>detourAt(...a),inDetour:(...a)=>inDetour(...a),detourNext:(...a)=>detourNext(...a),dtrWhen:(...a)=>dtrWhen(...a),shRoute:(...a)=>shRoute(...a),get data(){return data},show:(...a)=>show(...a),get G(){return G},get BLD(){return BLD},get BCL(){return BCL},get R(){return R},buildGraph,bRule,ohOpen,bClosedAt,setEnd:(...a)=>setEnd(...a)}}catch(e){}   // 점검용(화면 영향 없음)
+try{window.__ymr={get R(){return R},sidePopup:(a,b,c)=>sidePopup(a,b,c),shChain:(r,T)=>shChain(r,T),get BRD(){return BRD},brdFill:r=>brdFill(r),brdBox:o=>brdBox(o),wkLine:(a,b)=>wkLine(a,b),rjDetail:o=>rjDetail(o),edScan:()=>edScan(),get ED(){return ED},edDraw:()=>edDraw(),shGet:async()=>{if(!SH)SH=await loadSH();return SH},shLine:(...a)=>shLine(...a),showER:(...a)=>showER(...a),get BFX(){return BF},bfUpdate:(...a)=>bfUpdate(...a),bfSet:(...a)=>bfSet(...a),get R(){return R},findRoute:(...a)=>findRoute(...a),get SHX(){return SHX},lineSheet:(...a)=>lineSheet(...a),stnSheet:(...a)=>stnSheet(...a),get RL(){return RL},get ST(){return ST},trnPoll:()=>trnPoll(),get FOL(){return FOL},folMove:(...a)=>folMove(...a),get SH(){return SH},get YRD(){return YRD},detourAt:(...a)=>detourAt(...a),inDetour:(...a)=>inDetour(...a),detourNext:(...a)=>detourNext(...a),dtrWhen:(...a)=>dtrWhen(...a),shRoute:(...a)=>shRoute(...a),get data(){return data},show:(...a)=>show(...a),get G(){return G},get BLD(){return BLD},get BCL(){return BCL},get R(){return R},buildGraph,bRule,ohOpen,bClosedAt,setEnd:(...a)=>setEnd(...a)}}catch(e){}   // 점검용(화면 영향 없음)
 const CARW={motorway:60,motorway_link:40,trunk:45,trunk_link:35,primary:35,primary_link:30,secondary:30,secondary_link:25,tertiary:25,tertiary_link:20,unclassified:20,residential:18,living_street:10,service:12,road:15};
 function buildCar(){
  CG=new Map();const add=(k,x,y)=>{let n=CG.get(k);if(!n){n={x,y,e:[]};CG.set(k,n)}return n};
@@ -2691,7 +2695,8 @@ function sidePick(ll){if(!G)buildGraph();const R25=25,x=ll.lng,y=ll.lat,k=Math.c
  return [...opt.keys()].sort((a,b)=>ord(b)-ord(a)).map(sd=>({sd,name:best.has(sd)?tr('{name} 근처',{name:best.get(sd).n}):sd==='out'?tr('지상 길'):tr('{f} 통로',{f:lvTxt(sd)})}))}
 function sidePopup(ll,only,done){const sp=sidePick(ll);if(!sp)return false;
  const row=o=>`<div class="lps"><span><em>${sideIc(o.sd)} ${esc(sideLbl(o.sd))}</em>${esc(o.name)}</span><span class="rbtn">${only!=='b'?`<button class="a" data-r="a" data-s="${o.sd}">${tr('출발')}</button>`:''}${only!=='a'?`<button class="b" data-r="b" data-s="${o.sd}">${tr('도착')}</button>`:''}</span></div>`;
- const pp=L.popup({closeButton:false,className:'lp',autoPan:true,maxWidth:Math.min(270,innerWidth-110),minWidth:Math.min(230,innerWidth-120)}).setLatLng(ll).setContent(`<div class="lpw"><b>${tr('어느 층인가요?')}</b><small class="lpsub">${tr('이 근처는 여러 층의 길이 겹쳐 있어요')}</small><div class="lpss">${sp.map(row).join('')}</div></div>`).openOn(map);
+ const lvE=$('#lv'),lvR=lvE&&lvE.offsetParent?lvE.getBoundingClientRect():null,rtE=$('#route'),rtR=rtE&&!rtE.hidden&&innerWidth<=700?rtE.getBoundingClientRect():null,mR=map.getContainer().getBoundingClientRect();   // v300: 오른쪽 층 막대·아래 길찾기 창에 안 가리게 비켜서 열어요
+ const pp=L.popup({closeButton:false,className:'lp',autoPan:true,autoPanPaddingTopLeft:L.point(8,8),autoPanPaddingBottomRight:L.point(lvR?Math.max(10,mR.right-lvR.left+8):10,rtR?Math.max(10,mR.bottom-rtR.top+8):10),maxWidth:Math.min(270,innerWidth-(lvR?lvR.width+40:110)),minWidth:Math.min(200,innerWidth-120)}).setLatLng(ll).setContent(`<div class="lpw"><b>${tr('어느 층인가요?')}</b><small class="lpsub">${tr('이 근처는 여러 층의 길이 겹쳐 있어요')}</small><div class="lpss">${sp.map(row).join('')}</div></div>`).openOn(map);
  pp.getElement().querySelectorAll('button').forEach(b=>b.onclick=ev=>{ev.stopPropagation();map.closePopup();const raw=b.dataset.s,sd=raw==='out'?'out':+raw,o=sp.find(x=>String(x.sd)===raw);done(b.dataset.r,sd,o?o.name:'')});return true}
 // v66: 건물 안 계단은 오르내리는 층 수만큼(한 층 ≈ 18m) 더 무겁게, 엘리베이터는 기다리는 시간(≈ 20m)만큼 더해요.
 // → 한 층은 계단, 두 층 이상이면 엘리베이터로 안내해요 (OSM 길찾기와 비슷한 결과). 바깥 계단은 예전 그대로.
@@ -2983,7 +2988,7 @@ async function shBlock(){if(!R.a||!R.b)return;if(!SH){try{SH=await loadSH()}catc
  const t0=R.when?new Date(R.when):new Date(),m0=t0.getHours()*60+t0.getMinutes()+t0.getSeconds()/60,out=[];
  // v197: 🏁 도착 시간 모드 — 그 시각까지 도착하는 셔틀 중 가장 늦게 타도 되는 차(정류장에 2분 먼저)
  const ARR=window.RWM==='arr'&&R.when?m0:null,nowM=(()=>{const n=new Date();return n.toDateString()===t0.toDateString()?n.getHours()*60+n.getMinutes():-1e9})();
- SH.forEach((r,ri)=>{if(r.hidden||r.kind==='bus'||r.kind==='hospital')return;let A=null,da=1500;r.stops.forEach((st,i)=>{if(i===r.stops.length-1)return;const d=R.a.ll.distanceTo([st.y,st.x]);if(d<da){da=d;A=i}});if(A==null)return;
+ SH.forEach((r,ri)=>{if(r.hidden||r.kind==='bus'||r.kind==='hospital'||window.EX.sh)return;let A=null,da=1500;r.stops.forEach((st,i)=>{if(i===r.stops.length-1)return;const d=R.a.ll.distanceTo([st.y,st.x]);if(d<da){da=d;A=i}});if(A==null)return;
   let B=null,db=1500;r.stops.forEach((st,i)=>{if(i<=A)return;const d=R.b.ll.distanceTo([st.y,st.x]);if(d<db){db=d;B=i}});if(B==null)return;
   const sa=r.stops[A],sb=r.stops[B],wA=da/WSPD/60,wB=db/WSPD/60,ride=(sb.pos-sa.pos)/shV(r)/60;if(ride<3&&R.a.ll.distanceTo(R.b.ll)>3000)return;
   if(ARR!=null){const t1=new Date(t0);t1.setHours(0,0,0,0);const xs=(shNext(r,sa,400,t1)||[]).filter(t=>t+ride+wB<=ARR&&t-wA-2>=nowM),dep=xs.length?xs[xs.length-1]:null;
@@ -3763,6 +3768,10 @@ function odShow(i,fit){const p=OD.paths[i];OD.sel=i;if(routeL){routeL.remove();r
    routeL.addLayer(L.marker(pos,{pane:'route',interactive:false,icon:L.divIcon({className:'odarw',iconSize:[12,12],iconAnchor:[6,6],html:`<i style="transform:rotate(${ang-90}deg)">▶</i>`})}))}});
  if(fit&&ll.length>1)map.fitBounds(L.latLngBounds(ll),{padding:[60,60],maxZoom:17})}
 // v95: 역 표시 켜기·끄기 (레이어 판) — 끄면 지하철·기차역 이름표와 점을 숨겨요
+// v301: 🏢 층 막대 켜고 끄기 — 오른쪽 층 고르기 막대. 실내지도를 끄면 같이 숨겨요. 기기에 기억
+setTimeout(()=>{const t=document.getElementById('lp-tiles');if(!t||document.getElementById('lvbtn'))return;const b=document.createElement('button');b.id='lvbtn';b.type='button';b.className='mealchip busc';
+ let on=true;try{on=localStorage.getItem('ym_lvbar')!=='0'}catch(e){}const set=(v,user)=>{on=v;document.body.classList.toggle('nolv',!on);b.setAttribute('aria-pressed',on);try{localStorage.setItem('ym_lvbar',on?'1':'0')}catch(e){}if(user&&!on&&lvl!=='all'){lvl='all';lvBtns();draw();if(labels&&labels.upd)labels.upd()}};
+ b.textContent='🏢 '+tr('층 막대');b.onclick=()=>set(!on,true);const ib=document.getElementById('indoor');if(ib&&ib.parentElement===t)ib.after(b);else t.appendChild(b);set(on)},1600);
 setTimeout(()=>{const t=document.getElementById('lp-tiles');if(!t||document.getElementById('stnbtn'))return;const b=document.createElement('button');b.id='stnbtn';b.type='button';b.className='mealchip busc';
  let on=true;try{on=localStorage.getItem('ym_stn')!=='0'}catch(e){}const set=v=>{on=v;document.body.classList.toggle('nostn',!on);b.setAttribute('aria-pressed',on);try{localStorage.setItem('ym_stn',on?'1':'0')}catch(e){}};
  b.textContent='🚇 '+tr('역 표시');b.onclick=()=>set(!on);t.appendChild(b);set(on)},1500);
@@ -3894,7 +3903,17 @@ function stnFind(q,n){const q0=(q||'').toLowerCase().replace(/\s/g,'').replace(/
 document.addEventListener('click',e=>{if(!e.target.closest('.rin'))document.querySelectorAll('.rres').forEach(b=>b.style.display='none')});
 $('#rx').onclick=()=>{R.a=R.b=null;clearRoute();$('#route').hidden=true;document.body.classList.remove('routing');$('#ra').value=$('#rb').value=''};
 $('#rsw').onclick=()=>{[R.a,R.b]=[R.b,R.a];$('#ra').value=R.a?R.a.name:'';$('#rb').value=R.b?R.b.name:'';if(R.a&&R.b)findRoute()};
-$('#rme').onclick=()=>{if(!me){mePickStart((ll,lv)=>{if(ll)$('#rme').click()});return}const ll=me.getLatLng();if(MAN.until>Date.now()&&MAN.lv!=null){setEnd('a',{name:tr('내 위치')+' · '+lvTxt(MAN.lv),ll,side:MAN.lv});return}
+// v299: 길찾기 「내 위치」 — GPS가 아직 안 켜져 있으면 바로 위치를 찾아요(권한 창). 못 찾으면 지도에서 직접 고르기로
+function rmeGo(){const b=$('#rme');if(me){rmeUse();return}
+ const pick=msg=>{if(msg)toast(msg);mePickStart((ll)=>{if(ll&&me)rmeUse()})};
+ if(!('geolocation' in navigator)){pick(tr('이 브라우저는 위치 기능을 지원하지 않아요. 지도를 움직여 내 위치를 맞춰 주세요'));return}
+ if(b.dataset.busy)return;b.dataset.busy='1';b.classList.add('wait');const t0=b.textContent;b.textContent=tr('찾는 중…');let done=false;
+ const fin=()=>{done=true;delete b.dataset.busy;b.classList.remove('wait');b.textContent=t0};
+ const to=setTimeout(()=>{if(done)return;fin();pick(tr('GPS가 잘 안 잡혀요. 지도를 움직여 내 위치를 맞춰 주세요'))},10000);
+ try{navigator.geolocation.getCurrentPosition(p=>{if(done)return;clearTimeout(to);fin();onPos(p);if(me)rmeUse()},e=>{if(done)return;clearTimeout(to);fin();
+  pick(tr(e.code===1?'위치 권한이 꺼져 있어요. 지도를 움직여 내 위치를 맞추거나, 브라우저 설정에서 위치를 허용해 주세요':'GPS가 잘 안 잡혀요. 지도를 움직여 내 위치를 맞춰 주세요'))},{enableHighAccuracy:true,maximumAge:30000,timeout:9000})}catch(e){clearTimeout(to);fin();pick('')}}
+$('#rme').onclick=rmeGo;
+function rmeUse(){const ll=me.getLatLng();if(MAN.until>Date.now()&&MAN.lv!=null){setEnd('a',{name:tr('내 위치')+' · '+lvTxt(MAN.lv),ll,side:MAN.lv});return}
  if(sidePopup(ll,'a',(w,sd)=>setEnd('a',{name:tr('내 위치')+' · '+sideLbl(sd),ll,side:sd})))return;   // v66: 지하캠퍼스 위·아래가 헷갈리는 곳이면 물어봐요
  setEnd('a',{name:tr('내 위치'),ll})};
 // v223: 🚫 빼고 찾기 — KTX(SRT 포함) / 기차 전부 / 고속·시외버스 / 광역·직행좌석·좌석버스. 두루맵 엔진에 적용, 기기에 기억
@@ -3971,7 +3990,7 @@ async function busRoute(fit){if(!R.when)await liveGet();
  const realD=(prev,from,root)=>{let L2=0,u=from,n=0;while(u!==root&&n++<1e5){const x=prev.get(u);if(!x)break;L2+=x[1].d;u=x[0]}return L2};
  let wd0=O.dist.get(t.k)==null?null:realD(O.prev,t.k,s.k),walkArr=wd0==null?Infinity:m0+(wd0+s.m+t.m)/WSPD/60;
  let best=null,anyToday=false;
- for(const r of SH){if(r.kind==='hospital')continue;const RT=rT(r,day);if(!RT.length)continue;
+ for(const r of SH){if(r.kind==='hospital'||(window.EX.sh&&r.kind!=='bus'))continue;const RT=rT(r,day);if(!RT.length)continue;
   const v=r.dur?r.len/(r.dur*60):15/3.6,off=(s2,T)=>shOff(r,s2,T,day,s2.pos/v/60);
   if(RT.some(T=>T+off(r.stops[r.stops.length-1],T)>=m0))anyToday=true;
   const sn=r.stops.map(st=>{if(st._k===undefined){const n=nearest(L.latLng(st.y,st.x));st._k=n&&n.m<150?n.k:null}return st._k});
@@ -4017,7 +4036,7 @@ async function busRoute(fit){if(!R.when)await liveGet();
   wsPrep([...w1,{ty:'bus',pts:rp,d:rd,bus:{kind:r.kind==='bus'?'버스':'셔틀',name:r.name||r.short||'',col:r.colour||'#003876',A:A.name,B:B.name,nst,min:Math.max(1,Math.round(b.arrStop-b.dep)),dep:b.dep}},...w2])}catch(e){WS.runs=[]}
  const faster=isFinite(walkArr)&&walkArr<b.arr-0.5;
  $('#rsum').innerHTML=`${tr('{kind} 이용 · {hh} 도착 (약 {n}분)',{kind:tr(r.kind==='bus'?'버스':'셔틀'),hh:hm(b.arr),n:tot})}<small>${isFinite(walkArr)?tr('걸어가면 약 {n}분',{n:walkMin})+(faster?tr(' ({n}분 빠름)',{n:Math.round(b.arr-walkArr)}):'')+' · ':''}${when}</small>${faster?`<div class="t" style="font-size:12px;color:#5b6576;margin-top:4px">${tr('걷는 게 조금 더 빠르지만, 오르막·밤길을 덜 걷도록 {kind} 경로를 보여드려요.',{kind:tr(r.kind==='bus'?'버스':'셔틀')})}</div>`:''}
- ${rovHtml(b,r,A,B,t0)}
+ ${rovHtml(b,r,A,B,t0)}${r.kind==='bus'&&!fut?'<div class="balt" aria-live="polite"></div>':''}
  ${(()=>{const T=m=>{const d=new Date(t0);d.setHours(0,0,0,0);return clk(new Date(d.getTime()+m*6e4))};const c=r.colour||'#003876';
   const v=r.dur?r.len/(r.dur*60):15/3.6,mid=r.stops.slice(b.i+1,b.j);
   return tlHtml([{k:'start',c:'#16a34a',h:esc(R.a.name),s:tr('출발'),t:T(m0)},
@@ -4029,7 +4048,26 @@ async function busRoute(fit){if(!R.when)await liveGet();
    {k:'end',c:'#dc2626',h:esc(R.b.name),s:tr('도착'),t:T(b.arr)},
    {k:'note',h:'',s:tr('출발 시각표 기준 추정이에요. 중간 정류장 도착 시각은 거리로 계산했어요.')}])})()}`;
  if(fit)map.fitBounds(L.latLngBounds([...walk1,...ride,...walk2]),{padding:[60,60],maxZoom:18});
+ if(r.kind==='bus'&&!fut)baltFill(r,A,B,b.j-b.i);
 }
+// v298: 🚌 같은 구간을 가는 버스 모두 + 실시간 도착 (네이버·카카오처럼) — 타는 정류장 실시간 도착 목록에서, 내릴 정류장(또는 150m 안)까지 같은 방향으로 가는 노선만 골라요
+const BALT={t:0};
+async function baltFill(r,A,B,nst0){const box=$('#rsum .balt');if(!box)return;const my=++BALT.t;
+ const q=(A.ars&&A.ars[0])?'/stop?ars='+encodeURIComponent(A.ars[0]):`/stop?lat=${(+A.y).toFixed(6)}&lon=${(+A.x).toFixed(6)}&name=${encodeURIComponent(A.name||'')}`;
+ const run=async()=>{const j=await apiGet(q).catch(()=>null);if(my!==BALT.t||!document.contains(box))return false;
+  if(!j||!j.ok||!(j.items||[]).length){box.innerHTML='';return false}
+  const Bars=(B.ars||[]).map(String),near=(z)=>Bars.includes(String(z.ars))||(z.y>30&&L.latLng(z.y,z.x).distanceTo([B.y,B.x])<=150);
+  const rows=[];await Promise.all(j.items.slice(0,20).map(async it=>{if(!it.rid)return;const Ln=await bjLine(it.rid).catch(()=>null);if(!Ln)return;const sl=Ln.stops;
+   for(let i=0;i<sl.length;i++){if(String(sl[i].ars)!==String(j.ars))continue;for(let k=i+1;k<sl.length&&k<=i+40;k++)if(near(sl[k])){rows.push({it,c:k-i});return}}}));
+  if(my!==BALT.t||!document.contains(box))return false;
+  const me=String(r.ref||r.name||'').replace(/\s/g,'');rows.sort((p,q2)=>{const a=p.it.a[0]||{},b2=q2.it.a[0]||{};return (a.sec??1e9)-(b2.sec??1e9)});
+  if(!rows.length){box.innerHTML='';return true}
+  const ar=x=>{if(!x)return '';if(x.sec==null)return `<em class="bx">${esc(x.msg||tr('정보 없음'))}</em>`;const m=Math.floor(x.sec/60);
+   return `<b class="bm">${x.sec<60?esc(tr('곧 도착')):tr('{n}분',{n:m})}</b>${x.n!=null?`<i>${tr('{n}정류장',{n:x.n})}</i>`:''}${x.cg?`<u class="cg cg-${esc(x.cg)}">${esc(tr(x.cg))}</u>`:''}${x.last?`<u class="cg">${esc(tr('막차'))}</u>`:''}`};
+  box.innerHTML=`<div class="balth">${esc(tr('같은 구간 버스'))} <small>${esc(tr('실시간'))} · ${esc(j.name||A.name)}</small></div>${rows.map(({it,c})=>{const mine=String(it.no).replace(/\s/g,'')===me;
+   return `<div class="baltr${mine?' me':''}"><span class="bno" style="background:${BUSTC[it.type]||'#3d5bab'}">${esc(it.no)}</span><span class="ba1">${ar(it.a[0])}</span><span class="ba2">${it.a[1]&&it.a[1].sec!=null?ar(it.a[1]):''}</span><small>${tr('{n}개 정류장 이동',{n:c})}</small></div>`}).join('')}`;
+  return true};
+ if(!await run())return;const iv=setInterval(async()=>{if(my!==BALT.t||!document.contains(box)){clearInterval(iv);return}await run()},30000)}
 // v66: 경로 한눈에 보기 — 걷기·대기·탑승 시간 막대 + [종류][노선] 승차 → 하차 한 줄 (세로로 두 줄만 써요)
 function rovHtml(b,r,A,B,t0){const c=r.colour||'#003876',mn=x=>Math.max(0,Math.round(x));
  const w1=b.wo/WSPD/60,wt=Math.max(0,b.dep-b.atStop),rd=Math.max(1,b.arrStop-b.dep),w2=b.wd/WSPD/60;
@@ -4084,7 +4122,7 @@ function meSet(ll,lv){if(!me){acc=L.circle(ll,{pane:'acc',renderer:accR,radius:6
  else{me.setLatLng(ll);me.setStyle({fillColor:'#f97316'});if(acc)acc.setLatLng(ll).setRadius(6)}
  MAN.until=Date.now()+10*60e3;MAN.lv=lv;me.setTooltipContent(tr('내 위치 (직접 지정)')+(lv!=null?' · '+lvTxt(lv):''))}
 function mePickTxt(){const lv=meCurLv();$('#mebar p').innerHTML=`${esc(tr('지도를 움직여 📍를 지금 있는 곳에 맞춰 주세요'))}<small>${esc(lv!=null?tr('{f}에 있는 걸로 기억할게요 (층을 바꾸려면 층 버튼을 눌러요)',{f:lvTxt(lv)}):tr('건물 안이면 오른쪽 층 버튼으로 층도 골라 주세요'))}</small>`}
-function mePickStart(cb){if(MP.on)return;MP.on=true;MP.cb=cb||null;follow=false;document.body.classList.add('mep');$('#mepin').hidden=false;$('#mebar').hidden=false;mePickTxt();
+function mePickStart(cb){if(MP.on){if(cb)MP.cb=cb;return}MP.on=true;MP.cb=cb||null;follow=false;document.body.classList.add('mep');$('#mepin').hidden=false;$('#mebar').hidden=false;mePickTxt();
  if(me)map.setView(me.getLatLng(),Math.max(map.getZoom(),18));else if(map.getZoom()<17)map.setZoom(18);MP.iv=setInterval(mePickTxt,700)}
 function mePickEnd(){MP.on=false;clearInterval(MP.iv);document.body.classList.remove('mep');$('#mepin').hidden=true;$('#mebar').hidden=true}
 $('#mehere span').textContent=tr('여기 있어요');$('#mebar [data-c]').textContent=tr('취소');$('#mebar [data-ok]').textContent=tr('여기예요');
@@ -4099,7 +4137,7 @@ const allUpd=()=>{const a=$('#chips [data-all]'),full=sel.size===CATS.length;a.t
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.all){const full=sel.size===CATS.length;sel.clear();if(!full)CATS.forEach(c=>sel.add(c.k));$('#chips').querySelectorAll('[data-k]').forEach(x=>x.setAttribute('aria-pressed',!full));allUpd();draw();return}
  const k=b.dataset.k;const on=!sel.has(k);on?sel.add(k):sel.delete(k);b.setAttribute('aria-pressed',on);allUpd();draw()});
-$('#indoor').onclick=e=>{showIn=!showIn;e.currentTarget.setAttribute('aria-pressed',showIn);draw()};
+$('#indoor').onclick=e=>{showIn=!showIn;e.currentTarget.setAttribute('aria-pressed',showIn);document.body.classList.toggle('noin',!showIn);if(!showIn&&lvl!=='all'){lvl='all';lvBtns()}draw()};
 // search
 let idx=[];
 // ===== v60: 연세 별칭·줄임말 검색 보정 =====
@@ -6208,7 +6246,12 @@ function appBanner(){try{if(isApp()||document.getElementById('appban')||localSto
 setTimeout(appBanner,8000);
 // 앱 바로가기(길게 누르기 메뉴): ?go=route|meal|shuttle
 setTimeout(()=>{const g=GO0;const t={route:'route',meal:'meal',shuttle:'shuttle'}[g];const b=t&&document.querySelector(`#tabbar [data-tab=${t}]`);if(b)b.click()},4000);
-const APP_V='v297',CHLOG=[
+const APP_V='v302',CHLOG=[
+ ['v302','🔍 지도 확대·축소를 연속으로: 두 손가락·트랙패드·마우스 휠이 한 칸씩 뚝뚝 끊기지 않고 부드럽게, 손을 뗀 크기 그대로 멈춰요(+/− 버튼은 지금처럼 한 단계씩).'],
+ ['v301','🏢 오른쪽 층 막대는 「실내지도」를 켰을 때만 보여요. 지도 표시 창에 「층 막대」 버튼도 생겨서 따로 켜고 끌 수 있어요(기기에 기억). 끄면 층 보기는 「전체」로 돌아가요.'],
+ ['v300','📱 모바일: 「어느 층인가요?」 창을 확 줄였어요(설명 줄 빼고, 한 층 한 줄, 3~4줄 넘으면 스크롤). 창이 오른쪽 층 막대·아래 길찾기 창에 가려 출발/도착 버튼을 못 누르던 것도 비켜서 열려요. 오른쪽 층 막대도 날씬하고 짧게(스크롤로 넘겨요).'],
+ ['v299','📍 길찾기 「내 위치」 버튼 고침: GPS를 안 켜 둔 상태에서도 누르면 바로 위치를 찾아서(처음엔 권한 창) 출발지로 넣어요. 찾는 동안 「찾는 중…」이 뜨고, 권한이 꺼져 있거나 GPS가 안 잡히면 지도를 움직여 직접 고르는 화면으로 넘어가요.'],
+ ['v298','🚌 버스 길찾기에 「같은 구간 버스」 실시간 도착: 타는 정류장에서 내릴 정류장까지 같이 가는 노선을 전부(예: 서대문03·163·110B) 몇 분 뒤·몇 정류장 전·혼잡도까지 보여주고 30초마다 새로 고쳐요. 안내하는 버스는 테두리로 표시해요. 🚐 「빼고 찾기」에 「연세대 셔틀 제외」 버튼도: 켜면 교내·신촌 셔틀을 빼고 찾아요(서대문03 같은 마을버스는 그대로), 기기에 기억해요.'],
  ['v297','🚌 전철로 가기: 역까지 걷는 시간이 10분 넘으면, 버스로 걷는 시간을 5분 넘게 줄이는 「버스 → 전철」 길을 조금(6분까지) 느려도 같이 보여줘요. 전에는 걷는 것보다 3분 넘게 빨라야만 나왔어요. 버스 길이 안 나오면 이유(근처 버스 없음·지금은 걷는 게 빠름·정보 못 받음)도 알려줘요.'],
  ['v296','📏 길찾기 창을 세로로 컴팩트하게: 엉뚱하게 왼쪽 위에 혼자 있던 ▲(창 펼치기) 버튼을 없애고 접힌 창은 위 손잡이를 톡 누르거나 위로 끌면 펼쳐져요. 「한 단계씩 보기 · N단계」, 연강 10분 컷 판독기, 경로 카드의 시간·도착 시각을 한 줄로 줄였어요.'],
  ['v295','🃏 도보 길찾기에 경로 옵션 카드: 최단·실내 우선·계단 피하기(낮엔 그늘로·햇볕으로까지)를 한 번에 계산해서 가로 카드로 시간·거리·걸음 수·계단·도착 시각을 비교해요. 카드를 누르면 그 길로 바뀌고, 최단과 똑같은 길이면 알려줘요. 길찾기 창 디자인도 깔끔하게 다듬었어요.'],
@@ -8274,6 +8317,36 @@ body.v64 nav.chips{display:none}
 <style id="v134">.odway{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 6px}.odway button{flex:1 1 auto;border:1px solid var(--line);background:var(--bg);color:var(--sub);border-radius:12px;padding:8px 10px;font-size:13px;font-weight:800;cursor:pointer}.odway button[aria-pressed=true]{background:#0b2a5b;border-color:#0b2a5b;color:#fff}.odway button:disabled{opacity:.4;cursor:default}
 .odjoin{display:flex;flex-direction:column}.odjoin.mix>.odrj,.odjoin.mix>.odxj{display:contents}.odjoin.mix .odrj>h3,.odjoin.mix .odxj>h3{order:1}.odjoin.mix .rjopt{order:2}.odjoin.mix .odrj>p.setnote,.odjoin.mix .odxj>p.setnote{order:999}.odjoin.mix .odxj>h3{display:none}</style>
 <style id="v131">.rjopt{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px}.rjopt button{border:1px solid var(--line);background:var(--bg);color:var(--sub);border-radius:999px;padding:5px 10px;font-size:12.5px;font-weight:800;cursor:pointer}.rjopt button[aria-pressed=true]{background:#0b2a5b;border-color:#0b2a5b;color:#fff}</style>
+<style id="v301">body.noin #lv,body.nolv #lv{display:none!important}
+</style>
+<style id="v300">
+/* v300: 모바일 — 「어느 층인가요?」 창·층 막대를 날씬하고 짧게 */
+@media (max-width:700px){
+ .lp .leaflet-popup-content{margin:6px 9px!important;min-width:0!important}
+ .lpw b{font-size:12.5px!important}.lpw .lpsub{display:none!important}
+ .lpw .lpss{max-height:min(24vh,140px)!important;margin-top:3px}
+ .lpw .lps{padding:4px 0!important;gap:6px!important}
+ .lpw .lps>span:first-child{display:block!important;-webkit-line-clamp:unset!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11.5px!important;word-break:normal!important}
+ .lpw .lps em{display:inline!important;margin-right:5px;font-size:11px!important}
+ .lpw .lps .rbtn button{height:25px!important;padding:0 7px!important;font-size:11px!important}
+ #lv{max-height:min(30vh,200px)!important;top:6px!important;right:6px!important;border-radius:11px!important}
+ #lv button{width:36px!important;height:27px!important;font-size:11.5px!important;padding:0!important;white-space:nowrap}
+ #lv b{font-size:9px!important;padding:3px 0 2px!important}
+ #route:has(#rsum:empty){height:auto!important}
+}
+</style>
+<style id="v298">
+/* v298: 같은 구간 버스 실시간 */
+.balt:empty{display:none}.balt{margin:7px 0 2px;border:1px solid light-dark(#e3e7ee,#2d3a52);border-radius:12px;padding:6px 10px;background:light-dark(#fff,#1b2333)}
+.balth{font-size:12.5px;font-weight:800;color:light-dark(#101828,#eef2f8);padding:2px 0 4px;border-bottom:1px solid light-dark(#eef1f5,#263247)}.balth small{display:inline!important;font-weight:600;color:#98a2b3;font-size:11.5px;margin-left:4px}
+.baltr{display:grid;grid-template-columns:auto auto 1fr;grid-template-rows:auto auto;column-gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid light-dark(#f2f4f7,#222c3d)}.baltr:last-child{border-bottom:0}
+.baltr .bno{grid-row:1/3;color:#fff;font-weight:800;font-size:12.5px;border-radius:7px;padding:3px 8px;white-space:nowrap;min-width:44px;text-align:center}
+.baltr .ba1,.baltr .ba2{display:flex;align-items:baseline;gap:4px;white-space:nowrap;font-size:12.5px}.baltr .ba2{grid-column:3;opacity:.7;font-size:11.5px}
+.baltr .bm{color:#e5484d;font-weight:800;font-style:normal}.baltr i{font-style:normal;color:light-dark(#475467,#b5c0d0)}.baltr em.bx{font-style:normal;color:#98a2b3}
+.baltr small{display:block!important;grid-column:2/4;font-size:11px!important;color:#98a2b3!important;margin:0!important}
+.baltr .cg{text-decoration:none;font-size:10.5px;font-weight:700;border:1px solid currentColor;border-radius:4px;padding:0 3px;color:#16a34a}.baltr .cg-보통{color:#d97706}.baltr .cg-혼잡,.baltr .cg-매우혼잡{color:#dc2626}
+.baltr.me .bno{box-shadow:0 0 0 2px #fff,0 0 0 3.5px #1a73e8}
+</style>
 <style id="v296">
 /* v296: 길찾기 창 세로로 컴팩트하게 — 한 줄로 될 건 한 줄로 */
 .ropt .ro1{display:flex;align-items:baseline;gap:6px;margin:4px 0 2px;white-space:nowrap}.ropt .ro1 b{margin:0}
