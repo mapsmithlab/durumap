@@ -91,6 +91,7 @@ body.bfm #lv{display:none!important}
 .ttbr{display:flex;gap:6px;margin:8px 0 0}.ttbr button{flex:1;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:7px 6px;font-size:13.5px;font-weight:700;cursor:pointer}.ttbr button[aria-pressed=true]{background:#00a84d;border-color:#00a84d;color:#fff}.ttbr small{font-weight:500;opacity:.85}.tthd select{border:0;background:none;color:var(--sub);font-size:12.5px;max-width:100%;text-align:center;text-align-last:center;cursor:pointer;padding:0 2px}
 .strt .stbrc{grid-column:1/-1;border-left:0!important;border-top:2px dashed light-dark(#cfe9d9,#1f4d33);padding-top:6px}.strt .stbrc small{color:#00a84d!important;font-weight:800}
 .stlay{margin:8px 0;border:1px solid var(--line,#e2e8f0);border-radius:12px;padding:6px 10px}.stlay summary{cursor:pointer;font-weight:800;font-size:14px}.stlay summary small{font-weight:500;color:var(--sub,#64748b);font-size:12px}.stlay[open] summary small{display:none}.stlw{margin:8px 0 4px}.stlw h5{margin:0 0 4px;font-size:13px}.stlr{overflow-x:auto;padding-bottom:4px}.stlr>small{display:block;color:var(--sub,#64748b);font-size:11.5px;white-space:nowrap}.stlc{display:flex;align-items:stretch;gap:2px;margin:3px 0;min-width:max-content}.stlc .pp{display:flex;align-items:center;justify-content:center;min-width:24px;height:30px;padding:0 3px;border-radius:4px;background:var(--c);color:#fff;font-size:12.5px;font-weight:800}.stlc .pp.un{opacity:.85}.stlc .pt{display:block;width:10px;height:30px;background:repeating-linear-gradient(90deg,transparent 0 4px,#9ca3af 4px 6px,transparent 6px 10px)}.stlw ul{list-style:none;margin:4px 0 0;padding:0;font-size:12.5px}.stlw li{padding:2px 0}.stlw li b{display:inline-block;min-width:38px;margin-right:6px;color:var(--ink,#111)}
+.ttday b.ttlt{color:#dc2626}.ttday b.ttlt em{font-style:normal;font-size:10.5px;font-weight:800;margin-left:2px;color:#dc2626}.lpnote{font-size:12px;line-height:1.5;color:var(--sub,#64748b);margin:6px 2px 2px;padding:8px 10px;border-radius:10px;background:light-dark(#f1f5f9,#1f2733)}.lpnote b{color:var(--ink,#111)}.ttt td.ttwx{font-size:11.5px;color:var(--sub,#64748b);white-space:nowrap}.ttt td.ttwx em{font-style:normal;color:#dc2626;font-weight:800}.ttwxs{color:#0369a1;font-size:11px}.ttcalg button{position:relative}.ttcalg .ttwxi{position:absolute;right:1px;top:-2px;font-style:normal;font-size:9px}.ttwxb{display:inline-block;font-size:12px;font-weight:700;color:#0369a1;background:light-dark(#e0f2fe,#0c2a3e);border-radius:8px;padding:1px 7px;margin-left:4px}.ttwxn{font-size:11px}
 .ttop{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line);margin-top:8px}.ttwk{display:flex;gap:16px;margin-right:auto}.ttwk button{background:none;border:0;border-bottom:2.5px solid transparent;padding:8px 1px 7px;font-size:15px;color:var(--sub);cursor:pointer}.ttwk button[aria-pressed=true]{color:var(--ink);font-weight:800;border-bottom-color:var(--ink)}.ttop>button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:4px 10px;font-size:13px;cursor:pointer}.ttop>button[aria-pressed=true]{border-color:#1a73e8;color:#1a73e8;font-weight:800}
 .sthr{position:relative}.ttw{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:6px}.tthd{display:grid;grid-template-columns:1fr 1fr;background:light-dark(#f4f5f7,#1f2733);text-align:center;border-bottom:1px solid var(--line)}.tthd>div{padding:8px 4px}.tthd>div+div{border-left:1px solid var(--line)}.tthd b{display:block;font-size:15px}.tthd small{color:var(--sub);font-size:12.5px}
 .ttsc{position:relative;max-height:min(62vh,560px);overflow-y:auto;overscroll-behavior:contain}.tth{display:grid;grid-template-columns:1fr 1fr}.tth+.tth{border-top:1px solid var(--line)}.tth ul{list-style:none;margin:0;padding:0 0 0 0}.tth ul+ul{border-left:1px solid var(--line)}.tth li{padding:9px 12px;border-bottom:1px solid light-dark(#f1f3f6,#262f3b)}.tth li:last-child{border-bottom:0}.tth li b{display:inline!important;font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}.tth li small{display:block;color:var(--sub);font-size:13px;margin-top:2px}.tth li.nx{background:light-dark(#eaf1fd,#16233a)}.tth li.nx b,.tth li.nx small{color:#1a73e8}
@@ -216,7 +217,7 @@ h1{font-size:22px;line-height:1.1;margin:0;font-weight:700}
 <header>
 <div class="top"><h1><span class="logo" aria-hidden="true">두</span><span class="ttl">두루맵</span><span class="subttl" data-i18n="연대맵">연대맵</span></h1><span class="tag">비공식 프로토타입 · OSM 데이터</span></div>
 <div class="srow"><div class="sbox"><input id="q" type="search" placeholder="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" data-i18n-ph="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" autocomplete="off"><div id="res"></div></div><button id="rbtn" type="button" aria-label="길찾기" data-i18n-aria="길찾기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 9-9 9-9-9z"/><path d="M9.5 13.5V11a1 1 0 0 1 1-1H15"/><path d="M13 8l2 2-2 2"/></svg><span data-i18n="길찾기">길찾기</span></button><div class="lngw"><button id="lngbtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="언어" title="언어">KO</button><div id="lngmenu" role="menu" hidden><button type="button" data-l="ko" role="menuitem" lang="ko">한국어</button><button type="button" data-l="en" role="menuitem" lang="en">English</button><button type="button" data-l="ja" role="menuitem" lang="ja">日本語</button><button type="button" data-l="zh" role="menuitem" lang="zh">中文</button></div></div></div>
-<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기"><small class="ver17" data-i18n="개발자의 데이터 기여 SINCE 2017">개발자의 데이터 기여 SINCE 2017</small>SINCE 2026.12.14 · <b>v287</b></button>
+<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기"><small class="ver17" data-i18n="개발자의 데이터 기여 SINCE 2017">개발자의 데이터 기여 SINCE 2017</small>SINCE 2026.12.14 · <b>v289</b></button>
 </header>
 <style>
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg);scrollbar-width:none}
@@ -424,7 +425,7 @@ body.routing .legend{display:none}
 </style>
 <main>
 <div id="map" role="application" aria-label="캠퍼스 지도"></div>
-<button class="tog" id="indoor" aria-pressed="true" data-i18n="실내 구조 표시">실내 구조 표시</button>
+<button class="tog" id="indoor" aria-pressed="true" data-i18n="실내지도">실내지도</button>
 <div class="lv" id="lv"></div>
 <div class="legend"><div><span style="border-color:#2f6fd6;border-top-style:dashed"></span><em style="font-style:normal" data-i18n="실내 통로">실내 통로</em></div><div><span style="border-color:#c0583c;border-top-style:dotted"></span><em style="font-style:normal" data-i18n="계단">계단</em></div><div><span style="border-color:#8a94a6"></span><em style="font-style:normal" data-i18n="보행로">보행로</em></div><div style="color:#5b6576" data-i18n="편의시설은 확대하면 보여요">편의시설은 확대하면 보여요</div><div id="dstamp" style="color:#5b6576;font-size:11px;margin-top:2px"></div></div>
 <div id="cnt"></div>
@@ -1044,7 +1045,7 @@ const I18N={
 '셔틀·버스':['Shuttle · bus','シャトル・バス','班车 · 公交'],'🚐 연세대 교내 셔틀버스도 대중교통에 넣어서 같이 계산해요':['🚐 Yonsei campus shuttles are included in transit routes','🚐 延世大学の学内シャトルも経路に含めて計算します','🚐 延世大学校内班车也计入公共交通路线'],
 '캠퍼스 안':['On campus','キャンパス内','校内'],
 '주변 동네':['Nearby','周辺','周边'],
-'실내 구조 표시':['Indoor layout','屋内構造','室内结构'],
+'실내 구조 표시':['Indoor layout','屋内構造','室内结构'],'실내지도':['Indoor map','屋内マップ','室内地图'],
 '내 위치':['My location','現在地','我的位置'],
 '실내 통로':['Indoor corridor','屋内通路','室内通道'],
 '계단':['Stairs','階段','楼梯'],
@@ -4349,6 +4350,18 @@ async function ttStop(ref,o){const k=ref+'/'+o;if(TTS.stop[k]!==undefined)return
 function seqMatch(stops,list){let last=-1;return stops.map(st=>{const ars=st.ars||[];let c=list.filter(x=>ars.includes(String(x[1])));if(!c.length)c=list.filter(x=>lnorm(x[2])===lnorm(st.name));if(!c.length)return null;const nx=c.filter(x=>x[0]>last).sort((a,b)=>a[0]-b[0])[0]||c[0];last=nx[0];return nx[0]})}
 const hmx=m=>{m=Math.round(m);const h=Math.floor(m/60),mm=m%60;return`${h%24}:${String(mm).padStart(2,'0')}${h>=24?'<sup>+1</sup>':''}`};
 const WK='일월화수목금토';
+// v288: 📝 비고 — 그날 날씨(비·눈·한파)를 예상시간표·날짜별 기록 옆에 적어요. Open-Meteo 지난 날씨(키 없음, 최근 92일 + 그 전은 기록 보관소)
+const WXH={m:{}};
+async function wxHist(lat,lon,need){const k=lat.toFixed(1)+','+lon.toFixed(1);if(!WXH.m[k])WXH.m[k]={d:{},busy:null,arc:new Set()};const C=WXH.m[k];
+ const put=j=>{const d=j&&j.daily;if(d&&d.time)d.time.forEach((t,i)=>{C.d[t]={p:+d.precipitation_sum[i]||0,s:+d.snowfall_sum[i]||0,tn:d.temperature_2m_min[i]}})};
+ const q='&daily=precipitation_sum,snowfall_sum,temperature_2m_min&timezone=Asia%2FSeoul';
+ if(!C.busy)C.busy=fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(2)}&longitude=${lon.toFixed(2)}${q}&past_days=92&forecast_days=1`).then(r=>r.ok?r.json():null).then(put).catch(()=>{});await C.busy;
+ const miss=(need||[]).filter(ds=>!C.d[ds]).sort();if(miss.length&&!C.arc.has(miss[0]+miss[miss.length-1])){C.arc.add(miss[0]+miss[miss.length-1]);try{put(await fetch(`https://archive-api.open-meteo.com/v1/archive?latitude=${lat.toFixed(2)}&longitude=${lon.toFixed(2)}${q}&start_date=${miss[0]}&end_date=${miss[miss.length-1]}`).then(r=>r.ok?r.json():null))}catch(e){}}
+ return C.d}
+function wxNote(w,short){if(!w)return '';const s=w.s||0,p=w.p||0;
+ if(s>=5)return short?'❄️':'❄️ '+tr('눈 많이 옴')+` ${Math.round(s)}cm`;if(s>=0.5)return short?'🌨':'🌨 '+tr('눈')+` ${s.toFixed(1)}cm`;
+ if(p>=20)return short?'⛈':'⛈ '+tr('비 많이 옴')+` ${Math.round(p)}mm`;if(p>=5)return short?'🌧':'🌧 '+tr('비')+` ${Math.round(p)}mm`;if(p>=1)return short?'🌦':'🌦 '+tr('약한 비')+` ${Math.round(p)}mm`;
+ if(w.tn!=null&&w.tn<=-10)return short?'🥶':'🥶 '+tr('한파')+` ${Math.round(w.tn)}°C`;return ''}
 async function shTT(r,i,cat){const s=shSheet(`<button class="shback">← ${esc(r.ref)} ${tr('노선 목록')}</button><h2>📊 ${tr('예상시간표')} <small>${tr('불러오는 중…')}</small></h2>`);s.querySelector('.shback').onclick=()=>(r.back?r.back():shRoute(r));
  const idx=await ttIdx(r.ref);
  if(!idx||!idx.stations||!idx.stations.length){shSheet(`<button class="shback">← ${esc(r.ref)} ${tr('노선 목록')}</button><h2>📊 ${tr('예상시간표')}</h2><p class="t" style="margin:8px 0">${tr('기록이 쌓이는 중이에요. 2026.12.13부터 2분마다 버스 위치를 모으고 있고, 매일 새벽 통계가 새로 만들어져요.')}</p>`).querySelector('.shback').onclick=()=>(r.back?r.back():shRoute(r));return}
@@ -4360,19 +4373,24 @@ async function shTT(r,i,cat){const s=shSheet(`<button class="shback">← ${esc(r
   <div class="tttab">${TT_CATS.map(([c,n])=>`<button data-c="${c}" aria-pressed="${c===cat}">${tr(n)}<small>${(idx.days[c]||[]).length}</small></button>`).join('')}</div>
   <p class="ttinfo">${nd?tr('{n}일치 기록 · 회차를 누르면 날짜별 기록이 보여요',{n:nd}):tr('아직 이 요일 기록이 없어요')}${r.detour&&cat==='sun'&&r.detour.skip.includes(r.stops[i].name)?tr(' · 🚧 09~22시엔 우회로 이 정류장을 안 지나요'):''}</p>
   <button type="button" class="ttbtn" id="ttday">📅 ${tr('날짜별 실제 도착 기록 보기')}</button>
-  ${rows.length?`<table class="ttt"><thead><tr><th>${tr('예상')}</th><th>${tr('가장 빠른')}</th><th>${tr('가장 늦은')}</th><th>${tr('기록')}</th></tr></thead><tbody>${rows.map((x,k)=>`<tr data-k="${k}" class="${x.n<Math.max(2,nd*.3)?'rare':''}"><td><b>${hmx(x.e)}</b></td><td>${hmx(x.lo)}</td><td>${hmx(x.hi)}</td><td>${x.n}/${nd}</td></tr><tr class="ttd" hidden><td colspan="4">${Object.entries(x.d).sort((a,b)=>b[0]<a[0]?-1:1).map(([ds,t])=>`<span>${dw(ds)} <b>${hmx(t)}</b></span>`).join('')}</td></tr>`).join('')}</tbody></table>`:''}
+  ${rows.length?`<table class="ttt"><thead><tr><th>${tr('예상')}</th><th>${tr('가장 빠른')}</th><th>${tr('가장 늦은')}</th><th>${tr('기록')}</th><th>${tr('비고')}</th></tr></thead><tbody>${rows.map((x,k)=>`<tr data-k="${k}" class="${x.n<Math.max(2,nd*.3)?'rare':''}"><td><b>${hmx(x.e)}</b></td><td>${hmx(x.lo)}</td><td>${hmx(x.hi)}</td><td>${x.n}/${nd}</td><td class="ttwx" data-k="${k}"></td></tr><tr class="ttd" hidden><td colspan="5">${Object.entries(x.d).sort((a,b)=>b[0]<a[0]?-1:1).map(([ds,t])=>`<span data-ds="${ds}">${dw(ds)} <b>${hmx(t)}</b></span>`).join('')}</td></tr>`).join('')}</tbody></table>`:''}
   <p class="bs" style="display:block;font-size:11px;margin-top:6px">${tr('{app}이 2026.12.13부터 2분마다 직접 모은 서울시 버스 위치 기록으로 계산했어요(±1분 안팎). 흐린 줄은 기록이 적은 회차예요.',{app:tr(BRAND)})} <a href="https://github.com/mapsmithlab/durumap/tree/main/history/${encodeURIComponent(r.ref)}" target="_blank" rel="noopener">${tr('원본 기록 전체 보기')}</a></p>`);
  s2.querySelector('.shback').onclick=()=>(r.back?r.back():shRoute(r));s2.querySelector('.ttsel').onchange=e=>shTT(r,+e.target.value,cat);
  s2.querySelectorAll('.tttab button').forEach(b=>b.onclick=()=>shTT(r,i,b.dataset.c));
  s2.querySelectorAll('tr[data-k]').forEach(tr=>tr.onclick=()=>{const n=tr.nextElementSibling;n.hidden=!n.hidden});
- const td=s2.querySelector('#ttday');if(td)td.onclick=()=>shTTDay(r,i,null,cat)}
+ const td=s2.querySelector('#ttday');if(td)td.onclick=()=>shTTDay(r,i,null,cat);
+ {const st=r.stops[i],need=[...new Set(rows.flatMap(x=>Object.keys(x.d||{})))];if(st&&need.length)wxHist(st.y,st.x,need).then(m=>{if(!s2.isConnected)return;const md=ds=>`${+ds.slice(5,7)}/${+ds.slice(8)}`;
+  s2.querySelectorAll('td.ttwx').forEach(c=>{const x=rows[+c.dataset.k];if(!x)return;const it=Object.entries(x.d||{}).filter(([ds])=>wxNote(m[ds])).sort((a,b)=>b[0]<a[0]?-1:1);
+   c.innerHTML=it.slice(0,2).map(([ds,t])=>{const dl=Math.round(t-x.e);return `<span title="${esc(wxNote(m[ds]))}">${wxNote(m[ds],true)} ${md(ds)}${dl>=2?` <em>+${dl}${tr('분')}</em>`:''}</span>`}).join(' ')+(it.length>2?' …':'')});
+  s2.querySelectorAll('tr.ttd span[data-ds]').forEach(e=>{const w=wxNote(m[e.dataset.ds]);if(w)e.insertAdjacentHTML('beforeend',` <small class="ttwxs">${esc(w)}</small>`)});
+  const n=s2.querySelector('.ttinfo');if(n&&!n.querySelector('.ttwxn'))n.insertAdjacentHTML('beforeend',`<span class="ttwxn"> · ${esc(tr('비고: 그날 비·눈·한파 (날씨: Open-Meteo)'))}</span>`)})}}
 // v95: 📅 날짜별 실제 도착 기록 — 학식 지난 메뉴처럼 달력에서 날짜를 고르면 그날 이 정류장에 버스가 온 시각을 모두 보여줘요
 async function shTTDay(r,i,ds,cat,ym){const idx=await ttIdx(r.ref);if(!idx)return;const ords=seqMatch(r.stops,idx.stations),o=ords[i];const data=o!=null?await ttStop(r.ref,o):null;
  const all=[...new Set(Object.values(idx.days||{}).flat())].sort();const has=new Set(all);
  ds=ds||all[all.length-1]||null;const cur=ym||(ds?ds.slice(0,7):new Date().toISOString().slice(0,7));const [Y,M]=cur.split('-').map(Number);
  const first=new Date(Y,M-1,1),nDays=new Date(Y,M,0).getDate(),pad=first.getDay(),p2=n=>String(n).padStart(2,'0');
  const cells=[...Array(pad).fill(''),...Array.from({length:nDays},(_,k)=>`${Y}-${p2(M)}-${p2(k+1)}`)];
- const times=[];if(data&&data.cats&&ds)Object.values(data.cats).forEach(rows=>rows.forEach(x=>{if(x.d&&x.d[ds]!=null)times.push(x.d[ds])}));times.sort((a,b)=>a-b);
+ const times=[],late=new Map();if(data&&data.cats&&ds){let best=[],bn=0;Object.values(data.cats).forEach(rows=>{const n=rows.filter(x=>x.d&&x.d[ds]!=null).length;if(n>bn){bn=n;best=rows}});[best].forEach(rows=>rows.forEach(x=>{if(x.d&&x.d[ds]!=null){const t=x.d[ds];times.push(t);const dl=Math.round(t-x.e);if(x.n>=2&&dl>=3)late.set(t,Math.max(late.get(t)||0,dl))}}))}times.sort((a,b)=>a-b);   // 그날 요일 묶음 하나만 써서 같은 회차가 두 번 나오지 않게   // v288: 평소(예상)보다 3분 넘게 늦은 회차는 +N분
  const W=wdS(),dlab=ds?(()=>{const d=new Date(ds+'T00:00');return tr('{y}년 {m}월 {d}일({w})',{y:d.getFullYear(),m:d.getMonth()+1,d:d.getDate(),w:W[d.getDay()]})})():'';
  const prev=new Date(Y,M-2,1),next=new Date(Y,M,1),ymOf=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}`;
  const byH={};times.forEach(t=>{const h=Math.floor(t/60);(byH[h]=byH[h]||[]).push(t)});
@@ -4380,10 +4398,12 @@ async function shTTDay(r,i,ds,cat,ym){const idx=await ttIdx(r.ref);if(!idx)retur
   <select class="ttsel">${r.stops.slice(0,-1).map((st,k)=>`<option value="${k}"${k===i?' selected':''}>${k+1}. ${esc(st.name)}${ords[k]==null?tr(' (기록 없음)'):''}</option>`).join('')}</select>
   <div class="ttcal"><div class="ttcalh"><button type="button" data-ym="${ymOf(prev)}">‹</button><b>${tr('{y}년 {m}월',{y:Y,m:M})}</b><button type="button" data-ym="${ymOf(next)}">›</button></div>
    <div class="ttcalg">${[...W].map((w,k)=>`<i class="${k===0?'sun':k===6?'sat':''}">${w}</i>`).join('')}${cells.map(c=>c?`<button type="button" data-ds="${c}" class="${has.has(c)?'on':''}${c===ds?' sel':''}" ${has.has(c)?'':'disabled'}>${+c.slice(8)}</button>`:'<span></span>').join('')}</div></div>
-  ${ds?`<h3 class="fvh">🚌 ${esc(dlab)} <small>${tr('{n}번 도착',{n:times.length})}</small></h3>${times.length?`<table class="ttt ttday">${Object.keys(byH).map(h=>`<tr><td>${(+h)%24}${tr('시')}</td><td>${byH[h].map(t=>`<b>${hmx(t)}</b>`).join(' ')}</td></tr>`).join('')}</table>`:`<p class="setnote">${tr('이날은 이 정류장 기록이 없어요')}</p>`}`:`<p class="setnote">${tr('아직 기록이 없어요')}</p>`}
+  ${ds?`<h3 class="fvh">🚌 ${esc(dlab)} <small>${tr('{n}번 도착',{n:times.length})}</small></h3>${times.length?`<table class="ttt ttday">${Object.keys(byH).map(h=>`<tr><td>${(+h)%24}${tr('시')}</td><td>${byH[h].map(t=>`<b${late.has(t)?` class="ttlt" data-dl="${late.get(t)}"`:''}>${hmx(t)}${late.has(t)?`<em>(+${late.get(t)}${tr('분')})</em>`:''}</b>`).join(' ')}</td></tr>`).join('')}</table>`:`<p class="setnote">${tr('이날은 이 정류장 기록이 없어요')}</p>`}`:`<p class="setnote">${tr('아직 기록이 없어요')}</p>`}
   <p class="bs" style="display:block;font-size:11px;margin-top:6px">${tr('2분마다 모은 버스 위치로 정류장 통과 시각을 추정했어요(±1분 안팎). 진한 날짜에만 기록이 있어요.')}</p>`);
  s.querySelector('.shback').onclick=()=>shTT(r,i,cat);s.querySelector('.ttsel').onchange=e=>shTTDay(r,+e.target.value,ds,cat);
- s.querySelectorAll('[data-ds]').forEach(b=>b.onclick=()=>shTTDay(r,i,b.dataset.ds,cat));s.querySelectorAll('[data-ym]').forEach(b=>b.onclick=()=>shTTDay(r,i,ds,cat,b.dataset.ym))}
+ s.querySelectorAll('[data-ds]').forEach(b=>b.onclick=()=>shTTDay(r,i,b.dataset.ds,cat));s.querySelectorAll('[data-ym]').forEach(b=>b.onclick=()=>shTTDay(r,i,ds,cat,b.dataset.ym));
+ {const st=r.stops[i];if(st)wxHist(st.y,st.x,all).then(m=>{if(!s.isConnected)return;s.querySelectorAll('.ttcalg button[data-ds].on').forEach(b=>{const w=wxNote(m[b.dataset.ds],true);if(w)b.insertAdjacentHTML('beforeend',`<i class="ttwxi">${w}</i>`)});
+  const h=s.querySelector('h3.fvh');const w=ds&&wxNote(m[ds]);if(h&&w)h.insertAdjacentHTML('beforeend',` <span class="ttwxb">${esc(tr('비고'))}: ${esc(w)}</span>`);if(w){const sw=w.replace(/\s*[\d.]+\s*(mm|cm|°C)$/,'');s.querySelectorAll('b.ttlt em').forEach(e=>{e.textContent=e.textContent.replace(/\)?$/,'')+', '+sw.replace(/^\S+\s*/,'')+')'})}})}}
 // 일요일 09~22시 연세로 우회 여부 (m: 그날 분)
 // ===== v77: 연세로 차 없는 거리 우회 (매주 일요일 09~22시 + 행사로 추가 시행하는 날 + 서울시 실시간 교통통제) =====
 // 추가 시행일·쉬는 일요일은 yonsei_road.json(형이 직접 적는 파일), 실시간 통제는 Worker /now?p=road (서울 실시간 도시데이터 '신촌·이대역' 사고/통제)
@@ -6010,7 +6030,7 @@ function showNtcSheet(){const s=$('#sheet');s.dataset.k='ntc';
 // ===== v64: 하단 탭바 + 레이어 판 (네이버 지도식 구성) =====
 // 원래 상단 칩 버튼(#mealbtn·#busbtn·#dormbtn·#libbtn·#clubb·#chgbtn)은 숨겨만 두고 그대로 살려둡니다.
 // 탭과 '생활' 판은 그 버튼을 대신 눌러주기만 해서, 기존 기능·저장 상태가 바뀌지 않아요.
-// 켜고 끄는 것(캠퍼스 전환·그늘밤길·실내 구조·캠퍼스 안/주변·편의시설)은 오른쪽 레이어 버튼의 판으로 옮겼어요.
+// 켜고 끄는 것(캠퍼스 전환·그늘밤길·실내지도·캠퍼스 안/주변·편의시설)은 오른쪽 레이어 버튼의 판으로 옮겼어요.
 {
  const SV2=(d)=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
  const TI={
@@ -6063,7 +6083,7 @@ function showNtcSheet(){const s=$('#sheet');s.dataset.k='ntc';
  const lp=document.createElement('div');lp.id='layerp';lp.hidden=true;lp.setAttribute('role','dialog');lp.setAttribute('aria-label',tr('지도 표시'));
  lp.innerHTML=`<div class="lpbg"></div><div class="lpc"><button class="x" type="button" aria-label="${tr('닫기')}">✕</button><h2 data-i18n="지도 표시">${esc(tr('지도 표시'))}</h2>
   <h3 data-i18n="캠퍼스">${esc(tr('캠퍼스'))}</h3><div class="lprow" id="lp-camp"></div>
-  <h3 data-i18n="지도 추가 정보">${esc(tr('지도 추가 정보'))}</h3><div class="lptiles" id="lp-tiles"></div>
+  <h3 data-i18n="지도 추가 정보">${esc(tr('지도 추가 정보'))}</h3><div class="lptiles" id="lp-tiles"></div><p class="lpnote"><b>🏢 ${esc(tr('실내지도'))}</b> ${esc(tr('건물 안의 지도를 보여주는 기능이에요. 실내 길찾기도 지원해요. 지금은 연세대학교 신촌캠퍼스(일부 건물)와 국제캠퍼스(일부 건물)를 서비스하고, 전국 주요 철도역은 승강장 도식으로 안내해요.'))}</p>
   <h3 data-i18n="편의시설">${esc(tr('편의시설'))}</h3><div class="lprow" id="lp-scope"></div><div class="lpchips" id="lp-chips"></div></div>`;
  document.body.appendChild(lp);
  // 원래 요소를 그대로 옮겨요 (이벤트·상태 유지)
@@ -6140,7 +6160,9 @@ function appBanner(){try{if(isApp()||document.getElementById('appban')||localSto
 setTimeout(appBanner,8000);
 // 앱 바로가기(길게 누르기 메뉴): ?go=route|meal|shuttle
 setTimeout(()=>{const g=GO0;const t={route:'route',meal:'meal',shuttle:'shuttle'}[g];const b=t&&document.querySelector(`#tabbar [data-tab=${t}]`);if(b)b.click()},4000);
-const APP_V='v287',CHLOG=[
+const APP_V='v289',CHLOG=[
+ ['v289','🏢 「실내 구조 표시」 버튼 이름을 「실내지도」로 바꾸고, 지도 표시 판에 실내지도 설명을 넣었어요'],
+ ['v288','📝 버스 예상시간표에 「비고」 칸: 그날 비·눈·한파를 적고, 그 날 평소보다 늦게 왔으면 +N분도 함께 보여줘요(장거리 노선일수록 날씨 영향이 커요). 날짜별 기록 달력에도 날씨 아이콘, 그날 늦게 온 회차는 빨간 글씨로 (+N분, 비 많이 옴). 날씨: Open-Meteo'],
  ['v287','🛤 「철도 표시」·🛣 「고속도로 표시」 버튼(지도 표시 판·교통 화면): 전국을 넓게 봐도 철도 선로와 고속도로가 또렷하게 보여요. 둘은 따로 켜고 꺼요. 고속도로 선은 봇이 매달 OSM에서 만들어요(lines.json)'],
  ['v286','🏷 노선 배지가 5개 넘는 역(청량리·서울·왕십리 등)은 배지를 두 줄로 반씩 나누고 역 이름을 둘째 줄 끝에 붙여 공간을 줄였어요. 🚆 ITX-청춘만 서는 역(왕십리·가평 등)은 「기차」 대신 「ITX-청춘」으로 표시. 부전~마산 복선전철 배지를 「부전마산」으로, 점선을 부전역까지 이어 그려요(운행 계통 기준). 대구 대경선에 북삼~경산을 잇는 엉뚱한 직선이 그려지던 문제 수정(OSM 정차역 순서 보정), 동대구~경산 구간을 경부선 선로를 따라 다시 그려요. 🚧 미개통·공사 중 노선의 역 이름표가 지도를 넓게 볼 때도 떠 있던 문제 수정 — 다른 역처럼 확대해야(13단계부터) 이름표가 보여요. 「역명 표시」를 끄면 미개통 역 이름표도 같이 숨겨요'],
  ['v285','🚉 역 화면에 「승강장 도식」: 승강장 번호와 선로가 실제 순서대로 놓인 그림과 번호별 방면 안내(신도림·서울·용산·남영·노량진·대방·신길·영등포·구로·청량리·상봉). 상봉역 경의중앙·경춘·KTX·ITX-청춘 승강장 번호, 망우역(경의중앙 1·2·3번 · 경춘 4~7번 · KTX 승강장 연결), 부평역 1호선(완행 1·4번 · 급행 2·3번 · 인천 1호선 빠른 환승), 계양역 공항철도 도식, 수원역(1호선 2·8번 · 기차 4~7번), 평택역(1호선 1·2/7·8번 · 기차 3~6번 · 평택선), 천안역(1호선 5·8번 · 기차 1~4번 · 장항선 6·7번), 천안아산역(상행 1·2번 · 하행 3·4번 번갈아 정차), 아산역(1호선 1·4번 · 장항선 2·3번), 대전역 기차 승강장(3~12번), 동대구역 기차·대경선 승강장(1~14번), 부산역 기차 승강장(1~11번), 코레일 부전역(동해선 광역전철 1~4번 · 기차 5~11번), 경부선 구미권 역 승강장(기차·대경선 함께 1~4번), 서대구·북삼·사곡·대구역(기차·대경선 · 대구 도시철도 1호선), 금정역(1·4호선 3초 환승), 왕십리역 지상(경의중앙 1·2번 · 수인분당 3·4번 · ITX-청춘), 광주송정역 기차(3~12번), 익산역 기차(1~10번), 순천역 기차(2~7번), 전주역 기차(2~5번), 창원역 기차(5·6번, 부전마산선 4·7번 예정), 창원중앙역(2·3번, 부전마산선 1·4번 예정), 마산역(3~6번, 부전마산선 1·2번 예정), 영주역(1~8번), 서원주역(1~4번), 춘천역(경춘선 2·3번 · ITX-청춘 4·5번), 회기역(1호선 1·2번 · 경의중앙·경춘 3·4번), 광운대역(1호선 1~3번 · 경춘선 5번 하루 2번), 가좌역(서울역 오가는 열차 지상 1·2번 · 용산선 지하 3·4번 — 시간표 열차마다 표시), 디지털미디어시티역 경의중앙선(운행 계통별 1~4번 — 열차마다 표시), 능곡역(경의중앙 1·2/7·8번 · 서해선 3~6번), 대곡역(경의중앙·서해선·3호선·GTX-A·교외선) 승강장 추가'],
@@ -7080,7 +7102,7 @@ function ttAnalysis(){const s=$('#sheet'),t=ttLoad(),A=ttAnalyze(t);
  s.querySelector('.x').onclick=()=>{s.style.display='none';s.dataset.k=''};s.querySelector('[data-back]').onclick=showTT;s.scrollTop=0}
 const ago=ms=>{if(!ms)return '';const m=Math.round((Date.now()-ms)/60000);return m<1?tr('방금'):m<60?tr('{n}분 전',{n:m}):m<1440?tr('{n}시간 전',{n:Math.round(m/60)}):m<43200?tr('{n}일 전',{n:Math.round(m/1440)}):tr('{n}달 전',{n:Math.round(m/43200)})};
 {const b=$('#ttbtn');if(b)b.onclick=showTT}
-if(window.__ymr)Object.assign(window.__ymr,{bjHubs:(...a)=>bjHubs(...a),bjStops:(...a)=>bjStops(...a),trnStops:(...a)=>trnStops(...a),odRailLine,rlPath,rlNearSt,ttResolve,ttParse,ttMaxOverlap,ttPair,csFromText,ttFromLink,ttLink,map,BF});
+if(window.__ymr)Object.assign(window.__ymr,{shTT:(...a)=>shTT(...a),bjHubs:(...a)=>bjHubs(...a),bjStops:(...a)=>bjStops(...a),trnStops:(...a)=>trnStops(...a),odRailLine,rlPath,rlNearSt,ttResolve,ttParse,ttMaxOverlap,ttPair,csFromText,ttFromLink,ttLink,map,BF});
 
 }
 </script>
