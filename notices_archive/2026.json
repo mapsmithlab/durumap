@@ -1,5 +1,5 @@
 {
-"count": 61,
+"count": 64,
 "items": {
 "944606": {
 "cat": "장학",
@@ -488,6 +488,30 @@
 "first_seen": "2026-12-17",
 "title": "2027학년도 1학기 대학배정장학금 (진리/자유) 1차 신청 안내",
 "url": "https://www.yonsei.ac.kr/bbs/sc/58/945040/artclView.do"
+},
+"945042": {
+"cat": "장학",
+"date": "2026-12-18",
+"dept": "장학취업팀",
+"first_seen": "2026-12-18",
+"title": "2027학년도 소망교회 소망장학생 모집 안내",
+"url": "https://www.yonsei.ac.kr/bbs/sc/58/945042/artclView.do"
+},
+"945043": {
+"cat": "장학",
+"date": "2026-12-18",
+"dept": "장학취업팀",
+"first_seen": "2026-12-18",
+"title": "연세대학교 지능형반도체전공(복수전공, 부전공), 지능형반도체융합전공 장학생 모집 안내",
+"url": "https://www.yonsei.ac.kr/bbs/sc/58/945043/artclView.do"
+},
+"945044": {
+"cat": "장학",
+"date": "2026-12-18",
+"dept": "장학취업팀",
+"first_seen": "2026-12-18",
+"title": "2027 드림리더 장학생 (4기) 모집",
+"url": "https://www.yonsei.ac.kr/bbs/sc/58/945044/artclView.do"
 }
 }
 }
