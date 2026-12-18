@@ -1,0 +1,109 @@
+{
+  "name": "두루맵 · 캠퍼스 실내지도",
+  "short_name": "두루맵",
+  "description": "연세대 신촌·송도 캠퍼스 실내지도, 셔틀·버스·지하철 실시간, 학식·도서관·기숙사, 버스·기차·비행기·배 길찾기를 한 번에",
+  "id": "/",
+  "start_url": "/?src=app",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#003876",
+  "theme_color": "#003876",
+  "lang": "ko",
+  "categories": [
+    "navigation",
+    "travel",
+    "education",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "길찾기",
+      "url": "/?go=route",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "시간표",
+      "url": "/?go=tt",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "학식",
+      "url": "/?go=meal",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "셔틀",
+      "url": "/?go=shuttle",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "prefer_related_applications": false,
+  "screenshots": [
+    {
+      "src": "icons/shot-1.jpg",
+      "sizes": "1080x1920",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "캠퍼스 지도와 길찾기 버튼"
+    },
+    {
+      "src": "icons/shot-2.jpg",
+      "sizes": "1080x1920",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "생활 메뉴: 시간표·공지·기숙사·도서관 좌석"
+    },
+    {
+      "src": "icons/shot-3.jpg",
+      "sizes": "1080x1920",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "지도 표시: 실내지도·역·철도·초정밀버스"
+    }
+  ]
+}
