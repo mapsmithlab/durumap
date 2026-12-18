@@ -22,6 +22,63 @@ KST = dt.timezone(dt.timedelta(hours=9))
 CATS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun", "hol"]
 MATCH_MIN = 3.0      # 같은 회차로 볼 시각 차이(분)
 MAX_GAP = 8.0        # 두 위치 기록 사이가 이보다 길면 지나간 시각을 추정하지 않아요(분)
+# v331: 더 정밀한 예상 — ① 최근 기록 가중치(14일마다 절반) ② 최근 2일에 안 나타난 옛 회차는 old(시간표 바뀜·폐지 의심), 최근 2일에만 있는 회차는 new
+#        ③ 그 요일 기록이 3일 미만이면 비슷한 요일끼리 묶어서(월~목 / 금 / 토 / 일·공휴일) ④ 10%·90% 시각(대부분 범위, '이때까지 가면 90% 탐')
+HALF_LIFE = 14.0
+MIN_DAYS = 3
+GROUP = {"mon": "mth", "tue": "mth", "wed": "mth", "thu": "mth", "fri": "fri", "sat": "sat", "sun": "sh", "hol": "sh"}
+GROUP_NAME = {"mth": "월~목", "fri": "금", "sat": "토", "sh": "일·공휴일"}
+
+
+def wquant(vals, ws, q):
+    """가중 분위수 (vals·ws 같은 길이)"""
+    pairs = sorted(zip(vals, ws))
+    tot = sum(w for _, w in pairs) or 1.0
+    acc = 0.0
+    for v, w in pairs:
+        acc += w
+        if acc >= q * tot - 1e-9:
+            return v
+    return pairs[-1][0]
+
+
+def make_slots(byday, today):
+    """byday: {날짜: [분...]} → 회차 목록 (같은 회차끼리 묶고 가중 중앙값·10/90% 계산)"""
+    slots = []
+    for ds in sorted(byday, key=lambda x: -len(byday[x])):  # 기록 많은 날부터 기준으로
+        for t in sorted(byday[ds]):
+            best = None
+            for sl in slots:
+                if ds in sl["d"]:
+                    continue
+                diff = abs(sl["t"] - t)
+                if diff <= MATCH_MIN and (best is None or diff < abs(best["t"] - t)):
+                    best = sl
+            if best:
+                best["d"][ds] = t
+                best["t"] = statistics.median(best["d"].values())
+            else:
+                slots.append({"t": t, "d": {ds: t}})
+    recent = set(sorted(byday)[-2:]) if len(byday) >= 3 else set()
+    out = []
+    for sl in slots:
+        items = sorted(sl["d"].items())
+        vals = [v for _, v in items]
+        ws = [0.5 ** (max(0, (today - dt.date.fromisoformat(ds)).days) / HALF_LIFE) for ds, _ in items]
+        e = wquant(vals, ws, 0.5)
+        r = {"e": round(e, 1), "lo": min(vals), "hi": max(vals), "n": len(vals), "d": sl["d"]}
+        if len(vals) >= 3:
+            r["p10"] = round(wquant(vals, ws, 0.1), 1)
+            r["p90"] = round(wquant(vals, ws, 0.9), 1)
+        if recent:
+            seen = set(sl["d"])
+            if not (seen & recent) and len(seen) >= 2:
+                r["old"] = 1
+            elif seen <= recent and len(seen) == len(recent):
+                r["new"] = 1
+        out.append(r)
+    out.sort(key=lambda x: x["e"])
+    return out
 
 try:
     import holidays  # pip install holidays
@@ -68,11 +125,16 @@ def archive(api, route, hdir):
 
 
 def passages(log):
-    """[[분, [[차량, 구간순번, 정차여부], ...]], ...] → {(차량회차, 정류장순번): 분}"""
+    """[[분, [[차량, 구간순번, 정차여부(, 남은좌석)], ...]], ...] → [(정류장순번, 분, 그 정류장을 떠난 뒤 남은 좌석 또는 None)]
+    v332: 경기 광역버스는 4번째 값으로 남은 좌석 수(-1=모름)가 와요"""
     tracks = {}
+    seats = {}
     for t, buses in log:
-        for v, sect, stop in buses:
+        for b in buses:
+            v, sect, stop = b[0], b[1], b[2]
             tracks.setdefault(v, []).append((t, sect, stop))
+            if len(b) > 3 and b[3] is not None and b[3] >= 0:
+                seats[(v, t)] = b[3]
     out = []
     for v, tr in tracks.items():
         tr.sort()
@@ -93,7 +155,14 @@ def passages(log):
                     seen[(trip, k)] = t2
                 else:
                     seen[(trip, k)] = t1 + (k - s1) / (s2 - s1 + (0 if f2 else 1)) * (t2 - t1)
-        out += [(k, t) for (trip, k), t in seen.items()]
+        # 정류장 k를 지난 뒤 처음 찍힌 좌석 수(= 그 정류장에서 탄 뒤 남은 좌석)
+        for (trip, k), t in seen.items():
+            st = None
+            for (tt, s, f) in tr:
+                if tt >= t and s >= k and (v, tt) in seats:
+                    st = seats[(v, tt)]
+                    break
+            out.append((k, t, st))
     return out
 
 
@@ -111,41 +180,46 @@ def build_stats(hdir, sdir, route):
             sd, tt = (d - dt.timedelta(days=1), t + 1440) if t < 180 else (d, t)
             days.setdefault(sd, []).append([tt, buses])
     per = {}  # (cat, 정류장순번) → {날짜: [분...]}
+    seatof = {}  # (정류장순번, 날짜, 분) → 남은 좌석
     for d, log in days.items():
         log.sort(key=lambda x: x[0])
         c = cat_of(d)
-        for k, t in passages(log):
+        for k, t, st in passages(log):
             per.setdefault((c, k), {}).setdefault(str(d), []).append(round(t, 1))
+            if st is not None:
+                seatof[(k, str(d), round(t, 1))] = st
     os.makedirs(sdir, exist_ok=True)
     cat_days = {c: sorted({str(d) for d in days if cat_of(d) == c}) for c in CATS}
+    today = dt.datetime.now(KST).date()
+    pool = {}   # 기록이 적은 요일 → 비슷한 요일 묶음
+    for c in CATS:
+        if len(cat_days[c]) < MIN_DAYS:
+            mates = [c2 for c2 in CATS if GROUP[c2] == GROUP[c]]
+            pd = sorted({d for c2 in mates for d in cat_days[c2]})
+            if len(pd) > len(cat_days[c]):
+                pool[c] = {"g": GROUP_NAME[GROUP[c]], "cats": mates, "days": len(pd)}
     for o in sorted(stations):
         res = {}
         for c in CATS:
-            byday = per.get((c, o)) or {}
-            slots = []  # [{t: 대표시각, d: {날짜: 분}}]
-            for ds in sorted(byday, key=lambda x: -len(byday[x])):  # 기록 많은 날부터 기준으로
-                ts = sorted(byday[ds])
-                for t in ts:
-                    best = None
-                    for s in slots:
-                        if ds in s["d"]:
-                            continue
-                        diff = abs(s["t"] - t)
-                        if diff <= MATCH_MIN and (best is None or diff < abs(best["t"] - t)):
-                            best = s
-                    if best:
-                        best["d"][ds] = t
-                        best["t"] = statistics.median(best["d"].values())
-                    else:
-                        slots.append({"t": t, "d": {ds: t}})
-            slots.sort(key=lambda s: s["t"])
-            res[c] = [{"e": round(statistics.median(s["d"].values()), 1), "lo": min(s["d"].values()), "hi": max(s["d"].values()),
-                       "n": len(s["d"]), "d": s["d"]} for s in slots]
+            if c in pool:
+                byday = {}
+                for c2 in pool[c]["cats"]:
+                    byday.update(per.get((c2, o)) or {})
+            else:
+                byday = per.get((c, o)) or {}
+            res[c] = make_slots(byday, today)
+            for r in res[c]:   # v332: 좌석 — 그날 그 회차가 이 정류장을 떠날 때 남은 좌석 → 앉을 확률(좌석 1석 이상 남은 날 비율)
+                sd = {ds: seatof[(o, ds, t)] for ds, t in r["d"].items() if (o, ds, t) in seatof}
+                if sd:
+                    vals = list(sd.values())
+                    r["s"] = sd
+                    r["sp"] = round(sum(1 for v in vals if v > 0) / len(vals), 2)
+                    r["sm"] = statistics.median(vals)
         with open(os.path.join(sdir, f"{o}.json"), "w", encoding="utf-8") as f:
             json.dump({"route": route, "ord": o, "station": stations[o], "cats": res}, f, ensure_ascii=False, separators=(",", ":"))
     idx = {"route": route, "start": str(GG_ROUTES.get(route) or SE_START.get(route) or START), "updated": dt.datetime.now(KST).isoformat(timespec="minutes"),
-           "days": cat_days, "stations": [stations[o] for o in sorted(stations)],
-           "note": "2분 간격 버스 위치 기록으로 정류장 통과 시각을 추정했어요(±1분 안팎). 원본은 history/ 폴더에 날짜별로 전부 있어요."}
+           "days": cat_days, "pool": pool, "stations": [stations[o] for o in sorted(stations)],
+           "note": "2분 간격 버스 위치 기록으로 정류장 통과 시각을 추정했어요(±1분 안팎). 예상 시각은 최근 기록에 더 큰 가중치를 준 중앙값이에요. 원본은 history/ 폴더에 날짜별로 전부 있어요."}
     with open(os.path.join(sdir, "index.json"), "w", encoding="utf-8") as f:
         json.dump(idx, f, ensure_ascii=False, separators=(",", ":"))
     print("통계 완료: 날짜", len(days), "정류장", len(stations))
