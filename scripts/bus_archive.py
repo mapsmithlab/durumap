@@ -12,6 +12,11 @@ import argparse, datetime as dt, json, os, statistics, sys, urllib.parse, urllib
 
 API = "https://yonseimap-bus.mapsmithlab.workers.dev"
 START = dt.date(2026, 12, 13)
+# v186: 경기도 광역버스(서버 D1 기록) — 기록 시작일과 /history?route= 로 노선별로 받아요
+GG_ROUTES = {"고양1000": dt.date(2026, 12, 18), "수원7770": dt.date(2026, 12, 18), "용인8100": dt.date(2026, 12, 18),
+             "성남3330": dt.date(2026, 12, 18), "수원7800": dt.date(2026, 12, 18)}
+# 서울시 API로 기록하는 노선 중 늦게 추가한 것(Cloudflare 변수 ROUTES에 넣어요) — 기록 시작일
+SE_START = {"9201": dt.date(2026, 12, 18)}
 KST = dt.timezone(dt.timedelta(hours=9))
 CATS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun", "hol"]
 MATCH_MIN = 3.0      # 같은 회차로 볼 시각 차이(분)
@@ -42,12 +47,12 @@ def archive(api, route, hdir):
     os.makedirs(hdir, exist_ok=True)
     today = dt.datetime.now(KST).date()
     got = 0
-    d = START
+    d = GG_ROUTES.get(route) or SE_START.get(route) or START
     while d < today:  # 오늘은 아직 쌓이는 중이라 어제까지만
         p = os.path.join(hdir, f"{d}.json")
         if not os.path.exists(p):
             try:
-                j = fetch(api, "/history", day=str(d))
+                j = fetch(api, "/history", day=str(d), route=route) if route in GG_ROUTES else fetch(api, "/history", day=str(d))
                 log = (j.get("log") or {}).get(route) or []
                 st = (j.get("stations") or {}).get(route) or []
                 if log or d < today - dt.timedelta(days=3):
@@ -137,7 +142,7 @@ def build_stats(hdir, sdir, route):
                        "n": len(s["d"]), "d": s["d"]} for s in slots]
         with open(os.path.join(sdir, f"{o}.json"), "w", encoding="utf-8") as f:
             json.dump({"route": route, "ord": o, "station": stations[o], "cats": res}, f, ensure_ascii=False, separators=(",", ":"))
-    idx = {"route": route, "start": str(START), "updated": dt.datetime.now(KST).isoformat(timespec="minutes"),
+    idx = {"route": route, "start": str(GG_ROUTES.get(route) or SE_START.get(route) or START), "updated": dt.datetime.now(KST).isoformat(timespec="minutes"),
            "days": cat_days, "stations": [stations[o] for o in sorted(stations)],
            "note": "2분 간격 버스 위치 기록으로 정류장 통과 시각을 추정했어요(±1분 안팎). 원본은 history/ 폴더에 날짜별로 전부 있어요."}
     with open(os.path.join(sdir, "index.json"), "w", encoding="utf-8") as f:
@@ -149,10 +154,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--api", default=API)
     # v181: 서버가 기록하는 세 노선을 모두 백업·통계 (예전엔 서대문03만). --route를 주면 그 노선만
-    ap.add_argument("--route", action="append", help="노선(여러 번 가능). 안 주면 서대문03·서대문04·M6724")
+    ap.add_argument("--route", action="append", help="노선(여러 번 가능). 안 주면 서대문03·서대문04·M6724 + 경기 광역버스(GG_ROUTES)")
     ap.add_argument("--offline", action="store_true", help="백업 없이 통계만 다시 계산")
     a = ap.parse_args()
-    routes = a.route or ["서대문03", "서대문04", "M6724"]
+    routes = a.route or ["서대문03", "서대문04", "M6724", *SE_START, *GG_ROUTES]
     bad = 0
     for route in routes:
         print("=====", route)
