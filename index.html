@@ -218,7 +218,7 @@ h1{font-size:22px;line-height:1.1;margin:0;font-weight:700}
 <header>
 <div class="top"><h1><span class="logo" aria-hidden="true">두</span><span class="ttl">두루맵</span><span class="subttl" data-i18n="연대맵">연대맵</span></h1><span class="tag">비공식 프로토타입 · OSM 데이터</span></div>
 <div class="srow"><div class="sbox"><input id="q" type="search" placeholder="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" data-i18n-ph="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" autocomplete="off"><div id="res"></div></div><button id="rbtn" type="button" aria-label="길찾기" data-i18n-aria="길찾기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 9-9 9-9-9z"/><path d="M9.5 13.5V11a1 1 0 0 1 1-1H15"/><path d="M13 8l2 2-2 2"/></svg><span data-i18n="길찾기">길찾기</span></button><div class="lngw"><button id="lngbtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="언어" title="언어">KO</button><div id="lngmenu" role="menu" hidden><button type="button" data-l="ko" role="menuitem" lang="ko">한국어</button><button type="button" data-l="en" role="menuitem" lang="en">English</button><button type="button" data-l="ja" role="menuitem" lang="ja">日本語</button><button type="button" data-l="zh" role="menuitem" lang="zh">中文</button></div></div></div>
-<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기"><small class="ver17" data-i18n="개발자의 데이터 기여 SINCE 2017">개발자의 데이터 기여 SINCE 2017</small>SINCE 2026.12.14 · <b>v323</b></button>
+<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기"><small class="ver17" data-i18n="개발자의 데이터 기여 SINCE 2017">개발자의 데이터 기여 SINCE 2017</small>SINCE 2026.12.14 · <b>v324</b></button>
 </header>
 <style>
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg);scrollbar-width:none}
@@ -4588,7 +4588,7 @@ function wxNote(w,short){if(!w)return '';const s=w.s||0,p=w.p||0;
  if(w.tn!=null&&w.tn<=-10)return short?'🥶':'🥶 '+tr('한파')+` ${Math.round(w.tn)}°C`;return ''}
 async function shTT(r,i,cat){const s=shSheet(`<button class="shback">← ${esc(r.ref)} ${tr('노선 목록')}</button><h2>📊 ${tr('예상시간표')} <small>${tr('불러오는 중…')}</small></h2>`);s.querySelector('.shback').onclick=()=>(r.back?r.back():shRoute(r));
  const idx=await ttIdx(r.ref);
- if(!idx||!idx.stations||!idx.stations.length){shSheet(`<button class="shback">← ${esc(r.ref)} ${tr('노선 목록')}</button><h2>📊 ${tr('예상시간표')}</h2><p class="t" style="margin:8px 0">${Object.values(GTT).includes(r.ref)||r.ref==='9201'?tr('기록이 쌓이는 중이에요. 2026.12.18부터 2분마다 버스 위치를 모으고 있고, 매일 새벽 통계가 새로 만들어져요. 하루 지나면 첫 시간표가 나와요.'):tr('기록이 쌓이는 중이에요. 2026.12.13부터 2분마다 버스 위치를 모으고 있고, 매일 새벽 통계가 새로 만들어져요.')}</p>`).querySelector('.shback').onclick=()=>(r.back?r.back():shRoute(r));return}
+ if(!idx||!idx.stations||!idx.stations.length){shSheet(`<button class="shback">← ${esc(r.ref)} ${tr('노선 목록')}</button><h2>📊 ${tr('예상시간표')}</h2><p class="t" style="margin:8px 0">${Object.values(GTT).includes(r.ref)||['9201','M6450','1302','7700'].includes(r.ref)?tr('기록이 쌓이는 중이에요. 2026.12.18부터 2분마다 버스 위치를 모으고 있고, 매일 새벽 통계가 새로 만들어져요. 하루 지나면 첫 시간표가 나와요.'):tr('기록이 쌓이는 중이에요. 2026.12.13부터 2분마다 버스 위치를 모으고 있고, 매일 새벽 통계가 새로 만들어져요.')}</p>`).querySelector('.shback').onclick=()=>(r.back?r.back():shRoute(r));return}
  const ords=seqMatch(r.stops,idx.stations);cat=cat||(()=>{const d=new Date();return ttCatOf(d)})();
  const o=ords[i];const data=o!=null?await ttStop(r.ref,o):null;const rows=data&&data.cats&&data.cats[cat]||[];const nd=(idx.days[cat]||[]).length;
  const dw=ds=>{const d=new Date(ds+'T00:00');return`${d.getMonth()+1}/${d.getDate()}(${wdS()[d.getDay()]})`};
@@ -5730,9 +5730,9 @@ function lineDraw(m){if(BS.lay)BS.lay.remove();const c=m.color||RTC[m.type]||'#0
   if(can){mk.bindPopup(`<div class="kbmpop"><b>🚌 ${esc(m.no)}</b>${b.dep!=null?`<small>${esc(hm(b.dep))} ${esc(tr('출발'))}${b.est?' · '+esc(tr('시간표 기준 추정')):''}</small>`:b.no?`<small>${esc(b.no)}</small>`:''}<button type="button">${esc(tr('탑승하기'))}</button></div>`,{closeButton:false,offset:[0,-8]});mk.on('popupopen',e=>{const bt=e.popup.getElement().querySelector('button');if(bt)bt.onclick=()=>{map.closePopup();m.follow(b.veh)}})}
   lay.push(mk)}});
  BS.lay=L.layerGroup(lay).addTo(map);const f=m.stops[m.focus];if(f&&!map.getBounds().contains([f.y,f.x]))map.panTo([f.y,f.x])}
-const TT_EXTRA=['서대문04','M6724','9201'];
+const TT_EXTRA=['서대문04','M6724','9201','M6450','1302','7700'];
 // v322: 경기도 광역버스 운행 기록(서버가 2분마다 기록) — 경기 노선 화면에서만 번호로 맞춰요
-const GTT={'1000':'고양1000','7770':'수원7770','8100':'용인8100','3330':'성남3330','7800':'수원7800'};
+const GTT={'1000':'고양1000','7770':'수원7770','8100':'용인8100','3330':'성남3330','7800':'수원7800','1500-2':'용인1500-2','1650':'구리1650','7780':'수원7780'};
 const ttExtraOf=(no,gg)=>{const n=String(no||'').replace(/\s/g,'');if(gg&&GTT[n])return GTT[n];return TT_EXTRA.find(x=>n===x||(n.startsWith(x)&&!/^\d/.test(n.slice(x.length))))||null};
 // v318: 수도권 광역버스 이용객 TOP 10 — 봇(gbus.yml)이 매달 저장하는 gbus_top.json. 노선 화면에 첫차·막차·배차·승차 인원을 바로 보여줘요
 const GT={d:null,p:null};
@@ -6470,7 +6470,8 @@ function appBanner(){try{if(isApp()||document.getElementById('appban')||localSto
 setTimeout(appBanner,8000);
 // 앱 바로가기(길게 누르기 메뉴): ?go=route|meal|shuttle
 setTimeout(()=>{const g=GO0;const t={route:'route',meal:'meal',shuttle:'shuttle'}[g];const b=t&&document.querySelector(`#tabbar [data-tab=${t}]`);if(b)b.click()},4000);
-const APP_V='v323',CHLOG=[
+const APP_V='v324',CHLOG=[
+ ['v324','운행 기록 노선 추가: 용인 1500-2·구리 1650·수원 7780(경기), 인천 M6450(송도 국제캠↔강남)·1302·7700 — 배차가 긴 노선은 4분마다, 운행이 없는 시간엔 10분마다만 위치를 받아 호출을 아껴요'],
  ['v323','운행 기록 노선 추가: 성남 3330·수원 7800(경기도 버스위치), 인천 9201(서울시 버스위치) — 기록이 쌓이면 노선 화면에서 예상시간표를 볼 수 있어요'],
  ['v322','경기도 광역버스 운행 기록 시작: 고양 1000·수원 7770·용인 8100 노선의 버스 위치를 서버가 2분마다 기록해, 기록이 쌓이면 노선 화면의 예상시간표(요일별 정류장 통과 시각·가장 빠른/늦은 시각)를 보여줘요 (경기도 버스위치정보 운영계정)'],
  ['v321','광역버스 기다리는 시간: 출퇴근 시간이 아니면 평시 배차간격으로 계산 (밤 광역버스 대기시간을 너무 짧게 잡던 문제)'],
