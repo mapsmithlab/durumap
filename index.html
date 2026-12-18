@@ -218,7 +218,7 @@ h1{font-size:22px;line-height:1.1;margin:0;font-weight:700}
 <header>
 <div class="top"><h1><span class="logo" aria-hidden="true">두</span><span class="ttl">두루맵</span><span class="subttl" data-i18n="연대맵">연대맵</span></h1><span class="tag">비공식 프로토타입 · OSM 데이터</span></div>
 <div class="srow"><div class="sbox"><input id="q" type="search" placeholder="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" data-i18n-ph="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" autocomplete="off"><div id="res"></div></div><button id="rbtn" type="button" aria-label="길찾기" data-i18n-aria="길찾기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 9-9 9-9-9z"/><path d="M9.5 13.5V11a1 1 0 0 1 1-1H15"/><path d="M13 8l2 2-2 2"/></svg><span data-i18n="길찾기">길찾기</span></button><div class="lngw"><button id="lngbtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="언어" title="언어">KO</button><div id="lngmenu" role="menu" hidden><button type="button" data-l="ko" role="menuitem" lang="ko">한국어</button><button type="button" data-l="en" role="menuitem" lang="en">English</button><button type="button" data-l="ja" role="menuitem" lang="ja">日本語</button><button type="button" data-l="zh" role="menuitem" lang="zh">中文</button></div></div></div>
-<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기"><small class="ver17" data-i18n="개발자의 데이터 기여 SINCE 2017">개발자의 데이터 기여 SINCE 2017</small>SINCE 2026.12.14 · <b>v339</b></button>
+<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기"><small class="ver17" data-i18n="개발자의 데이터 기여 SINCE 2017">개발자의 데이터 기여 SINCE 2017</small>SINCE 2026.12.14 · <b>v342</b></button>
 </header>
 <style>
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg);scrollbar-width:none}
@@ -1680,7 +1680,7 @@ const LOGIN_HASH=location.hash==='#login'&&(()=>{try{history.replaceState(null,'
 let CAMP=CAMPS[new URLSearchParams(location.search).get('c')]||CAMPS[location.hash==='#songdo'?'songdo':(()=>{try{return JSON.parse(localStorage.getItem('ym_camp'))||'sinchon'}catch(e){return 'sinchon'}})()]||CAMPS.sinchon;
 document.title=tr(BRAND)+' · '+tr('연대맵')+' '+campName(CAMP);
 // 신촌·송도 사이는 OSM 배경 지도로 그냥 끌어서 이동할 수 있어요
-const map=L.map('map',{tapHold:true,zoomControl:false,zoomSnap:0,zoomDelta:1,wheelPxPerZoomLevel:90,wheelDebounceTime:12,   /* v302: 연속 확대·축소(네이버·카카오·구글처럼) — 두 손가락·트랙패드·휠이 단계 없이 부드럽게, +/− 버튼은 한 단계씩 */minZoom:6,maxBounds:[[32.6,123.8],[39.2,132.2]],maxBoundsViscosity:.6,   /* v84: 배경지도는 전국(대한민국)으로. 건물·시설 상세 데이터는 지금처럼 캠퍼스만 */maxZoom:21,preferCanvas:true,attributionControl:true});
+const map=L.map('map',{tapHold:true,fadeAnimation:true,markerZoomAnimation:true,zoomAnimationThreshold:6,inertiaDeceleration:2600,inertiaMaxSpeed:2200,easeLinearity:0.22,   /* v342: 확대 애니메이션 범위 넓히고 끌기 관성 부드럽게 */zoomControl:false,zoomSnap:0,zoomDelta:1,wheelPxPerZoomLevel:90,wheelDebounceTime:12,   /* v302: 연속 확대·축소(네이버·카카오·구글처럼) — 두 손가락·트랙패드·휠이 단계 없이 부드럽게, +/− 버튼은 한 단계씩 */minZoom:6,maxBounds:[[32.6,123.8],[39.2,132.2]],maxBoundsViscosity:.6,   /* v84: 배경지도는 전국(대한민국)으로. 건물·시설 상세 데이터는 지금처럼 캠퍼스만 */maxZoom:21,preferCanvas:true,attributionControl:true});
 map.attributionControl.setPrefix(false).addAttribution(`${tr('지도 데이터')} © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> ${tr('기여자')} (ODbL)`);
 L.control.zoom({position:'bottomright'}).addTo(map);
 map.fitBounds(CAMP.fit);
@@ -3977,6 +3977,8 @@ function rjMetroFare(h){if(!h)return 0;let km=0,cap=false,loc=false;(h.legs||[])
 $('#rsum').addEventListener('click',()=>{if($('#route').classList.contains('min'))setMin(false)});
 $('#rline').addEventListener('click',()=>setMin(false));
 // 지도를 꾹 누르거나(모바일) 우클릭(PC)하면 그 위치를 출발/도착으로
+// v342: 지도 이동은 기본으로 부드럽게(다른 곳으로 옮길 때 0.45초 애니메이션)
+{const P=map.panTo.bind(map),V=map.setView.bind(map);map.panTo=(c,o)=>P(c,Object.assign({animate:true,duration:.45,easeLinearity:.22},o||{}));map.setView=(c,z,o)=>V(c,z,o===undefined?{animate:true,pan:{duration:.45}}:o)}
 map.on('contextmenu',e=>{
  const ll=e.latlng;let name=tr('지도에서 고른 곳'),bd=25;
  for(const f of data.features){if(f.geometry.type!=='Point'||!nm(f.properties))continue;const d=map.distance(ll,L.latLng(f.geometry.coordinates[1],f.geometry.coordinates[0]));if(d<bd){bd=d;name=tr('{name} 근처',{name:nm(f.properties)})}}
@@ -4258,7 +4260,7 @@ $('#rmode').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 const mePane=map.createPane('me');mePane.style.zIndex=670;
 const meR=L.svg({pane:'me'}),accR=L.svg({pane:'acc'});
 let watch=null,me=null,acc=null,follow=false,firstFix=true,tt=null;
-function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',3500)}
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';t.classList.remove('tout');void t.offsetWidth;t.classList.add('tin');clearTimeout(tt);tt=setTimeout(()=>{t.classList.remove('tin');t.classList.add('tout');tt=setTimeout(()=>{t.style.display='none';t.classList.remove('tout')},220)},3300)}   // v342: 알림도 부드럽게 나타났다 사라져요
 function gpsOff(){MAN.until=0;MAN.lv=null;if(watch!=null)navigator.geolocation.clearWatch(watch);watch=null;follow=false;if(me){me.remove();me=null}if(acc){acc.remove();acc=null}$('#gps').setAttribute('aria-pressed','false');$('#gps').classList.remove('wait')}
 function onPos(p){
  const ll=L.latLng(p.coords.latitude,p.coords.longitude),a=p.coords.accuracy;
@@ -6489,11 +6491,29 @@ function showNtcSheet(){const s=$('#sheet');s.dataset.k='ntc';
  lp.querySelectorAll('#campsw button').forEach(b=>b.addEventListener('click',()=>setTimeout(()=>layerShow(false),80)));
  lp.querySelectorAll('.msrb').forEach(b=>b.addEventListener('click',()=>{layerShow(false);msStart(b.dataset.m)}));
 
+ // v341: 휴대폰 정보창 높이 조절 — 위쪽 손잡이를 위아래로 끌면 작게·반·전체 화면 중 가까운 곳에 붙어요(네이버 지도식). 손잡이 두 번 누르면 반↔전체
+ {const mob=()=>innerWidth<900,hdrH=()=>{const h=document.querySelector('header');return h?h.getBoundingClientRect().bottom:60},tbH=()=>{const t=$('#tabbar');return t?t.getBoundingClientRect().height:60};
+  const snaps=()=>{const H=innerHeight-hdrH()-tbH();return [Math.round(H*.32),Math.round(H*.55),H]};
+  const setH=(h,anim)=>{sh.style.transition=anim?'height .22s cubic-bezier(.2,.8,.2,1),max-height .22s cubic-bezier(.2,.8,.2,1)':'none';sh.style.height=h+'px';sh.style.maxHeight=h+'px';sh.classList.toggle('shfull',h>=snaps()[2]-4);setTimeout(()=>map.invalidateSize(),anim?240:0)};
+  let D=null,lastTap=0;
+  const grip=()=>{if(!mob()||sh.style.display==='none'||sh.querySelector(':scope > .shgrip'))return;const g=document.createElement('div');g.className='shgrip';g.setAttribute('aria-hidden','true');sh.prepend(g)};
+  new MutationObserver(grip).observe(sh,{childList:true,attributes:true,attributeFilter:['style']});
+  sh.addEventListener('pointerdown',e=>{if(!mob()||!e.target.closest('.shgrip'))return;const r=sh.getBoundingClientRect();D={y0:e.clientY,h0:r.height,moved:false,id:e.pointerId};try{sh.setPointerCapture(e.pointerId)}catch(_){}});
+  sh.addEventListener('pointermove',e=>{if(!D)return;const dy=D.y0-e.clientY;if(Math.abs(dy)>4)D.moved=true;if(!D.moved)return;e.preventDefault();const S=snaps();setH(Math.max(90,Math.min(S[2],D.h0+dy)),false)});
+  const end=e=>{if(!D)return;const S=snaps(),h=sh.getBoundingClientRect().height;if(!D.moved){const now=Date.now();if(now-lastTap<350)setH(h>=S[2]-4?S[1]:S[2],true);lastTap=now;D=null;return}
+   if(h<80){D=null;const x=sh.querySelector('.x');if(x)x.click();return}const best=S.reduce((a,b)=>Math.abs(b-h)<Math.abs(a-h)?b:a);setH(best,true);D=null};
+  sh.addEventListener('pointerup',end);sh.addEventListener('pointercancel',end);
+  new MutationObserver(()=>{if(sh.style.display==='none'&&(sh.style.height||sh.style.maxHeight)){sh.style.height='';sh.style.maxHeight='';sh.classList.remove('shfull')}}).observe(sh,{attributes:true,attributeFilter:['style']})}
  // v339: ← 뒤로가기(휴대폰 뒤로 버튼·브라우저 뒤로)로 정보창 안에서 한 단계씩 돌아가요. 처음 화면에서 뒤로 → 정보창 닫기. 길찾기·지도 표시 판도 뒤로로 닫혀요
  //   정보창 내용이 바뀌기 직전 화면(이벤트까지 그대로)을 보관했다가 되돌려요. 사용자가 누른 직후에 바뀐 것만 기록(자동 새로고침은 제외)
  {const NAV={st:[],act:0,shown:0,rest:0,unw:0,k:sh.dataset.k||'',vis:sh.style.display!=='none'&&sh.style.display!=='',sc:0,rt:document.body.classList.contains('routing'),lp:false};
-  const push=e=>{NAV.st.push(e);if(NAV.st.length>60)NAV.st.shift();try{history.pushState({ym:Date.now()},'')}catch(_){}};
+  // v340: 화면 안 「← 뒤로」 버튼 — 아이폰(특히 홈 화면 앱)은 뒤로 버튼이 없어서. 이전 화면이 있을 때만, 원래 「←」 버튼이 있는 화면엔 안 붙여요
+  const backBtn=()=>{sh.querySelectorAll(':scope > .navback').forEach(b=>b.remove());const top=NAV.st[NAV.st.length-1];if(!top||top.t!=='swap'||sh.querySelector('.shback'))return;
+   const b=document.createElement('button');b.type='button';b.className='navback';b.textContent='← '+tr('뒤로');b.onclick=()=>history.back();NAV.rest++;{const g=sh.querySelector(':scope > .shgrip');if(g)g.after(b);else sh.prepend(b)}setTimeout(()=>{NAV.rest--},0)};
+  const push=e=>{NAV.st.push(e);if(NAV.st.length>60)NAV.st.shift();try{history.pushState({ym:Date.now()},'')}catch(_){}setTimeout(backBtn,0)};
   const hold=()=>{NAV.rest++;setTimeout(()=>{NAV.rest--},30)};
+  // v342: 정보창 안 화면이 바뀔 때 새 화면은 오른쪽에서, 뒤로 가면 왼쪽에서 살짝 미끄러져 들어와요
+  const swapAnim=d=>{sh.classList.remove('swfwd','swback');void sh.offsetWidth;sh.classList.add(d==='back'?'swback':'swfwd');clearTimeout(sh._swt);sh._swt=setTimeout(()=>sh.classList.remove('swfwd','swback'),320)};
   const unwind=()=>{const n=NAV.st.length;if(!n)return;NAV.st=[];NAV.unw++;try{history.go(-n)}catch(_){NAV.unw--}};
   ['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,()=>{NAV.act=Date.now()},true));
   sh.addEventListener('scroll',()=>{NAV.sc=sh.scrollTop},{passive:true});
@@ -6503,13 +6523,13 @@ function showNtcSheet(){const s=$('#sheet');s.dataset.k='ntc';
    if(vis&&!NAV.vis){push({t:'open'});NAV.shown=Date.now()}
    else if(!vis&&NAV.vis){NAV.vis=vis;NAV.k=k;unwind();return}
    else if(vis&&rem.length&&add.length){const now=Date.now();
-    if(now-NAV.act<1500&&!(now-NAV.shown<700&&NAV.st.length&&NAV.st[NAV.st.length-1].t==='swap'))push({t:'swap',nodes:rem,k:NAV.k,sc:NAV.sc});
-    NAV.shown=now}
+    if(now-NAV.act<1500&&!(now-NAV.shown<700&&NAV.st.length&&NAV.st[NAV.st.length-1].t==='swap'))push({t:'swap',nodes:rem.filter(n=>!(n.classList&&(n.classList.contains('navback')||n.classList.contains('shgrip')))),k:NAV.k,sc:NAV.sc});else setTimeout(backBtn,0);
+    NAV.shown=now;if(now-NAV.act<1500)swapAnim('fwd')}
    NAV.vis=vis;NAV.k=k}).observe(sh,{childList:true,attributes:true,attributeFilter:['style','data-k']});
   new MutationObserver(()=>{const rt=document.body.classList.contains('routing');if(NAV.rest){NAV.rt=rt;return}if(rt&&!NAV.rt)push({t:'route'});NAV.rt=rt}).observe(document.body,{attributes:true,attributeFilter:['class']});
   new MutationObserver(()=>{const on=!lp.hidden;if(!NAV.rest&&on&&!NAV.lp)push({t:'layer'});NAV.lp=on}).observe(lp,{attributes:true,attributeFilter:['hidden']});
   addEventListener('popstate',()=>{if(NAV.unw){NAV.unw--;return}const e=NAV.st.pop();if(!e)return;hold();
-   if(e.t==='swap'){sh.replaceChildren(...e.nodes);sh.dataset.k=e.k;sh.style.display='block';requestAnimationFrame(()=>{sh.scrollTop=e.sc||0});setTimeout(()=>map.invalidateSize(),60)}
+   if(e.t==='swap'){sh.replaceChildren(...e.nodes);setTimeout(backBtn,0);swapAnim('back');sh.dataset.k=e.k;sh.style.display='block';requestAnimationFrame(()=>{sh.scrollTop=e.sc||0});setTimeout(()=>map.invalidateSize(),60)}
    else if(e.t==='open'){const x=sh.querySelector(':scope > .x, .x');if(x)x.click();else{sh.style.display='none';sh.dataset.k=''}setTimeout(()=>map.invalidateSize(),60)}
    else if(e.t==='route'){const x=$('#rx');if(x&&document.body.classList.contains('routing'))x.click()}
    else if(e.t==='layer'){layerShow(false)}})}
@@ -6577,7 +6597,10 @@ function appBanner(){try{if(isApp()||document.getElementById('appban')||localSto
 setTimeout(appBanner,8000);
 // 앱 바로가기(길게 누르기 메뉴): ?go=route|meal|shuttle
 setTimeout(()=>{const g=GO0;if(g==='route'){const rb0=$('#rbtn');if(rb0&&!document.body.classList.contains('routing'))rb0.click();return}const t={meal:'meal',shuttle:'shuttle',tt:'tt'}[g];const b=t&&document.querySelector(`#tabbar [data-tab=${t}]`);if(b)b.click()},4000);
-const APP_V='v339',CHLOG=[
+const APP_V='v342',CHLOG=[
+ ['v342','움직임 전체를 부드럽게: 정보창 안 화면 넘김은 오른쪽에서(뒤로 가면 왼쪽에서) 미끄러져 들어오고, 알림은 부드럽게 나타났다 사라지고, 길찾기 결과 카드는 차례로 떠오르고, 펼치기 목록은 부드럽게 열리고 닫혀요. 지도 이동·확대도 매끄럽게'],
+ ['v341','휴대폰 정보창 높이 조절: 위쪽 손잡이를 위아래로 끌면 작게·반·전체 화면에 맞춰 붙고(네이버 지도식), 손잡이를 두 번 누르면 반↔전체 화면, 아래로 끝까지 내리면 닫혀요'],
+ ['v340','정보창 위쪽에 「← 뒤로」 버튼: 아이폰처럼 뒤로 버튼이 없는 기기(특히 홈 화면에 추가한 앱)에서도 이전 화면으로 돌아갈 수 있어요'],
  ['v339','뒤로가기 지원: 휴대폰 뒤로 버튼(브라우저 뒤로)을 누르면 사이트를 나가지 않고 정보창 안에서 한 단계씩 이전 화면으로 돌아가요 (예: 수업 고치기 → 시간표). 첫 화면에서 뒤로 → 정보창 닫기, 길찾기·지도 표시 판도 뒤로로 닫혀요'],
  ['v338','휴대폰 하단 메뉴 정리: 길찾기는 오른쪽 아래 둥근 버튼(구글 지도식)으로 빼고, 그 자리에 「시간표」 탭. 정보창·레이어 판·길찾기 창이 부드럽게 떠오르고 버튼에 눌림 효과 (움직임 줄이기 설정을 켠 기기는 효과 없음)'],
  ['v337','역 화면 버그 수정: 경의중앙선 신촌역에서 「서울역 ›」을 누르면 「서울역역은 지도 범위 밖」이라고 나오던 문제, 서울시 시간표가 없는 노선은 「레일포털에서 역 시각표 불러오기」 버튼 추가'],
@@ -7987,7 +8010,8 @@ button.busc[aria-pressed=true]{background:var(--blue)!important;border-color:var
 .dybar{position:relative;height:34px;margin:10px 2px 6px;border-radius:6px;background:#eef2f7}.dybar>i{position:absolute;top:0;bottom:0;border-left:1px dashed #cbd5e1}.dybar>i>b{position:absolute;bottom:-15px;left:-6px;font-size:10px;font-weight:600;color:#64748b;font-style:normal}.dybar>span{position:absolute;top:7px;height:20px;border-radius:5px;background:var(--c);opacity:.85;box-shadow:0 0 0 1px #fff}.dybar>span.past{opacity:.25}.dybar>u{position:absolute;top:-3px;bottom:-3px;border-left:2px solid #dc2626}
 .dyl{list-style:none;margin:16px 0 4px;padding:0;display:grid;gap:4px}.dyl>li{display:grid;grid-template-columns:auto 1fr auto;gap:2px 8px;align-items:baseline;padding:5px 6px;border-radius:8px;background:#fff}.dyl>li.past{opacity:.45}.dyl>li>b{font-size:15px}.dyl>li>span{white-space:nowrap}.dyl>li>em{font-style:normal;font-size:11.5px;font-weight:800;color:var(--c);white-space:nowrap}.dyl>li>.dyw{grid-column:1/-1;color:#64748b;font-size:11.5px}
 #map .leaflet-marker-icon.uobadge,.leaflet-marker-icon.uobadge{margin-top:17px!important;opacity:.95}.uobadge>span{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}.uobadge i{outline:1.5px dashed #fff;outline-offset:-3px}
-#route .rexb{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}#route .rexb button{border:1px solid var(--line,#d0d5dd);background:var(--bg,#fff);color:#475467;border-radius:999px;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer}#route .rexb button[data-st=ex]{background:#fee2e2;border-color:#ef4444;color:#b91c1c;text-decoration:line-through}#route .rexb button[data-st=in]{background:#dcfce7;border-color:#16a34a;color:#166534}body.measuring .leaflet-interactive{pointer-events:none!important}body.measuring #map{cursor:crosshair}#msr{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--hdr,64px) + 10px);z-index:3000;background:var(--surface,#fff);color:var(--ink,#111);border-radius:14px;box-shadow:0 6px 24px #0003;padding:9px 12px;min-width:260px;max-width:calc(100vw - 24px);font-size:13px}#msr[hidden]{display:none}#msr .mst{font-weight:800;font-size:12.5px;color:#334155}#msr .msv{margin:4px 0 6px;font-size:13.5px}#msr .msv b{font-size:17px;color:#1d4ed8}#msr .msb{display:flex;gap:6px}#msr .msb button{flex:1;border:1px solid var(--line,#d0d5dd);background:var(--surface-2,#f8fafc);border-radius:9px;padding:6px 4px;font-weight:700;font-size:12.5px;cursor:pointer}.mstip{font-weight:800;font-size:12px;padding:2px 6px}#layerp .msrb{border:1px solid var(--line-2,#d0d5dd);background:var(--surface-2,#f8fafc);border-radius:999px;padding:8px 14px;font-weight:700;cursor:pointer}#sheet .ttt tr.old td{text-decoration:line-through;opacity:.55}#sheet .ttt tr.nx td{background:#eff6ff}#sheet .ttnew{font-style:normal;font-size:10px;background:#dcfce7;color:#166534;border-radius:6px;padding:1px 5px;margin-left:4px}#sheet .ttnext{background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:7px 10px;margin:6px 0;font-size:13px}#sheet .stvia{display:block;font-size:10.5px;color:#64748b;font-weight:600;line-height:1.2}#route .rexb .rexh{flex-basis:100%;font-size:11px;color:#667085}#rsum .inhide{display:none!important}#rsum .innote{background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;border-radius:10px;padding:7px 10px;margin:6px 0;font-size:12.5px;font-weight:700}
+#route .rexb{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}#route .rexb button{border:1px solid var(--line,#d0d5dd);background:var(--bg,#fff);color:#475467;border-radius:999px;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer}#route .rexb button[data-st=ex]{background:#fee2e2;border-color:#ef4444;color:#b91c1c;text-decoration:line-through}#route .rexb button[data-st=in]{background:#dcfce7;border-color:#16a34a;color:#166534}body.measuring .leaflet-interactive{pointer-events:none!important}body.measuring #map{cursor:crosshair}#msr{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--hdr,64px) + 10px);z-index:3000;background:var(--surface,#fff);color:var(--ink,#111);border-radius:14px;box-shadow:0 6px 24px #0003;padding:9px 12px;min-width:260px;max-width:calc(100vw - 24px);font-size:13px}#msr[hidden]{display:none}#msr .mst{font-weight:800;font-size:12.5px;color:#334155}#msr .msv{margin:4px 0 6px;font-size:13.5px}#msr .msv b{font-size:17px;color:#1d4ed8}#msr .msb{display:flex;gap:6px}#msr .msb button{flex:1;border:1px solid var(--line,#d0d5dd);background:var(--surface-2,#f8fafc);border-radius:9px;padding:6px 4px;font-weight:700;font-size:12.5px;cursor:pointer}.mstip{font-weight:800;font-size:12px;padding:2px 6px}#layerp .msrb{border:1px solid var(--line-2,#d0d5dd);background:var(--surface-2,#f8fafc);border-radius:999px;padding:8px 14px;font-weight:700;cursor:pointer}#sheet .ttt tr.old td{text-decoration:line-through;opacity:.55}#sheet .ttt tr.nx td{background:#eff6ff}#sheet .ttnew{font-style:normal;font-size:10px;background:#dcfce7;color:#166534;border-radius:6px;padding:1px 5px;margin-left:4px}#sheet .ttnext{background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:7px 10px;margin:6px 0;font-size:13px}#sheet>.shgrip{display:none}@media (max-width:899px){body:has(#sheet.shfull) #lv,body:has(#sheet.shfull) #layerbtn,body:has(#sheet.shfull) #gps,body:has(#sheet.shfull) #routefab{display:none!important}}@media (max-width:899px){#sheet>.shgrip{display:block;position:sticky;top:-10px;z-index:6;height:22px;margin:-10px -12px 2px;touch-action:none;cursor:ns-resize;background:var(--bg,#fff)}#sheet>.shgrip::after{content:'';position:absolute;left:50%;top:8px;width:42px;height:5px;margin-left:-21px;border-radius:3px;background:var(--line-2,#cbd5e1)}}
+#sheet>.navback{display:inline-flex;align-items:center;gap:2px;border:0;background:none;color:var(--blue,#1d4ed8);font:inherit;font-size:13.5px;font-weight:700;padding:2px 0;margin:0 0 4px;cursor:pointer}#sheet .stvia{display:block;font-size:10.5px;color:#64748b;font-weight:600;line-height:1.2}#route .rexb .rexh{flex-basis:100%;font-size:11px;color:#667085}#rsum .inhide{display:none!important}#rsum .innote{background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;border-radius:10px;padding:7px 10px;margin:6px 0;font-size:12.5px;font-weight:700}
 .stnm i.uoi{outline:1.5px dashed #fff;outline-offset:-3px;opacity:.92}
 #route .rwarr{font-size:12.5px;font-weight:800;color:#dc2626;white-space:nowrap;margin-left:4px;align-self:center}
 #route #rdt{flex:1 1 150px;min-width:0;max-width:none;height:32px;border:1px solid #d0d5dd;border-radius:10px;padding:0 7px;font-size:12px;background:#fff;color:#101828;font-variant-numeric:tabular-nums}
@@ -8457,6 +8481,23 @@ body.v64 nav.chips{display:none}
 }
 /* v338: 화면 전환을 부드럽게 — 정보창·레이어 판·길찾기 창이 아래에서 살짝 떠오르고, 탭은 눌림 효과 */
 @keyframes ymUp{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}
+/* v342: 모든 움직임 부드럽게 — 정보창 화면 넘김(앞·뒤), 알림, 길찾기 결과 카드, 펼치기(details), 버튼·칩 */
+@keyframes ymInR{from{transform:translateX(22px);opacity:0}to{transform:none;opacity:1}}
+@keyframes ymInL{from{transform:translateX(-22px);opacity:0}to{transform:none;opacity:1}}
+@keyframes ymToastIn{from{opacity:0;transform:translate(-50%,-8px) scale(.97)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes ymToastOut{from{opacity:1;transform:translate(-50%,0)}to{opacity:0;transform:translate(-50%,-6px)}}
+#sheet.swfwd>:not(.shgrip){animation:ymInR .26s cubic-bezier(.2,.8,.2,1) both}
+#sheet.swback>:not(.shgrip){animation:ymInL .26s cubic-bezier(.2,.8,.2,1) both}
+#toast.tin{animation:ymToastIn .22s cubic-bezier(.2,.8,.2,1) both}
+#toast.tout{animation:ymToastOut .2s ease both}
+#rsum .odcard,#rsum .rov{animation:ymUp .3s cubic-bezier(.2,.8,.2,1) both}
+#rsum .odcard:nth-of-type(2){animation-delay:.04s}#rsum .odcard:nth-of-type(3){animation-delay:.08s}#rsum .odcard:nth-of-type(4){animation-delay:.12s}#rsum .odcard:nth-of-type(n+5){animation-delay:.16s}
+:root{interpolate-size:allow-keywords}
+details::details-content{transition:height .25s cubic-bezier(.2,.8,.2,1),content-visibility .25s allow-discrete;height:0;overflow:clip}
+details[open]::details-content{height:auto}
+button,.chips button,a{transition:background-color .16s,border-color .16s,color .16s,box-shadow .16s,opacity .16s,transform .1s}
+.leaflet-fade-anim .leaflet-popup{transition:opacity .2s}
+.leaflet-tooltip{transition:opacity .15s}
 @keyframes ymFade{from{opacity:0}to{opacity:1}}
 #sheet{animation:ymUp .24s cubic-bezier(.2,.8,.2,1)}
 #layerp:not([hidden]) .lpc{animation:ymUp .24s cubic-bezier(.2,.8,.2,1)}
