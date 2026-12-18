@@ -93,6 +93,16 @@ PQ = {
     "trn": KR + '(nwr[aeroway=aerodrome][iata][name](area.kr);nwr[amenity=ferry_terminal][name](area.kr);nwr[highway=services][name](area.kr););out center tags;',
     "hos": KR + 'nwr[amenity=hospital][name](area.kr);out center tags;',
     "gov": KR + 'nwr[amenity=townhall][name](area.kr);out center tags;',
+    # v364: 공공시설(경찰서·소방서·우체국·도서관·보건소), 대형마트·백화점, 경기장·공연장, 지명(동네·상권·섬·산·해수욕장)
+    "pub": KR + '(nwr[amenity~"^(police|fire_station|post_office|library)$"][name](area.kr);nwr[amenity~"^(clinic|hospital|doctors)$"][name~"보건소$"](area.kr););out center tags;',
+    "mkt": KR + '(nwr[shop~"^(department_store|mall)$"][name](area.kr);nwr[shop=supermarket][name~"이마트|홈플러스|롯데마트|코스트코|트레이더스|하나로마트"](area.kr););out center tags;',
+    "stad": KR + '(nwr[leisure=stadium][name](area.kr);nwr[amenity~"^(arts_centre|theatre|concert_hall)$"][name](area.kr););out center tags;',
+    "loc": KR + '(node[place~"^(suburb|quarter|neighbourhood|locality|island|islet)$"][name](area.kr);way[place~"^(island|islet)$"][name](area.kr);rel[place~"^(island|islet)$"][name](area.kr);node[natural=peak][name](area.kr);nwr[natural=beach][name](area.kr););out center tags;',
+}
+# v364: 덩치 큰 것(아파트 단지·학교)은 places_x.json 따로 — 검색할 때만 받아요
+PQX = {
+    "apt": KR + 'way[landuse=residential][name](area.kr);rel[landuse=residential][name](area.kr);out center tags;',
+    "sch": KR + 'nwr[amenity=school][name](area.kr);out center tags;',
 }
 
 
@@ -125,9 +135,65 @@ def build_places(kind, els):
                 continue
             k = "h"
         elif kind == "gov":
-            if not re.search(r"(시청|구청|군청|도청)(\s*별관|\s*제\d청사)?$", n):
+            if re.search(r"(시청|구청|군청|도청)(\s*별관|\s*제\d청사)?$", n):
+                k = "gv"
+            elif re.search(r"(행정복지센터|주민센터|읍사무소|면사무소|동사무소)$", n):
+                k = "cv"
+            else:
                 continue
-            k = "gv"
+        elif kind == "pub":
+            a = t.get("amenity", "")
+            if a == "police" and re.search(r"경찰서$", n):
+                k = "pl"
+            elif a == "fire_station" and re.search(r"소방서$", n):
+                k = "fs"
+            elif a == "post_office" and re.search(r"우체국$", n) and not re.search(r"취급", n):
+                k = "po"
+            elif a == "library" and re.search(r"도서관$", n) and not re.search(r"작은|새마을|학교", n):
+                k = "lb"
+            elif re.search(r"보건소$", n):
+                k = "hc"
+            else:
+                continue
+        elif kind == "mkt":
+            k = "mk"
+        elif kind == "stad":
+            if t.get("leisure") == "stadium":
+                if not re.search(r"경기장|구장|스타디움|체육관|파크|돔|Stadium|Park|Dome", n):
+                    continue
+                k = "st"
+            else:
+                if not re.search(r"아트센터|예술의전당|문화예술회관|아트홀|극장|공연장|콘서트홀|세종문화회관|예술회관", n):
+                    continue
+                k = "ac"
+        elif kind == "loc":
+            pl = t.get("place", "")
+            if pl in ("island", "islet"):
+                k = "is"
+            elif pl:
+                if re.search(r"^\d|아파트|단지|\d+동$", n):
+                    continue
+                k = "pc"
+            elif t.get("natural") == "peak":
+                try:
+                    ele = float(re.sub(r"[^0-9.]", "", t.get("ele", "")) or 0)
+                except ValueError:
+                    ele = 0
+                if ele < 300 and not t.get("wikidata"):
+                    continue
+                k = "pk"
+            elif t.get("natural") == "beach":
+                if not re.search(r"해수욕장|해변|해안", n):
+                    continue
+                k = "bc"
+        elif kind == "apt":
+            if re.search(r"^\d+동$|^제?\d+단지$|^[A-Z]?\d+$", n) or len(n) < 2:
+                continue
+            k = "apt"
+        elif kind == "sch":
+            if not re.search(r"(초등학교|중학교|고등학교|학교)$", n) or re.search(r"대학교$|대학$", n):
+                continue
+            k = "sc"
         if k:
             out.append([n, round(la, 5), round(lo, 5), k])
     return out
@@ -135,7 +201,7 @@ def build_places(kind, els):
 
 def fetch_places():
     got = {}
-    for kind, q in PQ.items():
+    for kind, q in list(PQ.items()) + list(PQX.items()):
         try:
             time.sleep(5)
             got[kind] = build_places(kind, overpass("[out:json][timeout:180];" + q, f"⑦ 장소 {kind}"))
@@ -146,7 +212,8 @@ def fetch_places():
 
 
 def write_places(path, got):
-    KMAP = {"adm": ("a4", "a6", "a7", "a8"), "uni": ("u",), "trn": ("ap", "fe", "rs"), "hos": ("h",), "gov": ("gv",)}
+    KMAP = {"adm": ("a4", "a6", "a7", "a8"), "uni": ("u",), "trn": ("ap", "fe", "rs"), "hos": ("h",), "gov": ("gv", "cv"),
+            "pub": ("pl", "fs", "po", "lb", "hc"), "mkt": ("mk",), "stad": ("st", "ac"), "loc": ("pc", "is", "pk", "bc")}
     old = []
     try:
         old = json.load(open(path, encoding="utf-8")).get("P", [])
@@ -160,13 +227,51 @@ def write_places(path, got):
     # 읍면동·구 이름 옆에 가장 가까운 시군구를 붙여요(전국에 같은 이름 동이 많아서: 중앙동 · 부산 중구)
     up = [x for x in P if x[3] in ("a6", "a7")]
     for x in P:
-        if x[3] in ("a8", "a7") and up and len(x) < 5:
+        if x[3] in ("a8", "a7", "cv", "pc", "po", "lb", "pl", "fs", "hc") and up and len(x) < 5:
             best = min((u for u in up if u is not x), key=lambda u: (u[1] - x[1]) ** 2 + ((u[2] - x[2]) * 0.8) ** 2, default=None)
             if best:
                 x.append(best[0])
     seen, Q = set(), []
     for x in P:
         key = (x[0], round(x[1], 2), round(x[2], 2))
+        if key in seen:
+            continue
+        seen.add(key)
+        Q.append(x)
+    s = json.dumps({"v": 1, "t": time.strftime("%Y-%m-%d"), "P": Q}, ensure_ascii=False, separators=(",", ":"))
+    open(path, "w", encoding="utf-8").write(s)
+    print(f"{path} 저장 · {len(Q)}곳 · {len(s)//1024} KB", flush=True)
+    write_places_x(os.path.join(os.path.dirname(os.path.abspath(path)), "places_x.json"), got, up)
+
+
+def write_places_x(path, got, up):
+    """v364: 아파트 단지(apt)·학교(sc) — 덩치가 커서 따로. 실패한 종류는 예전 값 유지"""
+    KX = {"apt": ("apt",), "sch": ("sc",)}
+    old = []
+    try:
+        old = json.load(open(path, encoding="utf-8")).get("P", [])
+    except Exception:
+        pass
+    P = []
+    for kind, ks in KX.items():
+        P += got[kind] if kind in got else [x for x in old if x[3] in ks]
+    if not P:
+        return
+    # 가까운 시군구를 붙여요 (같은 이름 단지·학교가 전국에 많아서) — 격자로 빠르게
+    grid = {}
+    for u in up:
+        grid.setdefault((round(u[1] * 4), round(u[2] * 4)), []).append(u)
+    for x in P:
+        if len(x) >= 5:
+            continue
+        gx, gy = round(x[1] * 4), round(x[2] * 4)
+        cand = [u for dx in (-1, 0, 1) for dy in (-1, 0, 1) for u in grid.get((gx + dx, gy + dy), [])]
+        if cand:
+            best = min(cand, key=lambda u: (u[1] - x[1]) ** 2 + ((u[2] - x[2]) * 0.8) ** 2)
+            x.append(best[0])
+    seen, Q = set(), []
+    for x in P:
+        key = (x[0], round(x[1], 3), round(x[2], 3))
         if key in seen:
             continue
         seen.add(key)
@@ -378,7 +483,9 @@ def build(d):
             s[4] += 1
 
     LINES, SEG = {}, {}
-    for r in rels:
+    deferred = []
+
+    def one(r, infer=False):
         t = r.get("tags", {})
         m = master_of.get(r["id"])
         mt = m.get("tags", {}) if m else {}
@@ -386,7 +493,7 @@ def build(d):
         nm = re.sub(r"\s*[:(（].*$", "", nm).strip()
         nm = re.sub(r"\s*(상행|하행|내선|외선|방면).*$", "", nm).strip() or nm
         if not nm:
-            continue
+            return
         key = f"m{m['id']}" if m else "n" + re.sub(r"\s+", "", nm)
         route = t.get("route")
         net = (t.get("network") or "") + " " + (mt.get("network") or "")
@@ -414,9 +521,13 @@ def build(d):
         if len(stops) < 2:
             stops = [mem for mem in mems if mem["type"] == "node" and mem.get("role", "").startswith("platform") and "lat" in mem]
         if len(stops) < 2:
-            continue
-        seq = []
-        for mem in stops:
+            # v215: 정차역(stop)이 빠진 노선(예: KTX 강릉선)은 버리지 않고, 다른 노선을 다 넣은 뒤 선로 옆(150m) 기차역으로 정차역을 추정해요
+            if not infer:
+                if ways:
+                    deferred.append(r)
+                return
+        seq = [] if len(stops) >= 2 else infer_seq(ways)
+        for mem in (stops if len(stops) >= 2 else []):
             tg = ntags.get(mem["ref"], {})
             n = norm(tg.get("name:ko") or tg.get("name") or "")
             p = (mem["lat"], mem["lon"])
@@ -437,7 +548,7 @@ def build(d):
                 continue
             seq.append(i)
         if len(seq) < 2:
-            continue
+            return
         L = LINES.setdefault(key, {"n": nm, "c": col, "k": kind, "q": []})
         if sid:
             L["sid"] = sid
@@ -473,6 +584,43 @@ def build(d):
             SEG[k] = [[round(x, 5), round(y, 5)] for x, y in dp(geo, 0.00012)]
         for i in seq:
             S[i][3].add(key)
+
+    def infer_seq(ways):
+        pieces = chain(ways)
+        trainish = {k for k, v in LINES.items() if v["k"] in ("train", "hsr")}
+        hits = []
+        for pi, pc in enumerate(pieces):
+            if len(pc) < 2:
+                continue
+            la0, la1 = min(q[0] for q in pc) - 0.01, max(q[0] for q in pc) + 0.01
+            lo0, lo1 = min(q[1] for q in pc) - 0.01, max(q[1] for q in pc) + 0.01
+            for e in stations:
+                if not (la0 <= e["lat"] <= la1 and lo0 <= e["lon"] <= lo1):
+                    continue
+                n = norm(e["tags"].get("name:ko") or e["tags"].get("name") or "")
+                if not n or e["tags"].get("station") in ("subway", "light_rail", "monorail"):
+                    continue
+                si = find_st(n, (e["lat"], e["lon"]), 400)
+                if si is None:
+                    continue
+                if S[si][3] and not (S[si][3] & trainish):   # 전철 전용 역(회기 등)은 빼요
+                    continue
+                ix, dd = nearest_idx(pc, (e["lat"], e["lon"]))
+                if dd < 150:
+                    hits.append((pi, ix, si))
+        hits.sort()
+        seq = []
+        for _, _, si in hits:
+            if si not in seq:
+                seq.append(si)
+        return seq
+
+    for r in rels:
+        one(r)
+    for r in deferred:
+        one(r, True)
+    if deferred:
+        print(f"정차역 없는 노선 {len(deferred)}개는 선로 옆 역으로 추정", flush=True)
 
     # 노선이 지나지 않는 역은 빼고, 번호를 다시 매겨요
     used = [i for i, s in enumerate(S) if s[3]]
