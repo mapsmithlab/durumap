@@ -8,7 +8,7 @@
 
 사용법: python scripts/bus_archive.py [--api URL] [--route 서대문03] [--offline]
 """
-import argparse, datetime as dt, json, os, statistics, sys, urllib.parse, urllib.request
+import argparse, datetime as dt, gzip, json, os, statistics, sys, urllib.parse, urllib.request
 
 API = "https://yonseimap-bus.mapsmithlab.workers.dev"
 START = dt.date(2026, 12, 13)
@@ -101,21 +101,68 @@ def fetch(api, path, **q):
         return json.loads(r.read())
 
 
+RAW_OUT = "raw_out"   # v333: 원본 위치 기록 압축본(.json.gz) — 워크플로가 GitHub Releases(raw-YYYY-MM)에 올리고 저장소엔 안 넣어요
+
+
+def compact(j, route):
+    """원본 위치 기록 → 정류장 통과 기록(pass: [정류장순번, 분, (남은좌석)]) — 사이트·통계에 필요한 것만, 용량 수분의 1.
+    원본은 raw_out/ 에 gzip으로 따로 떨어뜨려요."""
+    log = j.get("log") or []
+    os.makedirs(RAW_OUT, exist_ok=True)
+    rp = os.path.join(RAW_OUT, f"{j.get('day')}__{route}.json.gz")
+    with gzip.open(rp, "wt", encoding="utf-8") as f:
+        json.dump(j, f, ensure_ascii=False, separators=(",", ":"))
+    lg = sorted(log, key=lambda x: x[0])
+    ps = sorted(passages(lg), key=lambda x: (x[1], x[0]))
+    return {"day": j.get("day"), "route": route, "v": 2, "stations": j.get("stations") or [], "snaps": len(log),
+            "pass": [[k, round(t, 1)] + ([st] if st is not None else []) for k, t, st in ps]}
+
+
+def save_hist(p, c):
+    """통과 기록을 history/<노선>/<날짜>.json.gz 로 (사이트는 history/를 안 읽어서 압축해도 돼요)"""
+    with gzip.open(p, "wt", encoding="utf-8") as fo:
+        json.dump(c, fo, ensure_ascii=False, separators=(",", ":"))
+
+
+def load_hist(p):
+    return json.load(gzip.open(p, "rt", encoding="utf-8")) if p.endswith(".gz") else json.load(open(p, encoding="utf-8"))
+
+
+def compact_old(route, hdir):
+    """예전 백업(<날짜>.json, 원본 log 또는 통과 기록) → <날짜>.json.gz 통과 기록. 원본은 raw_out으로. 이미 바꾼 날은 건너뛰어요"""
+    n = 0
+    for f in sorted(os.listdir(hdir)) if os.path.isdir(hdir) else []:
+        if not f.endswith(".json"):
+            continue
+        p = os.path.join(hdir, f)
+        try:
+            j = json.load(open(p, encoding="utf-8"))
+        except Exception:  # noqa: BLE001
+            continue
+        j.setdefault("day", f[:-5])
+        c = j if "pass" in j else compact(j, route)
+        save_hist(p + ".gz", c)
+        os.remove(p)
+        n += 1
+    if n:
+        print("통과 기록 형식으로 변환:", n, "일")
+    return n
+
+
 def archive(api, route, hdir):
     os.makedirs(hdir, exist_ok=True)
     today = dt.datetime.now(KST).date()
     got = 0
     d = GG_ROUTES.get(route) or SE_START.get(route) or START
     while d < today:  # 오늘은 아직 쌓이는 중이라 어제까지만
-        p = os.path.join(hdir, f"{d}.json")
-        if not os.path.exists(p):
+        p = os.path.join(hdir, f"{d}.json.gz")
+        if not os.path.exists(p) and not os.path.exists(p[:-3]):
             try:
                 j = fetch(api, "/history", day=str(d), route=route)  # v188: 노선별로 받아요(서울 노선도 D1 기록 포함)
                 log = (j.get("log") or {}).get(route) or []
                 st = (j.get("stations") or {}).get(route) or []
                 if log or d < today - dt.timedelta(days=3):
-                    with open(p, "w", encoding="utf-8") as f:
-                        json.dump({"day": str(d), "route": route, "stations": st, "log": log}, f, ensure_ascii=False, separators=(",", ":"))
+                    save_hist(p, compact({"day": str(d), "route": route, "stations": st, "log": log}, route))
                     got += 1
                     print("백업", d, "기록", len(log))
             except Exception as e:  # noqa: BLE001
@@ -167,24 +214,27 @@ def passages(log):
 
 
 def build_stats(hdir, sdir, route):
-    files = sorted(f for f in os.listdir(hdir) if f.endswith(".json")) if os.path.isdir(hdir) else []
+    files = sorted(f for f in os.listdir(hdir) if f.endswith(".json") or f.endswith(".json.gz")) if os.path.isdir(hdir) else []
     days = {}       # 날짜 → {정류장순번: [분, ...]}
     stations = {}
-    raw = {f[:-5]: json.load(open(os.path.join(hdir, f), encoding="utf-8")) for f in files}
+    raw = {f.split(".")[0]: load_hist(os.path.join(hdir, f)) for f in files}
     for ds, j in raw.items():
         for o, ars, nm in j.get("stations") or []:
             stations[o] = [o, ars, nm]
         d = dt.date.fromisoformat(ds)
-        for t, buses in j.get("log") or []:
-            # 0~3시 기록은 전날 운행(막차)으로 셈
+        if "pass" in j:   # v333: 통과 기록 형식
+            plist = [(p[0], p[1], p[2] if len(p) > 2 else None) for p in j["pass"]]
+        else:             # 예전 원본 형식
+            plist = passages(sorted(j.get("log") or [], key=lambda x: x[0]))
+        for k, t, st in plist:
+            # 0~3시 통과는 전날 운행(막차)으로 셈
             sd, tt = (d - dt.timedelta(days=1), t + 1440) if t < 180 else (d, t)
-            days.setdefault(sd, []).append([tt, buses])
+            days.setdefault(sd, []).append((k, tt, st))
     per = {}  # (cat, 정류장순번) → {날짜: [분...]}
     seatof = {}  # (정류장순번, 날짜, 분) → 남은 좌석
-    for d, log in days.items():
-        log.sort(key=lambda x: x[0])
+    for d, plist in days.items():
         c = cat_of(d)
-        for k, t, st in passages(log):
+        for k, t, st in plist:
             per.setdefault((c, k), {}).setdefault(str(d), []).append(round(t, 1))
             if st is not None:
                 seatof[(k, str(d), round(t, 1))] = st
@@ -239,6 +289,7 @@ def main():
         try:
             hdir, sdir = os.path.join("history", route), os.path.join("stats", route)
             if not a.offline:
+                compact_old(route, hdir)
                 archive(a.api, route, hdir)
             build_stats(hdir, sdir, route)
         except Exception as e:   # 한 노선이 실패해도 나머지는 계속
