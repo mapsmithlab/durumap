@@ -218,7 +218,7 @@ h1{font-size:22px;line-height:1.1;margin:0;font-weight:700}
 <header>
 <div class="top"><h1><span class="logo" aria-hidden="true">두</span><span class="ttl">두루맵</span><span class="subttl" data-i18n="연대맵">연대맵</span></h1><span class="tag">비공식 프로토타입 · OSM 데이터</span></div>
 <div class="srow"><div class="sbox"><input id="q" type="search" placeholder="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" data-i18n-ph="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" autocomplete="off"><div id="res"></div></div><button id="rbtn" type="button" aria-label="길찾기" data-i18n-aria="길찾기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 9-9 9-9-9z"/><path d="M9.5 13.5V11a1 1 0 0 1 1-1H15"/><path d="M13 8l2 2-2 2"/></svg><span data-i18n="길찾기">길찾기</span></button><div class="lngw"><button id="lngbtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="언어" title="언어">KO</button><div id="lngmenu" role="menu" hidden><button type="button" data-l="ko" role="menuitem" lang="ko">한국어</button><button type="button" data-l="en" role="menuitem" lang="en">English</button><button type="button" data-l="ja" role="menuitem" lang="ja">日本語</button><button type="button" data-l="zh" role="menuitem" lang="zh">中文</button></div></div></div>
-<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기"><small class="ver17" data-i18n="개발자의 데이터 기여 SINCE 2017">개발자의 데이터 기여 SINCE 2017</small>SINCE 2026.12.14 · <b>v338</b></button>
+<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기"><small class="ver17" data-i18n="개발자의 데이터 기여 SINCE 2017">개발자의 데이터 기여 SINCE 2017</small>SINCE 2026.12.14 · <b>v339</b></button>
 </header>
 <style>
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg);scrollbar-width:none}
@@ -6488,6 +6488,31 @@ function showNtcSheet(){const s=$('#sheet');s.dataset.k='ntc';
  // 캠퍼스를 바꾸면 판을 닫아 지도가 보이게
  lp.querySelectorAll('#campsw button').forEach(b=>b.addEventListener('click',()=>setTimeout(()=>layerShow(false),80)));
  lp.querySelectorAll('.msrb').forEach(b=>b.addEventListener('click',()=>{layerShow(false);msStart(b.dataset.m)}));
+
+ // v339: ← 뒤로가기(휴대폰 뒤로 버튼·브라우저 뒤로)로 정보창 안에서 한 단계씩 돌아가요. 처음 화면에서 뒤로 → 정보창 닫기. 길찾기·지도 표시 판도 뒤로로 닫혀요
+ //   정보창 내용이 바뀌기 직전 화면(이벤트까지 그대로)을 보관했다가 되돌려요. 사용자가 누른 직후에 바뀐 것만 기록(자동 새로고침은 제외)
+ {const NAV={st:[],act:0,shown:0,rest:0,unw:0,k:sh.dataset.k||'',vis:sh.style.display!=='none'&&sh.style.display!=='',sc:0,rt:document.body.classList.contains('routing'),lp:false};
+  const push=e=>{NAV.st.push(e);if(NAV.st.length>60)NAV.st.shift();try{history.pushState({ym:Date.now()},'')}catch(_){}};
+  const hold=()=>{NAV.rest++;setTimeout(()=>{NAV.rest--},30)};
+  const unwind=()=>{const n=NAV.st.length;if(!n)return;NAV.st=[];NAV.unw++;try{history.go(-n)}catch(_){NAV.unw--}};
+  ['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,()=>{NAV.act=Date.now()},true));
+  sh.addEventListener('scroll',()=>{NAV.sc=sh.scrollTop},{passive:true});
+  new MutationObserver(ms=>{const vis=sh.style.display!=='none'&&sh.style.display!=='',k=sh.dataset.k||'';
+   const rem=[],add=[];ms.forEach(m=>{if(m.type==='childList'){rem.push(...m.removedNodes);add.push(...m.addedNodes)}});
+   if(NAV.rest){NAV.vis=vis;NAV.k=k;return}
+   if(vis&&!NAV.vis){push({t:'open'});NAV.shown=Date.now()}
+   else if(!vis&&NAV.vis){NAV.vis=vis;NAV.k=k;unwind();return}
+   else if(vis&&rem.length&&add.length){const now=Date.now();
+    if(now-NAV.act<1500&&!(now-NAV.shown<700&&NAV.st.length&&NAV.st[NAV.st.length-1].t==='swap'))push({t:'swap',nodes:rem,k:NAV.k,sc:NAV.sc});
+    NAV.shown=now}
+   NAV.vis=vis;NAV.k=k}).observe(sh,{childList:true,attributes:true,attributeFilter:['style','data-k']});
+  new MutationObserver(()=>{const rt=document.body.classList.contains('routing');if(NAV.rest){NAV.rt=rt;return}if(rt&&!NAV.rt)push({t:'route'});NAV.rt=rt}).observe(document.body,{attributes:true,attributeFilter:['class']});
+  new MutationObserver(()=>{const on=!lp.hidden;if(!NAV.rest&&on&&!NAV.lp)push({t:'layer'});NAV.lp=on}).observe(lp,{attributes:true,attributeFilter:['hidden']});
+  addEventListener('popstate',()=>{if(NAV.unw){NAV.unw--;return}const e=NAV.st.pop();if(!e)return;hold();
+   if(e.t==='swap'){sh.replaceChildren(...e.nodes);sh.dataset.k=e.k;sh.style.display='block';requestAnimationFrame(()=>{sh.scrollTop=e.sc||0});setTimeout(()=>map.invalidateSize(),60)}
+   else if(e.t==='open'){const x=sh.querySelector(':scope > .x, .x');if(x)x.click();else{sh.style.display='none';sh.dataset.k=''}setTimeout(()=>map.invalidateSize(),60)}
+   else if(e.t==='route'){const x=$('#rx');if(x&&document.body.classList.contains('routing'))x.click()}
+   else if(e.t==='layer'){layerShow(false)}})}
  document.body.classList.add('v64');
  setTimeout(()=>map.invalidateSize(),0);
 }
@@ -6552,7 +6577,8 @@ function appBanner(){try{if(isApp()||document.getElementById('appban')||localSto
 setTimeout(appBanner,8000);
 // 앱 바로가기(길게 누르기 메뉴): ?go=route|meal|shuttle
 setTimeout(()=>{const g=GO0;if(g==='route'){const rb0=$('#rbtn');if(rb0&&!document.body.classList.contains('routing'))rb0.click();return}const t={meal:'meal',shuttle:'shuttle',tt:'tt'}[g];const b=t&&document.querySelector(`#tabbar [data-tab=${t}]`);if(b)b.click()},4000);
-const APP_V='v338',CHLOG=[
+const APP_V='v339',CHLOG=[
+ ['v339','뒤로가기 지원: 휴대폰 뒤로 버튼(브라우저 뒤로)을 누르면 사이트를 나가지 않고 정보창 안에서 한 단계씩 이전 화면으로 돌아가요 (예: 수업 고치기 → 시간표). 첫 화면에서 뒤로 → 정보창 닫기, 길찾기·지도 표시 판도 뒤로로 닫혀요'],
  ['v338','휴대폰 하단 메뉴 정리: 길찾기는 오른쪽 아래 둥근 버튼(구글 지도식)으로 빼고, 그 자리에 「시간표」 탭. 정보창·레이어 판·길찾기 창이 부드럽게 떠오르고 버튼에 눌림 효과 (움직임 줄이기 설정을 켠 기기는 효과 없음)'],
  ['v337','역 화면 버그 수정: 경의중앙선 신촌역에서 「서울역 ›」을 누르면 「서울역역은 지도 범위 밖」이라고 나오던 문제, 서울시 시간표가 없는 노선은 「레일포털에서 역 시각표 불러오기」 버튼 추가'],
  ['v336','버스 노선 모양 엉킴 수정 보강: 노선 모양 길이가 정류장을 차례로 이은 길이보다 훨씬 길면 엉킨 걸로 보고 도로를 따라 다시 그려요. 버스 따라가기 화면도 같은 기준 적용 (M6724 송도 지그재그)'],
