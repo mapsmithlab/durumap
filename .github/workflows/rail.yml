@@ -31,6 +31,7 @@ jobs:
         run: |
           git add rail.json
           if [ -f places.json ]; then git add places.json; fi
+          if [ -f places_x.json ]; then git add places_x.json; fi
           if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
           git config user.name  "rail-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
