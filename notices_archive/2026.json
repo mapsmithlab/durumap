@@ -1,5 +1,5 @@
 {
-"count": 64,
+"count": 66,
 "items": {
 "944606": {
 "cat": "장학",
@@ -512,6 +512,22 @@
 "first_seen": "2026-12-18",
 "title": "2027 드림리더 장학생 (4기) 모집",
 "url": "https://www.yonsei.ac.kr/bbs/sc/58/945044/artclView.do"
+},
+"945045": {
+"cat": "장학",
+"date": "2026-12-18",
+"dept": "학생지원팀(장학)",
+"first_seen": "2026-12-18",
+"title": "2027년도 20기 MBK장학생 선발 안내",
+"url": "https://www.yonsei.ac.kr/bbs/sc/58/945045/artclView.do"
+},
+"945047": {
+"cat": "장학",
+"date": "2026-12-18",
+"dept": "학생지원팀(장학)",
+"first_seen": "2026-12-18",
+"title": "주한영국문화원 IELTS 도전 장학생 선발 안내",
+"url": "https://www.yonsei.ac.kr/bbs/sc/58/945047/artclView.do"
 }
 }
 }
