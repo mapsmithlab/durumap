@@ -14,9 +14,10 @@ API = "https://yonseimap-bus.mapsmithlab.workers.dev"
 START = dt.date(2026, 12, 13)
 # v186: 경기도 광역버스(서버 D1 기록) — 기록 시작일과 /history?route= 로 노선별로 받아요
 GG_ROUTES = {"고양1000": dt.date(2026, 12, 18), "수원7770": dt.date(2026, 12, 18), "용인8100": dt.date(2026, 12, 18),
-             "성남3330": dt.date(2026, 12, 18), "수원7800": dt.date(2026, 12, 18)}
+             "성남3330": dt.date(2026, 12, 18), "수원7800": dt.date(2026, 12, 18),
+             "용인1500-2": dt.date(2026, 12, 18), "구리1650": dt.date(2026, 12, 18), "수원7780": dt.date(2026, 12, 18)}
 # 서울시 API로 기록하는 노선 중 늦게 추가한 것(Cloudflare 변수 ROUTES에 넣어요) — 기록 시작일
-SE_START = {"9201": dt.date(2026, 12, 18)}
+SE_START = {"9201": dt.date(2026, 12, 18), "M6450": dt.date(2026, 12, 18), "1302": dt.date(2026, 12, 18), "7700": dt.date(2026, 12, 18)}
 KST = dt.timezone(dt.timedelta(hours=9))
 CATS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun", "hol"]
 MATCH_MIN = 3.0      # 같은 회차로 볼 시각 차이(분)
@@ -52,7 +53,7 @@ def archive(api, route, hdir):
         p = os.path.join(hdir, f"{d}.json")
         if not os.path.exists(p):
             try:
-                j = fetch(api, "/history", day=str(d), route=route) if route in GG_ROUTES else fetch(api, "/history", day=str(d))
+                j = fetch(api, "/history", day=str(d), route=route)  # v188: 노선별로 받아요(서울 노선도 D1 기록 포함)
                 log = (j.get("log") or {}).get(route) or []
                 st = (j.get("stations") or {}).get(route) or []
                 if log or d < today - dt.timedelta(days=3):
