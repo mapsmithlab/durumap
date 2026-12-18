@@ -32,9 +32,26 @@ jobs:
       - name: 공휴일 목록 (길찾기 건물 개방 판단용)
         continue-on-error: true
         run: python scripts/make_holidays.py --out holidays.json
+      - name: 원본 위치 기록 압축본 → Releases (raw-YYYY-MM, 저장소·사이트엔 안 들어가요)
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          shopt -s nullglob
+          files=(raw_out/*.json.gz)
+          [ ${#files[@]} -eq 0 ] && { echo "올릴 원본 없음"; exit 0; }
+          # 날짜별로 한 묶음(tar)씩: raw_2026-12-18.tar (안에 노선별 .json.gz)
+          for day in $(ls raw_out | sed -E 's/__.*//' | sort -u); do
+            m=${day:0:7}
+            tar -cf "raw_${day}.tar" -C raw_out $(cd raw_out && ls "${day}__"*)
+            gh release view "raw-$m" >/dev/null 2>&1 || gh release create "raw-$m" -t "버스 위치 원본 $m" -n "두루맵 서버가 2~4분마다 모은 버스 위치 원본(날짜별 tar, 안에 노선별 gzip JSON). 통과 기록·예상시간표는 저장소 history/·stats/에 있어요."
+            gh release upload "raw-$m" "raw_${day}.tar" --clobber
+          done
       - name: 바뀌었으면 커밋
         id: commit
         run: |
+          rm -rf raw_out raw_*.tar
           git add -A history stats
           [ -f holidays.json ] && git add holidays.json
           if git diff --cached --quiet; then
