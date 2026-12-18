@@ -1,7 +1,18 @@
 {
- "updated_at": "2026-12-18T12:03+09:00",
+ "updated_at": "2026-12-18T16:29+09:00",
  "source": "https://www.yonsei.ac.kr/sc/254/subview.do",
  "items": [
+  {
+   "id": "945051",
+   "title": "대표홈페이지 서비스 일시 중지 안내(12. 18.(금) 19:00~20:00)",
+   "date": "2026-12-18",
+   "time": null,
+   "dept": "",
+   "cat": "일반",
+   "url": "https://www.yonsei.ac.kr/bbs/sc/58/945051/artclView.do",
+   "summary": "시스템 업그레이드 작업으로 인해 아래와 같이 연세대학교 대표홈페이지 서비스가 일시 중지될 예정이오니 이용에 참고하여 주시기 바랍니다. 1. 작업 일시: 2026. 12. 18.(금) 19:00 ~ 20:00 2. 작업 내용: 대표홈페이지 시스템 업그레",
+   "attach": false
+  },
   {
    "id": "945047",
    "title": "주한영국문화원 IELTS 도전 장학생 선발 안내",
@@ -538,17 +549,6 @@
    "dept": "",
    "cat": "일반",
    "url": "https://www.yonsei.ac.kr/bbs/sc/58/944744/artclView.do",
-   "summary": "",
-   "attach": false
-  },
-  {
-   "id": "944743",
-   "title": "국제캠퍼스 앵커사업단 2026 보물섬 아이디어톤 & 데모데이 참가 신청",
-   "date": "2026-11-26",
-   "time": null,
-   "dept": "",
-   "cat": "일반",
-   "url": "https://www.yonsei.ac.kr/bbs/sc/58/944743/artclView.do",
    "summary": "",
    "attach": false
   }
