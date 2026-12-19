@@ -1,0 +1,7 @@
+# 두루맵 robots.txt (v389용)
+User-agent: *
+Allow: /
+Disallow: /scripts/
+Disallow: /worker/
+
+Sitemap: https://durumap.com/sitemap.xml
