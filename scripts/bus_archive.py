@@ -120,8 +120,12 @@ def compact(j, route):
     lg = sorted(log, key=lambda x: x[0])
     ps = sorted(passages(lg), key=lambda x: (x[1], x[0]))
     # v406: [정류장순번, 분, 떠난 뒤 남은좌석, 직접관측 1/보간 0, 운행ID, 도착 전 남은좌석, 떠난 뒤 혼잡도, 도착 전 혼잡도] — 운행ID는 차량·회차를 섞은 짧은 해시(차량번호는 안 남겨요)
-    out = {"day": j.get("day"), "route": route, "v": 4, "stations": j.get("stations") or [], "snaps": len(log),
-           "pass": [[k, round(t, 1), so, ob, tid, si, co, ci] for k, t, so, ob, tid, si, co, ci in ps]}   # v407: + 도착 전 좌석, 떠난 뒤·도착 전 혼잡도
+    out = {"day": j.get("day"), "route": route, "v": 5, "stations": j.get("stations") or [], "snaps": len(log),
+           "pass": [[k, round(t, 1), so, ob, tid, si, co, ci, lo] for k, t, so, ob, tid, si, co, ci, lo, _ in ps]}   # v407: + 도착 전 좌석, 떠난 뒤·도착 전 혼잡도 · v408: + 저상
+    nv = {}   # v408: 시간대별 동시에 운행 중인 버스 수(그 시간 기록들의 중앙값) — 「오늘 평소보다 적게 다녀요」 비교용
+    for t, buses in lg:
+        nv.setdefault(str(int(t // 60) % 24), []).append(len(buses))
+    out["nveh"] = {h: statistics.median(v) for h, v in nv.items()}
     if j.get("fail"):
         out["fail"] = j["fail"]   # v406: 서버가 위치를 못 받아온 시각(분) — 「버스가 안 옴」과 「기록 실패」를 구분해요
     return out
@@ -135,6 +139,84 @@ def save_hist(p, c):
 
 def load_hist(p):
     return json.load(gzip.open(p, "rt", encoding="utf-8")) if p.endswith(".gz") else json.load(open(p, encoding="utf-8"))
+
+
+# v408: 📡 공식 도착정보 채점 — 서버(v213)가 2분마다 남긴 「첫 번째 차가 몇 초 뒤 도착」을 그 차의 실제 통과와 비교해요
+ETA_ROUTES = {"서대문03", "서대문04", "M6724"}
+ETA_START = dt.date(2026, 12, 19)
+ETA_HB = [(0, 2), (2, 5), (5, 10), (10, 20), (20, 999)]   # 「몇 분 후」 구간(분)
+
+
+def eta_eval(eta, log):
+    """eta: [[분, [[정류장순번, 남은초, 차량ID], ...]], ...], log: 그날 위치 원본 → {"정류장|구간|시": [표본 수, 오차 합, |오차| 합]}
+    오차 = 실제 도착 − 공식 예상(분). +면 공식 앱이 실제보다 빨리 온다고 말한 것(=실제로는 늦게 옴)"""
+    act = {}
+    for k, t, *_rest, v in passages(sorted(log, key=lambda x: x[0])):
+        act.setdefault((str(v), k), []).append(t)
+    for x in act.values():
+        x.sort()
+    agg = {}
+    for tm, rows in eta:
+        for o, sec, v in rows:
+            ts = act.get((str(v), o))
+            if not ts:
+                continue
+            pred = tm + sec / 60.0
+            t = next((x for x in ts if x >= tm - 1), None)
+            if t is None or t - tm > 60:
+                continue
+            e = t - pred
+            if abs(e) > 30:
+                continue
+            hb = next(i for i, (a, b) in enumerate(ETA_HB) if a <= sec / 60.0 < b)
+            key = f"{o}|{hb}|{int(tm // 60) % 24}"
+            g = agg.setdefault(key, [0, 0.0, 0.0])
+            g[0] += 1; g[1] += e; g[2] += abs(e)
+    return {k: [n, round(se, 1), round(sa, 1)] for k, (n, se, sa) in agg.items()}
+
+
+def archive_eta(api, route, hdir):
+    if route not in ETA_ROUTES:
+        return
+    ed = os.path.join(hdir, "eta")
+    os.makedirs(ed, exist_ok=True)
+    today = dt.datetime.now(KST).date()
+    d = ETA_START
+    while d < today:
+        p = os.path.join(ed, f"{d}.json.gz")
+        if not os.path.exists(p):
+            try:
+                j = fetch(api, "/etalog", day=str(d), route=route)
+                eta = j.get("eta") or []
+                if eta:
+                    h = fetch(api, "/history", day=str(d), route=route)
+                    log = (h.get("log") or {}).get(route) or []
+                    os.makedirs(RAW_OUT, exist_ok=True)   # 원본은 Releases로(저장소엔 채점 결과만) · 날짜 뒤에 e를 붙여 위치 원본 묶음(raw_날짜.tar)을 덮어쓰지 않게 따로 묶여요
+                    with gzip.open(os.path.join(RAW_OUT, f"{d}e__{route}.json.gz"), "wt", encoding="utf-8") as f:
+                        json.dump(j, f, ensure_ascii=False, separators=(",", ":"))
+                    save_hist(p, {"day": str(d), "route": route, "agg": eta_eval(eta, log), "ticks": len(eta)})
+                    print("공식 도착정보 채점", d, "기록", len(eta))
+                elif d < today - dt.timedelta(days=3):
+                    save_hist(p, {"day": str(d), "route": route, "agg": {}, "ticks": 0})
+            except Exception as e:  # noqa: BLE001
+                print("공식 도착정보 실패", d, e, file=sys.stderr)
+        d += dt.timedelta(days=1)
+
+
+def eta_stats(hdir):
+    """최근 28일 채점 → 노선 전체 {구간: [n, 평균 오차, 평균 |오차|]}, 정류장별 {정류장: {구간: [...]}}"""
+    ed = os.path.join(hdir, "eta")
+    if not os.path.isdir(ed):
+        return None, {}
+    tot, per = {}, {}
+    for f in sorted(os.listdir(ed))[-28:]:
+        for k, (n, se, sa) in (load_hist(os.path.join(ed, f)).get("agg") or {}).items():
+            o, hb, _h = k.split("|")
+            for g in (tot.setdefault(hb, [0, 0.0, 0.0]), per.setdefault(o, {}).setdefault(hb, [0, 0.0, 0.0])):
+                g[0] += n; g[1] += se; g[2] += sa
+    f = lambda g: [g[0], round(g[1] / g[0], 2), round(g[2] / g[0], 2)]
+    return ({hb: f(g) for hb, g in tot.items() if g[0] >= 20} or None,
+            {o: {hb: f(g) for hb, g in x.items() if g[0] >= 10} for o, x in per.items()})
 
 
 def compact_old(route, hdir):
@@ -188,12 +270,15 @@ def passages(log):
     v407: 5번째 값 = 혼잡도(1 여유 · 2 보통 · 3 혼잡 · 4 매우혼잡, 0=모름) — 서울·경기 시내버스·마을버스
     「도착 전」은 그 정류장에 닿기 전 마지막 기록, 「떠난 뒤」는 그 정류장을 지난 뒤 첫 기록이에요(2~4분 간격이라 여러 정류장에 걸칠 수 있어요)"""
     tracks = {}
+    lowof = {}
     for t, buses in log:
         for b in buses:
             v, sect, stop = b[0], b[1], b[2]
             seat = b[3] if len(b) > 3 and b[3] is not None and b[3] >= 0 else None
             cg = b[4] if len(b) > 4 and b[4] else None
             tracks.setdefault(v, []).append((t, sect, stop, seat, cg))
+            if len(b) > 5 and b[5] is not None:   # v408: 6번째 값 = 저상버스 1/0
+                lowof[v] = max(lowof.get(v, 0), 1 if b[5] else 0)
     out = []
     for v, tr in tracks.items():
         tr.sort(key=lambda x: x[0])
@@ -231,7 +316,26 @@ def passages(log):
                     si, ci = se, cg
                     break
             tid = hashlib.sha1(f"{v}|{tp}".encode()).hexdigest()[:6]
-            out.append((k, t, so, ob, tid, si, co, ci))
+            out.append((k, t, so, ob, tid, si, co, ci, lowof.get(v), v))
+    return out
+
+
+def headway_stats(byday):
+    """v408: 시간대별 배차간격 → [평균 대기(분), 평균 배차(분), 변동계수, 표본 수]
+    평균 대기 = 평균 배차/2 + 배차 분산/(2×평균 배차) — 배차가 들쭉날쭉하면 평균 배차의 절반보다 오래 기다려요(검사 역설)"""
+    hs = {}
+    for ds, ts in byday.items():
+        ts = sorted(ts)
+        for a, b in zip(ts, ts[1:]):
+            if 0.5 < b - a <= 90:
+                hs.setdefault(str(int(a // 60) % 24), []).append(b - a)
+    out = {}
+    for h, v in hs.items():
+        if len(v) < 4:
+            continue
+        m = statistics.mean(v)
+        var = statistics.pvariance(v)
+        out[h] = [round(m / 2 + var / (2 * m), 1), round(m, 1), round((var ** 0.5) / m, 2), len(v)]
     return out
 
 
@@ -295,6 +399,7 @@ def backtest(per, obsof, stations, cat_days, today):
 def build_stats(hdir, sdir, route):
     files = sorted(f for f in os.listdir(hdir) if f.endswith(".json") or f.endswith(".json.gz")) if os.path.isdir(hdir) else []
     days = {}       # 날짜 → {정류장순번: [분, ...]}
+    nvday = {}      # v408: 날짜 → {시: 운행 대수}
     stations = {}
     raw = {f.split(".")[0]: load_hist(os.path.join(hdir, f)) for f in files}
     for ds, j in raw.items():
@@ -303,20 +408,28 @@ def build_stats(hdir, sdir, route):
         d = dt.date.fromisoformat(ds)
         if "pass" in j:   # v333: 통과 기록 형식 (v406부터 직접관측 여부가 4번째 값)
             g = lambda p, i: p[i] if len(p) > i else None
-            plist = [(p[0], p[1], g(p, 2), g(p, 3), g(p, 5), g(p, 6), g(p, 7)) for p in j["pass"]]
+            plist = [(p[0], p[1], g(p, 2), g(p, 3), g(p, 5), g(p, 6), g(p, 7), g(p, 8), g(p, 4)) for p in j["pass"]]
         else:             # 예전 원본 형식
-            plist = [(k, t, so, ob, si, co, ci) for k, t, so, ob, _, si, co, ci in passages(sorted(j.get("log") or [], key=lambda x: x[0]))]
-        for k, t, st, ob, si, co, ci in plist:
+            plist = [(k, t, so, ob, si, co, ci, lo, tid) for k, t, so, ob, tid, si, co, ci, lo, _ in passages(sorted(j.get("log") or [], key=lambda x: x[0]))]
+        if j.get("nveh"):
+            nvday[d] = j["nveh"]
+        for k, t, st, ob, si, co, ci, lo, tid in plist:
             # 0~3시 통과는 전날 운행(막차)으로 셈
             sd, tt = (d - dt.timedelta(days=1), t + 1440) if t < 180 else (d, t)
-            days.setdefault(sd, []).append((k, tt, st, ob, si, co, ci))
+            days.setdefault(sd, []).append((k, tt, st, ob, si, co, ci, lo, tid))
     per = {}  # (cat, 정류장순번) → {날짜: [분...]}
     seatof = {}  # (정류장순번, 날짜, 분) → 남은 좌석
     obsof = {}   # v406: (정류장순번, 날짜, 분) → 직접관측 1 / 보간 0 (예전 기록은 없음)
     inof, cgof = {}, {}   # v407: 도착 전 좌석 / [도착 전 혼잡도, 떠난 뒤 혼잡도]
+    lof = {}              # v408: 저상버스 여부
+    trips = {}            # v408: (cat, 날짜, 운행ID) → [(정류장순번, 분, 떠난 뒤 좌석)] — 만석 되는 정류장 찾기
     for d, plist in days.items():
         c = cat_of(d)
-        for k, t, st, ob, si, co, ci in plist:
+        for k, t, st, ob, si, co, ci, lo, tid in plist:
+            if lo is not None:
+                lof[(k, str(d), round(t, 1))] = lo
+            if tid:
+                trips.setdefault((c, str(d), tid), []).append((k, t, st))
             per.setdefault((c, k), {}).setdefault(str(d), []).append(round(t, 1))
             key = (k, str(d), round(t, 1))
             if st is not None:
@@ -337,6 +450,8 @@ def build_stats(hdir, sdir, route):
             pd = sorted({d for c2 in mates for d in cat_days[c2]})
             if len(pd) > len(cat_days[c]):
                 pool[c] = {"g": GROUP_NAME[GROUP[c]], "cats": mates, "days": len(pd)}
+    etot, eper = eta_stats(hdir)   # v408: 공식 도착정보 채점
+    regs = {}   # v408: (요일, 시) → 정류장별 배차 변동계수 → 노선 정시성
     for o in sorted(stations):
         res = {}
         for c in CATS:
@@ -358,6 +473,9 @@ def build_stats(hdir, sdir, route):
                 if si:
                     r["si"] = si
                     r["smi"] = statistics.median(si.values())
+                lw = [lof[(o, ds, t)] for ds, t in r["d"].items() if (o, ds, t) in lof]   # v408: 저상버스로 온 날 비율
+                if lw:
+                    r["lf"] = round(sum(lw) / len(lw), 2)
                 cg = {ds: cgof[(o, ds, t)] for ds, t in r["d"].items() if (o, ds, t) in cgof}   # v407: 혼잡도 [도착 전, 떠난 뒤] (1 여유~4 매우혼잡)
                 if cg:
                     r["cg"] = cg
@@ -367,13 +485,48 @@ def build_stats(hdir, sdir, route):
                         r["cgo"] = max(set(outs), key=outs.count)   # 가장 흔한 혼잡도(떠난 뒤)
                     if ins:
                         r["cgi"] = max(set(ins), key=ins.count)
+        hw = {}
+        for c in CATS:
+            byday = {}
+            for c2 in (pool[c]["cats"] if c in pool else [c]):
+                byday.update(per.get((c2, o)) or {})
+            hw[c] = headway_stats(byday)
+            for h, x in hw[c].items():
+                regs.setdefault(c, {}).setdefault(h, []).append(x[2])
         with open(os.path.join(sdir, f"{o}.json"), "w", encoding="utf-8") as f:
-            json.dump({"route": route, "ord": o, "station": stations[o], "cats": res}, f, ensure_ascii=False, separators=(",", ":"))
+            json.dump({"route": route, "ord": o, "station": stations[o], "cats": res, "hw": hw, "eta": eper.get(str(o)) or None}, f, ensure_ascii=False, separators=(",", ":"))
     bt = backtest(per, obsof, stations, cat_days, today)
+    reg = {c: {h: round(statistics.median(v), 2) for h, v in hs.items()} for c, hs in regs.items()}
+    nveh = {}
+    for c in CATS:   # v408: 시간대별 평소 운행 대수(그 요일 기록 중앙값, 적으면 비슷한 요일 묶음)
+        ds = [d for d in nvday if cat_of(d) == c]
+        if len(ds) < MIN_DAYS:
+            ds = [d for d in nvday if GROUP[cat_of(d)] == GROUP[c]]
+        hs = {}
+        for d in ds:
+            for h, n in nvday[d].items():
+                hs.setdefault(h, []).append(n)
+        if hs:
+            nveh[c] = {h: statistics.median(v) for h, v in hs.items() if len(v) >= 2}
+    full = {}
+    for (c, ds, tid), seq in trips.items():   # v408: 회차마다 처음으로 남은 좌석 0이 된 정류장
+        seq.sort()
+        known = [x for x in seq if x[2] is not None]
+        if len(known) < 3:
+            continue
+        h = str(int(seq[0][1] // 60) % 24)
+        z = next((k for k, t, st in known if st == 0), None)
+        full.setdefault(c, {}).setdefault(h, []).append(z)
+    fullout = {}
+    for c, hs in full.items():
+        for h, zs in hs.items():
+            if len(zs) >= 3:
+                fz = [z for z in zs if z is not None]
+                fullout.setdefault(c, {})[h] = [statistics.median(fz) if fz else None, round(len(fz) / len(zs), 2), len(zs)]
     if bt:
         print("채점:", json.dumps(bt.get("sum"), ensure_ascii=False))
     idx = {"route": route, "start": str(GG_ROUTES.get(route) or SE_START.get(route) or START), "updated": dt.datetime.now(KST).isoformat(timespec="minutes"),
-           "days": cat_days, "pool": pool, "stations": [stations[o] for o in sorted(stations)], "bt": bt,
+           "days": cat_days, "pool": pool, "stations": [stations[o] for o in sorted(stations)], "bt": bt, "reg": reg, "nveh": nveh, "full": fullout, "eta": etot, "etahb": [list(x) for x in ETA_HB[:-1]] + [[20, None]],
            "note": "2분 간격 버스 위치 기록으로 정류장 통과 시각을 추정했어요(±1분 안팎). 예상 시각은 최근 기록에 더 큰 가중치를 준 중앙값이에요. 원본은 history/ 폴더에 날짜별로 전부 있어요."}
     with open(os.path.join(sdir, "index.json"), "w", encoding="utf-8") as f:
         json.dump(idx, f, ensure_ascii=False, separators=(",", ":"))
@@ -396,6 +549,7 @@ def main():
             if not a.offline:
                 compact_old(route, hdir)
                 archive(a.api, route, hdir)
+                archive_eta(a.api, route, hdir)
             build_stats(hdir, sdir, route)
         except Exception as e:   # 한 노선이 실패해도 나머지는 계속
             bad += 1
