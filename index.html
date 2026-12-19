@@ -221,7 +221,7 @@ h1{font-size:22px;line-height:1.1;margin:0;font-weight:700}
 <header>
 <div class="top"><h1><span class="logo" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%"><rect width="100%" height="100%" rx="112" fill="#003876"/><g transform="translate(256 256) scale(1.0) translate(-256 -222)"><ellipse cx="256" cy="321" rx="168" ry="60" fill="none" stroke="#ffc928" stroke-width="23"/><path d="M256 353 L175.78 175.19 A88 88 0 1 1 336.22 175.19 Z" fill="#fff"/><circle cx="256" cy="182" r="35" fill="#003876"/><path d="M88 321 A168 60 0 0 0 424 321" fill="none" stroke="#ffc928" stroke-width="23" stroke-linecap="butt"/><circle cx="107" cy="349" r="21" fill="#fff" stroke="#ffc928" stroke-width="9"/></g></svg></span><span class="ttl">두루맵</span><span class="subttl" data-i18n="연대맵">연대맵</span></h1><span class="tag">비공식 프로토타입 · OSM 데이터</span></div>
 <div class="srow"><div class="sbox"><input id="q" type="search" placeholder="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" data-i18n-ph="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" autocomplete="off"><div id="res"></div></div><button id="rbtn" type="button" aria-label="길찾기" data-i18n-aria="길찾기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 9-9 9-9-9z"/><path d="M9.5 13.5V11a1 1 0 0 1 1-1H15"/><path d="M13 8l2 2-2 2"/></svg><span data-i18n="길찾기">길찾기</span></button><div class="lngw"><button id="lngbtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="언어" title="언어">KO</button><div id="lngmenu" role="menu" hidden><button type="button" data-l="ko" role="menuitem" lang="ko">한국어</button><button type="button" data-l="en" role="menuitem" lang="en">English</button><button type="button" data-l="ja" role="menuitem" lang="ja">日本語</button><button type="button" data-l="zh" role="menuitem" lang="zh">中文</button></div></div></div>
-<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기"><small class="ver17" data-i18n="개발자의 데이터 기여 SINCE 2017">개발자의 데이터 기여 SINCE 2017</small>SINCE 2026.12.14 · <b>v427</b></button>
+<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기"><small class="ver17" data-i18n="개발자의 데이터 기여 SINCE 2017">개발자의 데이터 기여 SINCE 2017</small>SINCE 2026.12.14 · <b>v429</b></button>
 </header>
 <style>
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg);scrollbar-width:none}
@@ -5647,6 +5647,7 @@ const UO_NM={B:'건설 중',R:'착공 예정',D:'설계 중',P:'추진 중',H:'�
 const uoReg=(y,x)=>y>36.85&&x<127.95?'cap':y>36.15&&y<36.75&&x>127.1&&x<127.65?'dj':y>35.65&&y<36.2&&x>128.3&&x<128.95?'dg':y>34.95&&y<35.35&&x>126.65&&x<127.1?'gj':y>34.9&&y<35.75&&x>128.55&&x<129.6?'se':'';
 // v391: 이미 다 개통했는데 OSM에 공사 중 태그가 남은 노선은 '공사 중'으로 그리지 않아요 (중앙선 전철화·복선화는 2024.12 전 구간 완료)
 const UO_OPEN=[/^중앙선/];
+const GTXA_MID=[[37.5550,126.9712],[37.5498,126.9790],[37.5455,126.9890],[37.5400,126.9995],[37.5335,127.0095],[37.5275,127.0210],[37.5205,127.0340],[37.5150,127.0470],[37.5100,127.0580],[37.5085,127.0632],[37.5030,127.0740],[37.4965,127.0860],[37.4910,127.0960],[37.4875,127.1012]],GTXA_MID_OPEN=false;   // v428
 function uoStat(nm,y,x){const r=uoReg(y,x),n=(typeof uoGtx==='function'&&uoGtx(nm))||String(nm||'');if(!n)return null;if(UO_OPEN.some(re=>re.test(n)))return {c:'L',y:'',g:''};const e=UO_ST.find(([g,re])=>g===r&&re.test(n));if(!e)return null;const g=r==='cap'&&(e[2]==='D'||e[2]==='P')?UO_STG.find(([re])=>re.test(n)):null;return {c:e[2],y:e[3]||'',g:g?UO_SN[g[1]]:''}}
 const uoTip=(nm,st)=>(nm=uoGtx(nm)||nm,0)||st?`${UO_IC[st.c]} ${esc(nm)} · ${esc(tr(UO_NM[st.c]))}${st.g?` (${esc(tr(st.g))})`:''}${st.y?` ('${esc(st.y)} ${esc(tr('개통 목표'))})`:''}`:`🚧 ${esc(nm)} · ${esc(tr('OSM 기준 공사·계획 구간'))}`;
 // v371: 서부선·9호선 연장은 개통 노선처럼 진하게(불투명, 굵게) — 미개통은 점선으로만 구분
@@ -5674,7 +5675,7 @@ const UO_VIA={   // v239: 선로 모양 — 두 역 사이 꺾이는 점(형이 
  '원시|국제테마파크':[[37.29548,126.78366],[37.29041,126.78489],[37.28638,126.78682]],
  '서화성|화성시청':[[37.24074,126.78699],[37.23662,126.78785],[37.23289,126.79029],[37.21714,126.80231]],
  // v363: 서울 경전철 서부선 (형이 준 좌표) — 역 키 W1xx는 면목선 102~105와 겹치지 않게, 화면엔 번호만
- 'W102|W103':[[37.58171,126.92683]],'W103|W104':[[37.56841,126.93228]],'W104|W105':[[37.564737,126.929309]],'W105|신촌':[[37.560007,126.936969],[37.555512,126.936920]],'신촌|광흥창':[[37.55217,126.93310]],'광흥창|W108':[],'W108|W109':[],'W109|W110':[],'W110|노량진':[],'노량진|장승배기':[],
+ 'W102|W103':[[37.58171,126.92683]],'W103|W104':[[37.56841,126.93228]],'W104|W105':[[37.564737,126.929309],[37.560322,126.934023]],'W105|신촌':[[37.560007,126.936969],[37.555512,126.936920]],'신촌|광흥창':[[37.55217,126.93310]],'광흥창|W108':[],'W108|W109':[],'W109|W110':[],'W110|노량진':[],'노량진|장승배기':[],
  '장승배기|W113':[[37.50269,126.93998],[37.50067,126.94166],[37.49907,126.94400]],'W113|W114':[[37.49533,126.94275],[37.49228,126.94359]],'W114|W115':[[37.48692,126.94704]],'W115|서울대입구':[[37.48540,126.95618]],'서울대입구|관악산':[[37.47832,126.95241],[37.47299,126.95318],[37.46887,126.95170]],'새절|W102':[],
  // v382: 위례신사선
  'WS1|WS2':[[37.47445,127.13525],[37.47622,127.12332],[37.47818,127.12347],[37.48155,127.12182]],'WS2|가락시장':[],'가락시장|WS3':[[37.49720,127.11366]],'WS3|학여울':[[37.49395,127.10347],[37.49812,127.09332],[37.50099,127.08508]],'학여울|삼성':[],'삼성|봉은사':[],'봉은사|청담':[],'청담|WS4':[[37.524975,127.054417]],'WS4|WS5':[],'WS5|신사':[],
@@ -5768,6 +5769,9 @@ const gxT=t=>/^GTX/.test(String(t||''));
 function gxSet(on){GXO=!!on;try{localStorage.setItem('ym_gtx',GXO?'1':'0')}catch(e){}document.querySelectorAll('#gxtog,[data-lt=gx]').forEach(b=>b.setAttribute('aria-pressed',GXO));if(RL.d)railDraw();uoDraw();if(ST.mk&&ST.lay){ST.mk.forEach(m=>ST.lay.removeLayer(m));ST.mk.clear()}if(typeof stnPaint==='function')stnPaint()}
 function uoDraw(){const hadX=UO.x&&UO.x.size;UO.x=new Map();if(UO.lay){UO.lay.remove();UO.lay=null}if((!UO.on&&!GXO)||!RL.uo){if(hadX)uoRepaintSt();return}if(!map.getPane('uo')){map.createPane('uo').style.zIndex=392}if(!map.getPane('uost')){map.createPane('uost').style.zIndex=668}const cl=[];   // v236: 미개통 역 칩은 점선 위에(선에 가려지지 않게)
 const lay=[];
+ // v428: GTX-A 서울역~(삼성 무정차)~수서 — OSM 공사 선로에 이름이 없어 GTX만 보기에서 빠지던 구간을 손으로 그려요(대략적인 터널 경로). 개통이 확인되면 GTXA_MID_OPEN=true
+ if(!((RL.d&&RL.d.C&&RL.d.C.w)||[]).some(w=>gxN(w.n)&&w.g.some(p=>Math.hypot((p[0]-37.5088)*111,(p[1]-127.0632)*88)<1.2)))   // 철도 봇 데이터에 이미 있으면 안 겹치게
+ {const ds=GTXA_MID_OPEN?null:'8 8';lay.push(L.polyline(GTXA_MID,{pane:'uo',color:'#fff',weight:7,opacity:.8,interactive:false}),L.polyline(GTXA_MID,{pane:'uo',color:'#9a6292',weight:4,dashArray:ds,opacity:.95}).bindTooltip(tr(GTXA_MID_OPEN?'GTX-A 서울역~수서 (삼성역 무정차 통과)':'GTX-A 서울역~수서 — 운정~동탄 직결 준비 중 (삼성역은 무정차 통과 예정 · 선은 대략적인 경로)'),{sticky:true,className:'stoptip'}))}
  UO.lo=map.getZoom()<13;Object.values(RL.uo).filter(L0=>!GXO||gxN(L0.n)).forEach(L0=>{const segs=rlSegsOf(L0);lay.push(L.polyline(segs,{pane:'uo',color:'#fff',weight:7,opacity:.8,interactive:false}),L.polyline(segs,{pane:'uo',color:uoCol(L0.n,L0.c,L0.k,1),weight:4,dashArray:'8 8',opacity:.9,interactive:false}));
   const seen=new Set(),col=uoCol(L0.n,L0.c,L0.k,1);L0.q.forEach(q=>q.forEach(i=>{if(seen.has(i))return;seen.add(i);const S=RL.st[i];const st0=uoStat(L0.n,S.y,S.x),tip=`${esc(S.n)} — ${uoTip(L0.n,st0)}`;
    if((S.L||[]).length){uoX(S,rlShort({nm:L0.n,k:L0.k,line:L0.sid})||uoShort(L0.n),col,L0.n);return}   // 이미 개통한 노선의 역(예: 광주 1호선 상무)은 원래 역 칩 안에
@@ -7025,7 +7029,9 @@ function appBanner(){try{if(isApp()||document.getElementById('appban')||localSto
 setTimeout(appBanner,8000);
 // 앱 바로가기(길게 누르기 메뉴): ?go=route|meal|shuttle
 setTimeout(()=>{const g=GO0;if(g==='route'){const rb0=$('#rbtn');if(rb0&&!document.body.classList.contains('routing'))rb0.click();return}const t={meal:'meal',shuttle:'shuttle',tt:'tt'}[g];const b=t&&document.querySelector(`#tabbar [data-tab=${t}]`);if(b)b.click()},4000);
-const APP_V='v427',CHLOG=[
+const APP_V='v429',CHLOG=[
+['v429','🚧 서부선 연희~연세대 사이 선로 모양 점 추가(37.560322, 126.934023)'],
+['v428','🚄 GTX만 보기(미개통 포함)에서 빠져 있던 GTX-A 서울역~수서 구간을 점선으로 그려요(삼성역 무정차 통과 예정 · 대략적인 터널 경로)'],
 ['v427','🚆 경의중앙선 「○○ 경유」 안내에서 공덕·용산을 빼고 왕십리·청량리(·덕소)로 — 대곡→팔당행은 「홍대입구·왕십리 경유」'],
 ['v426','🗓 시간표 수업 칸을 누르면 아래에서 메뉴 — 📍 강의실 위치 · 🧭 길찾기 · ✏️ 고치기 · 🗑 삭제'],
 ['v425','🧭 지도를 꾹 누르면(오른쪽 클릭) 「출발 · 경유 · 도착」 — 경유지를 지도에서 바로 넣어요(길찾기 창의 경유 칸과 같아요)'],
