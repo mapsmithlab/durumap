@@ -369,6 +369,11 @@ def build_cons(els):
             if not nm:
                 nm = "위례선" if 37.44 < g0.get("lat", 0) < 37.50 and 127.10 < g0.get("lon", 0) < 127.17 else "트램"
             t = dict(t, construction="tram")
+        if e["type"] == "way" and t.get("railway") in ("rail", "subway", "light_rail", "monorail", "narrow_gauge") and "construction:railway" in t:
+            continue   # v391: 이미 운행 중인 선로에 옛 공사 태그(construction:railway)만 남은 것은 빼요
+        od = re.match(r"(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?", t.get("opening_date", "") or "")
+        if od and (int(od.group(1)), int(od.group(2) or 12), int(od.group(3) or 28)) <= tuple(time.localtime()[:3]):
+            continue   # v391: 개통일(opening_date)이 이미 지난 건 공사 중이 아니에요
         if e["type"] == "way":
             g = [(p["lat"], p["lon"]) for p in e.get("geometry", []) if p]
             if len(g) < 2 or plen(g) < 150:   # 승강장 조각 같은 아주 짧은 건 빼요
