@@ -1,4 +1,4 @@
-// 두루맵 오프라인 지원 (v74)
+// 두루맵 오프라인 지원 (v74) · v412용: 버스 도착 알림(푸시)
 // - 페이지·JSON: 네트워크 우선, 4초 안에 응답이 없으면 저장본으로 (사람이 몰려 "연결은 됐는데 안 되는" 상황 대비)
 // - Leaflet(cdnjs): 저장본 우선
 // - OSM 배경 타일: 형이 실제로 본 타일만 저장(최대 1500장). 미리 대량으로 받지 않아요(OSM 타일 이용 정책).
@@ -125,4 +125,26 @@ self.addEventListener('message', e => {
       reply({ files: dk.length, tiles: tk.length, hasMap, hasPage, v: V });
     })());
   }
+});
+
+// v412: 🔔 버스 도착 알림 — 서버가 내용 없이 「깨우기」만 보내면, 여기서 알림 내용을 받아와 띄워요
+const PUSH_API = 'https://yonseimap-bus.mapsmithlab.workers.dev';
+self.addEventListener('push', e => {
+  e.waitUntil((async () => {
+    let m = [];
+    try {
+      const sub = await self.registration.pushManager.getSubscription();
+      if (sub) {
+        const h = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(sub.endpoint)))).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 32);
+        const r = await fetch(PUSH_API + '/push/msg?h=' + h, { cache: 'no-store' });
+        m = (await r.json()).m || [];
+      }
+    } catch (err) {}
+    if (!m.length) m = [{ t: '두루맵', b: '버스 도착 알림 시간이에요' }];
+    for (const x of m.slice(-2)) await self.registration.showNotification(x.t, { body: x.b, tag: 'bus-' + (x.id || ''), icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', renotify: true });
+  })());
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => cs.length ? cs[0].focus() : self.clients.openWindow('./')));
 });
