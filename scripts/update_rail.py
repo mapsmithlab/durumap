@@ -26,8 +26,11 @@ rel(br.r)[type=route_master];
 out tags;"""
 Q_STATIONS = """[out:json][timeout:180];
 area["ISO3166-1"="KR"][admin_level=2]->.kr;
-node[railway~"^(station|halt)$"](area.kr);
-out;"""
+(
+  nwr[railway~"^(station|halt)$"](area.kr);
+  nwr[public_transport=station][train=yes](area.kr);
+);
+out center tags;"""   # v389: 역을 점(node)이 아니라 면(건물·구역)으로 그린 곳(예: 큰 KTX 역)도 역으로 잡아요
 WAY_BATCH, NODE_BATCH = 1500, 3000
 
 # 서울시 실시간 지하철 API 노선 번호. 위에서부터 먼저 맞는 것.
@@ -309,7 +312,10 @@ def fetch():
     if len(rels) < 30:
         raise RuntimeError(f"노선이 너무 적어요({len(rels)}개)")
     time.sleep(5)
-    els += overpass(Q_STATIONS, "② 역")
+    for e in overpass(Q_STATIONS, "② 역"):
+        if e["type"] != "node" and "center" in e:   # v389: 면으로 그린 역은 가운데 점을 역 위치로
+            e = {"type": "node", "id": -e["id"] if e["type"] == "way" else -10**12 - e["id"], "lat": e["center"]["lat"], "lon": e["center"]["lon"], "tags": dict(e.get("tags", {}), railway=e.get("tags", {}).get("railway") or "station")}
+        els.append(e)
     way_ids = sorted({m["ref"] for r in rels for m in r.get("members", []) if m["type"] == "way" and m.get("role", "") in ("", "forward", "backward", "route", "main")})
     node_ids = sorted({m["ref"] for r in rels for m in r.get("members", []) if m["type"] == "node"})
     print(f"선로 {len(way_ids)}개 · 정차 지점 {len(node_ids)}개를 나눠서 받아요", flush=True)
@@ -456,7 +462,7 @@ def build(d):
     rels = [e for e in els if e["type"] == "relation" and e.get("tags", {}).get("type") == "route"]
     masters = [e for e in els if e["type"] == "relation" and e.get("tags", {}).get("type") == "route_master"]
     ntags = {e["id"]: e.get("tags", {}) for e in els if e["type"] == "node"}
-    stations = [e for e in els if e["type"] == "node" and e.get("tags", {}).get("railway") in ("station", "halt") and "lat" in e]
+    stations = [e for e in els if e["type"] == "node" and (e.get("tags", {}).get("railway") in ("station", "halt") or (e.get("tags", {}).get("public_transport") == "station" and e.get("tags", {}).get("train") == "yes")) and "lat" in e]
     print(f"노선 관계 {len(rels)}, 노선 묶음 {len(masters)}, 역 노드 {len(stations)}", flush=True)
     master_of = {}
     for m in masters:
@@ -491,6 +497,7 @@ def build(d):
 
     LINES, SEG = {}, {}
     deferred = []
+    DIAG = []   # v389: 어떤 노선이 왜 빠졌는지 로그로 남겨요(전수 점검용)
 
     def one(r, infer=False):
         t = r.get("tags", {})
@@ -532,6 +539,8 @@ def build(d):
             if not infer:
                 if ways:
                     deferred.append(r)
+                else:
+                    DIAG.append(f"빠짐: {nm} ({route}) · 정차역도 선로도 없음")
                 return
         seq = [] if len(stops) >= 2 else infer_seq(ways)
         for mem in (stops if len(stops) >= 2 else []):
@@ -539,8 +548,8 @@ def build(d):
             n = norm(tg.get("name:ko") or tg.get("name") or "")
             p = (mem["lat"], mem["lon"])
             i = find_st(n, p, 1500) if n else None
-            if i is None:  # 이름이 없거나 역 노드가 없으면 가장 가까운 역(300m) → 없으면 새로 만들어요
-                bi, bd = None, 300
+            if i is None:  # 이름이 없거나 역 노드가 없으면 가장 가까운 역 → 없으면 새로 만들어요
+                bi, bd = None, (300 if n else 800)   # v389: 이름 없는 정차 지점은 큰 기차역(승강장이 길어 역 점과 멀어요)을 생각해 800m까지
                 for k, s in enumerate(S):
                     dd = dist((s[1], s[2]), p)
                     if dd < bd:
@@ -554,7 +563,17 @@ def build(d):
             if seq and seq[-1] == i:
                 continue
             seq.append(i)
+        # v389: 정차역을 거의 못 맞춘 노선(이름 없는 정차 지점 등)은 버리지 말고 선로 옆 역으로 추정해요
+        if not infer and len(stops) >= 2 and ways and (len(seq) < 2 or len(seq) < len(stops) * 0.4):
+            deferred.append(r)
+            DIAG.append(f"추정으로 넘김: {nm} · 정차 {len(stops)} 중 {len(seq)}개만 맞춤")
+            return
+        if infer and len(stops) >= 2:
+            seq2 = infer_seq(ways, set(seq))
+            if len(seq2) > len(seq):
+                seq = seq2
         if len(seq) < 2:
+            DIAG.append(f"빠짐: {nm} ({route}) · 정차 {len(stops)} · 선로 {len(ways)} · 맞춘 역 {len(seq)}")
             return
         L = LINES.setdefault(key, {"n": nm, "c": col, "k": kind, "q": []})
         if sid:
@@ -592,7 +611,7 @@ def build(d):
         for i in seq:
             S[i][3].add(key)
 
-    def infer_seq(ways):
+    def infer_seq(ways, must=()):
         pieces = chain(ways)
         trainish = {k for k, v in LINES.items() if v["k"] in ("train", "hsr")}
         hits = []
@@ -610,10 +629,10 @@ def build(d):
                 si = find_st(n, (e["lat"], e["lon"]), 400)
                 if si is None:
                     continue
-                if S[si][3] and not (S[si][3] & trainish):   # 전철 전용 역(회기 등)은 빼요
+                if si not in must and S[si][3] and not (S[si][3] & trainish):   # 전철 전용 역(회기 등)은 빼요(정차역 목록에서 맞춘 역은 그대로)
                     continue
                 ix, dd = nearest_idx(pc, (e["lat"], e["lon"]))
-                if dd < 150:
+                if dd < 250:   # v389: 큰 역은 역 점이 선로에서 조금 떨어져 있어요
                     hits.append((pi, ix, si))
         hits.sort()
         seq = []
@@ -628,6 +647,9 @@ def build(d):
         one(r, True)
     if deferred:
         print(f"정차역 없는 노선 {len(deferred)}개는 선로 옆 역으로 추정", flush=True)
+    for x in DIAG:
+        print("  · " + x, flush=True)
+    print(f"노선 관계 {len(rels)}개 → 지도 노선 {len(LINES)}개 (빠진 것 {sum(1 for x in DIAG if x.startswith('빠짐'))}개)", flush=True)
 
     # 노선이 지나지 않는 역은 빼고, 번호를 다시 매겨요
     used = [i for i, s in enumerate(S) if s[3]]
