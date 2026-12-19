@@ -221,7 +221,7 @@ h1{font-size:22px;line-height:1.1;margin:0;font-weight:700}
 <header>
 <div class="top"><h1><span class="logo" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%"><rect width="100%" height="100%" rx="112" fill="#003876"/><g transform="translate(256 256) scale(1.0) translate(-256 -222)"><ellipse cx="256" cy="321" rx="168" ry="60" fill="none" stroke="#ffc928" stroke-width="23"/><path d="M256 353 L175.78 175.19 A88 88 0 1 1 336.22 175.19 Z" fill="#fff"/><circle cx="256" cy="182" r="35" fill="#003876"/><path d="M88 321 A168 60 0 0 0 424 321" fill="none" stroke="#ffc928" stroke-width="23" stroke-linecap="butt"/><circle cx="107" cy="349" r="21" fill="#fff" stroke="#ffc928" stroke-width="9"/></g></svg></span><span class="ttl">두루맵</span><span class="subttl" data-i18n="연대맵">연대맵</span></h1><span class="tag">비공식 프로토타입 · OSM 데이터</span></div>
 <div class="srow"><div class="sbox"><input id="q" type="search" placeholder="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" data-i18n-ph="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" autocomplete="off"><div id="res"></div></div><button id="rbtn" type="button" aria-label="길찾기" data-i18n-aria="길찾기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 9-9 9-9-9z"/><path d="M9.5 13.5V11a1 1 0 0 1 1-1H15"/><path d="M13 8l2 2-2 2"/></svg><span data-i18n="길찾기">길찾기</span></button><div class="lngw"><button id="lngbtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="언어" title="언어">KO</button><div id="lngmenu" role="menu" hidden><button type="button" data-l="ko" role="menuitem" lang="ko">한국어</button><button type="button" data-l="en" role="menuitem" lang="en">English</button><button type="button" data-l="ja" role="menuitem" lang="ja">日本語</button><button type="button" data-l="zh" role="menuitem" lang="zh">中文</button></div></div></div>
-<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기"><small class="ver17" data-i18n="개발자의 데이터 기여 SINCE 2017">개발자의 데이터 기여 SINCE 2017</small>SINCE 2026.12.14 · <b>v399</b></button>
+<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기"><small class="ver17" data-i18n="개발자의 데이터 기여 SINCE 2017">개발자의 데이터 기여 SINCE 2017</small>SINCE 2026.12.14 · <b>v401</b></button>
 </header>
 <style>
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg);scrollbar-width:none}
@@ -5288,7 +5288,7 @@ async function stnSheet(s,li,tab){clearInterval(ST.iv);ST.cur=s;li=li||0;tab=tab
  // 시간표
  const AT=ST.at&&ST.at.s===s?ST.at.d:null,AW=AT?String(ST.at.way||'').replace(/역$/,''):'';ST.at=null;   // v95: 길찾기에서 열면 '그 역에 도착하는 시각' 기준으로 시간표를 보여줘요
  const dow=(AT||new Date()).getDay(),wk0=dow===0?'3':dow===6?'2':'1';
- const showTT=async(wk,full)=>{body().innerHTML=`<p class="setnote">${esc(tr('불러오는 중…'))}</p>`;let j=l.line||(l.lt&&l.lt.op!=='bs')?await apiGet(l.lt?`/ltt?op=${l.lt.op}&ln=${l.lt.ln}&st=${encodeURIComponent(s.n)}&week=${wk}`:`/subway?st=${encodeURIComponent(s.n)}&line=${l.line}&tt=1&week=${wk}`):null;if(ST.cur!==s||!body())return;
+ const showTT=async(wk,full)=>{body().innerHTML=`<p class="setnote">${esc(tr('불러오는 중…'))}</p>`;let j=l.line||(l.lt&&!/^(bs|dg|gj)$/.test(l.lt.op))?await apiGet(l.lt?`/ltt?op=${l.lt.op}&ln=${l.lt.ln}&st=${encodeURIComponent(s.n)}&week=${wk}`:`/subway?st=${encodeURIComponent(s.n)}&line=${l.line}&tt=1&week=${wk}`):null;if(ST.cur!==s||!body())return;
   const emp=x=>!x||!x.tt||!x.tt.up||(!x.tt.up.length&&!(x.tt.down||[]).length);   // v102: 서울 시간표에 없으면 길찾기 역 번호로 ODsay 시간표를 받아요
   if(emp(j)&&SID){const k=await apiGet(`/odtt?sid=${SID}&week=${wk}`);if(ST.cur!==s||!body())return;if(k&&k.ok)j=k}
   if(emp(j)){try{const rg={cap:'cap',se:'bs',dg:'dg',dj:'dj',gj:'gj'}[uoReg(s.y,s.x)]||'',k=await apiGet(`/tsub?st=${encodeURIComponent(String(s.n).replace(/역$/,''))}&ln=${encodeURIComponent(l.nm||'')}&rg=${rg}&week=${wk}`);if(k&&k.ok&&k.tt)j=k}catch(e){}if(ST.cur!==s||!body())return}   // v398: 국토교통부(TAGO) 지하철정보 시간표 — 서울시·지방 운영기관 시간표가 비면 먼저 이걸로(ODsay는 그다음)
@@ -6832,7 +6832,9 @@ function appBanner(){try{if(isApp()||document.getElementById('appban')||localSto
 setTimeout(appBanner,8000);
 // 앱 바로가기(길게 누르기 메뉴): ?go=route|meal|shuttle
 setTimeout(()=>{const g=GO0;if(g==='route'){const rb0=$('#rbtn');if(rb0&&!document.body.classList.contains('routing'))rb0.click();return}const t={meal:'meal',shuttle:'shuttle',tt:'tt'}[g];const b=t&&document.querySelector(`#tabbar [data-tab=${t}]`);if(b)b.click()},4000);
-const APP_V='v399',CHLOG=[
+const APP_V='v401',CHLOG=[
+ ['v401','🕒 광주 지하철 시간표도 국토교통부(TAGO)로(기존 광주 시간표는 열차가 일부 빠져 있었어요).'],
+ ['v400','🕒 대구 지하철 시간표도 국토교통부(TAGO)에서 바로 받아요(대구교통공사 시간표 주소가 빈 값을 줘서).'],
  ['v399','🕒 부산 지하철 시간표는 국토교통부(TAGO)에서 바로 받아요(서면 등 확인). 방면 이름(다대포해수욕장·노포)도 시간표 머리에 표시.'],
  ['v398','🕒 국토교통부(TAGO) 지하철정보 연결: 서울시 시간표에 없는 코레일 구간(경의중앙선 등)과 부산·대구·대전·광주 지하철 시간표를 TAGO에서 받아요(안 되면 ODsay).'],
  ['v397','🚆 전국 기차역 전수 점검(271곳): 노선 정보가 없어도 기차역은 모두 지도에 점+이름으로. KTX 정차역 목록 보강(동해선 북울산~센텀·영덕·울진·삼척 등). 김천(구미)·울산(통도사) 같은 괄호 이름도 인식.'],
