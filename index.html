@@ -221,7 +221,7 @@ h1{font-size:22px;line-height:1.1;margin:0;font-weight:700}
 <header>
 <div class="top"><h1><span class="logo" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%"><rect width="100%" height="100%" rx="112" fill="#003876"/><g transform="translate(256 256) scale(1.0) translate(-256 -222)"><ellipse cx="256" cy="321" rx="168" ry="60" fill="none" stroke="#ffc928" stroke-width="23"/><path d="M256 353 L175.78 175.19 A88 88 0 1 1 336.22 175.19 Z" fill="#fff"/><circle cx="256" cy="182" r="35" fill="#003876"/><path d="M88 321 A168 60 0 0 0 424 321" fill="none" stroke="#ffc928" stroke-width="23" stroke-linecap="butt"/><circle cx="107" cy="349" r="21" fill="#fff" stroke="#ffc928" stroke-width="9"/></g></svg></span><span class="ttl">두루맵</span><span class="subttl" data-i18n="연대맵">연대맵</span></h1><span class="tag">비공식 프로토타입 · OSM 데이터</span></div>
 <div class="srow"><div class="sbox"><input id="q" type="search" placeholder="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" data-i18n-ph="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" autocomplete="off"><div id="res"></div></div><button id="rbtn" type="button" aria-label="길찾기" data-i18n-aria="길찾기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 9-9 9-9-9z"/><path d="M9.5 13.5V11a1 1 0 0 1 1-1H15"/><path d="M13 8l2 2-2 2"/></svg><span data-i18n="길찾기">길찾기</span></button><div class="lngw"><button id="lngbtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="언어" title="언어">KO</button><div id="lngmenu" role="menu" hidden><button type="button" data-l="ko" role="menuitem" lang="ko">한국어</button><button type="button" data-l="en" role="menuitem" lang="en">English</button><button type="button" data-l="ja" role="menuitem" lang="ja">日本語</button><button type="button" data-l="zh" role="menuitem" lang="zh">中文</button></div></div></div>
-<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기"><small class="ver17" data-i18n="개발자의 데이터 기여 SINCE 2017">개발자의 데이터 기여 SINCE 2017</small>SINCE 2026.12.14 · <b>v409</b></button>
+<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기"><small class="ver17" data-i18n="개발자의 데이터 기여 SINCE 2017">개발자의 데이터 기여 SINCE 2017</small>SINCE 2026.12.14 · <b>v410</b></button>
 </header>
 <style>
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg);scrollbar-width:none}
@@ -6051,9 +6051,16 @@ function lineDraw(m){if(BS.lay)BS.lay.remove();const c=m.color||RTC[m.type]||'#0
  const lay0={g:null};
  const lay=[L.polyline(ll,{pane:'route',renderer:routeR,color:'#fff',weight:10,interactive:false}),L.polyline(ll,{pane:'route',renderer:routeR,color:c,weight:6,interactive:false})];
  m.stops.forEach((st,i)=>lay.push(rStopMk(st.y,st.x,st.n,c,i===m.focus,()=>m.onStop&&m.onStop(i))));map.getContainer().classList.add('rtline');
+ clearInterval(BS.anim);BS.bp=BS.bp||{};const segs=[];   // v410: 정류장 사이 버스는 평소 속도(약 18km/h)로 다음 정류장 쪽으로 천천히 움직여요(2분 간격 위치 사이를 메워요)
  m.bus.forEach(b=>{const a=m.stops[b.i],z=m.stops[b.i+1]||a;const p=b.at?[a.y,a.x]:[(a.y+z.y)/2,(a.x+z.x)/2];{const can=!!(b.veh&&m.follow),mk=L.marker(p,{icon:L.divIcon({className:'kbm'+(can?' kbmgo':''),html:`<span style="background:${esc(c)}">🚌</span>`,iconSize:[24,24],iconAnchor:[12,12]}),interactive:can});
   if(can){mk.bindPopup(`<div class="kbmpop"><b>🚌 ${esc(m.no)}</b>${b.dep!=null?`<small>${esc(hm(b.dep))} ${esc(tr('출발'))}${b.est?' · '+esc(tr('시간표 기준 추정')):''}</small>`:b.no?`<small>${esc(b.no)}</small>`:''}<button type="button">${esc(tr('탑승하기'))}</button></div>`,{closeButton:false,offset:[0,-8]});mk.on('popupopen',e=>{const bt=e.popup.getElement().querySelector('button');if(bt)bt.onclick=()=>{map.closePopup();m.follow(b.veh)}})}
-  lay.push(mk)}});
+  lay.push(mk);if(!b.at&&z!==a)segs.push({mk,a,z,key:(b.veh||b.no||'')+'|'+b.i})}});
+ {const near=(y,x)=>{let bi=0,bd=1e18;ll.forEach((q,k)=>{const d=(q[0]-y)**2+(q[1]-x)**2;if(d<bd){bd=d;bi=k}});return bi},dist=(p,q)=>Math.hypot((p[0]-q[0])*111000,(p[1]-q[1])*88000),now=Date.now(),keep={};
+  segs.forEach(S=>{let i0=near(S.a.y,S.a.x),i1=near(S.z.y,S.z.x);let pts=i1>i0?ll.slice(i0,i1+1):[[S.a.y,S.a.x],[S.z.y,S.z.x]];const cum=[0];for(let k=1;k<pts.length;k++)cum.push(cum[k-1]+dist(pts[k-1],pts[k]));const L0=cum[cum.length-1];if(L0<30)return;
+   const T=Math.min(600,Math.max(40,L0/5)),st=BS.bp[S.key]||now;keep[S.key]=st;Object.assign(S,{pts,cum,L0,T,st})});
+  BS.bp=keep;const live=segs.filter(S=>S.pts);
+  const step=()=>{const t=Date.now();live.forEach(S=>{const f=Math.min(.95,.25+.7*Math.min(1,(t-S.st)/1000/S.T)),dd=f*S.L0;let k=1;while(k<S.cum.length-1&&S.cum[k]<dd)k++;const s0=S.cum[k-1],s1=S.cum[k]||s0+1,r=(dd-s0)/Math.max(1e-6,s1-s0),P=S.pts[k-1],Q=S.pts[k]||P;S.mk.setLatLng([P[0]+(Q[0]-P[0])*r,P[1]+(Q[1]-P[1])*r])})};
+  if(live.length&&!matchMedia('(prefers-reduced-motion: reduce)').matches){step();BS.anim=setInterval(()=>{if(!BS.lay||!map.hasLayer(BS.lay)){clearInterval(BS.anim);return}step()},1000)}}
  BS.lay=L.layerGroup(lay).addTo(map);lay0.g=BS.lay;const f=m.stops[m.focus];if(f&&!map.getBounds().contains([f.y,f.x]))map.panTo([f.y,f.x])}
 const TT_EXTRA=['서대문04','M6724','9201','M6450','1302','7700'];
 // v361: 교통 목록 「기록하는 노선」 — 서울·인천(TT_EXTRA) + 경기 광역(GTT) 전부, 노선마다 맞는 설명
@@ -6867,7 +6874,8 @@ function appBanner(){try{if(isApp()||document.getElementById('appban')||localSto
 setTimeout(appBanner,8000);
 // 앱 바로가기(길게 누르기 메뉴): ?go=route|meal|shuttle
 setTimeout(()=>{const g=GO0;if(g==='route'){const rb0=$('#rbtn');if(rb0&&!document.body.classList.contains('routing'))rb0.click();return}const t={meal:'meal',shuttle:'shuttle',tt:'tt'}[g];const b=t&&document.querySelector(`#tabbar [data-tab=${t}]`);if(b)b.click()},4000);
-const APP_V='v409',CHLOG=[
+const APP_V='v410',CHLOG=[
+ ['v410','🚌 노선 화면의 버스가 정류장 사이에서 멈춰 있지 않고, 평소 속도로 다음 정류장 쪽으로 천천히 움직여요(위치는 45초마다 새로 받아 바로잡아요).'],
  ['v409','✏️ 업데이트 기록의 「지도 데이터 SINCE 2017.01.26」 설명을 「신촌을 비롯해 대한민국 전국의 지도 데이터를 기여하기 시작한 날」로 고침.'],
  ['v408','🚌 예상시간표에: ⏱ 시간대별 평균 대기·정시성(배차가 들쭉날쭉하면 더 기다린다는 검사 역설 반영), 💺 만석 되는 정류장, 그다음 차 비교(좌석·혼잡), 🌙 막차 표시, ♿ 다음 저상버스. 노선 화면에 「지금 N대 운행 · 평소 M대」.'],
  ['v407','💺 예상시간표에 좌석·혼잡도 칸: 광역버스는 「이 정류장 도착 전 → 떠난 뒤 남은 좌석(43→41석)」과 앉을 확률, 서울·경기 시내·마을버스는 「여유→혼잡」 같은 혼잡도 변화를 회차·날짜별로 보여줘요.'],
@@ -7929,7 +7937,7 @@ function ttAnalysis(){const s=$('#sheet'),t=ttLoad(),A=ttAnalyze(t);
  s.querySelector('.x').onclick=()=>{s.style.display='none';s.dataset.k=''};s.querySelector('[data-back]').onclick=showTT;s.scrollTop=0}
 const ago=ms=>{if(!ms)return '';const m=Math.round((Date.now()-ms)/60000);return m<1?tr('방금'):m<60?tr('{n}분 전',{n:m}):m<1440?tr('{n}시간 전',{n:Math.round(m/60)}):m<43200?tr('{n}일 전',{n:Math.round(m/1440)}):tr('{n}달 전',{n:Math.round(m/43200)})};
 {const b=$('#ttbtn');if(b)b.onclick=showTT}
-if(window.__ymr)Object.assign(window.__ymr,{shTT:(...a)=>shTT(...a),bjHubs:(...a)=>bjHubs(...a),bjStops:(...a)=>bjStops(...a),trnStops:(...a)=>trnStops(...a),odRailLine,rlPath,rlNearSt,ttResolve,ttParse,ttMaxOverlap,ttPair,csFromText,ttFromLink,ttLink,map,BF});
+if(window.__ymr)Object.assign(window.__ymr,{lineSheet:(...a)=>lineSheet(...a),bsLay:()=>BS.lay,shTT:(...a)=>shTT(...a),bjHubs:(...a)=>bjHubs(...a),bjStops:(...a)=>bjStops(...a),trnStops:(...a)=>trnStops(...a),odRailLine,rlPath,rlNearSt,ttResolve,ttParse,ttMaxOverlap,ttPair,csFromText,ttFromLink,ttLink,map,BF});
 
 }
 </script>
