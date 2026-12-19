@@ -1,4 +1,4 @@
-"""서대문03·서대문04·M6724 운행 기록 백업 + 요일별 예상시간표 만들기 (GitHub Actions에서 매일 새벽 실행)
+"""(v414용) 서대문03·서대문04·M6724 운행 기록 백업 + 요일별 예상시간표 만들기 (GitHub Actions에서 매일 새벽 실행)
 
 1) 연대맵 중계 서버(/history)에서 하루치 버스 위치 기록을 받아 history/<노선>/<날짜>.json 으로 영구 보관해요.
    (2026-12-13부터 모든 날짜, 한 번 받은 날은 다시 받지 않아요)
@@ -17,7 +17,9 @@ GG_ROUTES = {"고양1000": dt.date(2026, 12, 18), "수원7770": dt.date(2026, 12
              "성남3330": dt.date(2026, 12, 18), "수원7800": dt.date(2026, 12, 18),
              "용인1500-2": dt.date(2026, 12, 18), "구리1650": dt.date(2026, 12, 18), "수원7780": dt.date(2026, 12, 18)}
 # 서울시 API로 기록하는 노선 중 늦게 추가한 것(Cloudflare 변수 ROUTES에 넣어요) — 기록 시작일
-SE_START = {"9201": dt.date(2026, 12, 18), "M6450": dt.date(2026, 12, 18), "1302": dt.date(2026, 12, 18), "7700": dt.date(2026, 12, 18)}
+SE_START = {"9201": dt.date(2026, 12, 18), "M6450": dt.date(2026, 12, 18), "1302": dt.date(2026, 12, 18), "7700": dt.date(2026, 12, 18),
+            "M6751": dt.date(2026, 12, 20), "M6405": dt.date(2026, 12, 20),
+            "인천320": dt.date(2026, 12, 20), "인천81": dt.date(2026, 12, 20), "인천41": dt.date(2026, 12, 20), "인천42": dt.date(2026, 12, 20), "인천16": dt.date(2026, 12, 20)}   # v414: 송도 시내버스   # v413: 송도(국제캠) ↔ 서울 광역 — TAGO로 기록
 KST = dt.timezone(dt.timedelta(hours=9))
 CATS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun", "hol"]
 MATCH_MIN = 3.0      # 같은 회차로 볼 시각 차이(분)
@@ -32,6 +34,108 @@ HALF_LIFE = 14.0
 MIN_DAYS = 3
 GROUP = {"mon": "mth", "tue": "mth", "wed": "mth", "thu": "mth", "fri": "fri", "sat": "sat", "sun": "sh", "hol": "sh"}
 GROUP_NAME = {"mth": "월~목", "fri": "금", "sat": "토", "sh": "일·공휴일"}
+# v412: 학기 중(개강~종강) 기간 — 학기 중/방학 버스 속도 차이를 따로 배워요. 날짜는 학사일정 보고 고쳐 주세요
+SEM_PERIODS = [("2026-09-01", "2026-12-21"), ("2027-03-02", "2027-06-21"), ("2027-09-01", "2027-12-21")]
+WX_LL = (37.56, 126.96)   # 비 판단 기준 위치(서울 도심)
+_WX = {}
+
+
+def rain_hours():
+    """Open-Meteo(키 없음) 최근 92일 시간별 강수 → {'YYYY-MM-DDTHH': mm}. 실패하면 빈 값(보정 안 함)"""
+    if "h" in _WX:
+        return _WX["h"]
+    h = {}
+    try:
+        u = (f"https://api.open-meteo.com/v1/forecast?latitude={WX_LL[0]}&longitude={WX_LL[1]}"
+             "&hourly=precipitation&past_days=92&forecast_days=1&timezone=Asia%2FSeoul")
+        with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "durumap"}), timeout=30) as r:
+            j = json.load(r)
+        for t, v in zip(j["hourly"]["time"], j["hourly"]["precipitation"]):
+            if v is not None:
+                h[t[:13]] = v
+    except Exception as e:  # noqa: BLE001
+        print("날씨 못 받음(보정 생략):", e)
+    _WX["h"] = h
+    return h
+
+
+def in_sem(ds):
+    return any(a <= ds <= b for a, b in SEM_PERIODS)
+
+
+def seg_profiles(trips, cat_days, today):
+    """v412: 회차 기록(trips) → seg.json
+    seg[요일][시] = {정류장순번: [다음 정류장까지 걸린 분 중앙값, 20%, 80%, 표본]} — 「버스가 지금 N번째 → 내 정류장까지 몇 분」 직접 계산
+    dep[요일] = 기점 보통 출발 시각(분) 목록 · seat[요일][시] = {정류장순번: 떠난 뒤 남은 좌석 중앙값}
+    fx = {rain, dry, sem, vac}: 비 올 때·학기 중·방학 때 구간 시간이 평소의 몇 배인지"""
+    segs, seat, deps = {}, {}, {}
+    rows = []   # (날짜, 시, 요일, 정류장, 분)
+    for (c, ds, tid), seq in trips.items():
+        seq = sorted(seq)
+        if seq and seq[0][0] <= 2:
+            deps.setdefault(c, {}).setdefault(ds, []).append(seq[0][1] - (seq[0][0] - 1) * 1.0)
+        for (k1, t1, s1), (k2, t2, s2) in zip(seq, seq[1:]):
+            if s1 is not None:
+                seat.setdefault(c, {}).setdefault(str(int(t1 // 60) % 24), {}).setdefault(k1, []).append(s1)
+            if k2 != k1 + 1:
+                continue
+            d = t2 - t1
+            if not (0 < d < 30):
+                continue
+            h = str(int(t1 // 60) % 24)
+            segs.setdefault(c, {}).setdefault(h, {}).setdefault(k1, []).append(d)
+            rows.append((ds, int(t1 // 60) % 24, c, h, k1, d))
+    q = lambda v, p: sorted(v)[min(len(v) - 1, int(p * len(v)))]
+    def pooled(src, c):
+        if len(cat_days.get(c) or []) >= MIN_DAYS:
+            return src.get(c) or {}
+        out = {}
+        for c2 in CATS:
+            if GROUP[c2] == GROUP[c]:
+                for h, ks in (src.get(c2) or {}).items():
+                    for k, v in ks.items():
+                        out.setdefault(h, {}).setdefault(k, []).extend(v)
+        return out
+    seg_out, seat_out, dep_out = {}, {}, {}
+    for c in CATS:
+        ps = pooled(segs, c)
+        seg_out[c] = {h: {k: [round(statistics.median(v), 2), round(q(v, .2), 2), round(q(v, .8), 2), len(v)] for k, v in ks.items() if len(v) >= 3} for h, ks in ps.items()}
+        pt = pooled(seat, c)
+        seat_out[c] = {h: {k: statistics.median(v) for k, v in ks.items() if len(v) >= 3} for h, ks in pt.items()}
+        dd = {}
+        for c2 in (CATS if len(cat_days.get(c) or []) < MIN_DAYS else [c]):
+            if c2 == c or GROUP[c2] == GROUP[c]:
+                dd.update(deps.get(c2) or {})
+        last = sorted(dd)[-6:]
+        if len(last) >= 2:
+            allt = sorted(t for ds in last for t in dd[ds])
+            need = max(2, (len(last) + 1) // 2)
+            out, i = [], 0
+            while i < len(allt):   # 2.5분 간격 안으로 이어지는 출발 시각끼리 묶어서, 절반 넘는 날에 있었던 것만
+                j = i
+                while j + 1 < len(allt) and allt[j + 1] - allt[j] <= 2.5 and allt[j + 1] - allt[i] <= 8:
+                    j += 1
+                grp = allt[i:j + 1]
+                if len(grp) >= need:
+                    out.append(round(statistics.median(grp)))
+                i = j + 1
+            dep_out[c] = out
+    # 보정 배수: 각 구간 시간 ÷ 그 요일·시·구간 중앙값 → 비/맑음, 학기/방학별 중앙값
+    wh = rain_hours()
+    rr = {"rain": [], "dry": [], "sem": [], "vac": []}
+    for ds, hh, c, h, k, d in rows:
+        m = (seg_out.get(c, {}).get(h, {}).get(k) or [None])[0]
+        if not m:
+            continue
+        r = d / m
+        if not (0.2 < r < 5):
+            continue
+        mm = wh.get(f"{ds}T{hh:02d}")
+        if mm is not None:
+            rr["rain" if mm >= 0.5 else "dry"].append(r)
+        rr["sem" if in_sem(ds) else "vac"].append(r)
+    fx = {k: round(statistics.median(v), 3) for k, v in rr.items() if len(v) >= 30}
+    return {"seg": seg_out, "seat": seat_out, "dep": dep_out, "fx": fx, "n": {k: len(v) for k, v in rr.items()}}
 
 
 def wquant(vals, ws, q):
@@ -525,6 +629,14 @@ def build_stats(hdir, sdir, route):
                 fullout.setdefault(c, {})[h] = [statistics.median(fz) if fz else None, round(len(fz) / len(zs), 2), len(zs)]
     if bt:
         print("채점:", json.dumps(bt.get("sum"), ensure_ascii=False))
+    try:   # v412: 구간 시간·기점 출발·좌석 흐름·비/학기 보정 → seg.json (정류장 화면 「두루맵 예측」용)
+        sp = seg_profiles(trips, cat_days, today)
+        sp["updated"] = dt.datetime.now(KST).isoformat(timespec="minutes")
+        with open(os.path.join(sdir, "seg.json"), "w", encoding="utf-8") as f:
+            json.dump(sp, f, ensure_ascii=False, separators=(",", ":"))
+        print("구간 표본:", sp["n"], "보정:", sp["fx"])
+    except Exception as e:  # noqa: BLE001
+        print("seg 실패:", e)
     idx = {"route": route, "start": str(GG_ROUTES.get(route) or SE_START.get(route) or START), "updated": dt.datetime.now(KST).isoformat(timespec="minutes"),
            "days": cat_days, "pool": pool, "stations": [stations[o] for o in sorted(stations)], "bt": bt, "reg": reg, "nveh": nveh, "full": fullout, "eta": etot, "etahb": [list(x) for x in ETA_HB[:-1]] + [[20, None]],
            "note": "2분 간격 버스 위치 기록으로 정류장 통과 시각을 추정했어요(±1분 안팎). 예상 시각은 최근 기록에 더 큰 가중치를 준 중앙값이에요. 원본은 history/ 폴더에 날짜별로 전부 있어요."}
