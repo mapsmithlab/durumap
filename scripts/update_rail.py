@@ -49,6 +49,7 @@ area["ISO3166-1"="KR"][admin_level=2]->.kr;
   way[railway=construction][construction~"^(rail|subway|light_rail|monorail|narrow_gauge|tram)$"](area.kr);
   way[railway=construction][!construction](area.kr);
   way["construction:railway"~"^(rail|subway|light_rail|monorail|narrow_gauge|tram)$"](area.kr);
+  way[railway=tram](area.kr);
 );
 out geom;
 (
@@ -356,6 +357,12 @@ def build_cons(els):
     for e in els:
         t = e.get("tags", {})
         nm = t.get("name:ko") or t.get("name") or t.get("construction:name") or t.get("ref") or ""
+        if e["type"] == "way" and t.get("railway") == "tram":
+            # v389: 노면전차(트램) 선로는 개통·미개통 상관없이 함께 가져와요(노선 관계가 없어도 지도에 보이게). 이름 없는 위례 구간은 위례선으로
+            g0 = (e.get("geometry") or [{}])[0] or {}
+            if not nm:
+                nm = "위례선" if 37.44 < g0.get("lat", 0) < 37.50 and 127.10 < g0.get("lon", 0) < 127.17 else "트램"
+            t = dict(t, construction="tram")
         if e["type"] == "way":
             g = [(p["lat"], p["lon"]) for p in e.get("geometry", []) if p]
             if len(g) < 2 or plen(g) < 150:   # 승강장 조각 같은 아주 짧은 건 빼요
