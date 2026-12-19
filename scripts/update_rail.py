@@ -1,4 +1,4 @@
-"""v85: 전국 철도(지하철·전철·경전철·기차) 역과 노선을 OSM에서 받아 rail.json을 만듭니다.
+"""(v428용) v85: 전국 철도(지하철·전철·경전철·기차) 역과 노선을 OSM에서 받아 rail.json을 만듭니다.
 
 - 노선: OSM의 노선 관계(type=route, route=subway/light_rail/train/monorail/tram)
 - 역: railway=station/halt 노드 + 노선 관계의 정차 지점(stop)
@@ -372,8 +372,14 @@ def build_cons(els):
         if e["type"] == "way" and t.get("railway") in ("rail", "subway", "light_rail", "monorail", "narrow_gauge") and "construction:railway" in t:
             continue   # v391: 이미 운행 중인 선로에 옛 공사 태그(construction:railway)만 남은 것은 빼요
         od = re.match(r"(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?", t.get("opening_date", "") or "")
-        if od and (int(od.group(1)), int(od.group(2) or 12), int(od.group(3) or 28)) <= tuple(time.localtime()[:3]):
-            continue   # v391: 개통일(opening_date)이 이미 지난 건 공사 중이 아니에요
+        if od:
+            import datetime as _dt
+            try:
+                odd = _dt.date(int(od.group(1)), int(od.group(2) or 12), int(od.group(3) or 28))
+            except ValueError:
+                odd = None
+            if odd and odd + _dt.timedelta(days=183) <= _dt.date.today():
+                continue   # v391: 개통일(opening_date)이 이미 지난 건 공사 중이 아니에요 · v428: 단, 지난 지 반년이 안 됐으면 개통이 미뤄졌을 수 있어 남겨요(GTX-A 서울역~수서처럼)
         if e["type"] == "way":
             g = [(p["lat"], p["lon"]) for p in e.get("geometry", []) if p]
             if len(g) < 2 or plen(g) < 150:   # 승강장 조각 같은 아주 짧은 건 빼요
