@@ -491,10 +491,13 @@ def build(d):
         if not n:
             continue
         p = (e["lat"], e["lon"])
+        # v395: 지하철·경전철·트램 역이 아닌 「기차역」인지 — 노선 관계가 없어도 지도에 남겨요(포항·경주처럼 노선이 빠진 KTX 역)
+        trn = t.get("railway") in ("station", "halt") and t.get("station") not in ("subway", "light_rail", "monorail", "tram") and t.get("subway") != "yes" and t.get("light_rail") != "yes" and t.get("usage") != "industrial" and t.get("railway:traffic_mode") != "freight"
         i = find_st(n, p, 400)
         if i is None:
-            S.append([n, p[0], p[1], set(), 1])
+            S.append([n, p[0], p[1], set(), 1, trn])
         else:  # 평균 위치
+            S[i][5] = S[i][5] or trn
             s = S[i]
             s[1] = (s[1] * s[4] + p[0]) / (s[4] + 1)
             s[2] = (s[2] * s[4] + p[1]) / (s[4] + 1)
@@ -657,7 +660,47 @@ def build(d):
     print(f"노선 관계 {len(rels)}개 → 지도 노선 {len(LINES)}개 (빠진 것 {sum(1 for x in DIAG if x.startswith('빠짐'))}개)", flush=True)
 
     # 노선이 지나지 않는 역은 빼고, 번호를 다시 매겨요
-    used = [i for i, s in enumerate(S) if s[3]]
+    used = [i for i, s in enumerate(S) if s[3] or (len(s) > 5 and s[5])]
+    # v397: 전국 운행 중인 기차역 전수 점검(2026.12 노선도 기준, 광역·도시철도 전용역 제외) — OSM에서 역을 못 찾으면 노선별로 로그에 남겨요
+    TRAIN_LIST = {
+        "경부선": "서울 용산 영등포 안양 수원 오산 서정리 평택 성환 천안 전의 조치원 부강 신탄진 대전 옥천 이원 지탄 심천 각계 영동 황간 추풍령 김천 구미 약목 왜관 신동 대구 동대구 경산 남성현 청도 상동 밀양 삼랑진 원동 물금 화명 구포 사상 부산",
+        "고속선": "행신 광명 천안아산 오송 김천구미 서대구 경주 울산 수서 동탄 평택지제 공주",
+        "호남선": "서대전 계룡 연산 논산 강경 함열 익산 김제 신태인 정읍 백양사 장성 광주송정 나주 다시 함평 무안 몽탄 일로 임성리 목포 극락강 광주",
+        "목포보성선": "영암 해남 강진 장동 전남장흥 신보성 보성",
+        "경전선": "서광주 효천 화순 능주 이양 명봉 득량 예당 조성 벌교 순천 광양 진상 하동 횡천 북천 완사 진주 반성 군북 함안 중리 마산 창원 창원중앙 진례 진영 한림정",
+        "전라선": "삼례 전주 임실 오수 남원 곡성 구례구 여천 여수엑스포",
+        "장항선": "아산 온양온천 신창 도고온천 신례원 예산 삽교 홍성 광천 청소 대천 웅천 판교 서천 장항 군산 대야",
+        "서해선": "합덕 인주 안중 향남 화성시청 서화성",
+        "충북선": "청주 청주공항 오근장 증평 음성 주덕 충주 삼탄 봉양 제천",
+        "중부내륙선": "부발 가남 감곡장호원 앙성온천 살미 수안보온천 연풍 문경",
+        "중앙선": "청량리 상봉 덕소 양평 용문 지평 석불 일신 매곡 양동 삼산 서원주 원주 단양 풍기 영주 안동 의성 군위 영천 아화 서경주",
+        "동해선": "북울산 태화강 남창 기장 신해운대 센텀 부전 포항 안강 영덕 강구 장사 월포 영해 고래불 후포 평해 기성 매화 울진 죽변 흥부 옥원 임원 근덕 삼척 삼척해변 추암 동해 묵호 정동진 강릉",
+        "영동선": "봉화 춘양 임기 현동 분천 양원 승부 석포 철암 동백산 도계 신기",
+        "태백선": "쌍룡 영월 예미 민둥산 사북 고한 태백",
+        "정선선": "별어곡 선평 정선 나전 아우라지",
+        "경북선": "옥산 청리 상주 함창 점촌 용궁 개포 예천",
+        "대구선": "하양",
+        "경춘선": "퇴계원 사릉 마석 평내호평 청평 가평 강촌 남춘천 춘천",
+        "경강선": "만종 횡성 둔내 평창 진부",
+        "교외선": "대곡 원릉 일영 장흥 송추 의정부",
+        "공항철도": "인천공항1터미널 인천공항2터미널",
+    }
+    allnames = {n for v in TRAIN_LIST.values() for n in v.split()}
+    have = set()
+    for i in used:
+        n0 = S[i][0]
+        cat = re.sub(r"[()\s]", "", n0)
+        have.add(n0); have.add(cat)
+        if cat not in allnames:   # 김천(구미)는 김천구미로만 — 김천역과 헷갈리지 않게
+            have.add(re.sub(r"\s*\(.*?\)\s*", "", n0))
+    tot = sum(len(v.split()) for v in TRAIN_LIST.values())
+    miss = {k: [n for n in v.split() if n not in have] for k, v in TRAIN_LIST.items()}
+    nm = sum(len(v) for v in miss.values())
+    print(f"전국 기차역 {tot - nm}/{tot}곳 지도에 있음" + (" · 못 찾은 역 ↓" if nm else ""), flush=True)
+    for k, v in miss.items():
+        if v:
+            print(f"  · 역 없음 [{k}] {', '.join(v)}", flush=True)
+    print(f"노선 없는 기차역 {sum(1 for i in used if not S[i][3])}곳도 점으로 남겨요", flush=True)
     remap = {o: n for n, o in enumerate(used)}
     out = {
         "v": 1,
