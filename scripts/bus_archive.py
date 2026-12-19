@@ -8,7 +8,7 @@
 
 사용법: python scripts/bus_archive.py [--api URL] [--route 서대문03] [--offline]
 """
-import argparse, datetime as dt, gzip, json, os, statistics, sys, urllib.parse, urllib.request
+import argparse, datetime as dt, gzip, hashlib, json, os, statistics, sys, urllib.parse, urllib.request
 
 API = "https://yonseimap-bus.mapsmithlab.workers.dev"
 START = dt.date(2026, 12, 13)
@@ -22,6 +22,10 @@ KST = dt.timezone(dt.timedelta(hours=9))
 CATS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun", "hol"]
 MATCH_MIN = 3.0      # 같은 회차로 볼 시각 차이(분)
 MAX_GAP = 8.0        # 두 위치 기록 사이가 이보다 길면 지나간 시각을 추정하지 않아요(분)
+# v406: 유효표본크기(ESS) — 최근 가중치를 준 뒤 실제로 몇 날짜만큼의 정보인지. 이보다 작으면 10%·90% 범위(「90% 탐」)를 내지 않아요
+ESS_MIN = 5.0
+BT_DAYS = 7         # v406: 예측 채점 — 최근 며칠을 「그 전날까지 기록으로 예측 → 그날 실제」로 채점할지
+BT_WIN = 15.0       # 실제 통과와 가장 가까운 예상 회차가 이보다 멀면 「예측에 없던 차」로 셈(분)
 # v331: 더 정밀한 예상 — ① 최근 기록 가중치(14일마다 절반) ② 최근 2일에 안 나타난 옛 회차는 old(시간표 바뀜·폐지 의심), 최근 2일에만 있는 회차는 new
 #        ③ 그 요일 기록이 3일 미만이면 비슷한 요일끼리 묶어서(월~목 / 금 / 토 / 일·공휴일) ④ 10%·90% 시각(대부분 범위, '이때까지 가면 90% 탐')
 HALF_LIFE = 14.0
@@ -66,8 +70,9 @@ def make_slots(byday, today):
         vals = [v for _, v in items]
         ws = [0.5 ** (max(0, (today - dt.date.fromisoformat(ds)).days) / HALF_LIFE) for ds, _ in items]
         e = wquant(vals, ws, 0.5)
-        r = {"e": round(e, 1), "lo": min(vals), "hi": max(vals), "n": len(vals), "d": sl["d"]}
-        if len(vals) >= 3:
+        ess = (sum(ws) ** 2) / (sum(w * w for w in ws) or 1.0)
+        r = {"e": round(e, 1), "lo": min(vals), "hi": max(vals), "n": len(vals), "ess": round(ess, 1), "d": sl["d"]}
+        if ess >= ESS_MIN:   # v406: 예전엔 기록 3개면 냈는데, 3개로는 「가장 빨랐던 날」일 뿐이라 유효표본 5 이상일 때만
             r["p10"] = round(wquant(vals, ws, 0.1), 1)
             r["p90"] = round(wquant(vals, ws, 0.9), 1)
         if recent:
@@ -114,8 +119,12 @@ def compact(j, route):
         json.dump(j, f, ensure_ascii=False, separators=(",", ":"))
     lg = sorted(log, key=lambda x: x[0])
     ps = sorted(passages(lg), key=lambda x: (x[1], x[0]))
-    return {"day": j.get("day"), "route": route, "v": 2, "stations": j.get("stations") or [], "snaps": len(log),
-            "pass": [[k, round(t, 1)] + ([st] if st is not None else []) for k, t, st in ps]}
+    # v406: [정류장순번, 분, 떠난 뒤 남은좌석, 직접관측 1/보간 0, 운행ID, 도착 전 남은좌석, 떠난 뒤 혼잡도, 도착 전 혼잡도] — 운행ID는 차량·회차를 섞은 짧은 해시(차량번호는 안 남겨요)
+    out = {"day": j.get("day"), "route": route, "v": 4, "stations": j.get("stations") or [], "snaps": len(log),
+           "pass": [[k, round(t, 1), so, ob, tid, si, co, ci] for k, t, so, ob, tid, si, co, ci in ps]}   # v407: + 도착 전 좌석, 떠난 뒤·도착 전 혼잡도
+    if j.get("fail"):
+        out["fail"] = j["fail"]   # v406: 서버가 위치를 못 받아온 시각(분) — 「버스가 안 옴」과 「기록 실패」를 구분해요
+    return out
 
 
 def save_hist(p, c):
@@ -161,8 +170,9 @@ def archive(api, route, hdir):
                 j = fetch(api, "/history", day=str(d), route=route)  # v188: 노선별로 받아요(서울 노선도 D1 기록 포함)
                 log = (j.get("log") or {}).get(route) or []
                 st = (j.get("stations") or {}).get(route) or []
+                fl = (j.get("fail") or {}).get(route) if isinstance(j.get("fail"), dict) else j.get("fail")
                 if log or d < today - dt.timedelta(days=3):
-                    save_hist(p, compact({"day": str(d), "route": route, "stations": st, "log": log}, route))
+                    save_hist(p, compact({"day": str(d), "route": route, "stations": st, "log": log, "fail": fl or []}, route))
                     got += 1
                     print("백업", d, "기록", len(log))
             except Exception as e:  # noqa: BLE001
@@ -172,45 +182,114 @@ def archive(api, route, hdir):
 
 
 def passages(log):
-    """[[분, [[차량, 구간순번, 정차여부(, 남은좌석)], ...]], ...] → [(정류장순번, 분, 그 정류장을 떠난 뒤 남은 좌석 또는 None)]
-    v332: 경기 광역버스는 4번째 값으로 남은 좌석 수(-1=모름)가 와요"""
+    """[[분, [[차량, 구간순번, 정차여부(, 남은좌석(, 혼잡도))], ...]], ...]
+    → [(정류장순번, 분, 떠난 뒤 남은좌석, 직접관측 1/보간 0, 운행ID, 도착 전 남은좌석, 떠난 뒤 혼잡도, 도착 전 혼잡도)]
+    v332: 경기 광역버스는 4번째 값으로 남은 좌석 수(-1=모름)
+    v407: 5번째 값 = 혼잡도(1 여유 · 2 보통 · 3 혼잡 · 4 매우혼잡, 0=모름) — 서울·경기 시내버스·마을버스
+    「도착 전」은 그 정류장에 닿기 전 마지막 기록, 「떠난 뒤」는 그 정류장을 지난 뒤 첫 기록이에요(2~4분 간격이라 여러 정류장에 걸칠 수 있어요)"""
     tracks = {}
-    seats = {}
     for t, buses in log:
         for b in buses:
             v, sect, stop = b[0], b[1], b[2]
-            tracks.setdefault(v, []).append((t, sect, stop))
-            if len(b) > 3 and b[3] is not None and b[3] >= 0:
-                seats[(v, t)] = b[3]
+            seat = b[3] if len(b) > 3 and b[3] is not None and b[3] >= 0 else None
+            cg = b[4] if len(b) > 4 and b[4] else None
+            tracks.setdefault(v, []).append((t, sect, stop, seat, cg))
     out = []
     for v, tr in tracks.items():
-        tr.sort()
+        tr.sort(key=lambda x: x[0])
         trip = 0
         seen = {}
-        for (t1, s1, f1), (t2, s2, f2) in zip(tr, tr[1:]):
-            if s2 < s1 - 2:  # 종점 찍고 새 회차
+        tripof = {}   # 기록 시각 → 회차
+        for i, (t1, s1, f1, _, _) in enumerate(tr):
+            if i and s1 < tr[i - 1][1] - 2:
                 trip += 1
+            tripof[t1] = trip
+        for (t1, s1, f1, _, _), (t2, s2, f2, _, _) in zip(tr, tr[1:]):
+            tp = tripof[t1]
+            if tripof[t2] != tp:  # 종점 찍고 새 회차
                 continue
-            if f1 and (trip, s1) not in seen:
-                seen[(trip, s1)] = t1
+            if f1 and (tp, s1) not in seen:
+                seen[(tp, s1)] = (t1, 1)
             if s2 <= s1 or t2 - t1 > MAX_GAP:
                 continue
             for k in range(s1 + 1, s2 + 1):
-                if (trip, k) in seen:
+                if (tp, k) in seen:
                     continue
                 if k == s2 and f2:
-                    seen[(trip, k)] = t2
+                    seen[(tp, k)] = (t2, 1)
                 else:
-                    seen[(trip, k)] = t1 + (k - s1) / (s2 - s1 + (0 if f2 else 1)) * (t2 - t1)
-        # 정류장 k를 지난 뒤 처음 찍힌 좌석 수(= 그 정류장에서 탄 뒤 남은 좌석)
-        for (trip, k), t in seen.items():
-            st = None
-            for (tt, s, f) in tr:
-                if tt >= t and s >= k and (v, tt) in seats:
-                    st = seats[(v, tt)]
+                    seen[(tp, k)] = (t1 + (k - s1) / (s2 - s1 + (0 if f2 else 1)) * (t2 - t1), 0)
+        for (tp, k), (t, ob) in seen.items():
+            so = co = si = ci = None
+            for (tt, s, f, se, cg) in tr:   # 떠난 뒤 첫 기록(같은 회차, 이 정류장 이후 위치)
+                if tt >= t and s >= k and tripof[tt] == tp and (se is not None or cg is not None):
+                    if not (s == k and f and tt == t):   # 바로 그 정류장에 서 있는 순간은 아직 타는 중일 수 있어요
+                        so, co = se, cg
+                        break
+            for (tt, s, f, se, cg) in reversed(tr):   # 도착 전 마지막 기록(같은 회차, 이 정류장 앞 위치)
+                if tt <= t and s < k and tripof[tt] == tp and (se is not None or cg is not None):
+                    si, ci = se, cg
                     break
-            out.append((k, t, st))
+            tid = hashlib.sha1(f"{v}|{tp}".encode()).hexdigest()[:6]
+            out.append((k, t, so, ob, tid, si, co, ci))
     return out
+
+
+def backtest(per, obsof, stations, cat_days, today):
+    """v406: 예측 채점 — 최근 BT_DAYS일 각각을 「그 전날까지 기록만으로 만든 예상 회차」와 「그날 실제 통과」로 비교해요.
+    실제 통과마다 가장 가까운 예상 회차와의 차이(분)를 재요. 주의: 가장 가까운 회차에 붙이므로 배차가 짧은 노선은 오차가 작게 나와요.
+    정답(실제 통과 시각)도 2~4분 간격 기록 사이를 보간한 추정치라 ±1~2분 흔들려요 → 직접 관측(정차 중으로 찍힘)만 따로 집계해요."""
+    alld = sorted({d for c in cat_days for d in cat_days[c]})
+    out = []
+    for D in alld[-BT_DAYS:]:
+        Dd = dt.date.fromisoformat(D)
+        c = cat_of(Dd)
+        errs, errs_o, hit, rng, extra = [], [], 0, 0, 0
+        for o in stations:
+            act = (per.get((c, o)) or {}).get(D)
+            if not act:
+                continue
+            prior = {ds: v for ds, v in (per.get((c, o)) or {}).items() if ds < D}
+            if len(prior) < MIN_DAYS:
+                for c2 in CATS:
+                    if c2 != c and GROUP[c2] == GROUP[c]:
+                        prior.update({ds: v for ds, v in (per.get((c2, o)) or {}).items() if ds < D})
+            if len(prior) < 2:
+                continue
+            slots = [r for r in make_slots(prior, Dd) if not r.get("old")]
+            if not slots:
+                continue
+            for t in act:
+                r = min(slots, key=lambda x: abs(x["e"] - t))
+                e = t - r["e"]
+                if abs(e) > BT_WIN:
+                    extra += 1
+                    continue
+                errs.append(e)
+                if obsof.get((o, D, t)) == 1:
+                    errs_o.append(e)
+                if "p10" in r:
+                    rng += 1
+                    hit += 1 if r["p10"] <= t <= r["p90"] else 0
+        if not errs:
+            continue
+        mae = statistics.mean(abs(x) for x in errs)
+        out.append({"day": D, "n": len(errs), "mae": round(mae, 2), "med": round(statistics.median(abs(x) for x in errs), 2),
+                    "bias": round(statistics.mean(errs), 2), "w2": round(sum(1 for x in errs if abs(x) <= 2) / len(errs), 3),
+                    "no": len(errs_o), "mae_o": round(statistics.mean(abs(x) for x in errs_o), 2) if errs_o else None,
+                    "rng": rng, "hit": round(hit / rng, 3) if rng else None, "extra": extra})
+    if not out:
+        return None
+    n = sum(x["n"] for x in out)
+    s = {"days": len(out), "n": n, "mae": round(sum(x["mae"] * x["n"] for x in out) / n, 2),
+         "w2": round(sum(x["w2"] * x["n"] for x in out) / n, 3)}
+    no = sum(x["no"] for x in out if x["mae_o"] is not None)
+    if no:
+        s["no"], s["mae_o"] = no, round(sum(x["mae_o"] * x["no"] for x in out if x["mae_o"] is not None) / no, 2)
+    rg = sum(x["rng"] for x in out if x["hit"] is not None)
+    if rg:
+        s["rng"], s["hit"] = rg, round(sum(x["hit"] * x["rng"] for x in out if x["hit"] is not None) / rg, 3)
+    return {"sum": s, "daily": out}
 
 
 def build_stats(hdir, sdir, route):
@@ -222,22 +301,32 @@ def build_stats(hdir, sdir, route):
         for o, ars, nm in j.get("stations") or []:
             stations[o] = [o, ars, nm]
         d = dt.date.fromisoformat(ds)
-        if "pass" in j:   # v333: 통과 기록 형식
-            plist = [(p[0], p[1], p[2] if len(p) > 2 else None) for p in j["pass"]]
+        if "pass" in j:   # v333: 통과 기록 형식 (v406부터 직접관측 여부가 4번째 값)
+            g = lambda p, i: p[i] if len(p) > i else None
+            plist = [(p[0], p[1], g(p, 2), g(p, 3), g(p, 5), g(p, 6), g(p, 7)) for p in j["pass"]]
         else:             # 예전 원본 형식
-            plist = passages(sorted(j.get("log") or [], key=lambda x: x[0]))
-        for k, t, st in plist:
+            plist = [(k, t, so, ob, si, co, ci) for k, t, so, ob, _, si, co, ci in passages(sorted(j.get("log") or [], key=lambda x: x[0]))]
+        for k, t, st, ob, si, co, ci in plist:
             # 0~3시 통과는 전날 운행(막차)으로 셈
             sd, tt = (d - dt.timedelta(days=1), t + 1440) if t < 180 else (d, t)
-            days.setdefault(sd, []).append((k, tt, st))
+            days.setdefault(sd, []).append((k, tt, st, ob, si, co, ci))
     per = {}  # (cat, 정류장순번) → {날짜: [분...]}
     seatof = {}  # (정류장순번, 날짜, 분) → 남은 좌석
+    obsof = {}   # v406: (정류장순번, 날짜, 분) → 직접관측 1 / 보간 0 (예전 기록은 없음)
+    inof, cgof = {}, {}   # v407: 도착 전 좌석 / [도착 전 혼잡도, 떠난 뒤 혼잡도]
     for d, plist in days.items():
         c = cat_of(d)
-        for k, t, st in plist:
+        for k, t, st, ob, si, co, ci in plist:
             per.setdefault((c, k), {}).setdefault(str(d), []).append(round(t, 1))
+            key = (k, str(d), round(t, 1))
             if st is not None:
-                seatof[(k, str(d), round(t, 1))] = st
+                seatof[key] = st
+            if si is not None:
+                inof[key] = si
+            if co or ci:
+                cgof[key] = [ci or 0, co or 0]
+            if ob is not None:
+                obsof[(k, str(d), round(t, 1))] = ob
     os.makedirs(sdir, exist_ok=True)
     cat_days = {c: sorted({str(d) for d in days if cat_of(d) == c}) for c in CATS}
     today = dt.datetime.now(KST).date()
@@ -265,10 +354,26 @@ def build_stats(hdir, sdir, route):
                     r["s"] = sd
                     r["sp"] = round(sum(1 for v in vals if v > 0) / len(vals), 2)
                     r["sm"] = statistics.median(vals)
+                si = {ds: inof[(o, ds, t)] for ds, t in r["d"].items() if (o, ds, t) in inof}   # v407: 이 정류장 도착 전 좌석 → 「43석 → 41석」
+                if si:
+                    r["si"] = si
+                    r["smi"] = statistics.median(si.values())
+                cg = {ds: cgof[(o, ds, t)] for ds, t in r["d"].items() if (o, ds, t) in cgof}   # v407: 혼잡도 [도착 전, 떠난 뒤] (1 여유~4 매우혼잡)
+                if cg:
+                    r["cg"] = cg
+                    outs = [v[1] for v in cg.values() if v[1]]
+                    ins = [v[0] for v in cg.values() if v[0]]
+                    if outs:
+                        r["cgo"] = max(set(outs), key=outs.count)   # 가장 흔한 혼잡도(떠난 뒤)
+                    if ins:
+                        r["cgi"] = max(set(ins), key=ins.count)
         with open(os.path.join(sdir, f"{o}.json"), "w", encoding="utf-8") as f:
             json.dump({"route": route, "ord": o, "station": stations[o], "cats": res}, f, ensure_ascii=False, separators=(",", ":"))
+    bt = backtest(per, obsof, stations, cat_days, today)
+    if bt:
+        print("채점:", json.dumps(bt.get("sum"), ensure_ascii=False))
     idx = {"route": route, "start": str(GG_ROUTES.get(route) or SE_START.get(route) or START), "updated": dt.datetime.now(KST).isoformat(timespec="minutes"),
-           "days": cat_days, "pool": pool, "stations": [stations[o] for o in sorted(stations)],
+           "days": cat_days, "pool": pool, "stations": [stations[o] for o in sorted(stations)], "bt": bt,
            "note": "2분 간격 버스 위치 기록으로 정류장 통과 시각을 추정했어요(±1분 안팎). 예상 시각은 최근 기록에 더 큰 가중치를 준 중앙값이에요. 원본은 history/ 폴더에 날짜별로 전부 있어요."}
     with open(os.path.join(sdir, "index.json"), "w", encoding="utf-8") as f:
         json.dump(idx, f, ensure_ascii=False, separators=(",", ":"))
