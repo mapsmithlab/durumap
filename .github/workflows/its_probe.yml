@@ -1,0 +1,33 @@
+# v411용: 국가교통정보센터(ITS) 파일 구조 살펴보기 — 손으로만 실행해요(저장소에 아무것도 안 남겨요)
+# Actions → 'ITS 파일 살펴보기' → Run workflow → 끝나면 '살펴보기' 단계 로그를 복사해서 보내주세요
+name: ITS 파일 살펴보기
+
+on:
+  workflow_dispatch:
+    inputs:
+      day:
+        description: "교통소통정보 날짜(YYYYMMDD, 비우면 어제)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 준비
+        run: pip install pyshp
+      - name: 살펴보기
+        run: |
+          if [ -n "${{ github.event.inputs.day }}" ]; then
+            python scripts/its_probe.py --day "${{ github.event.inputs.day }}"
+          else
+            python scripts/its_probe.py
+          fi
