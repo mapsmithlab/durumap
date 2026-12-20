@@ -47,6 +47,7 @@ button,input{font:inherit;color:inherit}
 .csqt{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 2px 4px}.csqt label{display:inline-flex;align-items:center;gap:4px;font-size:13.5px;color:var(--sub);cursor:pointer}.csqt input{accent-color:#e11d48;margin:0}.csqt input:checked+span{color:#e11d48;font-weight:700}
 .cshist{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.cshist button{border:1px solid var(--line);background:var(--bg,#fff);border-radius:999px;padding:4px 10px;font-size:13px;color:var(--ink)}.cshist small{color:var(--sub);font-size:11px}.cshist .cshx{border:0;background:none;color:#e11d48;font-weight:700}
 .cschip{display:flex;gap:6px;overflow-x:auto;padding:6px 0 4px;scrollbar-width:none}.cschip::-webkit-scrollbar{display:none}.csch{flex:none;display:inline-flex;align-items:center;gap:4px;background:light-dark(#f1f2f4,#26282c);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--sub);white-space:nowrap}.csch b{color:var(--ink)}.csch.on b{color:#e11d48}.csch button{border:0;background:#c8ccd2;color:#fff;border-radius:50%;width:17px;height:17px;font-size:10px;line-height:17px;padding:0;margin-left:2px}
+.cstop .tthead{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;min-width:0;padding-right:40px}.cstop .tthead>b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}.cstop .tthead .ttcr{white-space:nowrap;flex:none}.cstop .tthead select,.cstop .tthead .cssem{flex:1 1 auto;min-width:0;max-width:60%}
 </style>
 <style id="v76">
 .kbh{font-size:21px;margin:2px 0 2px}.kbh small{font-size:13px;color:#64748b;font-weight:500}.kbs{color:#64748b;margin:0 0 8px;font-size:14px}
@@ -229,7 +230,7 @@ h1{font-size:22px;line-height:1.1;margin:0;font-weight:700}
 <header>
 <div class="top"><h1><span class="logo" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%"><rect width="100%" height="100%" rx="112" fill="#003876"/><g transform="translate(256 256) scale(1.0) translate(-256 -222)"><ellipse cx="256" cy="321" rx="168" ry="60" fill="none" stroke="#ffc928" stroke-width="23"/><path d="M256 353 L175.78 175.19 A88 88 0 1 1 336.22 175.19 Z" fill="#fff"/><circle cx="256" cy="182" r="35" fill="#003876"/><path d="M88 321 A168 60 0 0 0 424 321" fill="none" stroke="#ffc928" stroke-width="23" stroke-linecap="butt"/><circle cx="107" cy="349" r="21" fill="#fff" stroke="#ffc928" stroke-width="9"/></g></svg></span><span class="ttl">두루맵</span><span class="subttl" data-i18n="연대맵">연대맵</span></h1><span class="tag">비공식 프로토타입 · OSM 데이터</span></div>
 <div class="srow"><div class="sbox"><input id="q" type="search" placeholder="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" data-i18n-ph="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" autocomplete="off"><div id="res"></div></div><button id="rbtn" type="button" aria-label="길찾기" data-i18n-aria="길찾기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 9-9 9-9-9z"/><path d="M9.5 13.5V11a1 1 0 0 1 1-1H15"/><path d="M13 8l2 2-2 2"/></svg><span data-i18n="길찾기">길찾기</span></button><div class="lngw"><button id="lngbtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="언어" title="언어">KO</button><div id="lngmenu" role="menu" hidden><button type="button" data-l="ko" role="menuitem" lang="ko">한국어</button><button type="button" data-l="en" role="menuitem" lang="en">English</button><button type="button" data-l="ja" role="menuitem" lang="ja">日本語</button><button type="button" data-l="zh" role="menuitem" lang="zh">中文</button></div></div></div>
-<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기"><small class="ver17" data-i18n="개발자의 데이터 기여 SINCE 2017">개발자의 데이터 기여 SINCE 2017</small>SINCE 2026.12.14 · <b>v451</b></button>
+<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기"><small class="ver17" data-i18n="개발자의 데이터 기여 SINCE 2017">개발자의 데이터 기여 SINCE 2017</small>SINCE 2026.12.14 · <b>v453</b></button>
 </header>
 <style>
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg);scrollbar-width:none}
@@ -712,6 +713,7 @@ const I18N={
 '담은 순':['Most added','追加数順','按添加数'],
 '장소 (예: 공D, 백S204, 과학관)':['Place (e.g. 공D, 백S204, Science Hall)','場所（例: 공D、백S204、科学館）','地点（例：공D、백S204、科学馆）'],
 '과목코드 (예: ENG1108)':['Course code (e.g. ENG1108)','科目コード（例: ENG1108）','课程代码（例：ENG1108）'],
+'국제동계·하계대학 포함':['Include Int’l Winter/Summer School','国際冬季・夏季大学を含む','包含国际冬季/夏季学校'],
 '시간 없음':['No time','時間なし','无时间'],
 '겹치는 시간은 칸을 나눠 나란히 보여줘요 (같은 시간 최대 {n}개)':['Overlaps are shown side by side (max {n} at once)','重なる時間は並べて表示 (同時に最大{n}つ)','重叠时间并排显示 (同时最多{n}个)'],
 '같은 시간에는 최대 {n}개까지 넣을 수 있어요':['Up to {n} items at the same time','同じ時間には最大{n}つまで','同一时间最多{n}个'],
@@ -1881,7 +1883,7 @@ function _unusedPoint(f,ll){
  const c=catOf(f.properties)||{c:'#5b6576'},big=sel.size>0||lvl!=='all';
  return L.circleMarker(ll,{pane:'poi',renderer:rendP,radius:big?9:5,color:'#fff',weight:big?3:1.5,fillColor:c.c,fillOpacity:1});
 }
-function order(a,b){const r=f=>f.geometry.type==='Point'?4:f.properties.highway?3:(f.properties.indoor||(BF.id&&!f.properties.building&&bfIn(f.properties)))?2:f.properties.building?1:0;return r(a)-r(b)}   // v79: 층 모드에서 건물 안 옥상정원 같은 면이 흰 건물 바닥에 가려지지 않게
+function order(a,b){const r=f=>{const p=f.properties;if(f.geometry.type==='Point')return 4;if(p.highway)return 3;if(p.indoor==='level')return 1.5;if(p.indoor==='corridor'||p.indoor==='area')return 1.8;if(p.indoor==='room')return 2.2;return (p.indoor||(BF.id&&!p.building&&bfIn(p)))?2:p.building?1:0};return r(a)-r(b)}   // v453: 실내는 층 바닥 → 복도·구역 → 방 순서로 깔아요(층 바닥이나 계단식 열람실 같은 큰 구역이 나중에 그려져 그 아래 방(화장실 모음 등)을 덮던 것 고침)   // v79: 층 모드에서 건물 안 옥상정원 같은 면이 흰 건물 바닥에 가려지지 않게
 function inRing(x,y,r){let c=false;for(let i=0;i<r.length-1;i++){const[x1,y1]=r[i],[x2,y2]=r[i+1];if((y1>y)!==(y2>y)&&x<(x2-x1)*(y-y1)/(y2-y1)+x1)c=!c}return c}
 function inCampus(x,y){if(!campus)return false;return campus.some(poly=>inRing(x,y,poly[0]))}
 let DRB=null;
@@ -1911,7 +1913,9 @@ function drMake(f){const R=drRend(),k=drRank(f),o=Object.assign({renderer:R[[0,1
 function drSync(){const z0=map.getZoom();let fs=DR.all;
  if(z0>=15.5){const b=map.getBounds().pad(.6),w=b.getWest(),e=b.getEast(),so=b.getSouth(),no=b.getNorth();DRB=b;fs=DR.all.filter(f=>{const q=fBox(f);return q[2]>=w&&q[0]<=e&&q[3]>=so&&q[1]<=no})}else DRB=null;
  const want=new Set(fs);DR.m.forEach((l,f)=>{if(!want.has(f)){l.remove();DR.m.delete(f)}});
- for(const f of fs){if(DR.m.has(f))continue;const l=drMake(f);if(l){l.addTo(map);DR.m.set(f,l)}}}
+ let add=0;const had=DR.m.size;for(const f of fs){if(DR.m.has(f))continue;const l=drMake(f);if(l){l.addTo(map);DR.m.set(f,l);add++}}
+ // v453: 지도를 옮겨 새로 보인 면이 맨 위에 쌓여 방을 덮지 않게, 새로 더해졌으면 정해진 순서(바닥→구역→방→길)대로 다시 쌓아요
+ if(add&&had)for(const f of fs){if(f.geometry.type==='Point')continue;const l=DR.m.get(f);if(l&&l.bringToFront)try{l.bringToFront()}catch(e){}}}
 function drCull(){if(data&&DR.all.length)drSync()}
 function draw(){
  DR.m.forEach(l=>l.remove());DR.m.clear();if(layer){layer.remove();layer=null}
@@ -7131,7 +7135,9 @@ function appBanner(){try{if(isApp()||document.getElementById('appban')||localSto
 setTimeout(appBanner,8000);
 // 앱 바로가기(길게 누르기 메뉴): ?go=route|meal|shuttle
 setTimeout(()=>{const g=GO0;if(g==='route'){const rb0=$('#rbtn');if(rb0&&!document.body.classList.contains('routing'))rb0.click();return}const t={meal:'meal',shuttle:'shuttle',tt:'tt'}[g];const b=t&&document.querySelector(`#tabbar [data-tab=${t}]`);if(b)b.click()},4000);
-const APP_V='v451',CHLOG=[
+const APP_V='v453',CHLOG=[
+ ['v453','🏢 실내지도: 같은 층 바닥(indoor=level)이나 큰 구역(계단식 열람실 등)이 나중에 그려지면서 그 위 방을 하얗게 덮던 것 고침 — 이제 바닥 → 복도·구역 → 방 순서로 그려서 여러 층에 걸친 방(신중도 화장실 모음 등)도 잘 보여요.'],
+ ['v452','🔍 과목 찾기: 국제동계·하계대학(계절학기 교환으로 온 외국인 유학생 전용 과목)은 기본으로 숨기고, 「🌏 국제동계·하계대학 포함」 버튼으로 볼 수 있어요. 과목 찾기 위쪽 「시간표 이름 · 학점 · 학기」 줄이 좁은 화면에서 줄바꿈되며 깨지던 것도 고쳤어요.'],
  ['v451','🔍 과목 찾기를 에브리타임처럼: 검색 기준(전체·과목명·교수명·과목코드·장소) — 「공D」 「백S204」 「과학관」처럼 장소로도 찾아요, 최근 검색 기록(지우기 가능), 위쪽 필터 칩(캠퍼스·전공/영역·검색어·정렬·시간, 켜진 건 빨갛게 + ✕로 바로 해제), 캠퍼스·시간대(오전·오후·저녁) 필터 추가.'],
  ['v450','🏢 실내지도를 네이버처럼 깔끔하게: 흰 바닥 + 연보라 방(얇은 테두리) + 연보라 건물 테두리, 바깥 건물은 연회색으로 조용하게, 시설 아이콘은 동그란 흰 배지, 방 이름은 보라 회색 글자.'],
  ['v449','⚠️ 신촌역 셔틀 정류장 시간표에 주의 문구: 7:50 · 8:25 출발만 정시이고, 나머지 시간대는 교통 상황에 따라 10~20분쯤 늦게 출발할 수 있어요 (현장 탑승 기록 기준).'],
@@ -8116,7 +8122,7 @@ function ttEdit(ci,kind){const t=ttLoad(),isNew=ci<0||!t.c[ci];
 // ===== v70: 🔍 과목 찾기 (수강편람 목록에서 골라 시간표에 담기) =====
 // 데이터: courses/index.json + courses/<학기>.json (scripts/build_courses.py 가 형이 올린 수강편람 응답 파일로 만듦)
 //        또는 이 기기에서 응답 파일을 직접 불러오기(ym_courses_local). 학교 서버에는 접속하지 않아요.
-const CS={idx:null,sem:null,data:{},q:'',qt:'all',f:{d:'',k:'',hy:'',day:'',tm:'',cp:'',free:false,eng:false,live:false},lim:40,open:-1};
+const CS={idx:null,sem:null,data:{},q:'',qt:'all',f:{d:'',k:'',hy:'',day:'',tm:'',cp:'',free:false,eng:false,live:false,iw:false},lim:40,open:-1};
 function csConv(r){const s=v=>v==null?'':String(v).replace(/\s+/g,' ').trim();
  const c={c:s(r.subjtnbCorsePrcts)||[s(r.subjtnb),s(r.corseDvclsNo),s(r.prctsCorseDvclsNo)].filter(Boolean).join('-'),n:s(r.subjtNm)+(s(r.subjtSbtlNm)?' - '+s(r.subjtSbtlNm):''),p:s(r.cgprfNm),t:s(r.lctreTimeNm),r:s(r.lecrmNm),cr:r.cdt,hy:s(r.hy),k:s(r.subsrtDivNm),d:s(r.estblDeprtNm),m:s(r.subjtClNm),e:s(r.srclnLctreLangDivNm),g:s(r.gradeEvlMthdDivNm),cp:s(r.campsDivNm),nt:s(r.atntnMattrDesc),sy:s(r.syySmtDivNm)};
  if(s(r.rmvlcYn)==='1')c.x=1;return c}
@@ -8190,7 +8196,8 @@ function csRender(L2){const s=$('#sheet'),t=ttLoad(),f=CS.f;const cnt=CS.cnt||{}
  const hitQ=c=>{if(!q)return true;const t=CS.qt;if(t==='n')return String(c.n||'').toLowerCase().replace(/\s+/g,'').includes(qn);if(t==='p')return String(c.p||'').toLowerCase().replace(/\s+/g,'').includes(qn);if(t==='c')return String(c.c||'').toLowerCase().includes(qn);
   if(t==='r'){if(c._rr==null)c._rr=(String(c.r||'')+' '+csRoom(c.r)).toLowerCase().replace(/\s+/g,'');return c._rr.includes(qn)}return q.split(/\s+/).every(w=>c._s.includes(w))};
  const TMR={am:[0,720],pm:[720,1080],ev:[1080,1500]};
- let R2=L2.filter(c=>!c.x&&hitQ(c)&&(!f.cp||c.cp===f.cp)&&(!f.tm||c._sl.some(x=>x.a>=TMR[f.tm][0]&&x.a<TMR[f.tm][1]))&&(!f.d||c.d===f.d)&&(!f.k||c.k===f.k)&&(!f.hy||(c.hy||'').split(',').includes(f.hy))
+ const isIW=c=>/국제동계|국제하계|Winter School|Summer School/i.test(c.d||''),nIW=L2.filter(isIW).length;   // v452: 국제동계·하계대학(계절 교환 온 외국인 유학생 전용)은 기본으로 숨겨요
+ let R2=L2.filter(c=>!c.x&&(f.iw||!isIW(c)||(f.d&&f.d===c.d))&&hitQ(c)&&(!f.cp||c.cp===f.cp)&&(!f.tm||c._sl.some(x=>x.a>=TMR[f.tm][0]&&x.a<TMR[f.tm][1]))&&(!f.d||c.d===f.d)&&(!f.k||c.k===f.k)&&(!f.hy||(c.hy||'').split(',').includes(f.hy))
   &&(f.day===''||c._sl.some(x=>x.d===+f.day))&&(!f.eng||c.e==='영어')&&(!f.live||!/동영상|원격|온라인/.test(c.m||'')));
  if(f.free)R2=R2.filter(c=>!csFits(t,c).hit);
  if(CS.sort==='cnt')R2=R2.slice().sort((a,b)=>(cnt[b.c]||0)-(cnt[a.c]||0));
@@ -8217,7 +8224,7 @@ function csRender(L2){const s=$('#sheet'),t=ttLoad(),f=CS.f;const cnt=CS.cnt||{}
  ].map(([k,v,cl])=>`<span class="csch${cl?' on':''}">${esc(k)}: <b>${esc(v)}</b>${cl?`<button type="button" data-chx="${cl}" aria-label="${esc(tr('지우기'))}">✕</button>`:''}</span>`).join('')}</div>
  <div class="csf">${cps.length>1?`<select data-f="cp">${opt(cps,f.cp,tr('전체 캠퍼스'))}</select>`:''}<select data-f="d">${opt(depts,f.d,tr('전체 학과'))}</select><select data-f="k">${opt(kinds,f.k,tr('이수구분'))}</select><select data-f="hy">${opt(['1','2','3','4'],f.hy,tr('학년'))}</select>
   <select data-f="day"><option value="">${esc(tr('요일'))}</option>${[1,2,3,4,5,6].map(d=>`<option value="${d}"${String(d)===f.day?' selected':''}>${esc(tr(TDAY[d]))}</option>`).join('')}</select><select data-f="tm"><option value="">${esc(tr('시간대'))}</option>${[['am','오전'],['pm','오후'],['ev','저녁']].map(([k,n])=>`<option value="${k}"${f.tm===k?' selected':''}>${esc(tr(n))}</option>`).join('')}</select></div>
- <div class="csf"><button type="button" data-t="free" aria-pressed="${f.free}">🕳 ${esc(tr('빈 시간만'))}</button><button type="button" data-t="eng" aria-pressed="${f.eng}">${esc(tr('영어강의'))}</button><button type="button" data-t="live" aria-pressed="${f.live}">${esc(tr('대면만'))}</button><button type="button" data-sort="1" aria-pressed="${CS.sort==='cnt'}">${esc(tr(CS.sort==='cnt'?'정렬: 담은 순':'정렬: 기본'))}</button></div>
+ <div class="csf"><button type="button" data-t="free" aria-pressed="${f.free}">🕳 ${esc(tr('빈 시간만'))}</button><button type="button" data-t="eng" aria-pressed="${f.eng}">${esc(tr('영어강의'))}</button><button type="button" data-t="live" aria-pressed="${f.live}">${esc(tr('대면만'))}</button>${nIW?`<button type="button" data-t="iw" aria-pressed="${f.iw}">🌏 ${esc(tr('국제동계·하계대학 포함'))} (${nIW})</button>`:''}<button type="button" data-sort="1" aria-pressed="${CS.sort==='cnt'}">${esc(tr(CS.sort==='cnt'?'정렬: 담은 순':'정렬: 기본'))}</button></div>
  <p class="setnote">${esc(tr('{n}과목',{n:tot}))}${Object.keys(cnt).length?' · '+esc(tr('담은 수 = 두루맵에서 이 과목을 시간표에 담은 사람 수(간이 경쟁률 참고용)')):''}</p><div class="csl">${R2.map(card).join('')||`<p>${esc(tr('검색 결과가 없어요'))}</p>`}</div>
  ${tot>R2.length?`<div class="ttbtns"><button type="button" data-more="1">${esc(tr('더 보기'))} (${tot-R2.length})</button></div>`:''}
  <div class="ttbtns"><button type="button" data-back="1">‹ ${esc(tr('시간표'))}</button><label class="csfile">📂 ${esc(tr('응답 파일 불러오기'))}<input type="file" accept=".json,.txt,application/json" multiple hidden></label></div>`;
