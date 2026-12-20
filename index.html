@@ -235,7 +235,7 @@ h1{font-size:22px;line-height:1.1;margin:0;font-weight:700}
 <header>
 <div class="top"><h1><span class="logo" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%"><rect width="100%" height="100%" rx="112" fill="#003876"/><g transform="translate(256 256) scale(1.0) translate(-256 -222)"><ellipse cx="256" cy="321" rx="168" ry="60" fill="none" stroke="#ffc928" stroke-width="23"/><path d="M256 353 L175.78 175.19 A88 88 0 1 1 336.22 175.19 Z" fill="#fff"/><circle cx="256" cy="182" r="35" fill="#003876"/><path d="M88 321 A168 60 0 0 0 424 321" fill="none" stroke="#ffc928" stroke-width="23" stroke-linecap="butt"/><circle cx="107" cy="349" r="21" fill="#fff" stroke="#ffc928" stroke-width="9"/></g></svg></span><span class="ttl">두루맵</span><span class="subttl" data-i18n="연대맵">연대맵</span></h1><span class="tag">비공식 프로토타입 · OSM 데이터</span></div>
 <div class="srow"><div class="sbox"><input id="q" type="search" placeholder="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" data-i18n-ph="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" autocomplete="off"><div id="res"></div></div><button id="rbtn" type="button" aria-label="길찾기" data-i18n-aria="길찾기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 9-9 9-9-9z"/><path d="M9.5 13.5V11a1 1 0 0 1 1-1H15"/><path d="M13 8l2 2-2 2"/></svg><span data-i18n="길찾기">길찾기</span></button><div class="lngw"><button id="lngbtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="언어" title="언어">KO</button><div id="lngmenu" role="menu" hidden><button type="button" data-l="ko" role="menuitem" lang="ko">한국어</button><button type="button" data-l="en" role="menuitem" lang="en">English</button><button type="button" data-l="ja" role="menuitem" lang="ja">日本語</button><button type="button" data-l="zh" role="menuitem" lang="zh">中文</button></div></div></div>
-<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기"><small class="ver17" data-i18n="개발자의 데이터 기여 SINCE 2017">개발자의 데이터 기여 SINCE 2017</small>SINCE 2026.12.14 · <b>v566</b></button>
+<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기"><small class="ver17" data-i18n="개발자의 데이터 기여 SINCE 2017">개발자의 데이터 기여 SINCE 2017</small>SINCE 2026.12.14 · <b>v570</b></button>
 </header>
 <style>
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg);scrollbar-width:none}
@@ -3666,6 +3666,8 @@ async function mbPlus(mb,box,sd){if(!mb||!mb.stn||!box)return;const ref='M6724';
  const ks=(mb.keys||[]),kS=ks.find(k=>k.side==='송도'),kN=ks.find(k=>k.side==='신촌'),last=mb.stn.length?+mb.stn[mb.stn.length-1][0]:null;
  const trip=(a,b,an,bn)=>{const e=C.est(a,b,true),e0=C.est(a,b,false);if(!e)return null;const dd=e0&&e.src==='rec'?Math.round(e.m-e0.m):0;return `🕒 ${tr('지금 출발하면 {a} → {b} 약 {n}분',{a:an,b:bn,n:Math.round(e.m)})}${Math.abs(dd)>=3?' · '+(dd>0?tr('평소보다 {n}분 더 걸려요',{n:dd}):tr('평소보다 {n}분 빨라요',{n:-dd})):''}${e.src==='dist'?' · '+tr('거리로 추정'):''}`};
  const t1=kS&&kN&&kN.ord>kS.ord?trip(kS.ord,kN.ord,tr('송도'),tr('신촌')):null,t2=kN&&last&&last>kN.ord?trip(kN.ord,last,tr('신촌'),tr('송도')):null;if(sd){if(t1)top.push(t1);if(t2)top.push(t2)}else{if(t2)top.push(t2);if(t1)top.push(t1)}
+ // v568: 🛣 같은 길 노선(인천 1300·1301·1302 = 부천IC~홍대입구 같은 길·같은 정류장) 실측 — 서버 v343 /twin
+ try{const tw=await apiGet('/twin?r=M6724');if(tw&&tw.ok){const f=(o,nm)=>o&&o.더걸림!=null?`${nm} ${tr('지금 약 {a}분',{a:Math.round(o.지금)})}${o.더걸림>=2?' ('+tr('막힘 없을 때보다 +{n}분',{n:Math.round(o.더걸림)})+')':' ('+tr('원활')+')'}`:'';const L2=[f(tw.서울방향,tr('서울 방향')),f(tw.인천방향,tr('인천 방향'))].filter(Boolean);const rs=[...new Set([...((tw.서울방향||{}).노선||[]),...((tw.인천방향||{}).노선||[])])];if(L2.length)top.push(`🛣 ${tr('같은 길 {r}번 실측 · {s}',{r:rs.join('·'),s:tw.구간})}: ${L2.join(' · ')}${(tw.서울방향&&!tw.서울방향.실측)?' · '+tr('최근 통과 차 없음 — 평소 기록'):''}`)}}catch(e){}
  its.forEach(I=>top.push(`🚗 ${tr('고속도로 {a}→{b} 지금 시속 {v}km',{a:I.a,b:I.b,v:Math.round(I.v)})}${I.cd?' ('+tr('국가교통정보센터 {t} 기준',{t:I.cd.slice(8,10)+':'+I.cd.slice(10,12)})+(I.st?' · '+tr('조금 지난 정보'):'')+')':''} · ${I.v<40?tr('정체 — 예측에 반영했어요'):I.v<65?tr('서행 — 예측에 반영했어요'):tr('원활 — 예측에 반영했어요')}`));
  // ⑤ 두루맵 예측 채점 · 공식 도착정보 버릇
  const bt=idx&&idx.bt&&idx.bt.sum;if(bt&&bt.n>=30&&bt.mae!=null)top.push('📏 '+tr('두루맵 예상시간표 채점: 평균 오차 ±{m}분 (최근 {d}일 · {n}건)',{m:bt.mae,d:bt.days,n:bt.n}));
@@ -4147,6 +4149,9 @@ function mjSearch(A,B,MX){const adj=rjMetroAdj(),dist=new Map(),prev=new Map(),Q
 // 송도 셔틀은 예약제라 빼요. 신촌역에서 처음 타는 셔틀은 7:50·8:25 말고는 10~20분 늦게 떠날 수 있어서 10분 여유를 더해요
 // v463: 🚐 경복궁 셔틀 정체 예측 — 서버 /gbjam(서울 실시간 도시데이터 도로 소통 + 돌발 집회·사고)으로 여유 시간을 정해요(원활 3 · 서행 10 · 정체 18분, 집회 +10, 최대 30). 못 받으면 10분
 const GBJ={add:10,addB:10,src:'',g:null,idx:'',ev:[],at:0};   // v563: addB = 경복궁역 → 동문(돌아오는 길), src='272'면 서울 272 실측(서버 v340)
+// v567·v569: ✈️ 송도 셔틀 정체 = 6777·6777-1(이안송도~공항신도시JC) + 6011(공항신도시JC~연세대앞) 같은 길 실측(서버 v344 /sdjam). add = 신촌→송도, addB = 송도→신촌
+const SDJ={add:0,addB:0,at:0};async function sdJam(){if(Date.now()-SDJ.at<3*60e3)return SDJ;const j=await apiGet('/sdjam').catch(()=>null);SDJ.at=Date.now();if(j&&j.ok){SDJ.add=+j.add||0;SDJ.addB=+j.addB||0}return SDJ}
+const sdX=(r,nm)=>/송도/.test(r&&r.ref||'')?(/국제캠|송도/.test(nm||'')?SDJ.addB:SDJ.add):0;
 async function gbJam(){if(Date.now()-GBJ.at<3*60e3)return GBJ;const j=await apiGet('/gbjam');GBJ.at=Date.now();if(j&&j.ok&&j.add!=null){GBJ.add=+j.add;GBJ.addB=j.addB!=null?+j.addB:+j.add;GBJ.src=j.src||'';GBJ.g=j.g272&&!j.g272.err?j.g272:null;GBJ.rt=(j.같은길||[]).filter(x=>x.갈때&&x.갈때.지금!=null).map(x=>x.노선);GBJ.idx=j.idx||'';GBJ.ev=j.ev||[]}return GBJ}
 function gbWhy(n){const a=[];const g=GBJ.g&&GBJ.g.to;if(/^272/.test(GBJ.src)&&g)a.push(GBJ.src==='272'&&(GBJ.rt||[]).length?tr('같은 길 버스 {r}번 실측',{r:GBJ.rt.join('·')})+(g.지금!=null?' '+tr('(272: 지금 {a}분 · 평소 {b}분)',{a:Math.round(g.지금),b:Math.round(g.평소!=null?g.평소:g.막힘없을때)}):''):tr('같은 길 버스(272·6011) 같은 시간대 평소 기록'));else if(GBJ.idx)a.push(tr('광화문 일대 {s}',{s:tr(GBJ.idx)}));const k=GBJ.ev.find(e=>/집회/.test(e.ty));if(k)a.push(tr('집회·행사 있음'));else if(GBJ.ev.length)a.push(tr('사고·공사 있음'));return tr('정체 대비 +{n}분',{n})+(a.length?' ('+a.join(' · ')+')':'')}
 function shHubs(ll,side,t0){const out=new Map();if(!SH||!RL.st||(window.EX&&window.EX.sh))return [];const m0=t0.getHours()*60+t0.getMinutes()+t0.getSeconds()/60,dw=t0.getDay();
@@ -4160,7 +4165,7 @@ function shHubs(ll,side,t0){const out=new Map();if(!SH||!RL.st||(window.EX&&wind
    MS.forEach(S=>{const off=L.latLng(sx.y,sx.x).distanceTo([S.y,S.x]);if(off>900)return;const ow=off/WSPD/60;let wait,dep=null,late=0;
     if(side==='a'){const nx=(shNext(r,sa,4,t0)||[]).filter(t=>t>=m0+wK-.5);if(!nx.length)return;dep=nx[0];late=lateOf(sa,ia,dep);wait=dep-m0-wK}
     else{const xs=shNext(r,sa,10,new Date(t0.getTime()+30*6e4))||[];if(xs.length<2)return;const g=xs.slice(1).map((t,i)=>t-xs[i]).sort((p,q)=>p-q),med=g[g.length>>1];wait=Math.min(med/2,20);late=/신촌역/.test(sa.name||'')&&ia===0?5:0}
-    const gb=/경복궁/.test(r.ref||'')&&(/경복궁/.test(sa.name||'')||/경복궁/.test(sb.name||'')),gbx=gb?(/경복궁/.test(sa.name||'')?GBJ.addB:GBJ.add):0;   // v462: 경복궁 셔틀 동문~경복궁역 구간은 광화문 정체·집회로 10~30분 — 10분 여유
+    const gb=/경복궁/.test(r.ref||'')&&(/경복궁/.test(sa.name||'')||/경복궁/.test(sb.name||'')),gbx=(gb?(/경복궁/.test(sa.name||'')?GBJ.addB:GBJ.add):0)+sdX(r,sa.name);   // v462: 경복궁 셔틀 동문~경복궁역 구간은 광화문 정체·집회로 10~30분 — 10분 여유
     const out1=/신촌역/.test(r.ref||'')&&/백양누리/.test(r.stops[0].name||'')&&window.MJS!=='walk'?10:0;   // v462: 백양누리 → 신촌역 셔틀은 크게 돌아가서(약 20분) 거의 안 타요 → 뒤로(「걷기 적게」면 그대로)
     const ride=ride0+late+gbx,c=(side==='a'?wK+wait+ride+ow:ow+wait+ride+wK)+out1,o=out.get(S.i);if(o&&o.c<=c)return;
     out.set(S.i,{s:S,w:dk,c,bus:{sh:1,no:nm,type:'셔틀',col:r.colour||'#003876',on:{n:sa.name,y:sa.y,x:sa.x},off:{n:sb.name,y:sb.y,x:sb.x},c:Math.abs(j-K),ride,wait,hw:0,live:false,wk:wK,arr:null,stw:ow,stwm:off,seg:[],base:0,late,gbx,dep,exact:side==='a'}})})}});
@@ -4171,7 +4176,7 @@ function shHubs(ll,side,t0){const out=new Map();if(!SH||!RL.st||(window.EX&&wind
 // 예: 2호선 신촌역 → 서대문03 → 연세대학교앞 → (백양누리까지 걸어서) 무악 셔틀 → 무악학사. 도착 쪽은 언제 닿을지 미리 몰라서 둘 다 「간격의 절반」 대기로 계산해요
 function shGapWait(r,st,t0){const xs=shNext(r,st,10,new Date(t0.getTime()+30*6e4))||[];if(xs.length<2)return null;const g=xs.slice(1).map((t,i)=>t-xs[i]).sort((p,q)=>p-q);return Math.min(g[g.length>>1]/2,20)}
 async function shB2Hubs(ll,t0,H){if(!SH||!RL.st)return [];const dw=t0.getDay(),ok=r=>!(r.hidden||r.kind==='hospital'||!r.stops||r.stops.length<2||/송도/.test(r.ref||'')||(r.days&&!r.days.includes(dw))||(r.kind!=='bus'&&window.EX&&window.EX.sh));
- const nmOf=r=>r.kind!=='bus'?String(r.ref||'').replace(/^연대\s*/,'')+' '+tr('셔틀'):String(r.ref||r.name||''),rideOf=(r,i,j)=>Math.max(1,(r.stops[j].pos-r.stops[i].pos)/shV(r)/60)+(/경복궁/.test(r.ref||'')&&(/경복궁/.test(r.stops[i].name||'')||/경복궁/.test(r.stops[j].name||''))?(/경복궁/.test(r.stops[i].name||'')?GBJ.addB:GBJ.add):0);
+ const nmOf=r=>r.kind!=='bus'?String(r.ref||'').replace(/^연대\s*/,'')+' '+tr('셔틀'):String(r.ref||r.name||''),rideOf=(r,i,j)=>Math.max(1,(r.stops[j].pos-r.stops[i].pos)/shV(r)/60)+(/경복궁/.test(r.ref||'')&&(/경복궁/.test(r.stops[i].name||'')||/경복궁/.test(r.stops[j].name||''))?(/경복궁/.test(r.stops[i].name||'')?GBJ.addB:GBJ.add):0)+sdX(r,r.stops[i].name);
  const legs2=[];SH.forEach(r=>{if(!ok(r)||r.kind==='bus')return;let B=null,db=900;r.stops.forEach((st,i)=>{if(i===0)return;const d=ll.distanceTo([st.y,st.x]);if(d<db){db=d;B=i}});if(B==null)return;
   for(let i=0;i<B;i++){const w2=shGapWait(r,r.stops[i],t0);if(w2==null)continue;legs2.push({r,i,B,db,w2,ride:rideOf(r,i,B)})}});
  if(!legs2.length)return [];const out=new Map(),put=(S,c,b1,l2,wk)=>{const o=out.get(S.i);if(o&&o.c<=c)return;
@@ -4284,7 +4289,7 @@ async function shBusHubs(ll,t0,H){if(!SH||!RL.st||!R.b)return [];const m0=t0.get
   let K=null,dk=900;r.stops.forEach((st,i)=>{if(i===r.stops.length-1)return;const d=ll.distanceTo([st.y,st.x]);if(d<dk){dk=d;K=i}});if(K==null)return;
   const sa=r.stops[K],wK=dk/WSPD/60,nx=(shNext(r,sa,3,t0)||[]).filter(t=>t>=m0+wK-.5);if(!nx.length)return;const dep=nx[0],late=K===0&&isSh&&/신촌역/.test(sa.name||'')&&!(Math.abs(dep-470)<1.5||Math.abs(dep-505)<1.5)?10:0;
   const nm=isSh?String(r.ref||'').replace(/^연대\s*/,'')+' '+tr('셔틀'):String(r.ref||r.name||'');if(/신촌역/.test(r.ref||'')&&/백양누리/.test(r.stops[0].name||'')&&window.MJS!=='walk')return;
-  for(let j=K+1;j<r.stops.length;j++){const sb=r.stops[j],ride=(sb.pos-sa.pos)/shV(r)/60+late+(/경복궁/.test(r.ref||'')&&/경복궁/.test(sb.name||'')?GBJ.add:0);if(ride<3)continue;const arr=dep+ride,dD=R.b.ll.distanceTo([sb.y,sb.x]);if(dD>D0+300||H.some(S=>L.latLng(sb.y,sb.x).distanceTo([S.y,S.x])<400))continue;   // 목적지에서 멀어지는 쪽이면 빼요   // 전철역 바로 앞이면 셔틀 → 전철(v458)로 충분해요
+  for(let j=K+1;j<r.stops.length;j++){const sb=r.stops[j],ride=(sb.pos-sa.pos)/shV(r)/60+late+(/경복궁/.test(r.ref||'')&&/경복궁/.test(sb.name||'')?GBJ.add:0)+sdX(r,sa.name);if(ride<3)continue;const arr=dep+ride,dD=R.b.ll.distanceTo([sb.y,sb.x]);if(dD>D0+300||H.some(S=>L.latLng(sb.y,sb.x).distanceTo([S.y,S.x])<400))continue;   // 목적지에서 멀어지는 쪽이면 빼요   // 전철역 바로 앞이면 셔틀 → 전철(v458)로 충분해요
   
    cand.push({r,nm,isSh,sa,sb,K,j,dk,wK,dep,ride,late,arr,sc:arr+dD/400})}});
  try{(await recLegs(ll,t0,m0,H,D0)).forEach(c=>cand.push(c))}catch(e){}try{(await recLegsX(ll,t0,m0,H,D0)).forEach(c=>cand.push(c))}catch(e){}   // v488: 서울 밖 기록 노선도   // v465: 두루맵이 노선 전체를 기록하는 시내버스(서대문04·7612·M6724 등)도 첫 버스로
@@ -4301,7 +4306,7 @@ async function mjBlock(){if(window.ENG==='od'||!R.a||!R.b||!RL.d||!RL.st)return;
  // v157: 🚇→🚌 도착 쪽도 — 전철에서 내려 시내버스 1번으로 목적지까지(배차간격 기준 대기). 출발·도착 버스 조합 4가지(걷기/버스 × 걷기/버스)를 모두 계산
  let BA=[],BB=[];try{const H=RL.st.filter(S=>(S.L||[]).some(k=>mjCap(RL.d.L[k])));[BA,BB]=await Promise.all([bjHubs(R.a.ll,false,'a',{H,lim:14,live:live0}).catch(()=>[]),bjHubs(R.b.ll,false,'b',{H,lim:14,live:false}).catch(()=>[])]);
   MJ.nbA=BA.length;MJ.nbB=BB.length;  BA=BA.map(o=>({s:o.to,w:o.walk,c:o.t,bus:o.bus}));BB=BB.map(o=>({s:o.to,w:o.walk,c:o.t,bus:o.bus}))}catch(e){MJ.nbA=MJ.nbB=-1}
- if(!AB0){try{if(!SH)SH=await loadSH()}catch(e){}try{await gbJam()}catch(e){}if(tok!==RTOK)return;try{const tS=R.when?new Date(R.when):new Date();BA=BA.concat(shHubs(R.a.ll,'a',tS));BB=BB.concat(shHubs(R.b.ll,'b',tS));const H2=RL.st.filter(S=>(S.L||[]).some(k=>mjCap(RL.d.L[k])));BA=BA.concat(await shBusHubs(R.a.ll,tS,H2));try{BA=BA.concat(await recLegs2(R.a.ll,tS,H2))}catch(e){}/* v489 */BB=BB.concat(await shB2Hubs(R.b.ll,tS,H2))}catch(e){}}   // v458: 🚐 셔틀 ↔ 전철
+ if(!AB0){try{if(!SH)SH=await loadSH()}catch(e){}try{await Promise.all([gbJam(),sdJam()])}catch(e){}if(tok!==RTOK)return;try{const tS=R.when?new Date(R.when):new Date();BA=BA.concat(shHubs(R.a.ll,'a',tS));BB=BB.concat(shHubs(R.b.ll,'b',tS));const H2=RL.st.filter(S=>(S.L||[]).some(k=>mjCap(RL.d.L[k])));BA=BA.concat(await shBusHubs(R.a.ll,tS,H2));try{BA=BA.concat(await recLegs2(R.a.ll,tS,H2))}catch(e){}/* v489 */BB=BB.concat(await shB2Hubs(R.b.ll,tS,H2))}catch(e){}}   // v458: 🚐 셔틀 ↔ 전철
  if(tok!==RTOK)return;if(!B.length&&!BB.length)return;
  const all=A.length&&B.length?mjSearch(A,B,3):[],allB=[...(BA.length&&B.length?mjSearch(BA,B,3):[]),...(A.length&&BB.length?mjSearch(A,BB,3):[]),...(BA.length&&BB.length?mjSearch(BA,BB,3):[])].filter(o=>o.bus||o.busB).sort((p,q)=>p.t-q.t);if(!all.length&&!allB.length)return;
  // 고를 경로: 가장 빠른 것 + 환승이 더 적은 것(20분 안쪽으로 더 걸리면) + 다음으로 빠른 것, 최대 3개 + 버스로 출발하는 길(걸어서 가는 것보다 3분 넘게 빠를 때, 최대 2개)
@@ -7798,7 +7803,11 @@ function appBanner(){try{if(isApp()||document.getElementById('appban')||localSto
 setTimeout(appBanner,8000);
 // 앱 바로가기(길게 누르기 메뉴): ?go=route|meal|shuttle
 setTimeout(()=>{const g=GO0;if(g==='route'){const rb0=$('#rbtn');if(rb0&&!document.body.classList.contains('routing'))rb0.click();return}const t={meal:'meal',shuttle:'shuttle',tt:'tt'}[g];const b=t&&document.querySelector(`#tabbar [data-tab=${t}]`);if(b)b.click()},4000);
-const APP_V='v566',CHLOG=[
+const APP_V='v570',CHLOG=[
+ ['v570','✈️ 송도 셔틀 송도 ~ 공항신도시JC(인천대교) 구간 쌍둥이에 인천 303·303-1·320·330 추가 — 6777·6777-1까지 6개 노선이 같은 길이라, 최근에 그 구간을 지난 차가 훨씬 자주 잡혀요(서버 v345).'],
+ ['v569','✈️ 송도 셔틀 정체 예측에 인천 공항버스 6777·6777-1도: 이안송도(송도국제도시) ~ 공항신도시JC 구간(인천대교)이 송도 셔틀과 같은 길이에요. 이제 송도 셔틀 전 구간이 「6777·6777-1(송도~공항신도시JC) + 6011(공항신도시JC~연세대앞)」 실측으로 이어져요(서버 v344).'],
+ ['v568','🛣 M6724 대시보드에 「같은 길」 실측: 인천 1300·1301·1302가 부천IC(경인고속도로)부터 홍대입구역까지 M6724와 길·정류장이 똑같아서, 40분 간격 M6724가 최근에 안 지나간 때도 그 구간이 지금 몇 분 걸리는지(막힘 없을 때보다 몇 분 더) 서울·인천 방향 따로 보여줘요(서버 v343).'],
+ ['v567','✈️ 송도 셔틀 정체 예측: 공항버스 6011이 공항신도시JC ~ 연세대앞 구간을 송도 셔틀과 똑같은 길(공항고속도로·영종대교·강서·상암·성산로)로 달려서, 6011이 그 구간을 지난 시간 − 막힘 없을 때 시간만큼 송도 셔틀 소요에 더해요(갈 때·올 때 따로, 서버 v342). 송도 ~ 인천대교 구간은 아직 같은 길 노선이 없어요.'],
  ['v566','🎓 경복궁 셔틀 경복궁역 정류장 위치 재확인: 1번 출구 앞(사직로 북쪽) 그대로가 맞아요 — 셔틀 선도 원래대로.'],
  ['v565','🎓 경복궁 셔틀 경복궁역 정류장 좌표를 현장 확인 값으로 맞췄어요(경복궁역사거리에서 유턴한 뒤 1번 출구 앞, 사직로 북쪽).'],
  ['v564','🎓 경복궁 셔틀 정체 예측에 공항버스 6011도: 이대후문 → 경복궁역을 무정차로 같은 길(봉원고가 위로)로 달려요. 272와 6011 중 최근 60분에 그 구간을 지난 노선의 실측을 합쳐서(지난 대수만큼 가중) 계산해요(서버 v341).'],
