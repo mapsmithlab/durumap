@@ -41,6 +41,7 @@ button,input{font:inherit;color:inherit}
 #rsum .odcard[data-hx]{cursor:pointer}#rsum .odcard[data-hx][aria-pressed=true]{outline:2px solid #2563eb;outline-offset:1px}
 .brdh{display:flex;align-items:flex-start;gap:8px;margin-top:2px}.brdm{flex:1;min-width:0;font-size:14px;line-height:1.65;color:var(--ink,#1f2937)}.brdm>span{display:block}.brdm>span:empty{display:none}.brdm b{font-weight:700}#rsum .brdm small{display:inline!important;margin:0 0 0 2px!important;color:var(--sub,#64748b);font-size:12px}#rsum .brdm>span{font-weight:400}.brdh .rjbt{margin:0;flex:none}.brdh .rjbt button{border-radius:999px;padding:4px 12px}
 #rsum .brdi{display:block;margin:8px 0 4px;padding:10px 14px;border:1px solid var(--line,#e2e8f0);border-radius:12px;background:var(--bg,#fff)}#rsum .brdi:empty{display:none}#rsum .brdt{display:block;background:none;border:0;padding:0;color:var(--ink,#111827);font-size:15px}#rsum .brdt b{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;margin-right:4px}#rsum .brdpf{color:var(--sub,#64748b);font-size:14px}#rsum .brdi small{display:block;margin-top:2px}
+.ttlg{display:flex;align-items:flex-start;gap:6px;margin:4px 0 10px;padding:10px 12px;border-radius:12px;background:#eff6ff;border:1px solid #bfdbfe}.ttlg #ttlgo{flex:1;text-align:left;background:none;border:0;padding:0;color:#1e3a8a;cursor:pointer;font:inherit}.ttlg #ttlgo b{display:block;font-size:14px}.ttlg #ttlgo small{display:block;margin-top:2px;color:#475569;font-size:12px;line-height:1.45}.ttlg #ttlgx{background:none;border:0;color:#64748b;font-size:15px;padding:0 2px;cursor:pointer}
 </style>
 <style id="v76">
 .kbh{font-size:21px;margin:2px 0 2px}.kbh small{font-size:13px;color:#64748b;font-weight:500}.kbs{color:#64748b;margin:0 0 8px;font-size:14px}
@@ -223,7 +224,7 @@ h1{font-size:22px;line-height:1.1;margin:0;font-weight:700}
 <header>
 <div class="top"><h1><span class="logo" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%"><rect width="100%" height="100%" rx="112" fill="#003876"/><g transform="translate(256 256) scale(1.0) translate(-256 -222)"><ellipse cx="256" cy="321" rx="168" ry="60" fill="none" stroke="#ffc928" stroke-width="23"/><path d="M256 353 L175.78 175.19 A88 88 0 1 1 336.22 175.19 Z" fill="#fff"/><circle cx="256" cy="182" r="35" fill="#003876"/><path d="M88 321 A168 60 0 0 0 424 321" fill="none" stroke="#ffc928" stroke-width="23" stroke-linecap="butt"/><circle cx="107" cy="349" r="21" fill="#fff" stroke="#ffc928" stroke-width="9"/></g></svg></span><span class="ttl">두루맵</span><span class="subttl" data-i18n="연대맵">연대맵</span></h1><span class="tag">비공식 프로토타입 · OSM 데이터</span></div>
 <div class="srow"><div class="sbox"><input id="q" type="search" placeholder="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" data-i18n-ph="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" autocomplete="off"><div id="res"></div></div><button id="rbtn" type="button" aria-label="길찾기" data-i18n-aria="길찾기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 9-9 9-9-9z"/><path d="M9.5 13.5V11a1 1 0 0 1 1-1H15"/><path d="M13 8l2 2-2 2"/></svg><span data-i18n="길찾기">길찾기</span></button><div class="lngw"><button id="lngbtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="언어" title="언어">KO</button><div id="lngmenu" role="menu" hidden><button type="button" data-l="ko" role="menuitem" lang="ko">한국어</button><button type="button" data-l="en" role="menuitem" lang="en">English</button><button type="button" data-l="ja" role="menuitem" lang="ja">日本語</button><button type="button" data-l="zh" role="menuitem" lang="zh">中文</button></div></div></div>
-<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기"><small class="ver17" data-i18n="개발자의 데이터 기여 SINCE 2017">개발자의 데이터 기여 SINCE 2017</small>SINCE 2026.12.14 · <b>v443</b></button>
+<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기"><small class="ver17" data-i18n="개발자의 데이터 기여 SINCE 2017">개발자의 데이터 기여 SINCE 2017</small>SINCE 2026.12.14 · <b>v445</b></button>
 </header>
 <style>
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg);scrollbar-width:none}
@@ -5078,9 +5079,11 @@ function bsRowsHtml(o,d){let rows=bsShRows(o);const api=(d&&d.items)||[];
  const soonT=x=>x.api&&x.api.ttw&&!x.live?x.api.ttw[0]*60:9e9;
  const soon=x=>{const a=x.api&&x.api.a[0];return a&&a.sec!=null?a.sec:soonT(x)};
  const all=ar.sort((a,b)=>soon(a)-soon(b)).concat(rows);BS.rows=all;BS.cd=[];const ln1=(x,t,i)=>{const a=x.lvA&&x.lvA[i];if(!a||a.sec==null)return esc(t);BS.cd.push(a);return `<span class="bscd" data-cd="${BS.cd.length-1}">${esc(t)}</span>`};
- return all.map((x,k)=>`<li><button type="button" data-k="${k}"><span class="kbl">${bsBadge(x.type,x.color)}<b>${esc(x.no)}</b><small>${x.dir?esc(tr('{n} 방향',{n:x.dir})):''}</small></span><span class="kbr${x.live?' kblv':''}">${x.lines.length?x.lines.map((t,i)=>ln1(x,t,i)).join('<br>'):esc(tr('도착 정보 없음'))}${x.sched?`<em>${esc(tr('시간표'))}</em>`:''}${x.ex&&x.ex.length?`<small class="kbex">${x.ex.map(esc).join('<br>')}</small>`:''}</span></button></li>`).join('')||`<li class="scno">${esc(tr('이 정류장을 지나는 노선 정보가 없어요'))}</li>`}
+ return all.map((x,k)=>`<li><button type="button" data-k="${k}"><span class="kbl">${bsBadge(bsLbl(x),x.color)}<b>${esc(x.no)}</b><small>${x.dir?esc(tr('{n} 방향',{n:x.dir})):''}</small></span><span class="kbr${x.live?' kblv':''}">${x.lines.length?x.lines.map((t,i)=>ln1(x,t,i)).join('<br>'):esc(tr('도착 정보 없음'))}${x.sched?`<em>${esc(tr('시간표'))}</em>`:''}${x.ex&&x.ex.length?`<small class="kbex">${x.ex.map(esc).join('<br>')}</small>`:''}</span></button></li>`).join('')||`<li class="scno">${esc(tr('이 정류장을 지나는 노선 정보가 없어요'))}</li>`}
 // v443: ⏱ 실시간 도착 1초 카운트다운(카카오맵처럼) — 서버가 받은 「남은 초」에서 받은 뒤 지난 시간을 빼서 매초 다시 써요(10초마다 새로 받아 바로잡아요)
 setInterval(()=>{try{const s=$('#sheet');if(!s||s.style.display==='none'||!BS.cd||!BS.cd.length)return;s.querySelectorAll('.bscd').forEach(el=>{const a=BS.cd[+el.dataset.cd];if(!a)return;const t=bsMsg(a,BS.at);if(t&&el.textContent!==t)el.textContent=t})}catch(e){}},1000);
+// v444: 정류장 목록 버스 배지 — API 유형 이름을 지도 색 규칙 이름으로(직행좌석·광역급행 → 광역, 경기 일반 → 일반). 서버가 유형을 못 준 경기 버스(「경기」)는 M·네 자리 번호면 광역
+function bsLbl(x){const t=String(x.type||''),no=String(x.no||'').replace(/\s/g,'');if(x.sh)return t;if(/^일반/.test(t))return '일반';if(t==='경기')return /^M\d|^\d{4}(-\d)?$/.test(no)?'광역':'경기';return busKind(t,no)||t}
 function bsPin(o){if(BS.lay)BS.lay.remove();BS.lay=L.layerGroup([L.circleMarker([o.lat,o.lon],{pane:'route',renderer:routeR,radius:11,color:'#fff',weight:3,fillColor:'#2563eb',fillOpacity:1,interactive:false})]).addTo(map)}
 // v362: 이 정류장을 지나는 노선 중 두루맵이 운행을 기록하는 노선(서대문04·M6724·인천·경기 광역 등)은 정류장 화면에 바로 「시간표」 버튼
 function bsTTx(tt){const seen=new Set(),tc=BS.o&&BS.o.tc,rf=x=>ttExtraOf(x.no,!!x.api.gg,x.api.tago&&tc);return (BS.rows||[]).filter(x=>x.api&&x.api.rid&&rf(x)&&!(tt&&tt.r&&tt.r.ref===x.no)).filter(x=>{const k=rf(x);if(seen.has(k))return false;seen.add(k);return true})}
@@ -7091,7 +7094,9 @@ function appBanner(){try{if(isApp()||document.getElementById('appban')||localSto
 setTimeout(appBanner,8000);
 // 앱 바로가기(길게 누르기 메뉴): ?go=route|meal|shuttle
 setTimeout(()=>{const g=GO0;if(g==='route'){const rb0=$('#rbtn');if(rb0&&!document.body.classList.contains('routing'))rb0.click();return}const t={meal:'meal',shuttle:'shuttle',tt:'tt'}[g];const b=t&&document.querySelector(`#tabbar [data-tab=${t}]`);if(b)b.click()},4000);
-const APP_V='v443',CHLOG=[
+const APP_V='v445',CHLOG=[
+ ['v445','📅 시간표 탭 맨 위에 로그인 안내: 「시간표를 안전하게 저장하려면 로그인을 추천해요」(이 기기 브라우저에만 저장돼서 기록 삭제·폰 변경 때 사라질 수 있어요). 누르면 로그인 화면, ✕는 7일 동안 숨김. 로그인하면 안 보여요.'],
+ ['v444','🚌 정류장 도착 목록의 경기 버스 배지를 「경기」 대신 실제 유형으로: 직행좌석·광역급행 → 「광역」(빨강), 좌석 · 일반 · 마을. (서버 v234와 함께) 경기 버스도 초 단위 남은 시간으로 카운트다운해요.'],
  ['v443','⏱ 정류장 실시간 도착을 카카오맵처럼 1초씩 줄어들게: 「2분 30초 → 2분 29초…」, 1분 안으로 오면 「곧 도착」. 10초마다 새로 받아 바로잡아요.'],
  ['v442','🚇 길찾기 노선 이름을 「1급」 대신 「1호선 급행」, 「2」 대신 「2호선」처럼 풀어서 보여줘요.'],
  ['v441','🚆 길찾기 전철 승차 칸을 네이버처럼 깔끔하게: 「타는 곳: 3번」(안내판 번호를 확인한 역) · 「빠른 하차: 4-1, 7-1 계단」을 글줄로, 오른쪽에 실시간·시간표 버튼, 아래 카드에 「11:53 천안행 급행 (3번)」.'],
@@ -7843,6 +7848,9 @@ function ttGridHtml(t,now,opt){opt=opt||{};const pv=opt.prev||[];const {all,days
  pv.forEach(p=>{const col=days.indexOf(p.d);if(col<0)return;const W=`((100% - 30px) / ${days.length})`;blocks+=`<i class="ttpvb${p.on?' on':''}" data-pvtop="${TOP+(p.a-h0*60)/60*H}" style="left:calc(30px + ${W} * ${col});width:calc(${W} - 2px);top:${TOP+(p.a-h0*60)/60*H}px;height:${Math.max(18,(p.b-p.a)/60*H-2)}px">${p.on?'🎥':''}</i>`});
  return `<div class="ttg${opt.cls?' '+opt.cls:''}" style="--n:${days.length};height:${TOP+(h1-h0)*H+4}px"><div class="ttgh" style="left:0;width:30px"></div>${days.map((d,i)=>`<div class="ttgh${now&&d===now.getDay()?' on':''}" style="left:calc(30px + (100% - 30px) / ${days.length} * ${i});width:calc((100% - 30px) / ${days.length})">${esc(tr(TDAY[d]))}</div>`).join('')}
   ${Array.from({length:h1-h0},(_,i)=>`<div class="ttgp" style="top:${TOP+i*H}px;height:${H}px">${hh12(h0+i)}</div>`).join('')}${blocks}</div>`}
+// v445: 📅 시간표 탭 맨 위 — 로그인 안 했으면 「시간표를 안전하게 저장하려면 로그인을 추천해요」(이 기기 브라우저에만 저장돼서 기록 삭제·기기 변경 때 사라질 수 있어서). ✕ 누르면 7일 동안 숨겨요
+function ttLoginNote(){if(ACC.tok)return '';try{const t=+localStorage.getItem('ym_ttlg')||0;if(Date.now()-t<7*864e5)return ''}catch(e){}
+ return `<div class="ttlg"><button type="button" id="ttlgo"><b>☁️ ${esc(tr('시간표를 안전하게 저장하려면 로그인을 추천해요'))}</b><small>${esc(tr('지금은 이 기기 브라우저에만 저장돼서, 방문 기록을 지우거나 폰을 바꾸면 사라질 수 있어요. 로그인하면 폰·PC 어디서든 그대로 보여요.'))}</small></button><button type="button" id="ttlgx" aria-label="${esc(tr('닫기'))}">✕</button></div>`}
 function showTT(){const s=$('#sheet');s.dataset.k='tt';const S=ttStore(),t=S.list.find(x=>x.id===S.cur),now=new Date(),T=ttToday(t,now);
  const slotTxt=x=>`${mHM(x.a)}–${mHM(x.b)}${x.s.on?' · 🎥 '+esc(tr('동영상')):x.s.room?' · '+esc(x.s.room):''}${x.s.bn?` <small>${esc(x.s.bn)}</small>`:''}`;
  const isCur=t.sem===ttSemCur();let top='';
@@ -7859,13 +7867,13 @@ function showTT(){const s=$('#sheet');s.dataset.k='tt';const S=ttStore(),t=S.lis
   return `<button type="button" class="ttrow${x.b<=T.m?' done':''}" style="--c:${x.c.color}" data-tsb="${x.ci}:${x.si}"><b>${esc(x.c.name)}</b><span>${slotTxt(x)}</span></button>${mv}`}).join(''):'';
  const nos=t.c.map((c,ci)=>({c,ci})).filter(o=>!o.c.slots.length);
  const list=t.c.length?`<h3 class="fvh">${esc(tr('수업·일정 목록'))}</h3>`+t.c.map((c,ci)=>`<div class="fvrow"><span class="ttdot" style="background:${c.color}"></span><button type="button" class="fvn" data-ted="${ci}"><b>${c.kind==='event'?'🗓 ':''}${esc(c.name)}${c.cr?` <small>${esc(tr('{n}학점',{n:c.cr}))}</small>`:''}</b><small>${[c.prof,c.code,c.cat].filter(Boolean).map(esc).join(' · ')}${c.prof||c.code||c.cat?'<br>':''}${c.slots.map(x=>esc(tr(TDAY[x.d]))+' '+mHM(x.a)+'–'+mHM(x.b)+(x.on?' 🎥':x.room?' '+esc(x.room):'')+(x.room&&!x.bk?' ❓':'')).join(' · ')||esc(tr('시간 없음'))}</small></button><span class="fvb"><button type="button" data-ted="${ci}">${esc(tr('고치기'))}</button></span></div>`).join(''):'';
- s.innerHTML=`<button class="x" aria-label="${tr('닫기')}">✕</button><h2>📅 ${esc(tr('시간표'))}</h2>${head}${tabs}${top}
+ s.innerHTML=`<button class="x" aria-label="${tr('닫기')}">✕</button><h2>📅 ${esc(tr('시간표'))}</h2>${ttLoginNote()}${head}${tabs}${top}
  <div class="ttbtns"><button type="button" class="pri" data-tfind="1">🔍 ${esc(tr('과목 찾기'))}</button><button type="button" data-tempty="1">🚪 ${esc(tr('빈 강의실'))}</button><button type="button" data-tpaste="1">📋 ${esc(tr('붙여넣기'))}</button><button type="button" data-tadd="class">＋ ${esc(tr('수업'))}</button><button type="button" data-tadd="event">＋ ${esc(tr('일정'))}</button></div>
  ${ttGridHtml(t,now,{empty:1})}${ov>1?`<p class="setnote">${esc(tr('겹치는 시간은 칸을 나눠 나란히 보여줘요 (같은 시간 최대 {n}개)',{n:TTMAX}))}</p>`:''}
  ${nos.length?`<h3 class="fvh">${esc(tr('시간 없는 수업'))}</h3>`+nos.map(o=>`<button type="button" class="ttrow" style="--c:${o.c.color}" data-ted="${o.ci}"><b>${esc(o.c.name)}</b><span>${esc(o.c.prof||'')}</span></button>`).join(''):''}
  ${today}${list}<p class="setnote">${esc(tr('이 기기에만 저장돼요'))}</p>`;
  s.style.display='block';s.scrollTop=0;
- s.querySelector('.x').onclick=()=>{s.style.display='none';s.dataset.k=''};
+ {const b=s.querySelector('#ttlgo');if(b)b.onclick=showAcc;const c=s.querySelector('#ttlgx');if(c)c.onclick=e=>{e.stopPropagation();try{localStorage.setItem('ym_ttlg',String(Date.now()))}catch(_){}const n=s.querySelector('.ttlg');if(n)n.remove()}}s.querySelector('.x').onclick=()=>{s.style.display='none';s.dataset.k=''};
  const sl=v=>{const[a,b]=v.split(':').map(Number);return t.c[a]&&t.c[a].slots[b]};
  s.querySelectorAll('[data-tgo]').forEach(b=>b.onclick=()=>ttGo(sl(b.dataset.tgo)));
  s.querySelectorAll('[data-tsb]').forEach(b=>b.onclick=()=>{const[a,k]=b.dataset.tsb.split(':');ttAct(+a,+k)});
