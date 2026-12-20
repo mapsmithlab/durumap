@@ -235,7 +235,7 @@ h1{font-size:22px;line-height:1.1;margin:0;font-weight:700}
 <header>
 <div class="top"><h1><span class="logo" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%"><rect width="100%" height="100%" rx="112" fill="#003876"/><g transform="translate(256 256) scale(1.0) translate(-256 -222)"><ellipse cx="256" cy="321" rx="168" ry="60" fill="none" stroke="#ffc928" stroke-width="23"/><path d="M256 353 L175.78 175.19 A88 88 0 1 1 336.22 175.19 Z" fill="#fff"/><circle cx="256" cy="182" r="35" fill="#003876"/><path d="M88 321 A168 60 0 0 0 424 321" fill="none" stroke="#ffc928" stroke-width="23" stroke-linecap="butt"/><circle cx="107" cy="349" r="21" fill="#fff" stroke="#ffc928" stroke-width="9"/></g></svg></span><span class="ttl">두루맵</span><span class="subttl" data-i18n="연대맵">연대맵</span></h1><span class="tag">비공식 프로토타입 · OSM 데이터</span></div>
 <div class="srow"><div class="sbox"><input id="q" type="search" placeholder="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" data-i18n-ph="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" autocomplete="off"><div id="res"></div></div><button id="rbtn" type="button" aria-label="길찾기" data-i18n-aria="길찾기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 9-9 9-9-9z"/><path d="M9.5 13.5V11a1 1 0 0 1 1-1H15"/><path d="M13 8l2 2-2 2"/></svg><span data-i18n="길찾기">길찾기</span></button><div class="lngw"><button id="lngbtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="언어" title="언어">KO</button><div id="lngmenu" role="menu" hidden><button type="button" data-l="ko" role="menuitem" lang="ko">한국어</button><button type="button" data-l="en" role="menuitem" lang="en">English</button><button type="button" data-l="ja" role="menuitem" lang="ja">日本語</button><button type="button" data-l="zh" role="menuitem" lang="zh">中文</button></div></div></div>
-<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기"><small class="ver17" data-i18n="개발자의 데이터 기여 SINCE 2017">개발자의 데이터 기여 SINCE 2017</small>SINCE 2026.12.14 · <b>v565</b></button>
+<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기"><small class="ver17" data-i18n="개발자의 데이터 기여 SINCE 2017">개발자의 데이터 기여 SINCE 2017</small>SINCE 2026.12.14 · <b>v566</b></button>
 </header>
 <style>
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg);scrollbar-width:none}
@@ -7798,8 +7798,9 @@ function appBanner(){try{if(isApp()||document.getElementById('appban')||localSto
 setTimeout(appBanner,8000);
 // 앱 바로가기(길게 누르기 메뉴): ?go=route|meal|shuttle
 setTimeout(()=>{const g=GO0;if(g==='route'){const rb0=$('#rbtn');if(rb0&&!document.body.classList.contains('routing'))rb0.click();return}const t={meal:'meal',shuttle:'shuttle',tt:'tt'}[g];const b=t&&document.querySelector(`#tabbar [data-tab=${t}]`);if(b)b.click()},4000);
-const APP_V='v565',CHLOG=[
- ['v565','🎓 경복궁 셔틀 경복궁역 정류장 위치를 바로잡았어요: 경복궁역사거리에서 유턴한 뒤 사직로 북쪽(내자동 35 앞)에 서요 — 예전엔 1번 출구 앞으로 잘못 찍혀 있었어요. 셔틀 선도 그 정류장까지 이어지게 고쳤어요.'],
+const APP_V='v566',CHLOG=[
+ ['v566','🎓 경복궁 셔틀 경복궁역 정류장 위치 재확인: 1번 출구 앞(사직로 북쪽) 그대로가 맞아요 — 셔틀 선도 원래대로.'],
+ ['v565','🎓 경복궁 셔틀 경복궁역 정류장 좌표를 현장 확인 값으로 맞췄어요(경복궁역사거리에서 유턴한 뒤 1번 출구 앞, 사직로 북쪽).'],
  ['v564','🎓 경복궁 셔틀 정체 예측에 공항버스 6011도: 이대후문 → 경복궁역을 무정차로 같은 길(봉원고가 위로)로 달려요. 272와 6011 중 최근 60분에 그 구간을 지난 노선의 실측을 합쳐서(지난 대수만큼 가중) 계산해요(서버 v341).'],
  ['v563','🎓 경복궁 셔틀 정체 예측을 서울 272번 실측으로: 272는 이대부고(동문 앞) ↔ 서울경찰청.경복궁역7번출구 구간을 왕복 모두 셔틀과 같은 길로 다녀요(전용차로 없음, 사직단 정차 하나만 달라요). 최근 60분 동안 272가 그 구간을 지난 시간 − 막힘 없을 때 시간(지난 14일)만큼 더하고, 갈 때는 경복궁역사거리 유턴 신호 대기를 더해요. 갈 때·올 때 따로 계산, 272가 최근에 안 지나갔으면 같은 요일·시간대 평소 기록(서버 v340).'],
  ['v562','🗺 노선 지도 선: 정류장마다 버스가 들어오는 방향을 알려줘서 맞는 차로에 붙게 했어요(반대 차로에 붙어 홍대·신촌에서 블록을 한 바퀴 도는 모양이 생기던 것, 서버 v338). 자동차 길찾기로는 못 가는 버스 길(신촌역 앞)은 곧게 이어 그려요.'],
