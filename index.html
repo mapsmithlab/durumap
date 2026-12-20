@@ -235,7 +235,7 @@ h1{font-size:22px;line-height:1.1;margin:0;font-weight:700}
 <header>
 <div class="top"><h1><span class="logo" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%"><rect width="100%" height="100%" rx="112" fill="#003876"/><g transform="translate(256 256) scale(1.0) translate(-256 -222)"><ellipse cx="256" cy="321" rx="168" ry="60" fill="none" stroke="#ffc928" stroke-width="23"/><path d="M256 353 L175.78 175.19 A88 88 0 1 1 336.22 175.19 Z" fill="#fff"/><circle cx="256" cy="182" r="35" fill="#003876"/><path d="M88 321 A168 60 0 0 0 424 321" fill="none" stroke="#ffc928" stroke-width="23" stroke-linecap="butt"/><circle cx="107" cy="349" r="21" fill="#fff" stroke="#ffc928" stroke-width="9"/></g></svg></span><span class="ttl">두루맵</span><span class="subttl" data-i18n="연대맵">연대맵</span></h1><span class="tag">비공식 프로토타입 · OSM 데이터</span></div>
 <div class="srow"><div class="sbox"><input id="q" type="search" placeholder="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" data-i18n-ph="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" autocomplete="off"><div id="res"></div></div><button id="rbtn" type="button" aria-label="길찾기" data-i18n-aria="길찾기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 9-9 9-9-9z"/><path d="M9.5 13.5V11a1 1 0 0 1 1-1H15"/><path d="M13 8l2 2-2 2"/></svg><span data-i18n="길찾기">길찾기</span></button><div class="lngw"><button id="lngbtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="언어" title="언어">KO</button><div id="lngmenu" role="menu" hidden><button type="button" data-l="ko" role="menuitem" lang="ko">한국어</button><button type="button" data-l="en" role="menuitem" lang="en">English</button><button type="button" data-l="ja" role="menuitem" lang="ja">日本語</button><button type="button" data-l="zh" role="menuitem" lang="zh">中文</button></div></div></div>
-<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기"><small class="ver17" data-i18n="개발자의 데이터 기여 SINCE 2017">개발자의 데이터 기여 SINCE 2017</small>SINCE 2026.12.14 · <b>v557</b></button>
+<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기"><small class="ver17" data-i18n="개발자의 데이터 기여 SINCE 2017">개발자의 데이터 기여 SINCE 2017</small>SINCE 2026.12.14 · <b>v560</b></button>
 </header>
 <style>
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg);scrollbar-width:none}
@@ -1741,7 +1741,7 @@ const LOGIN_HASH=location.hash==='#login'&&(()=>{try{history.replaceState(null,'
 let CAMP=CAMPS[new URLSearchParams(location.search).get('c')]||CAMPS[location.hash==='#songdo'?'songdo':(()=>{try{return JSON.parse(localStorage.getItem('ym_camp'))||'sinchon'}catch(e){return 'sinchon'}})()]||CAMPS.sinchon;
 document.title=tr(BRAND)+' · '+tr('연대맵')+' '+campName(CAMP);
 // 신촌·송도 사이는 OSM 배경 지도로 그냥 끌어서 이동할 수 있어요
-const map=L.map('map',{tapHold:true,fadeAnimation:true,markerZoomAnimation:true,zoomAnimationThreshold:6,inertiaDeceleration:2600,inertiaMaxSpeed:2200,easeLinearity:0.22,   /* v342: 확대 애니메이션 범위 넓히고 끌기 관성 부드럽게 */zoomControl:false,zoomSnap:0,zoomDelta:1,wheelPxPerZoomLevel:90,wheelDebounceTime:12,   /* v302: 연속 확대·축소(네이버·카카오·구글처럼) — 두 손가락·트랙패드·휠이 단계 없이 부드럽게, +/− 버튼은 한 단계씩 */minZoom:6,maxBounds:[[32.6,123.8],[39.2,132.2]],maxBoundsViscosity:.6,   /* v84: 배경지도는 전국(대한민국)으로. 건물·시설 상세 데이터는 지금처럼 캠퍼스만 */maxZoom:21,preferCanvas:true,attributionControl:true});
+const map=L.map('map',{tapHold:true,fadeAnimation:true,markerZoomAnimation:true,zoomAnimationThreshold:6,inertiaDeceleration:2600,inertiaMaxSpeed:2200,easeLinearity:0.22,   /* v342: 확대 애니메이션 범위 넓히고 끌기 관성 부드럽게 */zoomControl:false,zoomSnap:0,zoomDelta:1,wheelPxPerZoomLevel:90,wheelDebounceTime:12,   /* v302: 연속 확대·축소 — 두 손가락·트랙패드·휠이 단계 없이 부드럽게, +/− 버튼은 한 단계씩 */minZoom:6,maxBounds:[[32.6,123.8],[39.2,132.2]],maxBoundsViscosity:.6,   /* v84: 배경지도는 전국(대한민국)으로. 건물·시설 상세 데이터는 지금처럼 캠퍼스만 */maxZoom:21,preferCanvas:true,attributionControl:true});
 map.attributionControl.setPrefix(false).addAttribution(`${tr('지도 데이터')} © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> ${tr('기여자')} (ODbL)`);
 L.control.zoom({position:'bottomright'}).addTo(map);
 map.fitBounds(CAMP.fit);
@@ -2873,7 +2873,7 @@ const small=()=>matchMedia('(max-width:640px)').matches;
 function routeLine(){$('#rline').textContent=(R.a||R.b)?`${R.a?R.a.name:tr('출발')} → ${R.v?R.v.name+' → ':''}${R.b?R.b.name:tr('도착')}`:tr('길찾기')}
 function setMin(on){$('#route').classList.toggle('min',on);$('#rmin').textContent=on?'▴':'▾';$('#rmin').setAttribute('aria-label',tr(on?'길찾기 창 펼치기':'길찾기 창 접기'));routeLine()}
 
-// v316: 막대(바) 안내 — 갈아타는 칸에 화살표 대신 네이버처럼 걷는 시간(N분)을, 1분이 안 되면 빈 틈만
+// v316: 막대(바) 안내 — 갈아타는 칸에 화살표 대신 걷는 시간(N분)을, 1분이 안 되면 빈 틈만
 function xfSeg(m){m=Math.round(m||0);return m<1?'<span class="w xf0" style="flex-grow:.6"></span>':`<span class="w" style="flex-grow:${Math.max(m,2)}"><em>${m}${tr('분')}</em></span>`}
 // v312: 🌙 막차 귀가 · 🚕 택시 비교 · 🔔 출발 알림 · 🔗 경로 공유
 function nightRow(o){if(!o||!o.lastLeave)return '';const now=R&&R.when?+new Date(R.when):Date.now(),h=(o.leave||new Date()).getHours(),ll=o.lastLeave.getTime();if(!(h>=20||h<4||Math.abs(ll-(o.leave?o.leave.getTime():now))<150*6e4))return '';const p2=n=>String(n).padStart(2,'0'),c=d=>p2(d.getHours())+':'+p2(d.getMinutes());
@@ -2958,7 +2958,7 @@ function runs(edges,kind){const out=[];for(const e of edges){const ty=kind==='ca
  for(let i=out.length-1;i>0;i--){const r=out[i],p=out[i-1];if(r.ty===p.ty&&r.ty!=='st'&&r.ty!=='el'&&(!r.n||!p.n||r.n===p.n)){p.d+=r.d;p.c+=r.c;p.e.push(...r.e);if(!p.n)p.n=r.n;out.splice(i,1)}}
  return out}
 let BUSR=null,FULLR=null;   // v67: 셔틀·버스 경로의 노선, 전체 노선 레이어
-// v295: 도보 경로 옵션 카드 — 최단·실내 우선·계단 피하기(·낮엔 그늘로·햇볕으로)를 한 번에 계산해 네이버처럼 가로 카드로 비교
+// v295: 도보 경로 옵션 카드 — 최단·실내 우선·계단 피하기(·낮엔 그늘로·햇볕으로)를 한 번에 계산해 가로 카드로 비교
 function walkStat(r,s,t){let len=s.m+t.m,ind=0,st=0;r.edges.forEach(e=>{len+=e.d;if(e.ind)ind+=e.d;if(e.st)st++});let elN=0;try{elN=ruFix(runs(r.edges,'walk')).filter(u=>u.ty==='el').length}catch(e){}
  return{len,ind,st,min:Math.max(1,Math.round((len/WSPD+st*1.5+elN*30)/60)),sig:r.path.join('>')}}
 function walkAlts(s,t,now,cur,curSt){const sv=R.mode,sp=PEN,out=[];let day=false;try{day=sunPos(now,R.a.ll.lat,R.a.ll.lng).alt>1}catch(e){}
@@ -2971,7 +2971,7 @@ const ROPT_N={short:'최단',indoor:'실내 우선',nostairs:'계단 피하기',
 function roptHtml(AL,cur,now){if(!AL||AL.length<2)return'';const sh=AL.find(x=>x.m==='short');const fm=d=>d<1000?Math.round(d)+'m':(d/1000).toFixed(1)+'km';
  return `<div class="ropt" role="listbox" aria-label="${esc(tr('경로 옵션'))}">${AL.map(x=>{const same=x.m!=='short'&&sh&&x.sig===sh.sig;
   return `<button type="button" role="option" data-om="${x.m}" aria-pressed="${x.m===cur}"><h4>${esc(tr(ROPT_N[x.m]))}<em>›</em></h4><div class="ro1"><b>${x.min}<i>${esc(tr('분'))}</i></b><em class="${same?'same':'arr'}">${same?esc(tr('최단과 같은 길')):esc(tr('{t} 도착',{t:clk(new Date(now.getTime()+x.min*6e4))}))}</em></div><span>${fm(x.len)} · ${tr('{n}걸음',{n:Math.round(x.len/0.68).toLocaleString()})}</span><span>${x.st?tr('계단 {n}곳',{n:x.st}):tr('계단 없음')}${x.ind>0?' · '+tr('실내 {p}%',{p:Math.round(x.ind/Math.max(x.len,1)*100)}):''}</span></button>`}).join('')}</div>`}
-// v294: 길찾기 지도 표시 — 네이버·카카오처럼 출발·도착 말풍선 핀 + 경로선 위 진행 방향 화살표
+// v294: 길찾기 지도 표시 — 출발·도착 말풍선 핀 + 경로선 위 진행 방향 화살표
 function rPinPane(){if(!map.getPane('rpin')){const p=map.createPane('rpin');p.style.zIndex=660;p.style.pointerEvents='none'}}
 function rPin(w,ll){rPinPane();const a=w==='a';return L.marker(ll,{pane:'rpin',interactive:false,keyboard:false,icon:L.divIcon({className:'rpin '+(a?'ra':'rb'),html:`<b>${esc(tr(a?'출발':'도착'))}</b>`,iconSize:[52,46],iconAnchor:[26,46]})})}
 function rArrows(ll){rPinPane();try{const P=ll.map(x=>L.latLng(x));let tot=0;for(let i=1;i<P.length;i++)tot+=P[i-1].distanceTo(P[i]);if(tot<40)return[];const gap=Math.max(22,tot/28),out=[];let acc=gap*.5;
@@ -3372,7 +3372,7 @@ function rjSpdE(L0,a,b){const n=String((L0&&L0.n)||'');if(/(서울|수도권).*5
  if(/경춘/.test(n)&&!/ITX/.test(n)){const A=RL.st[a],B=RL.st[b];if(A&&B&&(['광운대','청량리','회기'].includes(A.n)||['광운대','청량리','회기'].includes(B.n)))return 54.64}
  if(/GTX|광역급행/.test(n)){const A=RL.st[a],B=RL.st[b];return A&&B&&Math.min(A.y,B.y)>=37.54?91.9:93.7}   // v162: GTX-A 운정중앙~서울역 91.9·수서~동탄 93.7(직접 확인 자료)
  // v206: 1호선 경인·경부 구간별 실측(실제 소요시간 ÷ 우리 선로 길이) — 완행/급행
- //  경인 구로~부평 완행 25분·급행 18분, 부평~동인천 18·14 / 경부 구로~수원 41·32, 수원~평택 37·29, 평택~천안 21·19
+ //  경인 구로~부평 완행 25분·급행 18분, 부평~동인천 18·14 / 경부 구로~수원 41·32, 수원 이남도 같은 방식
  if(/(수도권|서울).*1\s*호선/.test(n)&&!/인천|부산|대구|대전|광주/.test(n)){const A=RL.st[a],B=RL.st[b];if(A&&B){const my=(A.y+B.y)/2,mx=(A.x+B.x)/2,X=/급행/.test(n);
   if(mx<126.875&&my>37.44&&my<37.52)return mx>126.7235?(X?49.6:38.9):(X?43.6:37.2);
   if(my<37.503&&mx>126.85)return my>37.2657?(X?56:45.6):my>36.9908?(X?69.4:54.8):(X?69.7:63.4);
@@ -3585,7 +3585,7 @@ async function xHubs(ll,side,opt,H,byName,src){const X=XSRC[src],j=await apiGet(
  RS.forEach((r0,k)=>{const L0=lines[k];if(!L0)return;const sl=L0.stops,dir=side==='a'?1:-1;
   const cs=r0.cs.slice().sort((p,q)=>p.stop.d-q.stop.d).find(c=>!kbSkip(c.stop.n)&&sl.some(x=>x.id===c.stop.a&&!kbSkip(x.n)));if(!cs)return;
   const wk0=cs.stop.d/WSPD/60,ci=(cs.secs||[]).findIndex(v=>v/60>=wk0),cat=ci>=0?cs.secs[ci]/60:null;const r={...r0,stop:cs.stop,arr:cat!=null?cat:null,plate:ci>=0&&cs.pls?cs.pls[ci]:''};
-  sl.forEach((x,i0)=>{if(x.id!==r.stop.a)return;if(x.y>30&&x.x>120&&r.stop.y>30&&km(x,r.stop)>0.4)return;let d=0,pv=sl[i0];   // v327: 정류장 ID가 같아도 위치가 다르면(다른 도시 노선과 ID 겹침) 안 써요 — 예산역 근처 정류장이 평택 1372 노선의 평택역 정류장으로 잘못 이어지던 문제
+  sl.forEach((x,i0)=>{if(x.id!==r.stop.a)return;if(x.y>30&&x.x>120&&r.stop.y>30&&km(x,r.stop)>0.4)return;let d=0,pv=sl[i0];   // v327: 정류장 ID가 같아도 위치가 다르면(다른 도시 노선과 ID 겹침) 안 써요 — 다른 도시 노선 정류장으로 잘못 이어지던 문제
    const fast=r.type==='광역'||r.type==='시외',sp=fast?36:X.spd,df=fast?1.2:1.3,win=ggWin(L0,sl,i0,sp,df),WB=new Map();   // v200: 좌석·직행좌석·광역은 고속도로를 타니 더 빠르게(긴 광역 노선)
    const tI=ggTurn(sl);
    for(let i=i0+dir,c=1;i>=0&&i<sl.length&&c<=130;i+=dir,c++){if(fast&&tI>=0&&Math.min(i,i0)<tI&&tI<Math.max(i,i0))break;   // v320: 광역·시외는 회차지를 넘어서 타는 경로를 안 써요(반대 방향 정류장에서 타서 종점 돌아오는 99분짜리 경로·막차 오판 방지)
@@ -4308,7 +4308,7 @@ async function mjBlock(){if(window.ENG==='od'||!R.a||!R.b||!RL.d||!RL.st)return;
  let pick=[];const add=o=>{if(o&&!pick.includes(o)&&pick.length<3)pick.push(o)};if(all.length){add(all[0]);
  for(let nx=all[0].nx-1;nx>=0;nx--)add(all.find(o=>o.nx===nx&&o.t<=all[0].t+20));all.forEach(add)}
  if(MS==='cheap'){const bf=o=>Math.max(o.bus&&o.bus.base||1500,o.busB&&o.busB.base||1500);allB.sort((p,q)=>bf(p)-bf(q)||p.t-q.t)}   // v209: 💰 싸게면 일반버스 길부터 골라요
- // v297: 걸어서 역까지(앞뒤 합) 10분 넘게 걸리면, 버스로 걷는 걸 5분 넘게 줄이는 길은 조금(6분까지) 느려도 보여줘요 — 네이버·카카오처럼 "버스 타고 역까지"도 고를 수 있게
+ // v297: 걸어서 역까지(앞뒤 합) 10분 넘게 걸리면, 버스로 걷는 걸 5분 넘게 줄이는 길은 조금(6분까지) 느려도 보여줘요 — "버스 타고 역까지"도 고를 수 있게
  const wM=o=>((o.wA||0)+(o.wB||0))/WSPD/60,w0=all.length?wM(all[0]):0,bOK=o=>!all.length||o.t<all[0].t-3||(w0>=10&&o.t<=all[0].t+6&&wM(o)<=w0-5)||(MS==='walk'&&wM(o)<w0);
  {const lim=1e9,seen=new Set(),se=new Set(),bp=[],mx=all.length?2:4;   // v204: 내리는 쪽 버스·역이 다른 길부터(같은 좌석버스만 여러 개 나오지 않게 — 일반버스도)
   allB.forEach(o=>{const k=(o.bus?o.bus.no:'')+'>'+(o.busB?o.busB.no:''),ek=o.busB?'B'+o.busB.no:'A'+(o.bus?o.bus.no:'');if(!bOK(o)||seen.has(k)||se.has(ek)||bp.length>=mx)return;seen.add(k);se.add(ek);bp.push(o)});
@@ -4487,7 +4487,7 @@ function odShow(i,fit){const p=OD.paths[i];OD.sel=i;if(routeL){routeL.remove();r
   <div class="odopts">${OD.paths.map((x,k)=>odF(x,OD.f||'all')?card(x,k).replace('<div class="odt">',`${x.time===best?`<em class="odtag">${tr('최소시간')}</em>`:x.bus+x.sub===fewest?`<em class="odtag">${tr('최소환승')}</em>`:''}<div class="odt">`)+(k===i?`<details class="odtlw odin"${window.TLO!==false?' open':''}><summary class="odsec">${tr('경로 자세히')}</summary><ol class="odtl">${tlr.join('')}</ol></details>`:''):'').join('')}</div>
   <p class="setnote">${tr('경로: ODsay 대중교통 길찾기 · 도착 시각은 예상이에요. 캠퍼스 안 길(실내 통로·엘리베이터)은 도보 길찾기로 보세요.')}</p>`;
   mjBlock();trnBlock();ibBlock();rjBlock();xjBlock();airBlock();shipBlock();shBlock();jjBlock();
- // 단계를 누르면 그 지점(승차역·환승역·하차역)으로 지도를 확대해요 — 네이버 지도처럼
+ // 단계를 누르면 그 지점(승차역·환승역·하차역)으로 지도를 확대해요
  $('#rsum').querySelectorAll('.odtl [data-fx]').forEach(el=>el.addEventListener('click',e=>{if(e.target.closest('button,summary,a'))return;e.stopPropagation();const v=el.dataset.fx.split(',').map(Number);if(!v[0])return;
   $('#rsum').querySelectorAll('.odx.sel').forEach(x=>x.classList.remove('sel'));const li=el.closest('.odx');if(li)li.classList.add('sel');
   if(v.length>=4)map.fitBounds(L.latLngBounds([[v[0],v[1]],[v[2],v[3]]]),{padding:[80,80],maxZoom:17});else map.setView([v[0],v[1]],el.tagName==='LI'&&el.closest('.odmid')?16:17)}));
@@ -4860,7 +4860,7 @@ async function busRoute(fit){if(!R.when)await liveGet();
  if(fit)map.fitBounds(L.latLngBounds([...walk1,...ride,...walk2]),{padding:[60,60],maxZoom:18});
  if(r.kind==='bus'&&!fut)baltFill(r,A,B,b.j-b.i);
 }
-// v298: 🚌 같은 구간을 가는 버스 모두 + 실시간 도착 (네이버·카카오처럼) — 타는 정류장 실시간 도착 목록에서, 내릴 정류장(또는 150m 안)까지 같은 방향으로 가는 노선만 골라요
+// v298: 🚌 같은 구간을 가는 버스 모두 + 실시간 도착 — 타는 정류장 실시간 도착 목록에서, 내릴 정류장(또는 150m 안)까지 같은 방향으로 가는 노선만 골라요
 const BALT={t:0};
 async function baltFill(r,A,B,nst0){const box=$('#rsum .balt');if(!box)return;const my=++BALT.t;
  const q=(A.ars&&A.ars[0])?'/stop?ars='+encodeURIComponent(A.ars[0]):`/stop?lat=${(+A.y).toFixed(6)}&lon=${(+A.x).toFixed(6)}&name=${encodeURIComponent(A.name||'')}`;
@@ -5608,7 +5608,7 @@ function bsRowsHtml(o,d){let rows=bsShRows(o);const api=(d&&d.items)||[];
  const soon=x=>{const a=x.api&&x.api.a[0];return a&&a.sec!=null?a.sec:soonT(x)};
  const all=ar.sort((a,b)=>soon(a)-soon(b)).concat(rows);BS.rows=all;BS.cd=[];const ln1=(x,t,i)=>{const a=x.lvA&&x.lvA[i];if(!a||a.sec==null)return esc(t);BS.cd.push(a);return `<span class="bscd" data-cd="${BS.cd.length-1}">${esc(t)}</span>`};
  return all.map((x,k)=>`<li><button type="button" data-k="${k}"><span class="kbl">${bsBadge(bsLbl(x),x.color)}<b>${esc(x.no)}</b><small>${x.dir?esc(tr('{n} 방향',{n:x.dir})):''}</small></span><span class="kbr${x.live?' kblv':''}">${x.lines.length?x.lines.map((t,i)=>ln1(x,t,i)).join('<br>'):esc(tr('도착 정보 없음'))}${x.sched?`<em>${esc(tr('시간표'))}</em>`:''}${x.ex&&x.ex.length?`<small class="kbex">${x.ex.map(esc).join('<br>')}</small>`:''}</span></button></li>`).join('')||`<li class="scno">${esc(tr('이 정류장을 지나는 노선 정보가 없어요'))}</li>`}
-// v443: ⏱ 실시간 도착 1초 카운트다운(카카오맵처럼) — 서버가 받은 「남은 초」에서 받은 뒤 지난 시간을 빼서 매초 다시 써요(10초마다 새로 받아 바로잡아요)
+// v443: ⏱ 실시간 도착 1초 카운트다운 — 서버가 받은 「남은 초」에서 받은 뒤 지난 시간을 빼서 매초 다시 써요(10초마다 새로 받아 바로잡아요)
 setInterval(()=>{try{const s=$('#sheet');if(!s||s.style.display==='none'||!BS.cd||!BS.cd.length)return;s.querySelectorAll('.bscd').forEach(el=>{const a=BS.cd[+el.dataset.cd];if(!a)return;const t=bsMsg(a,BS.at);if(t&&el.textContent!==t)el.textContent=t})}catch(e){}},1000);
 // v444: 정류장 목록 버스 배지 — API 유형 이름을 지도 색 규칙 이름으로(직행좌석·광역급행 → 광역, 경기 일반 → 일반). 서버가 유형을 못 준 경기 버스(「경기」)는 M·네 자리 번호면 광역
 function bsLbl(x){const t=String(x.type||''),no=String(x.no||'').replace(/\s/g,'');if(x.sh)return t;if(/^일반/.test(t))return '일반';if(t==='경기')return /^M\d|^\d{4}(-\d)?$/.test(no)?'광역':'경기';return busKind(t,no)||t}
@@ -5616,12 +5616,12 @@ function bsPin(o){if(BS.lay)BS.lay.remove();BS.lay=L.layerGroup([L.circleMarker(
 // v362: 이 정류장을 지나는 노선 중 두루맵이 운행을 기록하는 노선(서대문04·M6724·인천·경기 광역 등)은 정류장 화면에 바로 「시간표」 버튼
 function bsTTx(tt){const seen=new Set(),tc=BS.o&&BS.o.tc,rf=x=>ttExtraOf(x.no,!!x.api.gg,x.api.tago&&tc);return (BS.rows||[]).filter(x=>x.api&&x.api.rid&&rf(x)&&!(tt&&tt.r&&tt.r.ref===x.no)).filter(x=>{const k=rf(x);if(seen.has(k))return false;seen.add(k);return true})}
 // v420: 🕒 정류장 「시간표」 하나로 — 이 정류장을 지나는 기록 노선을 위쪽 칩으로 바꿔 가며 예상시간표를 봐요(셔틀 데이터의 마을버스 + 서버가 기록하는 서울·경기·인천 노선)
-// v423: 노선 고르기 = 상용 지도처럼 「버스 선택」 펼침 목록(위아래로) — 누르면 이 정류장 노선이 세로로 쭉, 고른 노선엔 ✓
+// v423: 노선 고르기 = 「버스 선택」 펼침 목록(위아래로) — 누르면 이 정류장 노선이 세로로 쭉, 고른 노선엔 ✓
 function ttPickHtml(r){const P=r&&r.pick;if(!P||P.length<2)return '';const cur=P[r.pickI]||P[0],bd=x=>bsBadge(busKind(x.ty||'',x.no)||'버스',x.c);
  return `<div class="ttdd"><button type="button" class="ttddb" aria-expanded="false">${bd(cur)}<b>${esc(cur.no)}</b>${cur.rec?'<em>📊</em>':''}<span>${esc(tr('버스 선택'))} ▾</span></button><div class="ttddl" hidden><p class="ttddh">${esc(tr('버스 선택'))} <small>${esc(tr('📊 = 두루맵이 기록한 예상시간표'))}</small></p>${P.map((x,k)=>`<button type="button" data-pk="${k}" aria-pressed="${k===r.pickI}">${bd(x)}<b>${esc(x.no)}</b>${x.rec?'<em>📊</em>':''}${k===r.pickI?'<i>✓</i>':''}</button>`).join('')}</div></div>`}
 function ttPickBind(s,r){const b=s.querySelector('.ttddb'),l=s.querySelector('.ttddl');if(b&&l)b.onclick=()=>{l.hidden=!l.hidden;b.setAttribute('aria-expanded',!l.hidden);if(!l.hidden){const a=l.querySelector('[aria-pressed=true]');if(a)try{a.scrollIntoView({block:'center'})}catch(e){}}};
  s.querySelectorAll('.ttddl [data-pk]').forEach(x=>x.onclick=()=>{const p=r.pick[+x.dataset.pk];if(p)p.open()})}
-// v421: 정류장 시간표 = 이 정류장의 「모든」 노선(상용 지도처럼) — 기록 노선(📊)이 앞, 나머지는 공식 첫차·막차·배차와 기록 예정 안내
+// v421: 정류장 시간표 = 이 정류장의 「모든」 노선 — 기록 노선(📊)이 앞, 나머지는 공식 첫차·막차·배차와 기록 예정 안내
 // v433: 🎓 교내 셔틀(학교·병원 셔틀)도 정류장 시간표에 — 학교 공식 시간표로 「이 정류장 기준」 시각을 요일별로
 function bsTTList(o){const out=[],seen=new Set(),R=bsShRows(o),tt=R.find(x=>x.r.kind==='bus');
  const SS=R.filter(x=>x.r.kind!=='bus'&&!x.dtr),cnt={};SS.forEach(x=>{const n=String(x.r.ref||x.r.name);cnt[n]=(cnt[n]||0)+1});
@@ -5741,7 +5741,7 @@ function stnPaint(){if(!ST.lay)return;const z=map.getZoom();ST.mk=ST.mk||new Map
  ST.mk.forEach((m,k)=>{if(!want.has(k)){ST.lay.removeLayer(m);ST.mk.delete(k)}});
  want.forEach((s,k)=>{if(ST.mk.has(k))return;const open=e=>{if(e&&e.originalEvent)L.DomEvent.stopPropagation(e.originalEvent);stnSheet(s)};let m;
   if(k[0]==='d'){const c=(s.lines[0]||{}).c||'#334155';m=L.circleMarker([s.y,s.x],{pane:'stnd',renderer:ST.dotR,radius:z<11?3:4.5,color:'#fff',weight:1.5,fillColor:c,fillOpacity:1,bubblingMouseEvents:false}).bindTooltip(esc(s.n),{direction:'top'}).on('click',open)}
-  else{const bd=stnBadges(s).filter(x=>!GXO||gxT(x[0])),ux=uoXof(s.ri);   // v393: 환승역만 노선 배지 + 굵은 역 이름, 나머지 역은 네이버처럼 작은 점 + 작은 역 이름
+  else{const bd=stnBadges(s).filter(x=>!GXO||gxT(x[0])),ux=uoXof(s.ri);   // v393: 환승역만 노선 배지 + 굵은 역 이름, 나머지 역은 작은 점 + 작은 역 이름
    m=L.marker([s.y,s.x],{pane:'stn',bubblingMouseEvents:false,riseOnHover:true,icon:L.divIcon({className:'stnm',iconSize:null,html:bd.length+ux.length<=1&&!(s.ri!=null&&RL.st&&RL.st[s.ri]&&!(RL.st[s.ri].L||[]).length)?`<span class="st1${bd[0]&&/^(KTX|SRT)$/.test(bd[0][0])?' st1k':''}" title="${esc(bd.map(x=>x[0]).join(' '))}"><i style="--c:${esc((bd[0]||ux[0]||[,'#334155'])[1])}"></i><b>${esc(s.label)}</b></span>`:`<span>${bdgWrap([...bd.map(([t,c])=>`<i style="background:${esc(c)}">${esc(t)}</i>`),...ux.map(([t,c])=>`<i class="uoi" style="background:${esc(c)}">${esc(t)}</i>`)],s.label)}</span>`})}).on('click',open)}
   ST.mk.set(k,m);ST.lay.addLayer(m)});
  // v95: 점(캔버스)이 없을 땐 캔버스가 탭을 가로채지 않게
@@ -6219,7 +6219,7 @@ function rlAddLines(){const D=RL.d,Cs=(D.C&&D.C.s)||[],st=(nm,ref)=>{const c=(RL
   const z=Cs.filter(t=>t[0]===nm&&Math.hypot((t[1]-ref[0])*111,(t[2]-ref[1])*88)<15).sort((a,b)=>b[2]-a[2])[0];if(!z)return null;const i=D.S.length;D.S.push([nm,z[1],z[2],[]]);const S={i,n:nm,y:z[1],x:z[2],L:[]};RL.st.push(S);const a=RL.byName.get(nm)||[];a.push(i);RL.byName.set(nm,a);return S};
  RL_ADD.forEach(A=>{try{if(A.k){if(D.L[A.k])return;const ids=[];let ref=A.near;for(const nm of A.q){const S=st(nm,ref);if(S){ids.push(S.i);ref=[S.y,S.x]}}if(ids.length<2)return;D.L[A.k]={n:A.n,c:A.c,k:A.kd,q:[ids]};ids.forEach(i=>{const S=RL.st[i];if(!S.L.includes(A.k))S.L=[...S.L,A.k];D.S[i][3]=S.L});return}
   const k=Object.keys(D.L).find(k=>A.re.test(D.L[k].n||'')&&!D.L[k].xp);if(!k)return;const L0=D.L[k],a=st(A.ext[0],A.near),b=st(A.ext[1],A.near);if(!a||!b||L0.q.some(q=>q.includes(b.i)))return;L0.q.push([a.i,b.i]);if(!b.L.includes(k))b.L=[...b.L,k];D.S[b.i][3]=b.L}catch(e){console.warn('addLine',e)}})}
-// v238: 정차역을 끼워 넣어 선형(G)이 없는 구간은, 그 두 역 가까이를 지나는 다른 구간 선형에서 잘라 써요(예: GTX-A 수서~성남~구성 = 수서평택고속선 선로)
+// v238: 정차역을 끼워 넣어 선형(G)이 없는 구간은, 그 두 역 가까이를 지나는 다른 구간 선형에서 잘라 써요(예: GTX-A 수서~성남~구성 = SRT 고속선 선로)
 function rlGeoFill(ids){try{const D=RL.d,km=(p,S)=>Math.hypot((p[0]-S.y)*111,(p[1]-S.x)*88);for(let j=1;j<ids.length;j++){const a=ids[j-1],b=ids[j],k=a<b?a+'-'+b:b+'-'+a;if(D.G[k])continue;const A=RL.st[a],B=RL.st[b];let best=null,bl=1e9;
   for(const g of Object.values(D.G)){if(g.length<3)continue;let ia=-1,da=0.6,ib=-1,db=0.6;g.forEach((p,i)=>{const x=km(p,A),y=km(p,B);if(x<da){da=x;ia=i}if(y<db){db=y;ib=i}});if(ia<0||ib<0||ia===ib)continue;const seg=ia<ib?g.slice(ia,ib+1):g.slice(ib,ia+1).reverse();if(seg.length<bl&&seg.length>1){bl=seg.length;best=seg}}
   if(best){const g=[[A.y,A.x],...best,[B.y,B.x]];D.G[k]=a<b?g:g.reverse()}}}catch(e){}}
@@ -6264,7 +6264,7 @@ function lnXBdg(i,L0){try{const r=RL.st[i];if(!r||!r.L||r.L.length<2)return '';i
  const g=ST.byRi.get(i);if(!g)return '';const me=rlShort({nm:L0.n,k:L0.k,line:L0.sid}).replace(/^(\d)급$/,'$1'),mc=String(L0.c||'').toLowerCase();
  const B=stnBadges(g).filter(([t,c])=>t!==me&&String(c||'').toLowerCase()!==mc);
  return B.length?`<span class="klx">${B.map(([t,c])=>`<i style="background:${esc(c||'#64748b')}">${esc(t)}</i>`).join('')}</span>`:''}catch(e){return ''}}
-// v442: 길찾기에 쓰는 노선 이름 — 「1급」 같은 지도 배지용 줄임말 대신 「1호선 급행」, 숫자만이면 「2호선」 (네이버·카카오처럼)
+// v442: 길찾기에 쓰는 노선 이름 — 「1급」 같은 지도 배지용 줄임말 대신 「1호선 급행」, 숫자만이면 「2호선」
 function rjLnNm(L0){const t=rlShort({nm:L0.n,k:L0.k,line:L0.sid})||L0.n||'';let m=/^(\d)\s*급$/.exec(t);if(m)return tr('{n}호선 급행',{n:m[1]});if(/^\d$/.test(t))return /급행/.test(L0.n||'')?tr('{n}호선 급행',{n:t}):tr('{n}호선',{n:t});m=/^(\d)\s*호선$/.exec(t);if(m&&/급행/.test(L0.n||''))return tr('{n}호선 급행',{n:m[1]});return t}
 function rlShort(l){if(l.line&&SIDS[l.line])return SIDS[l.line];if(/부산\s*김해/.test(l.nm||''))return '부산김해경전철';if(/양산선/.test(l.nm||''))return '양산';if(/수인.?분당/.test(l.nm||''))return '수인분당';if(/경의.?중앙/.test(l.nm||''))return '경의중앙';if(/신분당/.test(l.nm||''))return '신분당';{const m=/인천[^0-9]*([12])\s*호선/.exec(l.nm||'');if(m&&!l.line)return '인천 '+m[1]}   // v234: 인천 1·2호선은 「인천 1」「인천 2」(수도권 1·2호선과 헷갈리지 않게 · 상용 지도·현지 관례)
    // v227: 외지인도 알아보게(현지에선 그냥 「경전철」)
@@ -6351,7 +6351,7 @@ const UO_PLAN=[{n:'충청',k:'충청권 광역철도',ref:[36.3,127.37],lines:[[
 {n:'위례과천',k:'위례과천선',lines:[['정부과천청사','WG0','경마공원','WG1','WG2','양재시민의숲'],['양재시민의숲','역삼','언주','학동','압구정'],['양재시민의숲','구룡','수서','WG7','WG8','복정','WS2']]},   // v383: 위례과천선 분기 전 구간(형이 준 좌표) · 경마공원은 새 승강장 좌표(UO_PF), 환승 표시는 기존 4호선 역에
 {n:'서부광역',k:'서부권 광역급행철도',lines:[['장기','신검단중앙','계양','100','부천종합운동장','신도림','여의도','용산','서울','청량리']]},   // v247: 부천종합운동장~청량리는 GTX-B 선로 공용
 {n:'9',k:'강동하남남양주선',lines:[['942','943','944','945','946','왕숙','948','949','풍양']]},   // v237: 9호선 고덕강일~하남~다산~왕숙~진접(풍양) 연장 · 예타 통과 · 역 위치는 형이 OSM에서 찾아 준 좌표
-{n:'GTX-A',k:'GTX-A 연장',lines:[['동탄','평택지제']]},   // v234: 동탄~평택지제 연장 확정(수서평택고속선 선로 공용)
+{n:'GTX-A',k:'GTX-A 연장',lines:[['동탄','평택지제']]},   // v234: 동탄 이남 연장 확정(SRT 고속선 선로 공용)
 {n:'GTX-B',k:'수도권광역급행철도비선',st:['인천대입구','청학','인천시청','부평','부천종합운동장','신도림','여의도','용산','서울','청량리','상봉','별내','왕숙','평내호평','마석']},
  {n:'GTX-C',k:'수도권광역급행철도씨선',lines:[['덕정','의정부','창동','광운대','청량리','왕십리','삼성','양재','정부과천청사','인덕원','금정','의왕','수원'],['금정','상록수']]},
  {n:'신안산',k:'신안산선',lines:[['여의도','영등포','도림사거리','신풍','대림삼거리','구로디지털단지','신독산','시흥사거리','석수','광명','목감','장하','성포','중앙','안산시청','한양대에리카캠퍼스','한양대에리카'],['광명','학온','매화','시흥시청','시흥능곡','달미','선부','초지','시우','원시','국제테마파크','서화성','화성시청','향남']]}];   // v236: 향남 연장 확정(원시~향남 서해선 선로 공용)
@@ -6363,7 +6363,7 @@ const UO_INFO=[
  [/위례과천/,'과천 정부과천청사역에서 201역·경마공원·선암·서울AI허브(우면)를 거쳐 양재시민의숲역(신분당선 환승)으로 이어지고, 그다음 5호선처럼 Y자로 갈라져요. 압구정 지선은 역삼(2호선)·언주(9호선)·학동(7호선)을 거쳐 압구정(3호선)까지, 위례 지선은 구룡(수인분당선)·수서·자곡·세곡사거리·복정을 거쳐 신문정(위례신사선 환승)까지 가요.'],
  [/위례신사/,'위례신도시와 강남 신사역을 잇는 서울 경전철이에요. 위례중앙광장에서 가락시장·학여울·삼성·봉은사·청담·도산공원을 거쳐 신사역까지 가요. 가락시장·청담은 새 승강장이 기존 역에서 조금 떨어져 지어지고(청담은 긴 지하 환승통로로 7호선과 연결), 삼성·봉은사는 기존 승강장과 십자로 엇갈려 환승해요.'],
  [/위례선|위례\s*트램/,'위례신도시를 지나는 서울의 첫 노면전차(트램)예요. 마천역과 복정·남위례역을 이어요.'],
- [/GTX.?A|광역급행철도\s*A|에이선/,'수도권 광역급행철도 A노선. 운정중앙~서울역~수서~동탄을 잇고, 남은 구간(삼성역 등)을 짓는 중이에요. 동탄~평택지제 연장도 확정됐어요(수서평택고속선 선로 공용).'],
+ [/GTX.?A|광역급행철도\s*A|에이선/,'수도권 광역급행철도 A노선. 운정중앙~서울역~수서~동탄을 잇고, 남은 구간(삼성역 등)을 짓는 중이에요. 동탄 남쪽으로 연장도 확정됐어요(SRT 고속선 선로 공용).'],
  [/GTX.?B|광역급행철도\s*B|비선/,'수도권 광역급행철도 B노선. 인천대입구~여의도~용산~서울역~청량리~마석을 이어요. 용산~상봉은 새로 짓고, 나머지는 경인선·경춘선 같은 기존 선로를 함께 써요.'],
  [/GTX.?C|광역급행철도\s*C|씨선/,'수도권 광역급행철도 C노선. 덕정~청량리~삼성~양재~수원(상록수 지선)을 이어요. 도심 구간은 새로 짓고, 바깥 구간은 경원선·과천선·경부선 선로를 함께 써요.'],
  [/신안산/,'여의도~광명~안산(한양대에리카)·시흥(국제테마파크)을 잇는 광역철도예요. 광명~시흥시청은 경강선(월곶판교) 선로, 원시~향남은 서해선 선로를 함께 쓸 예정이에요.'],
@@ -6519,13 +6519,13 @@ function railDraw(){if(RL.lay)RL.lay.remove();if(!map.getPane('rail')){map.creat
  // v87: 기본 지도에는 지하철·전철·경전철만. KTX·무궁화 같은 기차 운행계통은 역 화면에서 노선을 눌렀을 때만 그려요
  const ks=Object.keys(RL.d.L).filter(k=>{const L0=RL.d.L[k];return rlMetro(L0.n,L0.k,L0.sid)&&(!GXO||gxN(L0.n)||gxT(rlShort({nm:L0.n,k:L0.k,line:L0.sid})))}).sort((a,b)=>(RL.d.L[a].sid?1:0)-(RL.d.L[b].sid?1:0));
  RL.zs=null;
- // v88: 기차만 다니는 선로 — 기차 운행계통들이 지나는 구간을 한 번씩만 모아 상용지도처럼 회색+흰 점선으로. (지하철 구간·선형 없이 직선으로 이은 구간은 빼요)
+ // v88: 기차만 다니는 선로 — 기차 운행계통들이 지나는 구간을 한 번씩만 모아 회색+흰 점선으로. (지하철 구간·선형 없이 직선으로 이은 구간은 빼요)
  const used=new Set();ks.forEach(k=>RL.d.L[k].q.forEach(q=>{for(let i=1;i<q.length;i++)used.add(q[i-1]<q[i]?q[i-1]+'-'+q[i]:q[i]+'-'+q[i-1])}));
  const trk=new Set();Object.values(RL.d.L).forEach(L0=>{if(rlMetro(L0.n,L0.k,L0.sid)||/청춘/.test(L0.n||''))return;L0.q.forEach(q=>{for(let i=1;i<q.length;i++){const k=q[i-1]<q[i]?q[i-1]+'-'+q[i]:q[i]+'-'+q[i-1];if(!used.has(k))trk.add(k)}})});
  const tsegs=GXO?[]:[...trk].map(k=>RL.d.G[k]).filter(g=>g&&(g.length>2||Math.hypot((g[0][0]-g[1][0])*111,(g[0][1]-g[1][1])*88)<1.5));
  RL.lay=L.layerGroup([L.polyline(tsegs,{pane:'rail',renderer:RL.R,color:'#6b7280',trk:1,weight:3,opacity:.75,interactive:false}),L.polyline(tsegs,{pane:'rail',renderer:RL.R,color:'#fff',trk:2,weight:1.2,opacity:.9,dashArray:'5 5',interactive:false})]
   .concat(rlColorLayers(ks)).concat(GXO?[]:ST_LINK.flatMap(([a,b,ref])=>{const A=stLinkSt(a,ref),B=stLinkSt(b,ref);if(!A||!B)return [];const g=[[A.y,A.x],[B.y,B.x]];return [L.polyline(g,{pane:'rail',renderer:RL.R,color:'#fff',weight:9,opacity:.95,lineCap:'round',interactive:false}),L.polyline(g,{pane:'rail',renderer:RL.R,color:'#94a3b8',weight:5,opacity:.95,lineCap:'round',interactive:false})]})));railVis()}   // v389: 통로로 이어진 환승역 연결선
-// v233: 같은 구간을 여러 노선이 함께 쓰면(경의·서해 풍산 등) — 같은 색은 한 번만, 다른 색은 상용 지도처럼 나란히 붙여 2줄(3줄)로 그려요
+// v233: 같은 구간을 여러 노선이 함께 쓰면(경의·서해 풍산 등) — 같은 색은 한 번만, 다른 색은 나란히 붙여 2줄(3줄)로 그려요
 const RlOff=L.Polyline.extend({_update(){if(!this._map)return;this._clipPoints();this._simplifyPoints();const o=(this.options.offK||0)*(this.options.weight||3);if(o)this._parts=this._parts.map(pt=>rlOffPts(pt,o));this._updatePath()}});
 function rlOffPts(P,o){const n=P.length;if(n<2)return P;const out=[];for(let i=0;i<n;i++){const a=P[Math.max(0,i-1)],b=P[Math.min(n-1,i+1)],c=P[i];let nx=0,ny=0;
   const add=(p,q)=>{const dx=q.x-p.x,dy=q.y-p.y,l=Math.hypot(dx,dy);if(l>0){nx+=-dy/l;ny+=dx/l}};if(i>0)add(a,c);if(i<n-1)add(c,b);const l=Math.hypot(nx,ny);if(!l){out.push(c);continue}nx/=l;ny/=l;
@@ -6795,7 +6795,7 @@ function shFolHtml(){const x=FOL.sx||{},st=FOL.stops,pf=shProf(FOL.shR,FOL.shT,F
  else{const nx=st[x.si+1],left=Math.round(x.o[x.si+1]-x.e);sub=tr('다음 정류장: {n}',{n:nx.n})+' · '+(left<1?tr('곧 도착'):tr('약 {n}분 후',{n:left}))+(FOL.alight!=null?' · '+tr('{n}까지 약 {m}분 ({k}정류장)',{n:st[FOL.alight].n,m:Math.max(1,Math.round(x.o[FOL.alight]-x.e)),k:FOL.alight-x.si}):'')+(x.nwp?' · '+tr('곧 {n} 지나요',{n:x.nwp[0]})+(x.nwp[1]>=1?` (${tr('약 {n}분 후',{n:x.nwp[1]})})`:''):'')}
  const jam=pf&&pf.jam?` · 🚗 ${esc(tr(pf.jam===3?'퇴근길 차량 행렬 시간대(17~19시)라 느리게 잡았어요':pf.jam===2?'출근길 정체 절정(08:30~09:30)이라 느리게 잡았어요':'출근길 정체 시간대(평일 08~10시)라 느리게 잡았어요'))}`:''+(pf&&pf.warn?` · 🚗 ${esc(tr(pf.warn))}`:'');
  return `<b>🚌 ${esc(FOL.no)}</b> <span>${esc(tr('셔틀 타고 가는 중'))} · ${hm(FOL.shT)} ${esc(tr('출발'))}</span><small>${esc(sub)}</small>${x.ph!=='end'?`<label class="fhal">🛑 ${esc(tr('내릴 곳'))} <select data-al>${`<option value="">${esc(tr('선택 안 함'))}</option>`}${st.map((q,k)=>k>Math.max(0,x.si)||(x.ph==='wait'&&k>0)?`<option value="${k}"${FOL.alight===k?' selected':''}>${esc(q.n)}</option>`:'').join('')}</select></label>`:''}<small class="fhest">⏱ ${esc(tr('시간표를 기반으로 한 추정치예요 (실시간 위치 아님)'))}${jam}</small>${FOL.free?`<button type="button" data-f="go">🎯 ${esc(tr('다시 따라가기'))}</button>`:''}<button type="button" data-f="off">${esc(tr('내리기'))}</button>`}
-// v549: 🚌 노선 화면을 네이버처럼 — 머리말(운행지역·기점↔종점·첫차/막차·배차·운수사) + 정류장마다 번호·중앙차로 배지·근처 지하철 노선 배지·기점/회차/종점 + 방면 탭
+// v549: 🚌 노선 화면을 — 머리말(운행지역·기점↔종점·첫차/막차·배차·운수사) + 정류장마다 번호·중앙차로 배지·근처 지하철 노선 배지·기점/회차/종점 + 방면 탭
 function lnSubB(y,x){if(!(y>30)||!ST.list)return '';const out=[],seen=new Set();for(const s of ST.list){if(Math.abs(s.y-y)>.003||Math.abs(s.x-x)>.004)continue;if(Math.hypot((s.y-y)*111,(s.x-x)*88)>.25)continue;let b=[];try{b=stnBadges(s)}catch(e){}b.forEach(([t,c])=>{if(!seen.has(t)&&out.length<5){seen.add(t);out.push(`<i style="background:${esc(c)}">${esc(t)}</i>`)}})}return out.join('')}
 function lnTurnIx(j){const S=j.stops||[],n=S.length;let k=S.findIndex((s,i)=>i>0&&i<n-1&&(s.tr||s.turn));if(k<0&&j.tago){const i=S.findIndex((s,i)=>i>0&&s.ud&&S[i-1].ud&&s.ud!==S[i-1].ud);if(i>1)k=i-1}return k}
 function lnInfoHtml(j,k){const I=j.info||{},S=j.stops||[],gg=!!j.gg,R=[],tt=v=>{const m=/^(\d{1,2}):?(\d{2})/.exec(String(v||''));return m?m[1].padStart(2,'0')+':'+m[2]:''};
@@ -6807,7 +6807,7 @@ function lnInfoHtml(j,k){const I=j.info||{},S=j.stops||[],gg=!!j.gg,R=[],tt=v=>{
  else{const w=+I.iv||+j.hw||0;if(w)iv.push(tr(j.tago?'평일 {a}분':'{a}분',{a:w}));if(+I.ivSat)iv.push(tr('토요일 {a}분',{a:+I.ivSat}));if(+I.ivSun)iv.push(tr('공휴일 {a}분',{a:+I.ivSun}))}
  if(iv.length)R.push([tr('배차간격'),esc(iv.join(', '))]);if(I.corp)R.push([tr('운수사'),esc(I.corp)]);if(I.len)R.push([tr('노선 길이'),esc(tr('{n}km',{n:(+I.len).toFixed(1)}))]);
  return `<table class="lninf">${R.map(([k2,v])=>`<tr><th>${esc(k2)}</th><td>${v}</td></tr>`).join('')}</table>`}
-// v556: 방면 탭 = 거르기 대신 그 방면 첫 정류장으로 스크롤(네이버처럼 한 줄로 이어진 목록). 스크롤하면 탭도 따라 바뀌어요
+// v556: 방면 탭 = 거르기 대신 그 방면 첫 정류장으로 스크롤(한 줄로 이어진 목록). 스크롤하면 탭도 따라 바뀌어요
 function lnTabScroll(w,lt,smooth){const ol=w&&w.querySelector('.kln');if(!ol)return;const sh=w.closest('#sheet')||w.parentElement,tb=w.querySelector('.lntabs'),li=+lt?ol.querySelector('li.kturn'):ol.querySelector('li');if(!sh||!li)return;
  const y=sh.scrollTop+li.getBoundingClientRect().top-sh.getBoundingClientRect().top-((tb&&tb.offsetHeight)||0)-4;try{sh.scrollTo({top:Math.max(0,y),behavior:smooth?'smooth':'auto'})}catch(e){sh.scrollTop=Math.max(0,y)}}
 function lnTabSpy(w){const sh=w.closest('#sheet')||w.parentElement,tb=w.querySelector('.lntabs'),t=w.querySelector('.kln li.kturn');if(!sh||!tb||!t)return;let raf=0;
@@ -6835,8 +6835,15 @@ const RPATH=new Map();   // v334: 노선 모양이 엉켜 오면 서버(/rpath)�
 // 선 그리기용 정류장: 미정차·가상 정류장(IC 등, 좌표가 엉뚱한 경우가 많아요)과 앞뒤로 크게 튀는 정류장은 빼요
 function lnPts(st){let S=(st||[]).filter(s=>s.y>30&&s.x>120&&!/미정차|가상/.test(s.n||''));const km=(a,b)=>Math.hypot((a.y-b.y)*111,(a.x-b.x)*88);
  for(let pass=0;pass<3;pass++){const o=[];for(let i=0;i<S.length;i++){const a=o[o.length-1],b=S[i],c=S[i+1];if(a&&c&&km(a,b)+km(b,c)>1.8*km(a,c)+2)continue;o.push(b)}if(o.length===S.length)break;S=o}return S}
+// v560: 🧭 노선 선 중간 지점 — 정류장만 이어서는 실제 다니는 길이 안 나오는 구간(회차 고리 등)에 「이 길로 지나간다」 교차로 지점을 끼워요.
+//   {노선번호: [[이 정류장 다음에, [[위도,경도],…]], …]} · 좌표는 지나는 길의 교차로(대략) · 선 모양은 도로 길찾기가 다시 계산해요
+const RVIA={'M6724':[
+ ['신촌오거리.2호선신촌역',[[37.5565,126.9432],[37.5591,126.9433],[37.5592,126.9407],[37.5602,126.9406],[37.5603,126.9349]]],   // 신촌로 동쪽 → 신촌역(경의선) 앞 → 세브란스 쪽 → 성산로 서쪽으로
+ ['연세대학교앞',[[37.5590,126.9370],[37.5562,126.9370]]]]};   // 연세로 따라 남쪽 → 신촌오거리
+function lnVia(no,S){const R=RVIA[String(no||'').replace(/인천$|\s/g,'')];if(!R)return S;const out=[];let r=0;const nk=x=>String(x||'').replace(/\s|\(.*?\)/g,'');
+ S.forEach(p=>{out.push(p);if(r<R.length&&nk(p.n)===nk(R[r][0])){R[r][1].forEach(([y,x])=>out.push({n:'',y,x,via:1}));r++}});return out}
 function lineDraw(m){if(BS.lay)BS.lay.remove();const c=m.color||rtcOf(m.type,m.no)||'#003876';const pOK=m.path&&m.path.length&&pathOk(m.path,m.stops);const ll=(pOK?m.path:lnPts(m.stops).map(s=>[s.y,s.x]));
- if(!pOK&&!m._rp&&m.stops.length>=2&&m.stops.length<=80){m._rp=1;const S=lnPts(m.stops),k=String(m.no||'')+'_'+String(m.rid||(S[0]&&S[0].n)||'')+'_'+((S[S.length-1]||{}).n||'');
+ if(!pOK&&!m._rp&&m.stops.length>=2&&m.stops.length<=80){m._rp=1;const S=lnVia(m.no,lnPts(m.stops)),k=String(m.no||'')+'_'+String(m.rid||(S[0]&&S[0].n)||'')+'_'+((S[S.length-1]||{}).n||'')+(S.some(p=>p.via)?'_v'+S.filter(p=>p.via).length:'');
   const go=RPATH.has(k)?Promise.resolve(RPATH.get(k)):apiGet(`/rpath?k=${encodeURIComponent(k.slice(0,80))}&p=${S.map(s=>(+s.x).toFixed(5)+','+(+s.y).toFixed(5)).join(';')}`).then(j=>{const v=j&&j.ok&&j.line&&j.line.length>1?j.line:null;RPATH.set(k,v);return v}).catch(()=>null);
   go.then(line=>{if(line&&pathOk(line,m.stops)){BS.lnPath={rid:m.rid,p:line};if(BS.lay===lay0.g){m.path=line;lineDraw(m)}}})}
  const lay0={g:null};
@@ -7784,9 +7791,12 @@ function appBanner(){try{if(isApp()||document.getElementById('appban')||localSto
 setTimeout(appBanner,8000);
 // 앱 바로가기(길게 누르기 메뉴): ?go=route|meal|shuttle
 setTimeout(()=>{const g=GO0;if(g==='route'){const rb0=$('#rbtn');if(rb0&&!document.body.classList.contains('routing'))rb0.click();return}const t={meal:'meal',shuttle:'shuttle',tt:'tt'}[g];const b=t&&document.querySelector(`#tabbar [data-tab=${t}]`);if(b)b.click()},4000);
-const APP_V='v557',CHLOG=[
+const APP_V='v560',CHLOG=[
+ ['v560','🗺 M6724 신촌 회차 구간 지도 선을 실제 다니는 길로: 신촌로 동쪽 → 신촌역(경의선) 앞 → 성산로 → 연세대학교앞 → 연세로 → 신촌오거리. 정류장만 이으면 길찾기가 엉뚱하게 돌아가는 구간에 지나는 교차로를 끼워 다시 그려요.'],
+ ['v559','🗺 노선 지도 선을 도로 따라 다시 그릴 때, 정류장마다 반대 차로에 붙어 유턴하면서 고리처럼 꼬이던 것(송도 국제도시 구간 등)을 고쳤어요 — 정류장을 지나며 곧게 가도록 다시 계산해요(서버 v337).'],
+ ['v558','📝 업데이트 기록·안내 문구 정리.'],
  ['v557','🗺 M6724처럼 긴 노선의 지도 선이 송도·신월IC 근처에서 부채꼴로 엉켜 그려지던 것: 엉킨 모양을 더 엄격하게 골라내서(길이 1.45배·긴 직선이 되돌아가는 모양), 엉켰으면 정류장 순서대로 도로를 따라 다시 그린 모양을 써요.'],
- ['v556','🚌 회차 노선 화면을 네이버처럼: 정류장 목록이 끊기지 않고 한 줄로 이어지고, 「○○ 방면」 탭은 그 방면 첫 정류장으로 스크롤해요(스크롤하면 탭도 따라 바뀜, 탭은 위에 붙어 있어요). 회차 정류장 왼쪽에 회색 「회차 ↻」 표시, 회차 뒤 구간은 노선 선을 연하게. 미정차·가상 정류장은 회색 글씨에 「미정차」로.'],
+ ['v556','🚌 회차 노선 화면을 더 보기 쉽게: 정류장 목록이 끊기지 않고 한 줄로 이어지고, 「○○ 방면」 탭은 그 방면 첫 정류장으로 스크롤해요(스크롤하면 탭도 따라 바뀜, 탭은 위에 붙어 있어요). 회차 정류장 왼쪽에 회색 「회차 ↻」 표시, 회차 뒤 구간은 노선 선을 연하게. 미정차·가상 정류장은 회색 글씨에 「미정차」로.'],
  ['v555','🏆 길찾기 「통합 추천」: 두루맵 엔진이 찾은 모든 길(전철·기차·시내버스 실시간/기록/초정밀·광역·고속·시외·비행기·배·셔틀, ODsay를 켜면 그것까지)을 한 줄로 세워서 맨 위에 3개를 골라줘요 — ⚡ 가장 빨리 도착 · 🔁 환승 적게 · 🎯 놓칠 걱정 적게 · 🚶 걷기 적게 · 👍 추천(도착 시각 + 환승 + 걷기 + 환승 성공 확률). 환승은 3회(탈것 4개)까지만 추천하고, 누르면 아래 원래 경로가 열리며 지도에 그려져요.'],
  ['v554','🛰 초정밀버스 × 길찾기: 초정밀버스 도시(울산·춘천·창원·구미·목포·여수·광양·무안·함평·고양·오산) 안에서는 「버스로만 가기」(환승 최대 2회)가 수도권 밖에서도 떠요. 2·3번째 버스도 시간표·배차 평균이 아니라 지금 실제로 달리는 그 차의 GPS 위치로 「환승 정류장에 몇 분 뒤」를 계산하고(진행 방향이 맞는 차만), 내 도착 시각과 비교해 환승 성공 확률·놓치면 다음 차까지 몇 분인지 보여줘요.'],
  ['v553','🚆 길찾기 열차 카드의 「일반」 표시가 회색 바탕에 회색 글자로 묻히던 것 고침(다른 화면의 글자색 규칙과 이름이 겹쳤어요) — 이제 진한 회색 바탕에 흰 글자.'],
@@ -7891,17 +7901,17 @@ const APP_V='v557',CHLOG=[
  ['v454','🚆 기차 중간 정차역: 고속열차는 고속철도 정차역을 빠짐없이 조회(동대구·신경주·울산·구포 등이 빠지던 문제), 일반열차도 주요 기차역 먼저'],
  ['v453','🏢 실내지도: 같은 층 바닥(indoor=level)이나 큰 구역(계단식 열람실 등)이 나중에 그려지면서 그 위 방을 하얗게 덮던 것 고침 — 이제 바닥 → 복도·구역 → 방 순서로 그려서 여러 층에 걸친 방(신중도 화장실 모음 등)도 잘 보여요.'],
  ['v452','🔍 과목 찾기: 국제동계·하계대학(계절학기 교환으로 온 외국인 유학생 전용 과목)은 기본으로 숨기고, 「🌏 국제동계·하계대학 포함」 버튼으로 볼 수 있어요. 과목 찾기 위쪽 「시간표 이름 · 학점 · 학기」 줄이 좁은 화면에서 줄바꿈되며 깨지던 것도 고쳤어요.'],
- ['v451','🔍 과목 찾기를 에브리타임처럼: 검색 기준(전체·과목명·교수명·과목코드·장소) — 「공D」 「백S204」 「과학관」처럼 장소로도 찾아요, 최근 검색 기록(지우기 가능), 위쪽 필터 칩(캠퍼스·전공/영역·검색어·정렬·시간, 켜진 건 빨갛게 + ✕로 바로 해제), 캠퍼스·시간대(오전·오후·저녁) 필터 추가.'],
- ['v450','🏢 실내지도를 네이버처럼 깔끔하게: 흰 바닥 + 연보라 방(얇은 테두리) + 연보라 건물 테두리, 바깥 건물은 연회색으로 조용하게, 시설 아이콘은 동그란 흰 배지, 방 이름은 보라 회색 글자.'],
+ ['v451','🔍 과목 찾기를 더 편하게: 검색 기준(전체·과목명·교수명·과목코드·장소) — 「공D」 「백S204」 「과학관」처럼 장소로도 찾아요, 최근 검색 기록(지우기 가능), 위쪽 필터 칩(캠퍼스·전공/영역·검색어·정렬·시간, 켜진 건 빨갛게 + ✕로 바로 해제), 캠퍼스·시간대(오전·오후·저녁) 필터 추가.'],
+ ['v450','🏢 실내지도를 깔끔하게: 흰 바닥 + 연보라 방(얇은 테두리) + 연보라 건물 테두리, 바깥 건물은 연회색으로 조용하게, 시설 아이콘은 동그란 흰 배지, 방 이름은 보라 회색 글자.'],
  ['v449','⚠️ 신촌역 셔틀 정류장 시간표에 주의 문구: 7:50 · 8:25 출발만 정시이고, 나머지 시간대는 교통 상황에 따라 10~20분쯤 늦게 출발할 수 있어요 (현장 탑승 기록 기준).'],
  ['v448','🌐 과목 찾기 두 번째 줄(시간 · 학년·학점 · 학정번호)도 덩어리째 줄바꿈 — 영어·일본어·중국어처럼 글이 길어져도 잘리지 않아요. 최근 새로 생긴 안내 문구(시간표 로그인 안내, 셔틀 정류장 시간표, 타는 곳, 급행·일반, 카운트다운 등)도 영·일·중 번역을 넣었어요.'],
  ['v447','🔍 과목 찾기: 과목명이 길면 잘리지 않고 다음 줄로 넘어가고, 「· 교수」 「· 강의실」은 덩어리째 이어 붙어요 — 짧은 과목은 한 줄, 긴 과목은 두 줄로 유연하게.'],
  ['v446','🔍 과목 찾기 목록을 촘촘하게: 「과목명 · 교수 · 강의실(건물)」 한 줄 + 「시간 · 학년 이수구분 학점 · 학정번호」 한 줄. 위아래 여백·자간·글자 크기를 줄여 한 화면에 과목이 두 배쯤 보여요(교수가 3명 넘으면 「OOO 외 N명」).'],
  ['v445','📅 시간표 탭 맨 위에 로그인 안내: 「시간표를 안전하게 저장하려면 로그인을 추천해요」(이 기기 브라우저에만 저장돼서 기록 삭제·폰 변경 때 사라질 수 있어요). 누르면 로그인 화면, ✕는 7일 동안 숨김. 로그인하면 안 보여요.'],
  ['v444','🚌 정류장 도착 목록의 경기 버스 배지를 「경기」 대신 실제 유형으로: 직행좌석·광역급행 → 「광역」(빨강), 좌석 · 일반 · 마을. (서버 v234와 함께) 경기 버스도 초 단위 남은 시간으로 카운트다운해요.'],
- ['v443','⏱ 정류장 실시간 도착을 카카오맵처럼 1초씩 줄어들게: 「2분 30초 → 2분 29초…」, 1분 안으로 오면 「곧 도착」. 10초마다 새로 받아 바로잡아요.'],
+ ['v443','⏱ 정류장 실시간 도착을 1초씩 줄어들게: 「2분 30초 → 2분 29초…」, 1분 안으로 오면 「곧 도착」. 10초마다 새로 받아 바로잡아요.'],
  ['v442','🚇 길찾기 노선 이름을 「1급」 대신 「1호선 급행」, 「2」 대신 「2호선」처럼 풀어서 보여줘요.'],
- ['v441','🚆 길찾기 전철 승차 칸을 네이버처럼 깔끔하게: 「타는 곳: 3번」(안내판 번호를 확인한 역) · 「빠른 하차: 4-1, 7-1 계단」을 글줄로, 오른쪽에 실시간·시간표 버튼, 아래 카드에 「11:53 천안행 급행 (3번)」.'],
+ ['v441','🚆 길찾기 전철 승차 칸을 깔끔하게: 「타는 곳: 3번」(안내판 번호를 확인한 역) · 「빠른 하차: 4-1, 7-1 계단」을 글줄로, 오른쪽에 실시간·시간표 버튼, 아래 카드에 「11:53 천안행 급행 (3번)」.'],
  ['v440','🚆 길찾기 전철 「탈 열차」 상자: 급행 단계(1급 등)면 급행 열차만 찾아요 — 「13:59 천안역행 급행」처럼 위에 적힌 열차와 같은 열차가 나오고, 「급행 / 일반」을 글자로 분명하게 표시해요(완행 천안행이 대신 나와 헷갈리던 것 고침).'],
  ['v439','🚆 교통수단 「꼭 포함」을 두 개 이상 켜면(예: KTX 포함 + ITX·새마을 포함) 「둘 다 타는 경로」만 찾아서 서울→부산 같은 기차 길이 「못 찾았어요」로 숨던 것 고침 — 이제 그중 하나라도 타는 경로를 보여줘요.'],
  ['v438','🚇 노선 화면 역 목록의 환승 표시를 「환승·다른 노선 N」 대신 지도와 같은 노선 배지(2 · 5 · 수인분당 · 경의중앙 등)로 보여줘요.'],
@@ -7919,9 +7929,9 @@ const APP_V='v557',CHLOG=[
 ['v426','🗓 시간표 수업 칸을 누르면 아래에서 메뉴 — 📍 강의실 위치 · 🧭 길찾기 · ✏️ 고치기 · 🗑 삭제'],
 ['v425','🧭 지도를 꾹 누르면(오른쪽 클릭) 「출발 · 경유 · 도착」 — 경유지를 지도에서 바로 넣어요(길찾기 창의 경유 칸과 같아요)'],
 ['v424','📏 재기 도구 강화 — ⬛ 면적 재기·🧽 지우개 추가, PC는 오른쪽 클릭으로 완료하면 「총거리·도보·자전거」 창이 지도에 남고(✕로 닫기), 지도를 꾹 누르면(오른쪽 클릭) 그 자리에서 거리·반경·면적 재기를 바로 시작'],
-['v423','🕒 정류장 시간표의 노선 고르기를 상용 지도처럼 「버스 선택」 펼침 목록(위아래)으로 — 종류 배지·📊 기록 표시·✓ 선택'],
+['v423','🕒 정류장 시간표의 노선 고르기를 「버스 선택」 펼침 목록(위아래)으로 — 종류 배지·📊 기록 표시·✓ 선택'],
 ['v422','🚌 7700 설명을 「인천 ↔ 화곡역」으로, 교통 탭 묶음 이름을 「인천·국제캠(송도) ↔ 서울」로'],
-['v421','🕒 정류장 화면 맨 위에 「정류장 시간표」 — 상용 지도처럼 이 정류장의 모든 노선을 위쪽에서 골라 봐요(📊 두루맵이 기록한 노선은 요일별 예상시간표, 나머지는 공식 첫차·막차·배차)'],
+['v421','🕒 정류장 화면 맨 위에 「정류장 시간표」 — 이 정류장의 모든 노선을 위쪽에서 골라 봐요(📊 두루맵이 기록한 노선은 요일별 예상시간표, 나머지는 공식 첫차·막차·배차)'],
 ['v420','🕒 정류장 「시간표」 버튼 하나로 — 이 정류장을 지나는 기록 노선이 위쪽에 칩으로 떠서, 눌러 가며 노선별 예상시간표를 바꿔 볼 수 있어요'],
 ['v419','🎨 버스 색 통일 — 지도 위 노선·배지 모두 광역 빨강, 간선 파랑, 지선 초록, 마을 연두(서울·경기·인천 종류 이름이 달라도 맞춰요)'],
 ['v418','🚌 서울 지선 7612 운행 기록 시작 (신촌캠 근처 묶음)'],
@@ -7937,7 +7947,7 @@ const APP_V='v557',CHLOG=[
  ['v408','🚌 예상시간표에: ⏱ 시간대별 평균 대기·정시성(배차가 들쭉날쭉하면 더 기다린다는 검사 역설 반영), 💺 만석 되는 정류장, 그다음 차 비교(좌석·혼잡), 🌙 막차 표시, ♿ 다음 저상버스. 노선 화면에 「지금 N대 운행 · 평소 M대」.'],
  ['v407','💺 예상시간표에 좌석·혼잡도 칸: 광역버스는 「이 정류장 도착 전 → 떠난 뒤 남은 좌석(43→41석)」과 앉을 확률, 서울·경기 시내·마을버스는 「여유→혼잡」 같은 혼잡도 변화를 회차·날짜별로 보여줘요.'],
  ['v406','🎯 예상시간표에 예측 채점 표시(최근 며칠 「그 전날까지 기록으로 만든 예상 vs 실제」 평균 오차·범위 적중률). 기록이 적은 회차는 「90% 탈 수 있어요」 대신 「참고용」으로.'],
- ['v405','🚄 코레일·SR 통합(2026.9.1)에 맞춰: SRT 배지를 KTX로 합치고(수서·동탄·평택지제도 KTX 정차역), 예매 안내를 「코레일(코레일+ 앱)」으로.'],
+ ['v405','🚄 코레일·SR 통합(2026.9.1)에 맞춰: SRT 배지를 KTX로 합치고(SRT 정차역도 KTX 정차역으로), 예매 안내를 「코레일(코레일+ 앱)」으로.'],
  ['v404','🚆 기차역 정보창에 「오늘 출발 기차」: 버튼을 누르면 이 역에서 오늘 남은 KTX·ITX·무궁화 출발 시각, 열차 번호, 주요 역 도착 시각을 시간순으로 보여줘요(국토교통부 열차정보).'],
  ['v403','🚇 1호선 역에서 「전철만」·1호선 칩을 누르면 경인선 계통뿐 아니라 경부·장항선 계통(광명 셔틀 포함)도 함께 굵게 그려요.'],
  ['v402','🖥 PC에서 역·정류장 정보창이 화면 아래쪽으로 밀려 위가 비던 문제 고침(헤더 높이를 다시 재요). 🚄 옥수·왕십리처럼 KTX가 지나가기만 하는 역에서 KTX 배지·정차 노선을 뺌(덕소·판교는 KTX 정차역으로 추가).'],
@@ -7949,7 +7959,7 @@ const APP_V='v557',CHLOG=[
  ['v396','🕒 서울시 시간표에 없는 코레일 구간(경의중앙선 홍대입구 등)도 ODsay에서 역을 찾아 시간표를 자동으로 받아요. 🚧 동북선 미아사거리·위례신사선 청담처럼 새 승강장이 떨어져 지어지는 곳은 승강장 점과 지하 환승통로(점선)를 그리고 역 창에 안내.'],
  ['v395','🚄 KTX·SRT 정차역은 노선 정보가 빠져 있어도 지도에 꼭 보이게(파란 점 + 굵은 이름, 누르면 역 정보·기차 시간표). 노선이 없는 일반 기차역도 점으로 표시.'],
  ['v394','🗺 「지도 표시」에 교통 탭 버튼(정류장 이름·미개통·공사 중·GTX만 보기·노선 굵기)을 모두 넣음. 교통·지도 표시 버튼 위아래 여백을 확 줄임.'],
- ['v393','🚉 지도 위 역 표시를 네이버처럼: 보통 역은 작은 점 + 작은 역 이름, 환승역만 노선 배지 + 굵은 역 이름. 부산김해경전철 배지는 「부산김해」로 짧게.'],
+ ['v393','🚉 지도 위 역 표시를 더 보기 쉽게: 보통 역은 작은 점 + 작은 역 이름, 환승역만 노선 배지 + 굵은 역 이름. 부산김해경전철 배지는 「부산김해」로 짧게.'],
  ['v392','🚆 대경선 동대구~경산, 구미~북삼~왜관 구간이 직선으로 그려지던 것을 경부선 선로를 따라 다시 그림.'],
  ['v391','🚆 이미 개통한 중앙선(안동~영천 등)이 공사 중 점선으로 보이던 문제 고침.'],
  ['v390','🔎 네이버 서치어드바이저 사이트 소유확인 태그 추가.'],
@@ -7967,7 +7977,7 @@ const APP_V='v557',CHLOG=[
  ['v378','🚧 서부선 역 이름: 103 명지대 · 104 연희 · 105 연세대 · 108 서여의도 · 109 한국거래소(더현대서울), 106은 2호선 신촌역 환승으로 바꿨어요.'],
  ['v377','🌳 그늘·밤길 시간 막대를 끌 때 렉 줄임: 끄는 동안엔 화면 크기만 빠르게 그리고 손을 떼면 또렷하게, 건물·나무 좌표 변환은 확대 단계마다 한 번만 해요.'],
  ['v376','🚧 9호선 연장(4단계) 공사 선로가 중앙보훈병원역에서 끊겨 보이던 것 이었어요.'],
- ['v375','✨ 움직임을 상용 지도앱처럼: 휴대폰 정보창·길찾기 창·레이어 판이 아래에서 쭉 올라오고, 닫을 땐 부드럽게 내려가요(전엔 그냥 사라졌어요). PC 왼쪽 패널은 옆에서 살짝 들어와요. 버튼 눌림 반응·화면 넘김도 같은 곡선으로 맞췄어요.'],
+ ['v375','✨ 움직임을 더 부드럽게: 휴대폰 정보창·길찾기 창·레이어 판이 아래에서 쭉 올라오고, 닫을 땐 부드럽게 내려가요(전엔 그냥 사라졌어요). PC 왼쪽 패널은 옆에서 살짝 들어와요. 버튼 눌림 반응·화면 넘김도 같은 곡선으로 맞췄어요.'],
  ['v374','⚡ 지도 렉 줄이기: 캠퍼스 상세 지도는 화면 주변만 그리고, 옮기면 새로 보이는 것만 더해요(전부 다시 그리지 않아요). 실내·주변 동네 상세는 조금 더 확대했을 때(16.5)부터, 철도 선은 굵기가 실제로 바뀔 때만 다시 칠하고, 이동 뒤 무거운 계산은 한 번에 모아서 해요. 확대 중엔 배경 타일을 새로 받지 않아요.'],
  ['v373','🚆 ITX-청춘 노선에 시종착역 용산 추가(옥수~용산 구간, 한남·서빙고·이촌을 지나는 선 모양).'],
  ['v372','🛠 미개통 노선 그리기 점검용 내부 연결 추가(화면 변화 없음).'],
@@ -8015,7 +8025,7 @@ const APP_V='v557',CHLOG=[
  ['v330','📏 거리 재기 · ⭕ 반경 재기: 지도 표시(레이어) 판 맨 아래에서 켜요. 거리는 여러 점을 이어 구간별·전체 거리와 걸어서·자전거 시간을, 반경은 중심과 끝점으로 원을 그려 반경·넓이·끝까지 걷는 시간을 보여줘요'],
  ['v329','4호선 주요 역을 동대문역사문화공원 → 동대문으로 (사용자 지정 목록 확정)'],
  ['v328','전철 역 화면에 주요 역 함께 안내: 방면은 「다음 역·주요 역」(예: 구일·부평 방면), 열차 행선지 밑에 「수원·천안 경유」처럼 그 열차가 지나가는 주요 역을 표시 (천안발 병점행처럼 주요 역을 안 지나가는 열차는 안 붙여요). 2호선은 모든 역에서 「외선순환 (다음 역·주요 역 방면)」'],
- ['v327','길찾기 버그 수정: 다른 도시 버스 노선과 정류장 번호가 겹쳐서, 도착지(예: 예산역) 근처 정류장을 엉뚱한 도시(평택) 노선으로 이어 「평택역 승차 → 평택역 하차」 같은 경로를 만들던 문제'],
+ ['v327','길찾기 버그 수정: 다른 도시 버스 노선과 정류장 번호가 겹쳐서, 도착지(예: 예산역) 근처 정류장을 엉뚱한 다른 도시 노선으로 이어 말이 안 되는 승차·하차 경로를 만들던 문제'],
  ['v326','길찾기 교통수단 버튼을 3단계로: 누를 때마다 자동 → 꼭 포함 → 제외 (KTX·ITX·무궁화·고속/시외·광역버스·연세대 셔틀). 「꼭 포함」이면 그 수단을 타는 경로만 보여줘요'],
  ['v325','2호선 방면 안내에 바로 다음 역과 그 너머 가장 가까운 주요 역(홍대입구·시청·건대입구·강남·신도림·사당)을 같이 표시 — 예: 신도림 「외선순환 (대림·사당 방면)」「내선순환 (문래·홍대입구 방면)」 (역 화면·길찾기)'],
  ['v324','운행 기록 노선 추가: 용인 1500-2·구리 1650·수원 7780(경기), 인천 M6450(송도 국제캠↔강남)·1302·7700 — 배차가 긴 노선은 4분마다, 운행이 없는 시간엔 10분마다만 위치를 받아 호출을 아껴요'],
@@ -8026,7 +8036,7 @@ const APP_V='v557',CHLOG=[
  ['v319','길찾기 버그 수정: 전철 내린 뒤 타는 광역버스의 막차를 「도착지 정류장」이 아니라 「타는 정류장」 기준으로 계산해서 막차 지난 버스를 추천하지 않게, 막차 안내(늦어도 몇 시 출발)에 버스 막차도 반영, 시간 지정 길찾기에서 「n분 남음」이 현재 시각 기준으로 나오던 문제, 버스 하차보다 도착 시각이 1분 빠르게 나오던 문제'],
  ['v318','수도권 광역버스 이용객 TOP 10 노선 화면에 첫차·막차·배차간격·하루 평균 승차 인원·가장 붐비는 시간 표시 (경기도 승하차 인원 공공데이터를 봇이 매달 집계해 저장)'],
  ['v317','🚌🚇 비행기·배로 잇기 앞뒤를 시내버스 1번으로도, 배는 전철(환승 3번까지)로도(부산·인천 연안여객터미널): 출발지 근처 정류장에서 공항·항구 앞에 서는 버스(환승 없음), 내려서 도착지까지 가는 버스를 찾아 전철·택시보다 빠르면 그 길로 안내해요(서울·경기·전국 버스, 출발 쪽은 실시간 도착 반영).'],
- ['v316','📊 경로 막대 안내에서 갈아타는 칸의 화살표(↪)를 없애고, 네이버처럼 갈아탈 때 걷는 시간(N분)을 적어요. 1분이 안 되면 빈 틈만 둬요.'],
+ ['v316','📊 경로 막대 안내에서 갈아타는 칸의 화살표(↪)를 없애고, 갈아탈 때 걷는 시간(N분)을 적어요. 1분이 안 되면 빈 틈만 둬요.'],
  ['v315','🚇 길찾기 단계의 「시간표·실시간」 버튼이 같은 이름의 옆 역(2호선 신촌 → 경의중앙선 신촌)을 열던 것 수정: 이제 탈 노선이 서는 역을 열어요.'],
  ['v314','👥 지하철 혼잡도(서울교통공사 1~8호선): 전철 경로 카드에 「👥 신촌 출발 열차 평균 116% 매우 혼잡 · 30분 늦추면 88%」처럼 그 시간·그 방향 혼잡도와 덜 붐비는 시간을 알려줘요. 역 화면 「역 혼잡도」는 방향별(2호선은 내선·외선) 30분 단위 막대그래프로, 지금 시간은 파란 테두리. 데이터: 레일포털 역사별 혼잡도(분기 평균).'],
  ['v313','✈️ 비행기로 잇기 앞뒤를 전철로: 출발지 → (전철, 환승 3번까지) → 공항역 → 비행기 → 공항역 → (전철) → 도착지. 김포공항↔김해공항(부산김해경전철 공항역)처럼 두 도시 다 전철로 이어요. 전철로 못 가는 공항(제주 등)은 버스·택시 예상 그대로.'],
@@ -8057,7 +8067,7 @@ const APP_V='v557',CHLOG=[
  ['v288','📝 버스 예상시간표에 「비고」 칸: 그날 비·눈·한파를 적고, 그 날 평소보다 늦게 왔으면 +N분도 함께 보여줘요(장거리 노선일수록 날씨 영향이 커요). 날짜별 기록 달력에도 날씨 아이콘, 그날 늦게 온 회차는 빨간 글씨로 (+N분, 비 많이 옴). 날씨: Open-Meteo'],
  ['v287','🛤 「철도 표시」·🛣 「고속도로 표시」 버튼(지도 표시 판·교통 화면): 전국을 넓게 봐도 철도 선로와 고속도로가 또렷하게 보여요. 둘은 따로 켜고 꺼요. 고속도로 선은 봇이 매달 OSM에서 만들어요(lines.json)'],
  ['v286','🏷 노선 배지가 5개 넘는 역(청량리·서울·왕십리 등)은 배지를 두 줄로 반씩 나누고 역 이름을 둘째 줄 끝에 붙여 공간을 줄였어요. 🚆 ITX-청춘만 서는 역(왕십리·가평 등)은 「기차」 대신 「ITX-청춘」으로 표시. 부전~마산 복선전철 배지를 「부전마산」으로, 점선을 부전역까지 이어 그려요(운행 계통 기준). 대구 대경선에 북삼~경산을 잇는 엉뚱한 직선이 그려지던 문제 수정(OSM 정차역 순서 보정), 동대구~경산 구간을 경부선 선로를 따라 다시 그려요. 🚧 미개통·공사 중 노선의 역 이름표가 지도를 넓게 볼 때도 떠 있던 문제 수정 — 다른 역처럼 확대해야(13단계부터) 이름표가 보여요. 「역명 표시」를 끄면 미개통 역 이름표도 같이 숨겨요'],
- ['v285','🚉 역 화면에 「승강장 도식」: 승강장 번호와 선로가 실제 순서대로 놓인 그림과 번호별 방면 안내(신도림·서울·용산·남영·노량진·대방·신길·영등포·구로·청량리·상봉). 상봉역 경의중앙·경춘·KTX·ITX-청춘 승강장 번호, 망우역(경의중앙 1·2·3번 · 경춘 4~7번 · KTX 승강장 연결), 부평역 1호선(완행 1·4번 · 급행 2·3번 · 인천 1호선 빠른 환승), 계양역 공항철도 도식, 수원역(1호선 2·8번 · 기차 4~7번), 평택역(1호선 1·2/7·8번 · 기차 3~6번 · 평택선), 천안역(1호선 5·8번 · 기차 1~4번 · 장항선 6·7번), 천안아산역(상행 1·2번 · 하행 3·4번 번갈아 정차), 아산역(1호선 1·4번 · 장항선 2·3번), 대전역 기차 승강장(3~12번), 동대구역 기차·대경선 승강장(1~14번), 부산역 기차 승강장(1~11번), 코레일 부전역(동해선 광역전철 1~4번 · 기차 5~11번), 경부선 구미권 역 승강장(기차·대경선 함께 1~4번), 서대구·북삼·사곡·대구역(기차·대경선 · 대구 도시철도 1호선), 금정역(1·4호선 3초 환승), 왕십리역 지상(경의중앙 1·2번 · 수인분당 3·4번 · ITX-청춘), 광주송정역 기차(3~12번), 익산역 기차(1~10번), 순천역 기차(2~7번), 전주역 기차(2~5번), 창원역 기차(5·6번, 부전마산선 4·7번 예정), 창원중앙역(2·3번, 부전마산선 1·4번 예정), 마산역(3~6번, 부전마산선 1·2번 예정), 영주역(1~8번), 서원주역(1~4번), 춘천역(경춘선 2·3번 · ITX-청춘 4·5번), 회기역(1호선 1·2번 · 경의중앙·경춘 3·4번), 광운대역(1호선 1~3번 · 경춘선 5번 하루 2번), 가좌역(서울역 오가는 열차 지상 1·2번 · 용산선 지하 3·4번 — 시간표 열차마다 표시), 디지털미디어시티역 경의중앙선(운행 계통별 1~4번 — 열차마다 표시), 능곡역(경의중앙 1·2/7·8번 · 서해선 3~6번), 대곡역(경의중앙·서해선·3호선·GTX-A·교외선) 승강장 추가'],
+ ['v285','🚉 역 화면에 「승강장 도식」: 승강장 번호와 선로가 실제 순서대로 놓인 그림과 번호별 방면 안내(신도림·서울·용산·남영·노량진·대방·신길·영등포·구로·청량리·상봉). 상봉역 경의중앙·경춘·KTX·ITX-청춘 승강장 번호, 망우역(경의중앙 1·2·3번 · 경춘 4~7번 · KTX 승강장 연결), 부평역 1호선(완행 1·4번 · 급행 2·3번 · 인천 1호선 빠른 환승), 계양역 공항철도 도식, 수원역(1호선 2·8번 · 기차 4~7번), 천안역(1호선 5·8번 · 기차 1~4번 · 장항선 6·7번), 천안아산역(상행 1·2번 · 하행 3·4번 번갈아 정차), 아산역(1호선 1·4번 · 장항선 2·3번), 대전역 기차 승강장(3~12번), 동대구역 기차·대경선 승강장(1~14번), 부산역 기차 승강장(1~11번), 코레일 부전역(동해선 광역전철 1~4번 · 기차 5~11번), 경부선 구미권 역 승강장(기차·대경선 함께 1~4번), 서대구·북삼·사곡·대구역(기차·대경선 · 대구 도시철도 1호선), 금정역(1·4호선 3초 환승), 왕십리역 지상(경의중앙 1·2번 · 수인분당 3·4번 · ITX-청춘), 광주송정역 기차(3~12번), 익산역 기차(1~10번), 순천역 기차(2~7번), 전주역 기차(2~5번), 창원역 기차(5·6번, 부전마산선 4·7번 예정), 창원중앙역(2·3번, 부전마산선 1·4번 예정), 마산역(3~6번, 부전마산선 1·2번 예정), 영주역(1~8번), 서원주역(1~4번), 춘천역(경춘선 2·3번 · ITX-청춘 4·5번), 회기역(1호선 1·2번 · 경의중앙·경춘 3·4번), 광운대역(1호선 1~3번 · 경춘선 5번 하루 2번), 가좌역(서울역 오가는 열차 지상 1·2번 · 용산선 지하 3·4번 — 시간표 열차마다 표시), 디지털미디어시티역 경의중앙선(운행 계통별 1~4번 — 열차마다 표시), 능곡역(경의중앙 1·2/7·8번 · 서해선 3~6번), 대곡역(경의중앙·서해선·3호선·GTX-A·교외선) 승강장 추가'],
  ['v284','🚇 교통 화면에도 「지도에 역명 표시」 버튼을 넣었어요(지도 표시 판의 「역 표시」와 같이 움직여요). 🚉 성수역 2호선 승강장 번호(내선 1번 · 외선 2번 · 성수지선 4번)와 지선 갈아탈 때 빠른 칸 안내, 서울역 공항철도 승강장(일반 1번 · 직통 3번 · 도착 2번), 서울역 1호선 지하 상·하 승강장과 갈아탈 때 빠른 칸, 서울역 출발 경부선 급행(지상 2번), 서울역 기차 승강장 안내(KTX 4~10번 · 강릉·중앙선 13~14번 · 행신행 11~12번 · ITX 3~10번), 용산역 승강장(경의중앙 1·2번, 1호선 3~6번, 기차 7~10·12~13번, ITX-청춘 1번), 남영역·노량진역 1호선 승강장(노량진 경인선 급행 1·2번, 9호선 빠른 환승), 노량진역 9호선 상·하 승강장, 대방역 1호선(3·4번, 경인선 급행 1·2번)·신림선 상·하 승강장, 신길역 1호선(3·4번, 경인선 급행 1·2번)·5호선 상·하 승강장과 빠른 환승, 영등포역 1호선(1~5번)·기차(상행 6~7번, 하행 8~9번), 구로역 1호선 1~9번(열차마다 다른 승강장을 시간표에 표시), 청량리역(수인분당 1번 · 경춘 2번 · 경의중앙 4·5번 · 기차 3·6·7·8번 · ITX-청춘 4·5번) 추가'],
  ['v283','🚉 신도림역 2호선 승강장 번호 표시(외선 2번·신도림 출발 열차 4번 · 내선 1번 · 신정지선 3번). 길찾기 「셔틀·버스」 탭 이름을 「대중교통」으로 바꿨어요(철도·버스·교내 셔틀 모두 포함). 탭 안에 교내 셔틀도 같이 계산한다는 안내를 넣었어요'],
  ['v283','📍 여기 있어요: 실내처럼 GPS가 잘 안 잡히는 곳에서 지도를 움직여 내 위치를 직접 맞출 수 있어요. 보고 있던 층도 같이 기억해서 길찾기 출발점으로 바로 써요(10분 동안 GPS보다 우선)'],
@@ -8105,11 +8115,11 @@ const APP_V='v557',CHLOG=[
  ['v241','🚆 미개통 역 칩에서 지금 다니는 「기차」는 실선으로(서화성·화성시청·향남).'],
  ['v240','🚧 신안산선 향남 연장을 서해선 선로 따라 그려요: 원시~국제테마파크~서화성~화성시청~향남. 국제테마파크·서화성은 서해·신안산, 서화성·화성시청·향남은 기차 표시도 같이.'],
  ['v239','🚆 신창·온양온천·아산역 기차 정차 표시 추가.'],
- ['v238','🚄 GTX-A 수서~성남~구성을 수서평택고속선 선로 따라 그려요(직선 수정). 역 칩은 최상위 등급만: KTX·SRT가 서면 「기차」는 빼요. 덕소·양평·행신 KTX, 서정리·오산·안양·성환 기차 표시 추가, 용문은 일반 기차만. 회천중앙 공사 중 역은 「1」로.'],
+ ['v238','🚄 GTX-A 수서~성남~구성을 SRT 고속선 선로 따라 그려요(직선 수정). 역 칩은 최상위 등급만: KTX·SRT가 서면 「기차」는 빼요. 덕소·양평·행신 KTX, 서정리·오산·안양·성환 기차 표시 추가, 용문은 일반 기차만. 회천중앙 공사 중 역은 「1」로.'],
  ['v237','🚧 9호선 연장(강동하남남양주선: 942~943~944~945~946~왕숙~948~949~풍양) 미개통 노선 보기에 표시. 왕숙(경춘·GTX-B 환승)·풍양(4호선 환승)·946(경의중앙선 환승) 표시.'],
  ['v236','🚧 미개통 노선의 역·선을 누르면 설명창(진행 상황·개통 목표·짧은 소개·나무위키 링크)이 떠요. 이미 있는 역 화면에도 「들어올 노선」이 보여요. 신안산선 원시~향남 연장(서해선 선로 공용) 표시. 삼성역 GTX-A, 가양역 대장홍대선, 월계역 동북선 정차 표시 추가. 🚄 상봉역 KTX(강릉선·중앙선) 정차 표시 추가. 미개통 역 이름·노선 칩이 점선에 가려지던 것 수정. 같은 이름 공사 중 역이 두 번 뜨던 것(수원월드컵경기장) 하나로 합침 + 동탄인덕원선 환승 표시.'],
  ['v235','🚇 부산 도시철도 양산선(노포~북정, 비취색)을 개통 노선으로 표시하고 길찾기에도 써요. 부산 2호선 양산~양산중앙 연장 포함(양산중앙에서 양산선 환승).'],
- ['v234','🚧 GTX-A 동탄~평택지제 연장(수서평택고속선 공용) 표시. 병점기지선(솔빛나루·동탄)은 1호선 연장이라 「1」로 표시. 동탄인덕원선은 「동인」. 🚄 판교에 KTX(중부내륙선 판교~문경), 성남에 GTX-A 정차 표시 추가. 🚧 인덕원에 경강선(월곶판교)·동탄인덕원선 정차 표시 추가. 🚇 1호선이 다른 노선보다 굵어 보이던 것(급행 선이 옆에 한 줄 더 그려짐) 수정. 인천 1·2호선은 지도·길찾기 어디서나 「인천 1」「인천 2」로 표시해요(수도권 1·2호선과 구분). 부평·주안 등에서 인천 1호선 표시가 1호선과 겹쳐 사라지던 것 수정.'],
+ ['v234','🚧 GTX-A 동탄 이남 연장(SRT 고속선 공용) 표시. 병점기지선(솔빛나루·동탄)은 1호선 연장이라 「1」로 표시. 동탄인덕원선은 「동인」. 🚄 판교에 KTX(중부내륙선 판교~문경), 성남에 GTX-A 정차 표시 추가. 🚧 인덕원에 경강선(월곶판교)·동탄인덕원선 정차 표시 추가. 🚇 1호선이 다른 노선보다 굵어 보이던 것(급행 선이 옆에 한 줄 더 그려짐) 수정. 인천 1·2호선은 지도·길찾기 어디서나 「인천 1」「인천 2」로 표시해요(수도권 1·2호선과 구분). 부평·주안 등에서 인천 1호선 표시가 1호선과 겹쳐 사라지던 것 수정.'],
  ['v233','🚇 선로를 함께 쓰는 구간(경의·서해 등)은 줄무늬 대신 두 노선을 나란히 붙여 2줄로 그려요.'],
  ['v232','🚇 지하철·전철 노선을 조금 더 굵게 그려요(인천 1·2호선, 7호선도 1호선과 같은 굵기). 교통 탭에 「노선 굵기」 설정(얇게·보통·굵게·아주 굵게) 추가. 선로를 함께 쓰는 구간(경의·서해 등)은 두 노선 색을 줄무늬로 번갈아 그려요.'],
  ['v231','🚇 지도 역 칩에서 「9급」은 빼고 「9」만 보여요. 🚧 신안산선 광명~시흥시청 구간을 경강선(월곶판교) 공사 선로를 따라 그려요(기존선 공용 예정).'],
@@ -8255,9 +8265,9 @@ const APP_V='v557',CHLOG=[
  ['v91','🚌 전국 시내버스: 셔틀·교통을 켜고 확대하면 부산·대구·대전·광주 등 지방 정류장도 보이고, 누르면 실시간 도착·노선·버스 위치가 나와요(국토교통부 TAGO). 🚇 부산·대구 지하철역은 시간표 기준 다음 열차와 전체 시간표가 나와요.'],
  ['v90','🚈 대경선·동해선(부산-울산) 같은 광역전철도 지하철처럼 노선 색으로 기본 표시하고, 역 배지도 따로 붙여요. 기차역 배지는 그림 대신 "기차" 글자로 바꿨어요.'],
  ['v89','👆 역 이름을 눌러도 가끔 정보창이 안 뜨던 문제를 고쳤어요. 실시간 도착의 따라가기 버튼은 작은 "탑승"으로 바꿔서 글자를 가리지 않아요.'],
- ['v88','🛤 기차만 다니는 철도 선로(경부선·호남선·KTX 고속선 등)를 상용지도처럼 회색+흰 점선으로 기본 표시해요. 운행계통(KTX 경부선 같은 노선)은 여전히 누를 때만 그려요.'],
+ ['v88','🛤 기차만 다니는 철도 선로(경부선·호남선·KTX 고속선 등)를 회색+흰 점선으로 기본 표시해요. 운행계통(KTX 경부선 같은 노선)은 여전히 누를 때만 그려요.'],
  ['v87','〰 기본 지도에는 지하철·전철·경전철 노선만 그려요. KTX·무궁화 같은 기차 운행계통은 역 화면에서 노선을 눌렀을 때만 보여요.'],
- ['v86','🚄 기차 노선 화면에서 "예상 위치 보기"를 누르면 오늘 시간표로 지금 달리는 열차를 지도에 띄워요(추정). 🚏 셔틀·교통을 켜고 확대하면 서울 어디든 버스정류장이 보이고, 경기도 버스(도착·노선·위치)도 함께 나와요. 〰 지하철·철도 노선이 상용지도처럼 기본으로 얇게 보이고, 역 이름도 기본으로 떠요. 역 화면에서 노선 이름을 누르면 그 노선이 굵게 강조돼요.'],
+ ['v86','🚄 기차 노선 화면에서 "예상 위치 보기"를 누르면 오늘 시간표로 지금 달리는 열차를 지도에 띄워요(추정). 🚏 셔틀·교통을 켜고 확대하면 서울 어디든 버스정류장이 보이고, 경기도 버스(도착·노선·위치)도 함께 나와요. 〰 지하철·철도 노선이 기본으로 얇게 보이고, 역 이름도 기본으로 떠요. 역 화면에서 노선 이름을 누르면 그 노선이 굵게 강조돼요.'],
  ['v85','🚆 전국 철도: 지하철·전철·KTX·무궁화 역과 노선을 지도에 그려요. 역을 누르면 그 역에 서는 노선 목록, 노선을 누르면 전체 정차역, "지나는 노선 모두 보기"도 돼요. 🚇 수도권 전철은 실시간 도착에서 🎢 타기를 누르면 열차를 따라가요. 🚻 1~8호선 역은 화장실(개찰구 안/밖)·엘리베이터 가동·수유실 등 편의시설도 보여요.'],
  ['v84','🗺 배경지도 범위를 서울·인천에서 전국으로 넓혔어요. 축소하면 대한민국 전체까지 볼 수 있어요(건물·시설 상세 정보와 길찾기는 지금처럼 캠퍼스 주변만).'],
  ['v84','🚇 지하철 전체 시간표 화면을 새로 바꿨어요 — 시간대 칩을 눌러 그 시간 열차만, 방면별로 "출발역 › 종착역"까지 보이고, 다음 열차는 파랗게 강조돼요. 첫차·막차만 모아 보기도 있어요.'],
@@ -8268,7 +8278,7 @@ const APP_V='v557',CHLOG=[
  ['v79','🏢 실내지도에서 방·로비·열람실 같은 면의 이름이 누르지 않아도 바로 보여요. 옥상정원(leisure=garden/park + location=roof + level)도 그 층에서 초록색으로 보여요.'],
  ['v78','🏢 층 모드에서 방·로비 같은 실내 면이 안 보이거나 건물처럼 겹쳐 보이던 문제를 고쳤어요(실내 면에 building 태그가 함께 붙어 있어도 실내로 인식).'],
  ['v77','🚧 서대문03 연세로 차 없는 거리 우회 — 주황 점선 루트는 차 없는 거리가 시행될 때(매주 일요일 09~22시 + 행사로 추가 시행하는 날)에만 다닌다고 알려줘요. "임시 정차" 이름표를 누르면 지금 우회 중인지, 다음 우회는 언제인지 자세히 떠요. 일요일이 아닌 추가 시행일·쉬는 일요일과 서울시 실시간 교통통제 정보도 지도와 길찾기에 반영해요.'],
- ['v76','🚏 카카오맵처럼 바뀐 정류장 화면 — 정류장을 누르면 그 정류장을 지나는 셔틀·마을·시내·광역버스를 한 번에, 도착 예정 시간(몇 분 몇 초·몇 정류장 전·혼잡도)과 함께 보여줘요. 노선을 누르면 세로 노선도에 정류장별 첫차·막차와 지금 버스 위치(차량번호 끝 4자리·혼잡도·저상)가 떠요. 지도의 일반 버스정류장을 눌러도 같은 화면이 나와요.'],
+ ['v76','🚏 새로 바뀐 정류장 화면 — 정류장을 누르면 그 정류장을 지나는 셔틀·마을·시내·광역버스를 한 번에, 도착 예정 시간(몇 분 몇 초·몇 정류장 전·혼잡도)과 함께 보여줘요. 노선을 누르면 세로 노선도에 정류장별 첫차·막차와 지금 버스 위치(차량번호 끝 4자리·혼잡도·저상)가 떠요. 지도의 일반 버스정류장을 눌러도 같은 화면이 나와요.'],
  ['v76','🚌 버스·셔틀 정류장 이름표(네모칸)를 눌러도 정류장 정보가 떠요. 작은 동그라미를 정확히 누를 필요가 없어요.'],
  ['v75','🚌 지금 캠퍼스에 M6724(송도 국제캠 ↔ 신촌) 실시간 위치 — 연세대 정류장까지 몇 정류장 남았는지 보여줘요. 🚇 홍대입구역(2호선·공항철도·경의중앙선) 실시간 도착도 추가.'],
  ['v75','👤 구글 로그인·동기화 — 생활 → 내 계정에서 로그인하면 시간표·캘린더·즐겨찾기·설정이 폰·PC 어디서든 그대로 보여요. 이름·이메일·학번은 받지 않고, 탈퇴하면 서버 데이터는 바로 지워져요. 📣 "지금 어때요?" — 장소를 눌러 학식 줄·도서관 자리·혼잡도를 한 번에 제보하면 30분 동안 모두에게 보여요. 내 제보가 몇 명에게 도움됐는지, 배지·이달의 제보왕도 있어요. ⚡ 지금 캠퍼스 — 신촌·이대역 인파(서울시 실시간), 신촌역 2호선·경의중앙선 도착, 근처 따릉이 남은 대수, 실시간 제보를 한 화면에.'],
@@ -8278,7 +8288,7 @@ const APP_V='v557',CHLOG=[
  ['v72','길찾기 실내 구간에 OSM 복도 이름을 그대로 보여줘요(예: 중앙도서관 1층 복도 → 신중도 1층 통로 120m · 2분). 이름이 없는 복도는 "건물 N층 실내통로"로, 출입문도 이름(예: 도서관 정문, 공D 1층 입구)으로 보여주고 이름이 없으면 "건물 출입문"이라고 써요.'],
  ['v71','시간표에 에브리타임 느낌을 더 담았어요 — 🔍 과목 찾기에서 과목을 누르면 위쪽 내 시간표에 들어갈 자리가 주황 테두리로 미리 보이고 겹치는 수업은 어둡게 보여요. 과목마다 "담은 수"(두루맵에서 그 과목을 시간표에 담은 사람 수, 간이 경쟁률 참고)를 보여주고 담은 순 정렬도 돼요. 📊 시간표 분석(이수학점·수업간 거리·아침수업·점심시간·연강·공강), 학기 목록에 과목 이름·학점·고친 때. — 학기별 시간표 목록(학기마다 ★기본 시간표), ⚙️ 시간표 설정(이름 바꾸기·기본으로 정하기·테마 및 스타일·이미지로 저장·링크 복사/공유·삭제), 테마 8가지(기본·파스텔·솜사탕·풍선·크레파스·가을·바다·모노)와 글씨 크기·보여줄 정보(교수명·장소)·시작 시간. 링크 공유는 시간표를 주소 안에 압축해 담아서 서버에 아무것도 저장하지 않아요(받은 사람은 [내 시간표로 가져오기]). 📆 캘린더에서 학사일정(2026학년도 학사일정표)·공휴일·내 일정을 달력으로 보고 일정을 넣을 수 있어요.'],
  ['v70','🔍 과목 찾기를 넣었어요 — 수강편람 과목 목록에서 과목명·교수·학정번호로 검색하고, 학과·이수구분·학년·요일·빈 시간만·영어강의·대면만으로 걸러서 [시간표에 추가]를 눌러 담아요(겹치면 ⚠️, 같은 시간 3개 초과면 ⛔). 목록은 개발자가 수강편람에서 저장한 응답 파일로 만들어요(학교 서버에 자동으로 접속하지 않아요). 시간 표기 -1교시(07시)·0교시, 괄호 실습·동영상 강의실 짝짓기도 정확해졌어요.'],
- ['v69','시간표를 에브리타임처럼 고도화했어요 — 시간표를 여러 개 만들어 탭으로 바꾸고(이름 바꾸기·지우기), 학점 합계를 보여줘요. 수업 말고도 스터디·동아리 같은 개인 일정을 분 단위 시각으로 넣을 수 있고, 동영상 강의(중복수강불가)는 🎥로 표시해요. 같은 시간에 최대 3개까지 겹쳐 넣을 수 있고, 겹치면 칸을 나눠 나란히 보여줘요. 붙여넣기는 수강편람 표뿐 아니라 에브리타임 강의 목록처럼 여러 줄짜리 카드(과목·교수·시간·강의실·학년 학점 이수구분 학정번호)도 읽어요.'],
+ ['v69','시간표를 고도화했어요 — 시간표를 여러 개 만들어 탭으로 바꾸고(이름 바꾸기·지우기), 학점 합계를 보여줘요. 수업 말고도 스터디·동아리 같은 개인 일정을 분 단위 시각으로 넣을 수 있고, 동영상 강의(중복수강불가)는 🎥로 표시해요. 같은 시간에 최대 3개까지 겹쳐 넣을 수 있고, 겹치면 칸을 나눠 나란히 보여줘요. 붙여넣기는 수강편람 표뿐 아니라 에브리타임 강의 목록처럼 여러 줄짜리 카드(과목·교수·시간·강의실·학년 학점 이수구분 학정번호)도 읽어요.'],
  ['v68','📅 시간표를 넣었어요(생활 › 시간표). 연세포털 수강편람·내 시간표 표를 복사해 붙여넣으면 과목·요일·교시·강의실을 읽어 한 번에 넣고, 하나씩 넣거나 고칠 수도 있어요. 강의실 약어(공A528·백S309·상본·I진A 등, 학교 공식 강의동 안내 기준)를 지도 건물로 바꿔서 다음 수업 강의실까지 바로 길찾기, 오늘 수업 사이 이동 시간(쉬는 시간보다 길면 ⚠️), 주간 표를 보여줘요. 9시 1교시, 매시 50분 수업 기준. 이 기기에만 저장되고 학교 시스템에 로그인하거나 자동으로 긁어오지 않아요.'],
  ['v67','검색창을 누르면 분류 칩(건물·식당·카페·편의점·화장실·ATM·엘리베이터·정류장·동아리방)과 최근 검색·즐겨찾기가 바로 떠요. 분류를 누르면 지도 가운데에서 가까운 순으로 보여주고, 검색 결과는 종류별로 묶었어요. 장소 카드 제목 옆 ☆로 즐겨찾기, 길찾기 결과 위 ☆ 경로 저장으로 자주 가는 길을 모아 생활 › 즐겨찾기에서 바로 열어요. 생활 › 설정에서 언어·처음 열 캠퍼스·걷는 속도·기본 길찾기를 정해요(이 기기에만 저장). 셔틀·버스 길찾기에서 노선 배지(예: 서대문03)를 누르면 그 노선 전체와 정류장이 지도에 깔려요. 국제캠(송도) 건물에도 개방시간 기본값(평일 08:00-22:00)을 넣었어요.'],
  ['v66','길찾기 출발 시간 고르기를 새로 만들었어요 — 화면을 가리던 큰 기본 달력 창 대신, 길찾기 창 안에서 오늘·내일·요일 칩으로 날짜를 고르고 −/+ 버튼(5분)과 ±1시간으로 시각을 맞춰요. 그리고 실내 길찾기에 엘리베이터를 넣었어요 — 통로의 층 정보(level)를 읽어 계단이 몇 층을 오르내리는지 계산하고, 두 층 이상이면 엘리베이터로 안내해요(한 층은 계단). 경로 안내에 "🛗 엘리베이터 이용 · 1층 → 3층"처럼 몇 층에서 몇 층으로 가는지도 보여줘요(예: 중앙도서관 정문 → 신중도 3층 출입구). 계단 구간도 층을 알면 "1층 → 2층"으로 표시해요. 도서관 좌석 카드 이름 옆에 캠퍼스와 약칭을 붙였어요(중앙도서관 (신촌 구중도), 학술정보관 (신촌 신중도), 언더우드기념도서관 (송도 언기도)). 셔틀·버스 길찾기 결과 위에는 한눈에 보기를 넣었어요 — 걷기·대기·탑승 시간 막대와 [셔틀/마을][노선 색 번호] 승차 정류장 → 하차 정류장 · 출발 시각을 딱 두 줄로 보여줘요. 또 층 고르기를 넣었어요 — 지도를 꾹 누르거나 내 위치로 출발할 때 근처에 바깥 길과 여러 층의 실내 통로가 겹치면 "어느 층인가요?"를 물어보고(예: 🏢 8층 · 쿠커피 근처 / 🏢 3층 / 🌳 바깥 길 · 독수리상 근처 / ⬇️ 지하 1층 · 샐러디 연세대점 근처), 고른 층의 길에서 길찾기를 시작해요. 개발자 OSM 기여 기록 링크(MapSmithLab)도 달았어요'],
@@ -9952,7 +9962,7 @@ button,.chips button,a{transition:background-color .16s,border-color .16s,color 
 #sheet button,#route button{transition:background-color .15s,border-color .15s,color .15s,transform .1s}
 #sheet button:active,#route button:active{transform:scale(.97)}
 html{scroll-behavior:smooth}
-/* v375: 상용 지도앱처럼 — 휴대폰 정보창은 아래에서 쭉 올라오고(스프링 곡선), 닫을 땐 아래로 내려가요. PC 왼쪽 패널은 옆에서 살짝. 길찾기 창·레이어 판도 닫힐 때 부드럽게 */
+/* v375: — 휴대폰 정보창은 아래에서 쭉 올라오고(스프링 곡선), 닫을 땐 아래로 내려가요. PC 왼쪽 패널은 옆에서 살짝. 길찾기 창·레이어 판도 닫힐 때 부드럽게 */
 @keyframes ymSheetIn{from{transform:translateY(100%)}to{transform:none}}
 @keyframes ymSheetOut{from{transform:none}to{transform:translateY(100%)}}
 @keyframes ymPcIn{from{transform:translateX(-18px);opacity:0}to{transform:none;opacity:1}}
