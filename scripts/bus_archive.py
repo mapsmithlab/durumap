@@ -20,7 +20,8 @@ GG_ROUTES = {"고양1000": dt.date(2026, 12, 18), "수원7770": dt.date(2026, 12
 SE_START = {"7612": dt.date(2026, 12, 20), "9201": dt.date(2026, 12, 18), "M6450": dt.date(2026, 12, 18), "1302": dt.date(2026, 12, 18), "7700": dt.date(2026, 12, 18),
             "M6751": dt.date(2026, 12, 20), "M6405": dt.date(2026, 12, 20),
             "인천320": dt.date(2026, 12, 20), "인천81": dt.date(2026, 12, 20), "인천41": dt.date(2026, 12, 20), "인천42": dt.date(2026, 12, 20), "인천16": dt.date(2026, 12, 20),
-            "인천연수02": dt.date(2026, 12, 20), "인천연수03": dt.date(2026, 12, 20), "인천급행91": dt.date(2026, 12, 20), "인천급행99": dt.date(2026, 12, 20), "인천4": dt.date(2026, 12, 20), "인천6": dt.date(2026, 12, 20), "인천6-1": dt.date(2026, 12, 20), "인천9": dt.date(2026, 12, 20), "인천16-1": dt.date(2026, 12, 20), "인천순환43": dt.date(2026, 12, 20), "인천4401": dt.date(2026, 12, 20), "인천4403": dt.date(2026, 12, 20), "인천303-1": dt.date(2026, 12, 20), "1301": dt.date(2026, 12, 20), "6777-1": dt.date(2026, 12, 20)}   # v414·v416: 송도 시내버스   # v413: 송도(국제캠) ↔ 서울 광역 — TAGO로 기록
+            "인천연수02": dt.date(2026, 12, 20), "인천연수03": dt.date(2026, 12, 20), "인천급행91": dt.date(2026, 12, 20), "인천급행99": dt.date(2026, 12, 20), "인천4": dt.date(2026, 12, 20), "인천6": dt.date(2026, 12, 20), "인천6-1": dt.date(2026, 12, 20), "인천9": dt.date(2026, 12, 20), "인천16-1": dt.date(2026, 12, 20), "인천순환43": dt.date(2026, 12, 20), "인천4401": dt.date(2026, 12, 20), "인천4403": dt.date(2026, 12, 20), "인천303-1": dt.date(2026, 12, 20), "1301": dt.date(2026, 12, 20), "6777-1": dt.date(2026, 12, 20),
+            "인천303": dt.date(2026, 12, 20), "인천330": dt.date(2026, 12, 20), "인천55": dt.date(2026, 12, 20), "1300": dt.date(2026, 12, 20), "3002": dt.date(2026, 12, 20), "6777": dt.date(2026, 12, 20), "인천연수01": dt.date(2026, 12, 20)}   # v239: 송도 해양경찰청·센트럴파크 일대 (서버 v237·v238)   # v414·v416: 송도 시내버스   # v413: 송도(국제캠) ↔ 서울 광역 — TAGO로 기록
 KST = dt.timezone(dt.timedelta(hours=9))
 CATS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun", "hol"]
 MATCH_MIN = 3.0      # 같은 회차로 볼 시각 차이(분)
@@ -255,15 +256,16 @@ ETA_HB = [(0, 2), (2, 5), (5, 10), (10, 20), (20, 999)]   # 「몇 분 후」 �
 def eta_eval(eta, log):
     """eta: [[분, [[정류장순번, 남은초, 차량ID], ...]], ...], log: 그날 위치 원본 → {"정류장|구간|시": [표본 수, 오차 합, |오차| 합]}
     오차 = 실제 도착 − 공식 예상(분). +면 공식 앱이 실제보다 빨리 온다고 말한 것(=실제로는 늦게 옴)"""
-    act = {}
+    act, anyv = {}, {}
     for k, t, *_rest, v in passages(sorted(log, key=lambda x: x[0])):
         act.setdefault((str(v), k), []).append(t)
-    for x in act.values():
+        anyv.setdefault(k, []).append(t)
+    for x in list(act.values()) + list(anyv.values()):
         x.sort()
     agg = {}
     for tm, rows in eta:
         for o, sec, v in rows:
-            ts = act.get((str(v), o))
+            ts = act.get((str(v), o)) if v else anyv.get(o)   # v239: 차량ID 없는 기록(TAGO)은 그 정류장을 지난 아무 차 중 가장 먼저 온 차
             if not ts:
                 continue
             pred = tm + sec / 60.0
@@ -281,8 +283,7 @@ def eta_eval(eta, log):
 
 
 def archive_eta(api, route, hdir):
-    if route not in ETA_ROUTES:
-        return
+    # v239: 서버가 기록하는 모든 노선을 채점해요(경기·인천은 정류장 단위 도착정보, 차량ID가 없으면 그 정류장을 처음 지난 차와 비교)
     ed = os.path.join(hdir, "eta")
     os.makedirs(ed, exist_ok=True)
     today = dt.datetime.now(KST).date()
@@ -646,6 +647,17 @@ def build_stats(hdir, sdir, route):
     print("통계 완료: 날짜", len(days), "정류장", len(stations))
 
 
+def server_routes(api):
+    """v239: 서버(/recroutes)가 기록하는 노선 전체 — 새 노선을 서버에 넣으면 이 스크립트를 안 고쳐도 백업·통계·채점이 따라와요"""
+    try:
+        j = fetch(api, "/recroutes")
+        rs = [r["name"] for r in (j.get("routes") or []) if r.get("name")]
+        return list(dict.fromkeys(rs)) or None
+    except Exception as e:  # noqa: BLE001
+        print("노선 목록 실패(기본 목록 사용):", e, file=sys.stderr)
+        return None
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--api", default=API)
@@ -653,7 +665,7 @@ def main():
     ap.add_argument("--route", action="append", help="노선(여러 번 가능). 안 주면 서대문03·서대문04·M6724 + 경기 광역버스(GG_ROUTES)")
     ap.add_argument("--offline", action="store_true", help="백업 없이 통계만 다시 계산")
     a = ap.parse_args()
-    routes = a.route or ["서대문03", "서대문04", "M6724", *SE_START, *GG_ROUTES]
+    routes = a.route or server_routes(a.api) or ["서대문03", "서대문04", "M6724", *SE_START, *GG_ROUTES]
     bad = 0
     for route in routes:
         print("=====", route)
