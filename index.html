@@ -44,6 +44,9 @@ button,input{font:inherit;color:inherit}
 .ttlg{display:flex;align-items:flex-start;gap:6px;margin:4px 0 10px;padding:10px 12px;border-radius:12px;background:#eff6ff;border:1px solid #bfdbfe}.ttlg #ttlgo{flex:1;text-align:left;background:none;border:0;padding:0;color:#1e3a8a;cursor:pointer;font:inherit}.ttlg #ttlgo b{display:block;font-size:14px}.ttlg #ttlgo small{display:block;margin-top:2px;color:#475569;font-size:12px;line-height:1.45}.ttlg #ttlgx{background:none;border:0;color:#64748b;font-size:15px;padding:0 2px;cursor:pointer}
 #sheet .csh{padding:6px 4px;letter-spacing:-.02em}#sheet .csh .cs1{display:block;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;font-size:14px;line-height:1.35}#sheet .csh .cs1 .csu{display:inline-block;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}#sheet .csh .cs1 b{font-size:14.5px}#sheet .csh .cs1 i{font-style:normal;color:var(--sub);margin:0 4px}#sheet .csh .cs1 .csp{margin:0;color:var(--ink);font-size:13px}#sheet .csh .cs1 .csr{color:var(--sub);font-size:13px}#sheet .csh small.cs2{margin-top:1px;font-size:11.5px;line-height:1.35;white-space:normal}#sheet .csh small.cs2 .csu{display:inline-block;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}#sheet .csh small.cs2 i{font-style:normal;margin:0 4px}#sheet .csh small{font-size:11.5px;margin-top:1px}#sheet .cscnt{font-size:12px}
 .shwarn{margin:8px 0;padding:9px 12px;border-radius:10px;background:#fff7ed;border:1px solid #fed7aa;color:#9a3412}.shwarn b{display:block;font-size:13.5px}.shwarn p{margin:3px 0 0;font-size:12.5px;line-height:1.5;color:#7c2d12}
+.csqt{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 2px 4px}.csqt label{display:inline-flex;align-items:center;gap:4px;font-size:13.5px;color:var(--sub);cursor:pointer}.csqt input{accent-color:#e11d48;margin:0}.csqt input:checked+span{color:#e11d48;font-weight:700}
+.cshist{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.cshist button{border:1px solid var(--line);background:var(--bg,#fff);border-radius:999px;padding:4px 10px;font-size:13px;color:var(--ink)}.cshist small{color:var(--sub);font-size:11px}.cshist .cshx{border:0;background:none;color:#e11d48;font-weight:700}
+.cschip{display:flex;gap:6px;overflow-x:auto;padding:6px 0 4px;scrollbar-width:none}.cschip::-webkit-scrollbar{display:none}.csch{flex:none;display:inline-flex;align-items:center;gap:4px;background:light-dark(#f1f2f4,#26282c);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--sub);white-space:nowrap}.csch b{color:var(--ink)}.csch.on b{color:#e11d48}.csch button{border:0;background:#c8ccd2;color:#fff;border-radius:50%;width:17px;height:17px;font-size:10px;line-height:17px;padding:0;margin-left:2px}
 </style>
 <style id="v76">
 .kbh{font-size:21px;margin:2px 0 2px}.kbh small{font-size:13px;color:#64748b;font-weight:500}.kbs{color:#64748b;margin:0 0 8px;font-size:14px}
@@ -226,7 +229,7 @@ h1{font-size:22px;line-height:1.1;margin:0;font-weight:700}
 <header>
 <div class="top"><h1><span class="logo" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%"><rect width="100%" height="100%" rx="112" fill="#003876"/><g transform="translate(256 256) scale(1.0) translate(-256 -222)"><ellipse cx="256" cy="321" rx="168" ry="60" fill="none" stroke="#ffc928" stroke-width="23"/><path d="M256 353 L175.78 175.19 A88 88 0 1 1 336.22 175.19 Z" fill="#fff"/><circle cx="256" cy="182" r="35" fill="#003876"/><path d="M88 321 A168 60 0 0 0 424 321" fill="none" stroke="#ffc928" stroke-width="23" stroke-linecap="butt"/><circle cx="107" cy="349" r="21" fill="#fff" stroke="#ffc928" stroke-width="9"/></g></svg></span><span class="ttl">두루맵</span><span class="subttl" data-i18n="연대맵">연대맵</span></h1><span class="tag">비공식 프로토타입 · OSM 데이터</span></div>
 <div class="srow"><div class="sbox"><input id="q" type="search" placeholder="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" data-i18n-ph="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" autocomplete="off"><div id="res"></div></div><button id="rbtn" type="button" aria-label="길찾기" data-i18n-aria="길찾기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 9-9 9-9-9z"/><path d="M9.5 13.5V11a1 1 0 0 1 1-1H15"/><path d="M13 8l2 2-2 2"/></svg><span data-i18n="길찾기">길찾기</span></button><div class="lngw"><button id="lngbtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="언어" title="언어">KO</button><div id="lngmenu" role="menu" hidden><button type="button" data-l="ko" role="menuitem" lang="ko">한국어</button><button type="button" data-l="en" role="menuitem" lang="en">English</button><button type="button" data-l="ja" role="menuitem" lang="ja">日本語</button><button type="button" data-l="zh" role="menuitem" lang="zh">中文</button></div></div></div>
-<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기"><small class="ver17" data-i18n="개발자의 데이터 기여 SINCE 2017">개발자의 데이터 기여 SINCE 2017</small>SINCE 2026.12.14 · <b>v450</b></button>
+<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기"><small class="ver17" data-i18n="개발자의 데이터 기여 SINCE 2017">개발자의 데이터 기여 SINCE 2017</small>SINCE 2026.12.14 · <b>v451</b></button>
 </header>
 <style>
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg);scrollbar-width:none}
@@ -697,6 +700,18 @@ const I18N={
 '지하 실내 통로':['underground passage','地下通路','地下通道'],
 '신촌역 출발 셔틀 주의':['Shuttles from Sinchon Stn: heads-up','新村駅発シャトルの注意','新村站发车班车注意'],
 '7:50 · 8:25 출발은 정시에 떠나지만, 나머지 시간대는 교통 상황에 따라 10~20분쯤 늦게 출발할 수 있어요. 7:50 · 8:25가 아닌 시간에 신촌역에서 학교로 갈 때는 시간 여유를 두고 움직이세요.':['The 7:50 and 8:25 departures leave on time, but other departures may leave 10–20 min late depending on traffic. Outside 7:50 and 8:25, allow extra time when heading to campus from Sinchon Station.','7:50・8:25発は定刻に出発しますが、それ以外の時間帯は交通状況により10〜20分ほど遅れて出発することがあります。7:50・8:25以外に新村駅から学校へ向かうときは余裕を持って動きましょう。','7:50和8:25的班次准时发车，其他时段可能因交通情况晚10~20分钟发车。非7:50、8:25时段从新村站前往学校时，请预留充足时间。'],
+'과목코드':['Course code','科目コード','课程代码'],
+'과목명':['Course name','科目名','课程名'],
+'검색 기록 삭제':['Clear search history','検索履歴を削除','清除搜索记录'],
+'전공/영역':['Major/Area','専攻/領域','专业/领域'],
+'전체 캠퍼스':['All campuses','全キャンパス','全部校区'],
+'시간대':['Time of day','時間帯','时段'],
+'오전':['Morning','午前','上午'],
+'오후':['Afternoon','午後','下午'],
+'저녁':['Evening','夜','晚上'],
+'담은 순':['Most added','追加数順','按添加数'],
+'장소 (예: 공D, 백S204, 과학관)':['Place (e.g. 공D, 백S204, Science Hall)','場所（例: 공D、백S204、科学館）','地点（例：공D、백S204、科学馆）'],
+'과목코드 (예: ENG1108)':['Course code (e.g. ENG1108)','科目コード（例: ENG1108）','课程代码（例：ENG1108）'],
 '시간 없음':['No time','時間なし','无时间'],
 '겹치는 시간은 칸을 나눠 나란히 보여줘요 (같은 시간 최대 {n}개)':['Overlaps are shown side by side (max {n} at once)','重なる時間は並べて表示 (同時に最大{n}つ)','重叠时间并排显示 (同时最多{n}个)'],
 '같은 시간에는 최대 {n}개까지 넣을 수 있어요':['Up to {n} items at the same time','同じ時間には最大{n}つまで','同一时间最多{n}个'],
@@ -7116,7 +7131,8 @@ function appBanner(){try{if(isApp()||document.getElementById('appban')||localSto
 setTimeout(appBanner,8000);
 // 앱 바로가기(길게 누르기 메뉴): ?go=route|meal|shuttle
 setTimeout(()=>{const g=GO0;if(g==='route'){const rb0=$('#rbtn');if(rb0&&!document.body.classList.contains('routing'))rb0.click();return}const t={meal:'meal',shuttle:'shuttle',tt:'tt'}[g];const b=t&&document.querySelector(`#tabbar [data-tab=${t}]`);if(b)b.click()},4000);
-const APP_V='v450',CHLOG=[
+const APP_V='v451',CHLOG=[
+ ['v451','🔍 과목 찾기를 에브리타임처럼: 검색 기준(전체·과목명·교수명·과목코드·장소) — 「공D」 「백S204」 「과학관」처럼 장소로도 찾아요, 최근 검색 기록(지우기 가능), 위쪽 필터 칩(캠퍼스·전공/영역·검색어·정렬·시간, 켜진 건 빨갛게 + ✕로 바로 해제), 캠퍼스·시간대(오전·오후·저녁) 필터 추가.'],
  ['v450','🏢 실내지도를 네이버처럼 깔끔하게: 흰 바닥 + 연보라 방(얇은 테두리) + 연보라 건물 테두리, 바깥 건물은 연회색으로 조용하게, 시설 아이콘은 동그란 흰 배지, 방 이름은 보라 회색 글자.'],
  ['v449','⚠️ 신촌역 셔틀 정류장 시간표에 주의 문구: 7:50 · 8:25 출발만 정시이고, 나머지 시간대는 교통 상황에 따라 10~20분쯤 늦게 출발할 수 있어요 (현장 탑승 기록 기준).'],
  ['v448','🌐 과목 찾기 두 번째 줄(시간 · 학년·학점 · 학정번호)도 덩어리째 줄바꿈 — 영어·일본어·중국어처럼 글이 길어져도 잘리지 않아요. 최근 새로 생긴 안내 문구(시간표 로그인 안내, 셔틀 정류장 시간표, 타는 곳, 급행·일반, 카운트다운 등)도 영·일·중 번역을 넣었어요.'],
@@ -8100,7 +8116,7 @@ function ttEdit(ci,kind){const t=ttLoad(),isNew=ci<0||!t.c[ci];
 // ===== v70: 🔍 과목 찾기 (수강편람 목록에서 골라 시간표에 담기) =====
 // 데이터: courses/index.json + courses/<학기>.json (scripts/build_courses.py 가 형이 올린 수강편람 응답 파일로 만듦)
 //        또는 이 기기에서 응답 파일을 직접 불러오기(ym_courses_local). 학교 서버에는 접속하지 않아요.
-const CS={idx:null,sem:null,data:{},q:'',f:{d:'',k:'',hy:'',day:'',free:false,eng:false,live:false},lim:40,open:-1};
+const CS={idx:null,sem:null,data:{},q:'',qt:'all',f:{d:'',k:'',hy:'',day:'',tm:'',cp:'',free:false,eng:false,live:false},lim:40,open:-1};
 function csConv(r){const s=v=>v==null?'':String(v).replace(/\s+/g,' ').trim();
  const c={c:s(r.subjtnbCorsePrcts)||[s(r.subjtnb),s(r.corseDvclsNo),s(r.prctsCorseDvclsNo)].filter(Boolean).join('-'),n:s(r.subjtNm)+(s(r.subjtSbtlNm)?' - '+s(r.subjtSbtlNm):''),p:s(r.cgprfNm),t:s(r.lctreTimeNm),r:s(r.lecrmNm),cr:r.cdt,hy:s(r.hy),k:s(r.subsrtDivNm),d:s(r.estblDeprtNm),m:s(r.subjtClNm),e:s(r.srclnLctreLangDivNm),g:s(r.gradeEvlMthdDivNm),cp:s(r.campsDivNm),nt:s(r.atntnMattrDesc),sy:s(r.syySmtDivNm)};
  if(s(r.rmvlcYn)==='1')c.x=1;return c}
@@ -8163,11 +8179,18 @@ function csFileBind(s){const inp=s.querySelector('.csfile input');if(!inp)return
 // v446: 🔍 과목 찾기 목록을 촘촘하게 — 「과목명 · 교수 · 강의실(건물)」 한 줄 + 「시간 · 학년 이수구분 학점 · 학정번호」 한 줄
 const csProf=p=>{const L=String(p||'').split(/\s*,\s*/).filter(Boolean);return !L.length?'':L.length>2?tr('{n} 외 {m}명',{n:L[0],m:L.length-1}):L.join(', ')};
 const csRoom=r=>{r=String(r||'').trim();if(!r)return '';const m=/^\((.+?)\)\s*\1$/.exec(r);if(m)r=m[1];const f=r.split(/[,\s]+/)[0];let bn='';try{const z=ttResolve(f);bn=z&&z.n?String(z.n).replace(/\s*\(.*?\)\s*/g,'').trim():''}catch(e){}return bn&&!r.includes(bn)?`${r} (${bn})`:r};
+// v451: 과목 찾기 검색 기록 (이 기기에만, 최근 8개)
+function csHist(){try{return JSON.parse(localStorage.getItem('ym_csh')||'[]')}catch(e){return []}}
+function csHistAdd(q,t){q=String(q||'').trim();if(q.length<2)return;try{const L=csHist().filter(h=>!(h.q===q&&h.t===t));L.unshift({q,t});localStorage.setItem('ym_csh',JSON.stringify(L.slice(0,8)))}catch(e){}}
 function csRender(L2){const s=$('#sheet'),t=ttLoad(),f=CS.f;const cnt=CS.cnt||{};
  const opt=(arr,v,all)=>`<option value="">${esc(all)}</option>`+arr.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('');
  const depts=[...new Set(L2.map(c=>c.d).filter(Boolean))].sort(),kinds=[...new Set(L2.map(c=>c.k).filter(Boolean))].sort();
- const q=CS.q.trim().toLowerCase();
- let R2=L2.filter(c=>!c.x&&(!q||q.split(/\s+/).every(w=>c._s.includes(w)))&&(!f.d||c.d===f.d)&&(!f.k||c.k===f.k)&&(!f.hy||(c.hy||'').split(',').includes(f.hy))
+ const q=CS.q.trim().toLowerCase(),qn=q.replace(/\s+/g,''),cps=[...new Set(L2.map(c=>c.cp).filter(Boolean))];
+ // v451: 🔎 검색 기준(전체·과목명·교수명·과목코드·장소) + 캠퍼스·시간대 필터 (에브리타임식)
+ const hitQ=c=>{if(!q)return true;const t=CS.qt;if(t==='n')return String(c.n||'').toLowerCase().replace(/\s+/g,'').includes(qn);if(t==='p')return String(c.p||'').toLowerCase().replace(/\s+/g,'').includes(qn);if(t==='c')return String(c.c||'').toLowerCase().includes(qn);
+  if(t==='r'){if(c._rr==null)c._rr=(String(c.r||'')+' '+csRoom(c.r)).toLowerCase().replace(/\s+/g,'');return c._rr.includes(qn)}return q.split(/\s+/).every(w=>c._s.includes(w))};
+ const TMR={am:[0,720],pm:[720,1080],ev:[1080,1500]};
+ let R2=L2.filter(c=>!c.x&&hitQ(c)&&(!f.cp||c.cp===f.cp)&&(!f.tm||c._sl.some(x=>x.a>=TMR[f.tm][0]&&x.a<TMR[f.tm][1]))&&(!f.d||c.d===f.d)&&(!f.k||c.k===f.k)&&(!f.hy||(c.hy||'').split(',').includes(f.hy))
   &&(f.day===''||c._sl.some(x=>x.d===+f.day))&&(!f.eng||c.e==='영어')&&(!f.live||!/동영상|원격|온라인/.test(c.m||'')));
  if(f.free)R2=R2.filter(c=>!csFits(t,c).hit);
  if(CS.sort==='cnt')R2=R2.slice().sort((a,b)=>(cnt[b.c]||0)-(cnt[a.c]||0));
@@ -8182,16 +8205,30 @@ function csRender(L2){const s=$('#sheet'),t=ttLoad(),f=CS.f;const cnt=CS.cnt||{}
  const semSel=CS.idx.length>1||CS.sem==='local'?`<select data-sem>${CS.idx.map(x=>`<option value="${esc(x.id)}"${x.id===CS.sem?' selected':''}>${esc(x.local?tr('이 기기에 불러온 목록'):semLabel(x.id))} (${x.n})</option>`).join('')}</select>`:`<span class="cssem">${esc(semLabel(CS.sem))}</span>`;
  const grid=ttGridHtml(t,null,{empty:1,prev:op?op._sl:[],cls:'csgrid'});
  s.innerHTML=`<div class="cstop"><button class="x" aria-label="${tr('닫기')}">✕</button><div class="tthead"><b>${esc(t.name)}</b><span class="ttcr">${esc(tr('{n}학점',{n:ttCr(t)}))}</span>${semSel}</div><div class="csgw">${grid}</div></div>
- <input class="ttname csq" type="search" value="${esc(CS.q)}" placeholder="${esc(tr('과목명, 교수명, 학정번호'))}">
- <div class="csf"><select data-f="d">${opt(depts,f.d,tr('전체 학과'))}</select><select data-f="k">${opt(kinds,f.k,tr('이수구분'))}</select><select data-f="hy">${opt(['1','2','3','4'],f.hy,tr('학년'))}</select>
-  <select data-f="day"><option value="">${esc(tr('요일'))}</option>${[1,2,3,4,5,6].map(d=>`<option value="${d}"${String(d)===f.day?' selected':''}>${esc(tr(TDAY[d]))}</option>`).join('')}</select></div>
+ <div class="csqt">${[['all','전체'],['n','과목명'],['p','교수명'],['c','과목코드'],['r','장소']].map(([k,n])=>`<label><input type="radio" name="csqt" value="${k}"${CS.qt===k?' checked':''}><span>${esc(tr(n))}</span></label>`).join('')}</div>
+ <input class="ttname csq" type="search" enterkeyhint="search" value="${esc(CS.q)}" placeholder="${esc(tr({all:'과목명, 교수명, 학정번호',n:'과목명',p:'교수명',c:'과목코드 (예: ENG1108)',r:'장소 (예: 공D, 백S204, 과학관)'}[CS.qt]||'검색어'))}">
+ ${!CS.q&&csHist().length?`<div class="cshist">${csHist().map((h,i)=>`<button type="button" data-hq="${i}">${esc(h.q)} <small>${esc(tr({all:'전체',n:'과목명',p:'교수명',c:'과목코드',r:'장소'}[h.t]||''))}</small></button>`).join('')}<button type="button" class="cshx" data-hx="1">${esc(tr('검색 기록 삭제'))}</button></div>`:''}
+ <div class="cschip">${[
+  [tr('캠퍼스'),f.cp||tr('전체'),f.cp?'cp':''],
+  [tr('전공/영역'),f.d||tr('전체'),f.d?'d':''],
+  [CS.q?tr({all:'검색어',n:'과목명',p:'교수명',c:'과목코드',r:'장소'}[CS.qt]||'검색어'):tr('검색어'),CS.q||tr('없음'),CS.q?'q':''],
+  [tr('정렬'),tr(CS.sort==='cnt'?'담은 순':'기본'),CS.sort==='cnt'?'sort':''],
+  [tr('시간'),f.tm?tr({am:'오전',pm:'오후',ev:'저녁'}[f.tm]):f.day?tr(TDAY[+f.day]):tr('전체'),f.tm?'tm':f.day?'day':'']
+ ].map(([k,v,cl])=>`<span class="csch${cl?' on':''}">${esc(k)}: <b>${esc(v)}</b>${cl?`<button type="button" data-chx="${cl}" aria-label="${esc(tr('지우기'))}">✕</button>`:''}</span>`).join('')}</div>
+ <div class="csf">${cps.length>1?`<select data-f="cp">${opt(cps,f.cp,tr('전체 캠퍼스'))}</select>`:''}<select data-f="d">${opt(depts,f.d,tr('전체 학과'))}</select><select data-f="k">${opt(kinds,f.k,tr('이수구분'))}</select><select data-f="hy">${opt(['1','2','3','4'],f.hy,tr('학년'))}</select>
+  <select data-f="day"><option value="">${esc(tr('요일'))}</option>${[1,2,3,4,5,6].map(d=>`<option value="${d}"${String(d)===f.day?' selected':''}>${esc(tr(TDAY[d]))}</option>`).join('')}</select><select data-f="tm"><option value="">${esc(tr('시간대'))}</option>${[['am','오전'],['pm','오후'],['ev','저녁']].map(([k,n])=>`<option value="${k}"${f.tm===k?' selected':''}>${esc(tr(n))}</option>`).join('')}</select></div>
  <div class="csf"><button type="button" data-t="free" aria-pressed="${f.free}">🕳 ${esc(tr('빈 시간만'))}</button><button type="button" data-t="eng" aria-pressed="${f.eng}">${esc(tr('영어강의'))}</button><button type="button" data-t="live" aria-pressed="${f.live}">${esc(tr('대면만'))}</button><button type="button" data-sort="1" aria-pressed="${CS.sort==='cnt'}">${esc(tr(CS.sort==='cnt'?'정렬: 담은 순':'정렬: 기본'))}</button></div>
  <p class="setnote">${esc(tr('{n}과목',{n:tot}))}${Object.keys(cnt).length?' · '+esc(tr('담은 수 = 두루맵에서 이 과목을 시간표에 담은 사람 수(간이 경쟁률 참고용)')):''}</p><div class="csl">${R2.map(card).join('')||`<p>${esc(tr('검색 결과가 없어요'))}</p>`}</div>
  ${tot>R2.length?`<div class="ttbtns"><button type="button" data-more="1">${esc(tr('더 보기'))} (${tot-R2.length})</button></div>`:''}
  <div class="ttbtns"><button type="button" data-back="1">‹ ${esc(tr('시간표'))}</button><label class="csfile">📂 ${esc(tr('응답 파일 불러오기'))}<input type="file" accept=".json,.txt,application/json" multiple hidden></label></div>`;
  s.querySelector('.x').onclick=()=>{s.style.display='none';s.dataset.k=''};s.querySelector('[data-back]').onclick=showTT;csFileBind(s);
  if(op){const gw=s.querySelector('.csgw'),pb=gw.querySelector('.ttpvb');if(pb)gw.scrollTop=Math.max(0,+pb.dataset.pvtop-30)}
- const qi=s.querySelector('.csq');let tm;qi.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{CS.q=qi.value;CS.lim=40;CS.open=-1;const p=qi.selectionStart;csRender(L2);const n=$('#sheet .csq');n.focus();try{n.setSelectionRange(p,p)}catch(e){}},250)};
+ const qi=s.querySelector('.csq');let tm;qi.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{CS.q=qi.value;CS.lim=40;CS.open=-1;const p=qi.selectionStart;csRender(L2);const n=$('#sheet .csq');n.focus();try{n.setSelectionRange(p,p)}catch(e){}clearTimeout(CS.ht);CS.ht=setTimeout(()=>csHistAdd(CS.q,CS.qt),1500)},250)};
+ qi.onkeydown=e=>{if(e.key==='Enter'){csHistAdd(qi.value,CS.qt);qi.blur()}};
+ s.querySelectorAll('input[name=csqt]').forEach(r=>r.onchange=()=>{CS.qt=r.value;CS.lim=40;CS.open=-1;csRender(L2);const n=$('#sheet .csq');if(n)n.focus()});
+ s.querySelectorAll('[data-hq]').forEach(b=>b.onclick=()=>{const h=csHist()[+b.dataset.hq];if(!h)return;CS.q=h.q;CS.qt=h.t||'all';CS.lim=40;CS.open=-1;csRender(L2)});
+ {const hx=s.querySelector('[data-hx]');if(hx)hx.onclick=()=>{try{localStorage.removeItem('ym_csh')}catch(e){}csRender(L2)}}
+ s.querySelectorAll('[data-chx]').forEach(b=>b.onclick=()=>{const k=b.dataset.chx;if(k==='q')CS.q='';else if(k==='sort')CS.sort='';else f[k]='';CS.lim=40;CS.open=-1;csRender(L2)});
  s.querySelectorAll('.csf select').forEach(x=>x.onchange=()=>{f[x.dataset.f]=x.value;CS.lim=40;CS.open=-1;csRender(L2)});
  s.querySelectorAll('.csf button[data-t]').forEach(x=>x.onclick=()=>{f[x.dataset.t]=!f[x.dataset.t];CS.lim=40;CS.open=-1;csRender(L2)});
  s.querySelector('[data-sort]').onclick=()=>{CS.sort=CS.sort==='cnt'?'':'cnt';CS.open=-1;csRender(L2)};
