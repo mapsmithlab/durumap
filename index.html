@@ -42,6 +42,7 @@ button,input{font:inherit;color:inherit}
 .brdh{display:flex;align-items:flex-start;gap:8px;margin-top:2px}.brdm{flex:1;min-width:0;font-size:14px;line-height:1.65;color:var(--ink,#1f2937)}.brdm>span{display:block}.brdm>span:empty{display:none}.brdm b{font-weight:700}#rsum .brdm small{display:inline!important;margin:0 0 0 2px!important;color:var(--sub,#64748b);font-size:12px}#rsum .brdm>span{font-weight:400}.brdh .rjbt{margin:0;flex:none}.brdh .rjbt button{border-radius:999px;padding:4px 12px}
 #rsum .brdi{display:block;margin:8px 0 4px;padding:10px 14px;border:1px solid var(--line,#e2e8f0);border-radius:12px;background:var(--bg,#fff)}#rsum .brdi:empty{display:none}#rsum .brdt{display:block;background:none;border:0;padding:0;color:var(--ink,#111827);font-size:15px}#rsum .brdt b{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;margin-right:4px}#rsum .brdpf{color:var(--sub,#64748b);font-size:14px}#rsum .brdi small{display:block;margin-top:2px}
 .ttlg{display:flex;align-items:flex-start;gap:6px;margin:4px 0 10px;padding:10px 12px;border-radius:12px;background:#eff6ff;border:1px solid #bfdbfe}.ttlg #ttlgo{flex:1;text-align:left;background:none;border:0;padding:0;color:#1e3a8a;cursor:pointer;font:inherit}.ttlg #ttlgo b{display:block;font-size:14px}.ttlg #ttlgo small{display:block;margin-top:2px;color:#475569;font-size:12px;line-height:1.45}.ttlg #ttlgx{background:none;border:0;color:#64748b;font-size:15px;padding:0 2px;cursor:pointer}
+#sheet .csh{padding:6px 4px;letter-spacing:-.02em}#sheet .csh .cs1{display:block;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;font-size:14px;line-height:1.35}#sheet .csh .cs1 .csu{display:inline-block;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}#sheet .csh .cs1 b{font-size:14.5px}#sheet .csh .cs1 i{font-style:normal;color:var(--sub);margin:0 4px}#sheet .csh .cs1 .csp{margin:0;color:var(--ink);font-size:13px}#sheet .csh .cs1 .csr{color:var(--sub);font-size:13px}#sheet .csh small.cs2{margin-top:1px;font-size:11.5px;line-height:1.35;white-space:normal}#sheet .csh small.cs2 .csu{display:inline-block;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}#sheet .csh small.cs2 i{font-style:normal;margin:0 4px}#sheet .csh small{font-size:11.5px;margin-top:1px}#sheet .cscnt{font-size:12px}
 </style>
 <style id="v76">
 .kbh{font-size:21px;margin:2px 0 2px}.kbh small{font-size:13px;color:#64748b;font-weight:500}.kbs{color:#64748b;margin:0 0 8px;font-size:14px}
@@ -224,7 +225,7 @@ h1{font-size:22px;line-height:1.1;margin:0;font-weight:700}
 <header>
 <div class="top"><h1><span class="logo" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%"><rect width="100%" height="100%" rx="112" fill="#003876"/><g transform="translate(256 256) scale(1.0) translate(-256 -222)"><ellipse cx="256" cy="321" rx="168" ry="60" fill="none" stroke="#ffc928" stroke-width="23"/><path d="M256 353 L175.78 175.19 A88 88 0 1 1 336.22 175.19 Z" fill="#fff"/><circle cx="256" cy="182" r="35" fill="#003876"/><path d="M88 321 A168 60 0 0 0 424 321" fill="none" stroke="#ffc928" stroke-width="23" stroke-linecap="butt"/><circle cx="107" cy="349" r="21" fill="#fff" stroke="#ffc928" stroke-width="9"/></g></svg></span><span class="ttl">두루맵</span><span class="subttl" data-i18n="연대맵">연대맵</span></h1><span class="tag">비공식 프로토타입 · OSM 데이터</span></div>
 <div class="srow"><div class="sbox"><input id="q" type="search" placeholder="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" data-i18n-ph="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" autocomplete="off"><div id="res"></div></div><button id="rbtn" type="button" aria-label="길찾기" data-i18n-aria="길찾기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 9-9 9-9-9z"/><path d="M9.5 13.5V11a1 1 0 0 1 1-1H15"/><path d="M13 8l2 2-2 2"/></svg><span data-i18n="길찾기">길찾기</span></button><div class="lngw"><button id="lngbtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="언어" title="언어">KO</button><div id="lngmenu" role="menu" hidden><button type="button" data-l="ko" role="menuitem" lang="ko">한국어</button><button type="button" data-l="en" role="menuitem" lang="en">English</button><button type="button" data-l="ja" role="menuitem" lang="ja">日本語</button><button type="button" data-l="zh" role="menuitem" lang="zh">中文</button></div></div></div>
-<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기"><small class="ver17" data-i18n="개발자의 데이터 기여 SINCE 2017">개발자의 데이터 기여 SINCE 2017</small>SINCE 2026.12.14 · <b>v445</b></button>
+<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기"><small class="ver17" data-i18n="개발자의 데이터 기여 SINCE 2017">개발자의 데이터 기여 SINCE 2017</small>SINCE 2026.12.14 · <b>v448</b></button>
 </header>
 <style>
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg);scrollbar-width:none}
@@ -678,6 +679,21 @@ const I18N={
 '동영상':['Video','動画','视频'],
 '시간 없는 수업':['Classes without time','時間のない授業','无时间课程'],
 '수업·일정 목록':['Classes & events','授業・予定一覧','课程与日程'],
+'{n} 외 {m}명':['{n} +{m}','{n} ほか{m}名','{n} 等{m}人'],
+'시간표를 안전하게 저장하려면 로그인을 추천해요':['Sign in to keep your timetable safe','時間割を安全に保存するにはログインがおすすめです','建议登录以安全保存课表'],
+'지금은 이 기기 브라우저에만 저장돼서, 방문 기록을 지우거나 폰을 바꾸면 사라질 수 있어요. 로그인하면 폰·PC 어디서든 그대로 보여요.':['Right now it is saved only in this browser, so clearing history or switching phones can erase it. Sign in to see it on any phone or PC.','今はこの端末のブラウザにだけ保存されているため、履歴を消したり機種変更すると消えることがあります。ログインするとスマホ・PCどこでも見られます。','目前只保存在此浏览器中，清除记录或更换手机可能会丢失。登录后可在任意手机或电脑上查看。'],
+'{n}호선':['Line {n}','{n}号線','{n}号线'],
+'{n}호선 급행':['Line {n} Express','{n}号線 急行','{n}号线 快车'],
+'타는 곳':['Platform','乗り場','站台'],
+'{n}번':['No. {n}','{n}番','{n}号'],
+'실시간 · 시간표':['Live · Timetable','リアルタイム・時刻表','实时 · 时刻表'],
+'역 정보 · 출발 기차':['Station info · Departures','駅情報・出発列車','车站信息 · 出发列车'],
+'이 요일엔 운행하지 않아요':['No service on this day','この曜日は運行しません','该日不运行'],
+'학교 공식 셔틀 시간표 기준이에요.':['Based on the official school shuttle timetable.','学校公式シャトル時刻表に基づきます。','基于学校官方班车时刻表。'],
+'이 정류장 시각은 출발 시각에 거리로 계산한 이동 시간을 더한 추정치예요.':['Times at this stop are estimates: departure time plus travel time by distance.','この停留所の時刻は出発時刻に距離から計算した所要時間を足した推定です。','本站时间为估算：发车时间加按距离计算的行驶时间。'],
+'학기·방학·시험기간에 따라 바뀔 수 있어요.':['May change during semester, vacation or exams.','学期・休み・試験期間によって変わることがあります。','可能因学期、假期或考试期间而变化。'],
+'노선 보기':['View route','路線を見る','查看线路'],
+'지하 실내 통로':['underground passage','地下通路','地下通道'],
 '시간 없음':['No time','時間なし','无时间'],
 '겹치는 시간은 칸을 나눠 나란히 보여줘요 (같은 시간 최대 {n}개)':['Overlaps are shown side by side (max {n} at once)','重なる時間は並べて表示 (同時に最大{n}つ)','重叠时间并排显示 (同时最多{n}个)'],
 '같은 시간에는 최대 {n}개까지 넣을 수 있어요':['Up to {n} items at the same time','同じ時間には最大{n}つまで','同一时间最多{n}个'],
@@ -7094,7 +7110,10 @@ function appBanner(){try{if(isApp()||document.getElementById('appban')||localSto
 setTimeout(appBanner,8000);
 // 앱 바로가기(길게 누르기 메뉴): ?go=route|meal|shuttle
 setTimeout(()=>{const g=GO0;if(g==='route'){const rb0=$('#rbtn');if(rb0&&!document.body.classList.contains('routing'))rb0.click();return}const t={meal:'meal',shuttle:'shuttle',tt:'tt'}[g];const b=t&&document.querySelector(`#tabbar [data-tab=${t}]`);if(b)b.click()},4000);
-const APP_V='v445',CHLOG=[
+const APP_V='v448',CHLOG=[
+ ['v448','🌐 과목 찾기 두 번째 줄(시간 · 학년·학점 · 학정번호)도 덩어리째 줄바꿈 — 영어·일본어·중국어처럼 글이 길어져도 잘리지 않아요. 최근 새로 생긴 안내 문구(시간표 로그인 안내, 셔틀 정류장 시간표, 타는 곳, 급행·일반, 카운트다운 등)도 영·일·중 번역을 넣었어요.'],
+ ['v447','🔍 과목 찾기: 과목명이 길면 잘리지 않고 다음 줄로 넘어가고, 「· 교수」 「· 강의실」은 덩어리째 이어 붙어요 — 짧은 과목은 한 줄, 긴 과목은 두 줄로 유연하게.'],
+ ['v446','🔍 과목 찾기 목록을 촘촘하게: 「과목명 · 교수 · 강의실(건물)」 한 줄 + 「시간 · 학년 이수구분 학점 · 학정번호」 한 줄. 위아래 여백·자간·글자 크기를 줄여 한 화면에 과목이 두 배쯤 보여요(교수가 3명 넘으면 「OOO 외 N명」).'],
  ['v445','📅 시간표 탭 맨 위에 로그인 안내: 「시간표를 안전하게 저장하려면 로그인을 추천해요」(이 기기 브라우저에만 저장돼서 기록 삭제·폰 변경 때 사라질 수 있어요). 누르면 로그인 화면, ✕는 7일 동안 숨김. 로그인하면 안 보여요.'],
  ['v444','🚌 정류장 도착 목록의 경기 버스 배지를 「경기」 대신 실제 유형으로: 직행좌석·광역급행 → 「광역」(빨강), 좌석 · 일반 · 마을. (서버 v234와 함께) 경기 버스도 초 단위 남은 시간으로 카운트다운해요.'],
  ['v443','⏱ 정류장 실시간 도착을 카카오맵처럼 1초씩 줄어들게: 「2분 30초 → 2분 29초…」, 1분 안으로 오면 「곧 도착」. 10초마다 새로 받아 바로잡아요.'],
@@ -8133,6 +8152,9 @@ function csFileBind(s){const inp=s.querySelector('.csfile input');if(!inp)return
  lsSet('ym_courses_local',{updated:new Date().toISOString().slice(0,16).replace('T',' '),list});
  if(!lsGet('ym_courses_local',null)){toast(tr('파일이 너무 커서 이 기기에 저장 못 했어요 · 이번만 써요'))}
  CS.idx=null;CS.data={};CS.sem='local';if(!lsGet('ym_courses_local',null))CS.data.local=list;toast(tr('과목 {n}개를 불러왔어요',{n:list.length}));showCS()}}
+// v446: 🔍 과목 찾기 목록을 촘촘하게 — 「과목명 · 교수 · 강의실(건물)」 한 줄 + 「시간 · 학년 이수구분 학점 · 학정번호」 한 줄
+const csProf=p=>{const L=String(p||'').split(/\s*,\s*/).filter(Boolean);return !L.length?'':L.length>2?tr('{n} 외 {m}명',{n:L[0],m:L.length-1}):L.join(', ')};
+const csRoom=r=>{r=String(r||'').trim();if(!r)return '';const m=/^\((.+?)\)\s*\1$/.exec(r);if(m)r=m[1];const f=r.split(/[,\s]+/)[0];let bn='';try{const z=ttResolve(f);bn=z&&z.n?String(z.n).replace(/\s*\(.*?\)\s*/g,'').trim():''}catch(e){}return bn&&!r.includes(bn)?`${r} (${bn})`:r};
 function csRender(L2){const s=$('#sheet'),t=ttLoad(),f=CS.f;const cnt=CS.cnt||{};
  const opt=(arr,v,all)=>`<option value="">${esc(all)}</option>`+arr.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('');
  const depts=[...new Set(L2.map(c=>c.d).filter(Boolean))].sort(),kinds=[...new Set(L2.map(c=>c.k).filter(Boolean))].sort();
@@ -8145,8 +8167,8 @@ function csRender(L2){const s=$('#sheet'),t=ttLoad(),f=CS.f;const cnt=CS.cnt||{}
  const op=CS.open>=0&&R2[CS.open]?R2[CS.open]:null;
  const card=(c,i)=>{const on=CS.open===i,ft=csFits(t,c),got=have.has(c.c);
   const tags=[c.e==='영어'&&tr('영어강의'),c.m&&c.m.trim(),c.g].filter(Boolean);
-  return `<div class="csc${on?' on':''}${got?' got':''}" data-ci="${i}"><button type="button" class="csh" data-open="${i}"><span class="csn"><b>${got?'✅ ':''}${esc(c.n)}</b><span class="csp">${esc(c.p||'')}</span></span><span class="cscnt">${cnt[c.c]!=null?`<em>${esc(tr('담은'))}</em> ${cnt[c.c]}`:''}</span>
-   <small>${esc(c.t||tr('시간 없음'))}</small>${c.r?`<small>${esc(c.r)}</small>`:''}<small>${esc([c.hy&&c.hy!=='0'&&c.hy+tr('학년'),c.k,c.cr!=null&&tr('{n}학점',{n:c.cr}),c.c].filter(Boolean).join('   '))}</small>
+  return `<div class="csc${on?' on':''}${got?' got':''}" data-ci="${i}"><button type="button" class="csh" data-open="${i}"><span class="csn cs1"><b>${got?'✅ ':''}${esc(c.n)}</b>${csProf(c.p)?`<span class="csu"><i>·</i><span class="csp">${esc(csProf(c.p))}</span></span>`:''}${csRoom(c.r)?`<span class="csu"><i>·</i><span class="csr">${esc(csRoom(c.r))}</span></span>`:''}</span><span class="cscnt">${cnt[c.c]!=null?`<em>${esc(tr('담은'))}</em> ${cnt[c.c]}`:''}</span>
+   <small class="cs2">${[c.t||tr('시간 없음'),[c.hy&&c.hy!=='0'&&(LANG==='ko'?c.hy+tr('학년'):tr('학년')+' '+c.hy),c.k,c.cr!=null&&tr('{n}학점',{n:c.cr})].filter(Boolean).join(' '),c.c].filter(Boolean).map(x=>`<span class="csu">${esc(x)}</span>`).join('<i>·</i>')}</small>
    ${ft.hit&&!got?`<small class="csw">${esc(ft.n>TTMAX?tr('⛔ 같은 시간 {m}개 초과',{m:TTMAX}):tr('⚠️ 시간 겹침 (넣을 수는 있어요)'))}</small>`:''}</button>
    ${on?`<p class="csnote">${esc(tr('비고'))}: ${esc([...tags,c.nt].filter(Boolean).join(', '))}</p><p class="setnote">${esc(c.d||'')}</p><div class="ttbtns">${got?`<button type="button" data-rmc="${i}">${esc(tr('시간표에서 빼기'))}</button>`:`<button type="button" class="pri red" data-add="${i}" ${ft.n>TTMAX?'disabled':''}>${esc(tr('시간표에 추가'))}</button>`}</div>`:''}</div>`};
  const semSel=CS.idx.length>1||CS.sem==='local'?`<select data-sem>${CS.idx.map(x=>`<option value="${esc(x.id)}"${x.id===CS.sem?' selected':''}>${esc(x.local?tr('이 기기에 불러온 목록'):semLabel(x.id))} (${x.n})</option>`).join('')}</select>`:`<span class="cssem">${esc(semLabel(CS.sem))}</span>`;
