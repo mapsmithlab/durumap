@@ -1,4 +1,4 @@
-"""(v418용) 서대문03·서대문04·M6724 운행 기록 백업 + 요일별 예상시간표 만들기 (GitHub Actions에서 매일 새벽 실행)
+"""(v544용) 서대문03·서대문04·M6724 운행 기록 백업 + 요일별 예상시간표 만들기 (GitHub Actions에서 매일 새벽 실행)
 
 1) 연대맵 중계 서버(/history)에서 하루치 버스 위치 기록을 받아 history/<노선>/<날짜>.json 으로 영구 보관해요.
    (2026-12-13부터 모든 날짜, 한 번 받은 날은 다시 받지 않아요)
@@ -502,6 +502,68 @@ def backtest(per, obsof, stations, cat_days, today):
     return {"sum": s, "daily": out}
 
 
+# v544: 📈 노선 통계(앱 「통계」 버튼) — 아무 정류장 A→B 소요시간을 앱이 직접 계산하도록, 회차별 정류장 통과 시각을 달마다 저장해요.
+#   stats/<노선>/trips/<YYYY-MM>.json · 최근 2개월만 상세 보관(그 전 달은 지워요. 원본 통과 기록은 history/에 그대로 있어요)
+#   비 정보(Open-Meteo, 서울 도심 기준)는 수도권 노선만 붙여요. 지방 노선은 날씨가 달라서 안 붙여요(r = null)
+LOCAL_RE = r"^(세종|대전|부산|제주|양산|광주|울산|대구|칠곡|경산|포항|창원|전주|순천|여수|광양|청주|원주|춘천|강릉|진주|경주|목포|익산|군산|구미|거제|통영|안동|충주|속초|동해|삼척|제천|서산|당진|나주|김해|김천|공주|부여|영주|밀양|천안|아산)"
+
+
+def trip_months(sdir, trips, stations, route, today):
+    import re
+    tdir = os.path.join(sdir, "trips")
+    os.makedirs(tdir, exist_ok=True)
+    m1 = today.strftime("%Y-%m")
+    m0 = (today.replace(day=1) - dt.timedelta(days=1)).strftime("%Y-%m")
+    keep = {m0, m1}
+    cap = not re.match(LOCAL_RE, route)
+    rh = rain_hours() if cap else {}
+    by = {}
+    for (c, d, tid), pts in trips.items():
+        m = d[:7]
+        if m not in keep:
+            continue
+        o2t = {}
+        for k, t, _ in pts:
+            o2t[k] = t
+        seq = sorted(o2t.items())
+        if len(seq) < 2:
+            continue
+        row = [seq[0][0], round(seq[0][1], 1)]
+        po, pt = seq[0]
+        for o, t in seq[1:]:
+            if t < pt:
+                break
+            while po + 1 < o:
+                row.append(None)
+                po += 1
+            row.append(round(t - pt, 1))
+            po, pt = o, t
+        if len(row) > 2:
+            by.setdefault(m, {}).setdefault(d, {"c": c, "t": []})["t"].append(row)
+    st = [[o, stations[o][2]] for o in sorted(stations)]
+    for m, days in by.items():
+        for d, v in days.items():
+            if cap and rh:
+                hs = [rh.get(f"{d}T{h:02d}") for h in range(6, 24)]
+                hs = [x for x in hs if x is not None]
+                v["r"] = round(sum(hs), 1) if hs else None
+            else:
+                v["r"] = None
+            v["t"].sort(key=lambda r: r[1])
+        with open(os.path.join(tdir, f"{m}.json"), "w", encoding="utf-8") as f:
+            json.dump({"route": route, "month": m, "st": st, "wx": cap, "days": dict(sorted(days.items())),
+                       "updated": dt.datetime.now(KST).strftime("%Y-%m-%dT%H:%M")}, f, ensure_ascii=False, separators=(",", ":"))
+    have = []
+    for fn in sorted(os.listdir(tdir)):
+        if fn.endswith(".json") and fn != "index.json":
+            if fn[:-5] in keep:
+                have.append(fn[:-5])
+            else:
+                os.remove(os.path.join(tdir, fn))
+    with open(os.path.join(tdir, "index.json"), "w", encoding="utf-8") as f:
+        json.dump({"route": route, "months": have}, f, ensure_ascii=False, separators=(",", ":"))
+
+
 def build_stats(hdir, sdir, route):
     files = sorted(f for f in os.listdir(hdir) if f.endswith(".json") or f.endswith(".json.gz")) if os.path.isdir(hdir) else []
     days = {}       # 날짜 → {정류장순번: [분, ...]}
@@ -547,6 +609,10 @@ def build_stats(hdir, sdir, route):
             if ob is not None:
                 obsof[(k, str(d), round(t, 1))] = ob
     os.makedirs(sdir, exist_ok=True)
+    try:
+        trip_months(sdir, trips, stations, route, dt.datetime.now(KST).date())   # v544: 📈 통계 버튼용
+    except Exception as e:  # noqa: BLE001
+        print("통계(회차) 실패:", route, e)
     cat_days = {c: sorted({str(d) for d in days if cat_of(d) == c}) for c in CATS}
     today = dt.datetime.now(KST).date()
     pool = {}   # 기록이 적은 요일 → 비슷한 요일 묶음
