@@ -1,4 +1,4 @@
-"""(v544용) 서대문03·서대문04·M6724 운행 기록 백업 + 요일별 예상시간표 만들기 (GitHub Actions에서 매일 새벽 실행)
+"""(v551용) 서대문03·서대문04·M6724 운행 기록 백업 + 요일별 예상시간표 만들기 (GitHub Actions에서 매일 새벽 실행)
 
 1) 연대맵 중계 서버(/history)에서 하루치 버스 위치 기록을 받아 history/<노선>/<날짜>.json 으로 영구 보관해요.
    (2026-12-13부터 모든 날짜, 한 번 받은 날은 다시 받지 않아요)
@@ -508,6 +508,31 @@ def backtest(per, obsof, stations, cat_days, today):
 LOCAL_RE = r"^(세종|대전|부산|제주|양산|광주|울산|대구|칠곡|경산|포항|창원|전주|순천|여수|광양|청주|원주|춘천|강릉|진주|경주|목포|익산|군산|구미|거제|통영|안동|충주|속초|동해|삼척|제천|서산|당진|나주|김해|김천|공주|부여|영주|밀양|천안|아산)"
 
 
+def seat_prob(sdir, trips, inof, stations):
+    """v551: 💺 정류장별 「앉아 갈 확률」 — 버스가 그 정류장에 도착하기 직전 남은 좌석이 1석 이상이었던 비율을 30분 단위·평일/주말로.
+    경기 광역버스처럼 좌석 정보가 오는 노선만 stats/<노선>/seatp.json 을 만들어요. p[정류장순번][wd|we][30분 칸] = [앉을 수 있었던 회차, 전체 회차, 남은 좌석 합]"""
+    out = {}
+    for (c, d, tid), pts in trips.items():
+        g = "wd" if c in ("mon", "tue", "wed", "thu", "fri") else "we"
+        for k, t, _ in pts:
+            si = inof.get((k, d, round(t, 1)))
+            if si is None or si < 0:
+                continue
+            slot = str(int((t % 1440) // 30))
+            o = out.setdefault(str(k), {}).setdefault(g, {}).setdefault(slot, [0, 0, 0])
+            o[0] += 1 if si >= 1 else 0
+            o[1] += 1
+            o[2] += si
+    p = os.path.join(sdir, "seatp.json")
+    if not out:
+        if os.path.exists(p):
+            os.remove(p)
+        return
+    with open(p, "w", encoding="utf-8") as f:
+        json.dump({"slot": 30, "st": [[o, stations[o][2]] for o in sorted(stations)], "p": out,
+                   "updated": dt.datetime.now(KST).strftime("%Y-%m-%dT%H:%M")}, f, ensure_ascii=False, separators=(",", ":"))
+
+
 def trip_months(sdir, trips, stations, route, today):
     import re
     tdir = os.path.join(sdir, "trips")
@@ -613,6 +638,10 @@ def build_stats(hdir, sdir, route):
         trip_months(sdir, trips, stations, route, dt.datetime.now(KST).date())   # v544: 📈 통계 버튼용
     except Exception as e:  # noqa: BLE001
         print("통계(회차) 실패:", route, e)
+    try:
+        seat_prob(sdir, trips, inof, stations)   # v551: 💺 앉아 갈 확률
+    except Exception as e:  # noqa: BLE001
+        print("좌석 확률 실패:", route, e)
     cat_days = {c: sorted({str(d) for d in days if cat_of(d) == c}) for c in CATS}
     today = dt.datetime.now(KST).date()
     pool = {}   # 기록이 적은 요일 → 비슷한 요일 묶음
@@ -724,6 +753,41 @@ def server_routes(api):
         return None
 
 
+# v545: 🚨 돌발 기록(서버 v330 /evlog, 1시간마다 모음) → stats/_events/<YYYY-MM>.json — 앱 통계의 「유난히 막힌 날」에 그 구간 근처 사고·공사·통제를 붙여요(최근 2개월)
+EV_START = dt.date(2026, 12, 21)
+
+
+def archive_events(api):
+    today = dt.datetime.now(KST).date()
+    edir = os.path.join("stats", "_events")
+    os.makedirs(edir, exist_ok=True)
+    keep = {today.strftime("%Y-%m"), (today.replace(day=1) - dt.timedelta(days=1)).strftime("%Y-%m")}
+    files = {}
+    d = max(EV_START, today - dt.timedelta(days=15))
+    while d < today:
+        m = d.strftime("%Y-%m")
+        if m in keep:
+            p = os.path.join(edir, f"{m}.json")
+            if m not in files:
+                files[m] = json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {"month": m, "days": {}}
+            if str(d) not in files[m]["days"]:
+                try:
+                    j = fetch(api, "/evlog", day=str(d))
+                    if j.get("ok"):
+                        files[m]["days"][str(d)] = j.get("ev") or []
+                        print("돌발 기록", d, len(j.get("ev") or []))
+                except Exception as e:  # noqa: BLE001
+                    print("돌발 기록 실패", d, e, file=sys.stderr)
+        d += dt.timedelta(days=1)
+    for m, j in files.items():
+        j["days"] = dict(sorted(j["days"].items()))
+        with open(os.path.join(edir, f"{m}.json"), "w", encoding="utf-8") as f:
+            json.dump(j, f, ensure_ascii=False, separators=(",", ":"))
+    for fn in os.listdir(edir):
+        if fn.endswith(".json") and fn[:-5] not in keep:
+            os.remove(os.path.join(edir, fn))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--api", default=API)
@@ -745,6 +809,11 @@ def main():
         except Exception as e:   # 한 노선이 실패해도 나머지는 계속
             bad += 1
             print("실패:", route, e)
+    if not a.offline and not a.route:
+        try:
+            archive_events(a.api)
+        except Exception as e:  # noqa: BLE001
+            print("돌발 기록 정리 실패:", e)
     if bad == len(routes):
         raise SystemExit(1)
 
