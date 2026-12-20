@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-19T00:00+09:00",
+ "updated_at": "2026-12-21T00:01+09:00",
  "source": "https://dorm.yonsei.ac.kr",
  "stale": [],
  "menus": [
@@ -15,7 +15,7 @@
     "https://dorm.yonsei.ac.kr/editorFile/623e0cc444dfd57063624f672416ac58.jpg"
    ],
    "place": "무악학사 식당",
-   "current": false
+   "current": true
   },
   {
    "title": "법현학사 식당 주간식단 (2026-9. 21~ 9. 23)",
