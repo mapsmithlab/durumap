@@ -43,6 +43,7 @@ button,input{font:inherit;color:inherit}
 #rsum .brdi{display:block;margin:8px 0 4px;padding:10px 14px;border:1px solid var(--line,#e2e8f0);border-radius:12px;background:var(--bg,#fff)}#rsum .brdi:empty{display:none}#rsum .brdt{display:block;background:none;border:0;padding:0;color:var(--ink,#111827);font-size:15px}#rsum .brdt b{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;margin-right:4px}#rsum .brdpf{color:var(--sub,#64748b);font-size:14px}#rsum .brdi small{display:block;margin-top:2px}
 .ttlg{display:flex;align-items:flex-start;gap:6px;margin:4px 0 10px;padding:10px 12px;border-radius:12px;background:#eff6ff;border:1px solid #bfdbfe}.ttlg #ttlgo{flex:1;text-align:left;background:none;border:0;padding:0;color:#1e3a8a;cursor:pointer;font:inherit}.ttlg #ttlgo b{display:block;font-size:14px}.ttlg #ttlgo small{display:block;margin-top:2px;color:#475569;font-size:12px;line-height:1.45}.ttlg #ttlgx{background:none;border:0;color:#64748b;font-size:15px;padding:0 2px;cursor:pointer}
 #sheet .csh{padding:6px 4px;letter-spacing:-.02em}#sheet .csh .cs1{display:block;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;font-size:14px;line-height:1.35}#sheet .csh .cs1 .csu{display:inline-block;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}#sheet .csh .cs1 b{font-size:14.5px}#sheet .csh .cs1 i{font-style:normal;color:var(--sub);margin:0 4px}#sheet .csh .cs1 .csp{margin:0;color:var(--ink);font-size:13px}#sheet .csh .cs1 .csr{color:var(--sub);font-size:13px}#sheet .csh small.cs2{margin-top:1px;font-size:11.5px;line-height:1.35;white-space:normal}#sheet .csh small.cs2 .csu{display:inline-block;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}#sheet .csh small.cs2 i{font-style:normal;margin:0 4px}#sheet .csh small{font-size:11.5px;margin-top:1px}#sheet .cscnt{font-size:12px}
+.shwarn{margin:8px 0;padding:9px 12px;border-radius:10px;background:#fff7ed;border:1px solid #fed7aa;color:#9a3412}.shwarn b{display:block;font-size:13.5px}.shwarn p{margin:3px 0 0;font-size:12.5px;line-height:1.5;color:#7c2d12}
 </style>
 <style id="v76">
 .kbh{font-size:21px;margin:2px 0 2px}.kbh small{font-size:13px;color:#64748b;font-weight:500}.kbs{color:#64748b;margin:0 0 8px;font-size:14px}
@@ -70,9 +71,9 @@ button,input{font:inherit;color:inherit}
 .edlk{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.edlk button,.edlk a{border:1px solid #f59e0b;background:#fffbeb;color:#92400e;border-radius:10px;padding:6px 10px;font-weight:700;font-size:13px;text-decoration:none;cursor:pointer}
 .rjbt{display:flex;gap:6px;margin:4px 0 2px}.rjbt button{border:1px solid #cbd5e1;background:#fff;border-radius:999px;padding:3px 11px;font-size:12.5px;font-weight:700;color:#334155;cursor:pointer}.rjdep{color:#0f172a}.rjex{font-style:normal;display:inline-block;border:1.5px solid #dc2626;color:#dc2626;border-radius:50%;font-size:10.5px;line-height:15px;width:17px;text-align:center;font-weight:800}
 .brd{margin:5px 0 3px}.brdc{display:block}.brdc:empty{display:none}.brdq{display:inline-block;margin-top:3px;background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;border-radius:8px;padding:2px 8px;font-size:12.5px}.brdq b{font-size:13.5px}.brdq small{color:#15803d;font-size:11px;display:inline!important;margin:0 2px}.brdq,.brdq b{display:inline!important}.brdq{display:inline-block!important;line-height:1.5}.brdi{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}.brdi:empty{display:none}.brdt{background:#eff6ff;border:1px solid #bfdbfe;color:#1d4ed8;border-radius:8px;padding:2px 8px;font-size:13.5px}.brdt b{font-size:15px}.brdx{font-style:normal;font-weight:800;font-size:12px;color:#fff;background:#dc2626;border-radius:8px;padding:0 6px;margin-left:2px;vertical-align:1px}.brdx.lc{background:#64748b}.brdi small{color:#64748b;font-size:11.5px}.brdn{color:#dc2626;font-size:12.5px}
-.rlbl.bf{white-space:normal}.rlbl.bf span{background:none!important;border:0!important;padding:0!important;box-shadow:none!important;border-radius:0!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-align:center;font-size:10.5px;line-height:1.2;color:#5b21b6;word-break:keep-all}
-.flbl.bf{background:none;border:0;padding:0;font-size:10.5px;color:#334155;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 2px #fff;transform:translate(-50%,-140%);max-width:110px;white-space:normal;text-align:center;word-break:keep-all;line-height:1.15}
-.bfic{font-size:13px;line-height:20px;width:20px!important;height:20px!important;text-align:center;background:#fff;border:1.5px solid #c4b5fd;border-radius:7px;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.rlbl.bf{white-space:normal}.rlbl.bf span{background:none!important;border:0!important;padding:0!important;box-shadow:none!important;border-radius:0!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-align:center;font-size:11px;font-weight:600;letter-spacing:-.02em;line-height:1.2;color:#7a5aa8;word-break:keep-all}
+.flbl.bf{background:none;border:0;padding:0;font-size:10.5px;font-weight:600;letter-spacing:-.02em;color:#52525b;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 2px #fff;transform:translate(-50%,-140%);max-width:110px;white-space:normal;text-align:center;word-break:keep-all;line-height:1.15}
+.bfic{font-size:12px;line-height:20px;width:22px!important;height:22px!important;text-align:center;background:#fff;border:1.5px solid #d4d4d8;border-radius:50%;box-shadow:0 1px 2px rgba(15,23,42,.12);box-sizing:border-box}
 body.bfm #lv{display:none!important}
 .rlbl{white-space:nowrap;transform:translate(-50%,-50%);font-size:12px;font-weight:700;color:#4c1d95;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 2px #fff;pointer-events:none}.rlbl.g{color:#2f6b1e}
 .bsleg{display:flex;flex-wrap:wrap;gap:6px 10px;margin:6px 0 2px;font-size:12.5px}.bsleg span{display:inline-flex;align-items:center;gap:4px;font-weight:700}.bsleg i{display:inline-block;width:16px;height:5px;border-radius:3px}
@@ -225,7 +226,7 @@ h1{font-size:22px;line-height:1.1;margin:0;font-weight:700}
 <header>
 <div class="top"><h1><span class="logo" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%"><rect width="100%" height="100%" rx="112" fill="#003876"/><g transform="translate(256 256) scale(1.0) translate(-256 -222)"><ellipse cx="256" cy="321" rx="168" ry="60" fill="none" stroke="#ffc928" stroke-width="23"/><path d="M256 353 L175.78 175.19 A88 88 0 1 1 336.22 175.19 Z" fill="#fff"/><circle cx="256" cy="182" r="35" fill="#003876"/><path d="M88 321 A168 60 0 0 0 424 321" fill="none" stroke="#ffc928" stroke-width="23" stroke-linecap="butt"/><circle cx="107" cy="349" r="21" fill="#fff" stroke="#ffc928" stroke-width="9"/></g></svg></span><span class="ttl">두루맵</span><span class="subttl" data-i18n="연대맵">연대맵</span></h1><span class="tag">비공식 프로토타입 · OSM 데이터</span></div>
 <div class="srow"><div class="sbox"><input id="q" type="search" placeholder="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" data-i18n-ph="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" autocomplete="off"><div id="res"></div></div><button id="rbtn" type="button" aria-label="길찾기" data-i18n-aria="길찾기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 9-9 9-9-9z"/><path d="M9.5 13.5V11a1 1 0 0 1 1-1H15"/><path d="M13 8l2 2-2 2"/></svg><span data-i18n="길찾기">길찾기</span></button><div class="lngw"><button id="lngbtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="언어" title="언어">KO</button><div id="lngmenu" role="menu" hidden><button type="button" data-l="ko" role="menuitem" lang="ko">한국어</button><button type="button" data-l="en" role="menuitem" lang="en">English</button><button type="button" data-l="ja" role="menuitem" lang="ja">日本語</button><button type="button" data-l="zh" role="menuitem" lang="zh">中文</button></div></div></div>
-<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기"><small class="ver17" data-i18n="개발자의 데이터 기여 SINCE 2017">개발자의 데이터 기여 SINCE 2017</small>SINCE 2026.12.14 · <b>v448</b></button>
+<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기"><small class="ver17" data-i18n="개발자의 데이터 기여 SINCE 2017">개발자의 데이터 기여 SINCE 2017</small>SINCE 2026.12.14 · <b>v450</b></button>
 </header>
 <style>
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg);scrollbar-width:none}
@@ -694,6 +695,8 @@ const I18N={
 '학기·방학·시험기간에 따라 바뀔 수 있어요.':['May change during semester, vacation or exams.','学期・休み・試験期間によって変わることがあります。','可能因学期、假期或考试期间而变化。'],
 '노선 보기':['View route','路線を見る','查看线路'],
 '지하 실내 통로':['underground passage','地下通路','地下通道'],
+'신촌역 출발 셔틀 주의':['Shuttles from Sinchon Stn: heads-up','新村駅発シャトルの注意','新村站发车班车注意'],
+'7:50 · 8:25 출발은 정시에 떠나지만, 나머지 시간대는 교통 상황에 따라 10~20분쯤 늦게 출발할 수 있어요. 7:50 · 8:25가 아닌 시간에 신촌역에서 학교로 갈 때는 시간 여유를 두고 움직이세요.':['The 7:50 and 8:25 departures leave on time, but other departures may leave 10–20 min late depending on traffic. Outside 7:50 and 8:25, allow extra time when heading to campus from Sinchon Station.','7:50・8:25発は定刻に出発しますが、それ以外の時間帯は交通状況により10〜20分ほど遅れて出発することがあります。7:50・8:25以外に新村駅から学校へ向かうときは余裕を持って動きましょう。','7:50和8:25的班次准时发车，其他时段可能因交通情况晚10~20分钟发车。非7:50、8:25时段从新村站前往学校时，请预留充足时间。'],
 '시간 없음':['No time','時間なし','无时间'],
 '겹치는 시간은 칸을 나눠 나란히 보여줘요 (같은 시간 최대 {n}개)':['Overlaps are shown side by side (max {n} at once)','重なる時間は並べて表示 (同時に最大{n}つ)','重叠时间并排显示 (同时最多{n}个)'],
 '같은 시간에는 최대 {n}개까지 넣을 수 있어요':['Up to {n} items at the same time','同じ時間には最大{n}つまで','同一时间最多{n}个'],
@@ -1726,23 +1729,23 @@ function style(f){
  const p=f.properties,h=p.highway,tun=p.tunnel==='yes'||+p.layer<0;
  if(f.geometry.type==='Point')return ptStyle(p);
  if(BF.id&&lvl==='all'){
-  if(p.building&&p.id===BF.id)return{color:'#7c3aed',weight:3.5,fillColor:'#fbfaff',fillOpacity:1};
+  if(p.building&&p.id===BF.id)return{color:'#b9a3e3',weight:2.2,fillColor:'#ffffff',fillOpacity:1};   // v450: 네이버식 실내지도 — 연보라 얇은 건물 테두리 + 흰 바닥
   // v265: 도면 스타일 — 이 건물 밖은 전부 흐리게, 방은 진한 테두리 + 채움, 복도는 빈 바닥처럼
-  if(!bfIn(p)){const g=f.geometry.type;if(p.building)return{color:'#d4d4d8',weight:.8,fillColor:'#e7e7ea',fillOpacity:.8};return /Line/.test(g)?{color:'#cbd5e1',weight:1,opacity:.18}:{stroke:false,fillColor:'#e7e7ea',fillOpacity:.4}}
+  if(!bfIn(p)){const g=f.geometry.type;if(p.building)return{color:'#e4e4e7',weight:.8,fillColor:'#f2f2f4',fillOpacity:1};return /Line/.test(g)?{color:'#d4d4d8',weight:1,opacity:.25}:{stroke:false,fillColor:'#f4f4f5',fillOpacity:.6}}
   if(bfIn(p)){
- if(p.indoor==='level')return{color:'#c4b5fd',weight:1,fillColor:'#fbfaff',fillOpacity:1};
-  if(p.indoor==='corridor'&&!h)return{stroke:false,fillColor:'#fdfcff',fillOpacity:1};
+ if(p.indoor==='level')return{color:'#cdbdea',weight:1,fillColor:'#ffffff',fillOpacity:1};
+  if(p.indoor==='corridor'&&!h)return{stroke:false,fillColor:'#ffffff',fillOpacity:1};
    if(!p.indoor&&(p.leisure||p.landuse||p.natural))return{color:'#7fb069',weight:1.2,fillColor:'#d3ebc4',fillOpacity:1};   // v79: 옥상정원(leisure=garden/park + level)
-   if(p.indoor==='room'||p.indoor==='area'){const c=catOf(p);if(p.indoor==='area'&&!c)return{color:'#d8ccfd',weight:1,fillColor:'#f6f3ff',fillOpacity:1};return{color:'#8b5cf6',weight:1.4,fillColor:c?c.c:'#ebe5ff',fillOpacity:c?.3:1}}
-   if(h==='corridor'||p.indoor==='yes')return bfHasArea()?{color:'#efeaff',weight:5,opacity:.9,lineCap:'round',lineJoin:'round'}:{color:'#e4dcff',weight:10,opacity:1,lineCap:'round',lineJoin:'round'};
-   if(h==='steps')return{color:'#7c3aed',weight:6,opacity:.6,dashArray:'1.5 2.5',lineCap:'butt'};
+   if(p.indoor==='room'||p.indoor==='area'){const c=catOf(p);if(p.indoor==='area'&&!c)return{color:'#ece6f4',weight:.8,fillColor:'#faf8fc',fillOpacity:1};return{color:'#d6cbe6',weight:1,fillColor:'#f1ecf8',fillOpacity:1}}
+   if(h==='corridor'||p.indoor==='yes')return bfHasArea()?{color:'#ffffff',weight:4,opacity:1,lineCap:'round',lineJoin:'round'}:{color:'#efeaf6',weight:10,opacity:1,lineCap:'round',lineJoin:'round'};
+   if(h==='steps')return{color:'#a78bda',weight:5,opacity:.55,dashArray:'1.5 2.5',lineCap:'butt'};
   }
  }
  if(lvl!=='all'){
   const ls=levels(p),on=ls&&ls.includes(lvl);
-  if(p.building){const b=bLv.get(p.id);return b&&b.has(lvl)?{color:'#4a6fb5',weight:2,fillColor:'#ffffff',fillOpacity:1}:{color:'#c9ced8',weight:.6,fillColor:'#eceef2',fillOpacity:.6}}
-  if(p.indoor==='room'||p.indoor==='area'||(p.indoor==='corridor'&&!h))return on?{color:'#7a9cc6',weight:1,fillColor:'#eef4fd',fillOpacity:1}:{stroke:false,fillOpacity:0};
-  if(h==='corridor'||p.indoor==='yes')return on?{color:'#a9c6f0',weight:10,opacity:1,lineCap:'round'}:{color:'#2f6fd6',weight:1.5,opacity:.3,dashArray:'4 4'};
+  if(p.building){const b=bLv.get(p.id);return b&&b.has(lvl)?{color:'#b9a3e3',weight:1.8,fillColor:'#ffffff',fillOpacity:1}:{color:'#e4e4e7',weight:.6,fillColor:'#f2f2f4',fillOpacity:.8}}
+  if(p.indoor==='room'||p.indoor==='area'||(p.indoor==='corridor'&&!h))return on?(p.indoor==='room'?{color:'#d6cbe6',weight:.9,fillColor:'#f1ecf8',fillOpacity:1}:{stroke:false,fillColor:'#ffffff',fillOpacity:1}):{stroke:false,fillOpacity:0};
+  if(h==='corridor'||p.indoor==='yes')return on?{color:'#efeaf6',weight:9,opacity:1,lineCap:'round'}:{color:'#a78bda',weight:1.2,opacity:.3,dashArray:'4 4'};
   if(h==='steps')return on?{color:'#c0583c',weight:4,dashArray:'2 3'}:{color:'#c0583c',weight:1.5,opacity:.25,dashArray:'2 3'};
   if(p.natural||p.landuse||p.leisure)return{stroke:false,fillColor:'#dfe9d8',fillOpacity:.35};
   return{color:'#9aa3b5',weight:1,opacity:.3};
@@ -1856,7 +1859,7 @@ function keep(f){
  return true;
 }
 function point(f,ll){
- const p=f.properties;if(BF.id&&lvl==='all'&&bfIn(p)){const c=catOf(p),ic=c&&BF_IC[c.k];if(ic)return L.marker(ll,{pane:'poi',icon:L.divIcon({className:'bfic',html:ic,iconSize:[22,22]})});return L.circleMarker(ll,{pane:'poi',renderer:rendP,radius:3.5,color:'#fff',weight:1.5,fillColor:c?c.c:'#7c3aed',fillOpacity:1})}
+ const p=f.properties;if(BF.id&&lvl==='all'&&bfIn(p)){const c=catOf(p),ic=c&&BF_IC[c.k];if(ic)return L.marker(ll,{pane:'poi',icon:L.divIcon({className:'bfic',html:ic,iconSize:[22,22]})});return L.circleMarker(ll,{pane:'poi',renderer:rendP,radius:4,color:'#fff',weight:1.5,fillColor:c?c.c:'#a78bda',fillOpacity:1})}
  return L.circleMarker(ll,Object.assign({pane:'poi',renderer:rendP},ptStyle(f.properties)));
 }
 function _unusedPoint(f,ll){
@@ -5118,6 +5121,9 @@ function bsTTList(o){const out=[],seen=new Set(),R=bsShRows(o),tt=R.find(x=>x.r.
  const rec=new Set(bsTTx(tt).map(x=>x.no));
  (BS.rows||[]).filter(x=>x.api&&x.no&&!x.dtr).forEach(x=>{if(seen.has(String(x.no)))return;seen.add(String(x.no));out.push({no:x.no,c:rtcOf(x.type,x.no),api:x,rec:rec.has(x.no)?1:0})});
  return out.filter(x=>x.shs).concat(out.filter(x=>!x.shs&&x.rec),out.filter(x=>!x.shs&&!x.rec))}
+// v449: 셔틀 정류장 시간표 주의 문구 (현장 탑승 기록 기준) — 신촌역 출발: 7:50·8:25만 정시, 나머지는 10~20분 늦게 출발할 수 있어요
+function shStopNote(r,st){try{if(st!==r.stops[0]||!/신촌역/.test(st.name||''))return '';
+ return `<div class="shwarn"><b>⚠️ ${esc(tr('신촌역 출발 셔틀 주의'))}</b><p>${esc(tr('7:50 · 8:25 출발은 정시에 떠나지만, 나머지 시간대는 교통 상황에 따라 10~20분쯤 늦게 출발할 수 있어요. 7:50 · 8:25가 아닌 시간에 신촌역에서 학교로 갈 때는 시간 여유를 두고 움직이세요.'))}</p></div>`}catch(e){return ''}}
 function shStopTT(o,x,P,back,dk){const r=x.shs.r,st=r.stops[x.shs.i],now=new Date(),td=now.getDay(),grp=d=>d===0?'0':d===6?'6':'1';dk=dk||grp(td);
  const day=dk==='1'?(td>=1&&td<=5?td:1):+dk,isT=grp(td)===dk,fb=st.pos/shV(r)/60;
  const T=rT(r,day).map(t=>t+shOff(r,st,t,day,fb)).map(t=>Math.round(t)).sort((a,b)=>a-b),m=nowMin(),nx=isT?T.findIndex(t=>t>=m-.5):-1;
@@ -5126,7 +5132,7 @@ function shStopTT(o,x,P,back,dk){const r=x.shs.r,st=r.stops[x.shs.i],now=new Dat
  const s0=shSheet(`<button class="shback">← ${esc(/정류장$/.test(o.name)?o.name:o.name+' '+tr('정류장'))}</button>${ttPickHtml(P)}<h2>🕒 ${shBadge(r)} ${esc(tr('{n} 방향',{n:r.to||''}))} <small>${esc(o.name)}</small></h2>
   <div class="stwk">${[['1','평일'],['6','토요일'],['0','일요일']].map(([v,n])=>`<button type="button" data-wk="${v}" aria-pressed="${v===dk}">${esc(tr(n))}${grp(td)===v?' · '+esc(tr('오늘')):''}</button>`).join('')}</div>
   ${!T.length?`<p class="ttinfo">${esc(tr('이 요일엔 운행하지 않아요'))}</p>`:`<p class="ttinfo">${esc(tr('첫차 {t}',{t:hm(T[0])}))} · ${esc(tr('막차 {t}',{t:hm(T[T.length-1])}))} · ${esc(tr('하루 {n}회',{n:T.length}))}</p>${isT?nx>=0?`<p class="ttnext">🚌 ${esc(tr('다음 출발'))}: <b>${hm(T[nx])}</b> (${esc(tr('{n}분 후',{n:Math.max(0,Math.round(T[nx]-m))}))})${T[nx+1]!=null?' · '+hm(T[nx+1]):''}</p>`:`<p class="ttnext">${esc(tr('오늘 운행 끝'))}</p>`:''}
-  <table class="sttbl"><tbody>${Object.keys(byH).sort((a,b)=>a-b).map(h=>`<tr${isT&&nx>=0&&Math.floor(T[nx]/60)%24==h?' class="now"':''}><td>${h}</td><td>${byH[h].map(([t,i])=>`<span${i===nx?' class="soon"':isT&&t<m-.5?' style="opacity:.4"':''}>${String(t%60).padStart(2,'0')}</span>`).join('')}</td></tr>`).join('')}</tbody></table>`}
+  ${shStopNote(r,st)}<table class="sttbl"><tbody>${Object.keys(byH).sort((a,b)=>a-b).map(h=>`<tr${isT&&nx>=0&&Math.floor(T[nx]/60)%24==h?' class="now"':''}><td>${h}</td><td>${byH[h].map(([t,i])=>`<span${i===nx?' class="soon"':isT&&t<m-.5?' style="opacity:.4"':''}>${String(t%60).padStart(2,'0')}</span>`).join('')}</td></tr>`).join('')}</tbody></table>`}
   <p class="stnort">ⓘ ${esc(tr('학교 공식 셔틀 시간표 기준이에요.'))}${first?'':' '+esc(tr('이 정류장 시각은 출발 시각에 거리로 계산한 이동 시간을 더한 추정치예요.'))}${r.ttd?'':' '+esc(tr('학기·방학·시험기간에 따라 바뀔 수 있어요.'))}</p>
   ${shInfo(r)}<button type="button" class="ttbtn" id="shln">🚌 ${esc(tr('노선 보기'))}</button>`);
  s0.querySelector('.shback').onclick=back;ttPickBind(s0,P);
@@ -7110,7 +7116,9 @@ function appBanner(){try{if(isApp()||document.getElementById('appban')||localSto
 setTimeout(appBanner,8000);
 // 앱 바로가기(길게 누르기 메뉴): ?go=route|meal|shuttle
 setTimeout(()=>{const g=GO0;if(g==='route'){const rb0=$('#rbtn');if(rb0&&!document.body.classList.contains('routing'))rb0.click();return}const t={meal:'meal',shuttle:'shuttle',tt:'tt'}[g];const b=t&&document.querySelector(`#tabbar [data-tab=${t}]`);if(b)b.click()},4000);
-const APP_V='v448',CHLOG=[
+const APP_V='v450',CHLOG=[
+ ['v450','🏢 실내지도를 네이버처럼 깔끔하게: 흰 바닥 + 연보라 방(얇은 테두리) + 연보라 건물 테두리, 바깥 건물은 연회색으로 조용하게, 시설 아이콘은 동그란 흰 배지, 방 이름은 보라 회색 글자.'],
+ ['v449','⚠️ 신촌역 셔틀 정류장 시간표에 주의 문구: 7:50 · 8:25 출발만 정시이고, 나머지 시간대는 교통 상황에 따라 10~20분쯤 늦게 출발할 수 있어요 (현장 탑승 기록 기준).'],
  ['v448','🌐 과목 찾기 두 번째 줄(시간 · 학년·학점 · 학정번호)도 덩어리째 줄바꿈 — 영어·일본어·중국어처럼 글이 길어져도 잘리지 않아요. 최근 새로 생긴 안내 문구(시간표 로그인 안내, 셔틀 정류장 시간표, 타는 곳, 급행·일반, 카운트다운 등)도 영·일·중 번역을 넣었어요.'],
  ['v447','🔍 과목 찾기: 과목명이 길면 잘리지 않고 다음 줄로 넘어가고, 「· 교수」 「· 강의실」은 덩어리째 이어 붙어요 — 짧은 과목은 한 줄, 긴 과목은 두 줄로 유연하게.'],
  ['v446','🔍 과목 찾기 목록을 촘촘하게: 「과목명 · 교수 · 강의실(건물)」 한 줄 + 「시간 · 학년 이수구분 학점 · 학정번호」 한 줄. 위아래 여백·자간·글자 크기를 줄여 한 화면에 과목이 두 배쯤 보여요(교수가 3명 넘으면 「OOO 외 N명」).'],
