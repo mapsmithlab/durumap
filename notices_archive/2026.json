@@ -1,5 +1,5 @@
 {
-"count": 67,
+"count": 68,
 "items": {
 "944606": {
 "cat": "장학",
@@ -536,6 +536,14 @@
 "first_seen": "2026-12-18",
 "title": "대표홈페이지 서비스 일시 중지 안내(12. 18.(금) 19:00~20:00)",
 "url": "https://www.yonsei.ac.kr/bbs/sc/58/945051/artclView.do"
+},
+"945054": {
+"cat": "장학",
+"date": "2026-12-21",
+"dept": "장학취업팀",
+"first_seen": "2026-12-21",
+"title": "2027학년도 1학기 성옥문화재단 장학생 추천(전남/전북 출신 3,4학년)",
+"url": "https://www.yonsei.ac.kr/bbs/sc/58/945054/artclView.do"
 }
 }
 }

@@ -1,7 +1,18 @@
 {
- "updated_at": "2026-12-21T00:02+09:00",
+ "updated_at": "2026-12-21T10:49+09:00",
  "source": "https://www.yonsei.ac.kr/sc/254/subview.do",
  "items": [
+  {
+   "id": "945054",
+   "title": "2027학년도 1학기 성옥문화재단 장학생 추천(전남/전북 출신 3,4학년)",
+   "date": "2026-12-21",
+   "time": "09:57",
+   "dept": "장학취업팀",
+   "cat": "장학",
+   "url": "https://www.yonsei.ac.kr/bbs/sc/58/945054/artclView.do",
+   "summary": "1. 모집인원: 3학년 2명, 4학년 2명* 학기초과자 지원 불가2. 추천조건:가) 출신지역이 전남 및 전북인 학생(본적 또는 현재 5년 이상 부,모 거주 기준)나) 인문사회계열, 이공계열, 예체능계열 학과에 재학중인 학생다) 2026년도 부모 합산 ",
+   "attach": false
+  },
   {
    "id": "945051",
    "title": "대표홈페이지 서비스 일시 중지 안내(12. 18.(금) 19:00~20:00)",
@@ -539,17 +550,6 @@
    "cat": "장학",
    "url": "https://www.yonsei.ac.kr/bbs/sc/58/944758/artclView.do",
    "summary": "1) 모집 정보- 접수 기간: 2026년 12월 14일(월) ~ 2027년 1월 4일(월) (등기우편 마감일 도착분까지 인정)- 선발 인원: 부산 울산 경남지역 고교 출신 전형 20~30명(예정) / 건설노동자 자녀 전형 20명(예정)- 지원 내용: ",
-   "attach": false
-  },
-  {
-   "id": "944744",
-   "title": "Treasure Island Ideathon & Demo Day Application",
-   "date": "2026-11-26",
-   "time": null,
-   "dept": "",
-   "cat": "일반",
-   "url": "https://www.yonsei.ac.kr/bbs/sc/58/944744/artclView.do",
-   "summary": "",
    "attach": false
   }
  ]
