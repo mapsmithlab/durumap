@@ -1,5 +1,5 @@
 {
-"count": 88,
+"count": 89,
 "posts": {
 "foodbus:9125": {
 "board": "foodbus",
@@ -234,6 +234,19 @@
 "title": "무악학사 식당 주간식단 (2026. 12. 21. ~ 12. 24.)",
 "to": "2026-12-24",
 "url": "https://dorm.yonsei.ac.kr/board/?mode=V&idx=9197&id=foodbus&p=1"
+},
+"foodbus:9198": {
+"board": "foodbus",
+"cat": "",
+"date": "2026-12-21",
+"first_seen": "2026-12-21",
+"idx": 9198,
+"images": [
+"https://dorm.yonsei.ac.kr/editorFile/4392da7bbd272417a71e83594c6dd6ae.jpg",
+"https://dorm.yonsei.ac.kr/editorFile/a5e333aecd01d9261c876d00d01a875d.jpg"
+],
+"title": "2026년 겨울학기 셔틀버스 시간표 (2026 Winter Semester Shuttle Bus Schedule)",
+"url": "https://dorm.yonsei.ac.kr/board/?mode=V&idx=9198&id=foodbus&p=1"
 },
 "notice:8909": {
 "board": "notice",

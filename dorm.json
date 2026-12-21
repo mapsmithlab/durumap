@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-21T15:19+09:00",
+ "updated_at": "2026-12-21T18:23+09:00",
  "source": "https://dorm.yonsei.ac.kr",
  "stale": [],
  "menus": [
@@ -30,14 +30,15 @@
   }
  ],
  "shuttle": {
-  "title": "2026년 2학기 생활관 셔틀버스 시간표 (2026.9.1.~12.21.)",
-  "idx": 9142,
-  "url": "https://dorm.yonsei.ac.kr/board/?mode=V&idx=9142&id=foodbus&p=1",
-  "date": "2026-08-28",
-  "from": "2026-09-01",
-  "to": "2026-12-21",
+  "title": "2026년 겨울학기 셔틀버스 시간표 (2026 Winter Semester Shuttle Bus Schedule)",
+  "idx": 9198,
+  "url": "https://dorm.yonsei.ac.kr/board/?mode=V&idx=9198&id=foodbus&p=1",
+  "date": "2026-12-21",
+  "from": null,
+  "to": null,
   "images": [
-   "https://dorm.yonsei.ac.kr/editorFile/7136ec688bd227f0bf76919e4795b111.jpg"
+   "https://dorm.yonsei.ac.kr/editorFile/4392da7bbd272417a71e83594c6dd6ae.jpg",
+   "https://dorm.yonsei.ac.kr/editorFile/a5e333aecd01d9261c876d00d01a875d.jpg"
   ]
  },
  "shuttle_notices": [
