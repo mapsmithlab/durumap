@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-21T12:11+09:00",
+ "updated_at": "2026-12-21T15:19+09:00",
  "source": "https://dorm.yonsei.ac.kr",
  "stale": [],
  "menus": [
@@ -171,6 +171,12 @@
     "url": "https://yicdorm.yonsei.ac.kr/yicdorm/regulations/dormNotice.do",
     "items": [
      {
+      "title": "송도 2학사 D,E동 냉장고 일괄청소안내(Refrigerator Cleaning of Dorm 2)",
+      "date": "2026-12-21",
+      "url": "https://yicdorm.yonsei.ac.kr/yicdorm/regulations/dormNotice.do?mode=view&articleNo=487821",
+      "pinned": false
+     },
+     {
       "title": "송도학사 공용부 소독일정 안내",
       "date": "2026-11-25",
       "url": "https://yicdorm.yonsei.ac.kr/yicdorm/regulations/dormNotice.do?mode=view&articleNo=485655",
@@ -210,12 +216,6 @@
       "title": "송도학사 10월 정기소독 안내",
       "date": "2026-10-07",
       "url": "https://yicdorm.yonsei.ac.kr/yicdorm/regulations/dormNotice.do?mode=view&articleNo=481657",
-      "pinned": false
-     },
-     {
-      "title": "연고전 RC학생 셔틀버스 이용 안내",
-      "date": "2026-09-29",
-      "url": "https://yicdorm.yonsei.ac.kr/yicdorm/regulations/dormNotice.do?mode=view&articleNo=480972",
       "pinned": false
      }
     ]
