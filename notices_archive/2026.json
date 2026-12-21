@@ -1,5 +1,5 @@
 {
-"count": 68,
+"count": 70,
 "items": {
 "944606": {
 "cat": "장학",
@@ -544,6 +544,22 @@
 "first_seen": "2026-12-21",
 "title": "2027학년도 1학기 성옥문화재단 장학생 추천(전남/전북 출신 3,4학년)",
 "url": "https://www.yonsei.ac.kr/bbs/sc/58/945054/artclView.do"
+},
+"945058": {
+"cat": "학사",
+"date": "2026-12-21",
+"dept": "교무처 학사지원팀",
+"first_seen": "2026-12-21",
+"title": "2026학년도 2학기 학부 성적확인 안내",
+"url": "https://www.yonsei.ac.kr/bbs/sc/58/945058/artclView.do"
+},
+"945059": {
+"cat": "장학",
+"date": "2026-12-21",
+"dept": "학생지원팀(장학)",
+"first_seen": "2026-12-21",
+"title": "제31회 (재)부산진구장학회 일반장학생 선발",
+"url": "https://www.yonsei.ac.kr/bbs/sc/58/945059/artclView.do"
 }
 }
 }
