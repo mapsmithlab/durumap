@@ -252,7 +252,7 @@ h1{font-size:22px;line-height:1.1;margin:0;font-weight:700}
 <header>
 <div class="top"><h1><span class="logo" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%"><rect width="100%" height="100%" rx="112" fill="#003876"/><g transform="translate(256 256) scale(1.0) translate(-256 -222)"><ellipse cx="256" cy="321" rx="168" ry="60" fill="none" stroke="#ffc928" stroke-width="23"/><path d="M256 353 L175.78 175.19 A88 88 0 1 1 336.22 175.19 Z" fill="#fff"/><circle cx="256" cy="182" r="35" fill="#003876"/><path d="M88 321 A168 60 0 0 0 424 321" fill="none" stroke="#ffc928" stroke-width="23" stroke-linecap="butt"/><circle cx="107" cy="349" r="21" fill="#fff" stroke="#ffc928" stroke-width="9"/></g></svg></span><span class="ttl">두루맵</span><span class="subttl" data-i18n="연대맵">연대맵</span></h1><span class="tag">비공식 프로토타입 · OSM 데이터</span></div>
 <div class="srow"><div class="sbox"><input id="q" type="search" placeholder="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" data-i18n-ph="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" autocomplete="off"><div id="res"></div></div><button id="rbtn" type="button" aria-label="길찾기" data-i18n-aria="길찾기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 9-9 9-9-9z"/><path d="M9.5 13.5V11a1 1 0 0 1 1-1H15"/><path d="M13 8l2 2-2 2"/></svg><span data-i18n="길찾기">길찾기</span></button><div class="lngw"><button id="lngbtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="언어" title="언어">KO</button><div id="lngmenu" role="menu" hidden><button type="button" data-l="ko" role="menuitem" lang="ko">한국어</button><button type="button" data-l="en" role="menuitem" lang="en">English</button><button type="button" data-l="ja" role="menuitem" lang="ja">日本語</button><button type="button" data-l="zh" role="menuitem" lang="zh">中文</button></div></div></div>
-<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기"><small class="ver17" data-i18n="개발자의 데이터 기여 SINCE 2017">개발자의 데이터 기여 SINCE 2017</small>SINCE 2026.12.14 · <b>v597</b></button>
+<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기"><small class="ver17" data-i18n="개발자의 데이터 기여 SINCE 2017">개발자의 데이터 기여 SINCE 2017</small>SINCE 2026.12.14 · <b>v598</b></button>
 </header>
 <style>
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg);scrollbar-width:none}
@@ -463,7 +463,7 @@ body.routing .legend{display:none}
 <div id="map" role="application" aria-label="캠퍼스 지도"></div>
 <button class="tog" id="indoor" aria-pressed="true" data-i18n="실내지도">실내지도</button>
 <div class="lv" id="lv"></div>
-<div class="legend"><div><span style="border-color:#2f6fd6;border-top-style:dashed"></span><em style="font-style:normal" data-i18n="실내 통로">실내 통로</em></div><div><span style="border-color:#c0583c;border-top-style:dotted"></span><em style="font-style:normal" data-i18n="계단">계단</em></div><div><span style="border-color:#8a94a6"></span><em style="font-style:normal" data-i18n="보행로">보행로</em></div><div style="color:#5b6576" data-i18n="편의시설은 확대하면 보여요">편의시설은 확대하면 보여요</div><div id="dstamp" style="color:#5b6576;font-size:11px;margin-top:2px"></div></div>
+<div class="legend"><div><span style="border-color:#2f6fd6;border-top-style:dashed"></span><em style="font-style:normal" data-i18n="실내 통로">실내 통로</em></div><div><span style="border-color:#c0583c;border-top-style:dotted"></span><em style="font-style:normal" data-i18n="계단">계단</em></div><div><span style="border-color:#8a94a6"></span><em style="font-style:normal" data-i18n="보행로">보행로</em></div><div style="color:#5b6576" data-i18n="편의시설 점은 「지도 표시」에서 켜요">편의시설 점은 「지도 표시」에서 켜요</div><div id="dstamp" style="color:#5b6576;font-size:11px;margin-top:2px"></div></div>
 <div id="cnt"></div>
 <button id="gps" aria-pressed="false" aria-label="내 위치" data-i18n-aria="내 위치"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg></button>
 <button id="mehere" type="button">📍 <span>여기 있어요</span></button><div id="mepin" hidden aria-hidden="true"><i>📍</i></div><div id="mebar" hidden role="dialog"><p></p><div><button type="button" data-c="1">취소</button><button type="button" data-ok="1">여기예요</button></div></div>
@@ -1150,7 +1150,7 @@ const I18N={
 '실내 통로':['Indoor corridor','屋内通路','室内通道'],
 '계단':['Stairs','階段','楼梯'],
 '보행로':['Footpath','歩道','步行道'],
-'편의시설은 확대하면 보여요':['Facilities show when you zoom in','拡大すると施設が表示されます','放大即可显示设施'],
+'편의시설은 확대하면 보여요':['Facilities show when you zoom in','拡大すると施設が表示されます','放大即可显示设施'],'편의시설 점은 「지도 표시」에서 켜요':['Turn on facility dots in “Map layers”','施設の点は「地図表示」でオンにできます','设施点可在“地图显示”中打开'],
 '지도 데이터 {t} 기준':['Map data as of {t}','地図データ {t} 時点','地图数据截至 {t}'],
 'OpenStreetMap 기준 시각 (이 시각까지의 수정이 반영돼 있어요)':['OpenStreetMap timestamp (edits up to this time are included)','OpenStreetMap 基準時刻（この時刻までの編集が反映されています）','OpenStreetMap 时间（此前的修改已包含）'],
 '파일이 올라간 시각이에요':['Time the file was uploaded','ファイルがアップロードされた時刻です','文件上传时间'],
@@ -1748,7 +1748,7 @@ document.addEventListener('pointerdown',e=>{if(!e.target.closest('.lngw')){const
 document.addEventListener('click',e=>{if(!e.target.closest('.lngw')){const m=$('#lngmenu');if(m){m.hidden=true;$('#lngbtn').setAttribute('aria-expanded','false')}}});
 
 
-let tiles=null,bLv=new Map(),floorLbl=null,scope='in',campus=null,cb=null,poiOn=false,sel=new Set(),lvl='all',showIn=true,data=null,layer=null,labels=null,hl=null;
+let tiles=null,bLv=new Map(),floorLbl=null,scope='in',campus=null,cb=null,poiOn=false,POIALL=(()=>{try{return localStorage.getItem('ym_poiall')==='1'}catch(e){return false}})(),sel=new Set(),lvl='all',showIn=true,data=null,layer=null,labels=null,hl=null;
 const CAMPS={
  sinchon:{key:'sinchon',name:'신촌캠',data:'data.json',max:[[37.545,126.914],[37.587,126.958]],fit:[[37.5600,126.9320],[37.5725,126.9425]],ids:['relation/18619603','way/369559505'],menu:'sc',area:[126.925,37.55,126.95,37.58]},
  songdo:{key:'songdo',name:'송도캠',data:'data_songdo.json',max:[[37.366,126.648],[37.400,126.692]],fit:[[37.3770,126.6655],[37.3862,126.6808]],ids:['way/314908138'],menu:'kj',area:[126.655,37.37,126.69,37.395]}};
@@ -1908,7 +1908,7 @@ function keep(f){
   if(sel.size){const ok=(c&&sel.has(c.k))||(sel.has('acc')&&['yes','limited','designated'].includes(p.wheelchair));   // v58: 배리어프리는 다른 분류(식당·출입구 등)와 겹쳐도 함께 보여요
    return ok&&(scope==='in'?p._in:!p._in)&&(lvl==='all'||!ls||ls.includes(lvl));}
   if(lvl!=='all')return !!ls&&(!!c||!!nm(p));
-  return poiOn&&!!c&&c.k!=='bus';
+  return poiOn&&POIALL&&!!c&&c.k!=='bus';   // v598: 편의시설 점은 기본으로 숨겨요(「지도 표시 → 📍 편의시설 점」 또는 분류 칩을 고르면 보여요)
  }
  return true;
 }
@@ -4807,7 +4807,7 @@ function evtBanner(e){let b=$('#evtbar');if(!b){b=document.createElement('div');
 async function evtLoad(){try{const j=await fetch('events.json',{cache:'no-store'}).then(r=>r.ok?r.json():null);const L0=(j&&j.events)||[],now=new Date(),cur=CAMP&&CAMP.key;
  const act=L0.filter(e=>evtActive(e,now)&&(!e.camp||!cur||e.camp===cur));EVT.list=act;if(!act.length)return;const e=act[0];EVT.on=e;evtDraw(e);let x='';try{x=localStorage.getItem('ym_evtx')||''}catch(_){}if(x!==(e.id||e.title||''))evtBanner(e)}catch(_){}}
 setTimeout(evtLoad,2200);
-const STP={on:true,lay:null,k:'',meta:null,t:0};try{STP.on=localStorage.getItem('ym_stp')!=='0'}catch(_){}
+const STP={on:true,lay:null,k:'',meta:null,t:0};try{STP.on=localStorage.getItem('ym_stp')==='1'}catch(_){STP.on=false}   // v598: 기본은 꺼짐(점이 너무 많아 지도가 어지러워서) — 「지도 표시」에서 켜요
 const stpQ=m=>m&&m.q?tr('상가정보 {y}년 {n}분기 기준',{y:m.q.slice(0,4),n:m.q.slice(5)}):tr('상가정보');
 function stpHtml(o){return `<p class="stpinfo">${esc([o[2],o[3]].filter(Boolean).join(' · '))}${o[4]?' · '+esc(tr('{n}층',{n:o[4]})):''}</p>${o[5]?`<p class="stpinfo">${esc(o[5])}</p>`:''}<p class="stpsrc">${esc(stpQ(STP.meta))} · ${esc(tr('소상공인시장진흥공단'))} · ${esc(tr('폐업했을 수 있어요'))}</p>${naverHtml({name:o[1],shop:'yes',_q:[o[1],...String(o[5]||'').split(/\s+/).slice(1,2)].filter(Boolean).join(' ')},{getLatLng:()=>L.latLng(o[6],o[7])})}`}
 function stpPop(o){termPop({n:o[1],y:o[6],x:o[7],ic:'🏪',z:Math.max(map.getZoom(),17),html:stpHtml(o)})}
@@ -4820,6 +4820,8 @@ async function stpDraw(){const z=map.getZoom(),c=map.getCenter();if(!STP.on||z<1
 map.on('moveend',()=>{clearTimeout(STP.t);STP.t=setTimeout(stpDraw,350)});
 setTimeout(()=>{const t=document.getElementById('lp-tiles');if(!t||document.getElementById('stpbtn'))return;const b=document.createElement('button');b.id='stpbtn';b.type='button';b.className='mealchip busc';b.textContent='🏪 '+tr('가게(상가정보)');b.setAttribute('aria-pressed',String(STP.on));
  b.onclick=()=>{STP.on=!STP.on;b.setAttribute('aria-pressed',String(STP.on));try{localStorage.setItem('ym_stp',STP.on?'1':'0')}catch(_){}STP.k='';stpDraw();toast(tr(STP.on?'캠퍼스 밖 가게를 상가정보(공공데이터)로 보여줘요 · 더 확대하면 보여요':'상가정보 가게 표시를 껐어요'))};t.appendChild(b)},1900);
+setTimeout(()=>{const t=document.getElementById('lp-tiles');if(!t||document.getElementById('poiallbtn'))return;const b=document.createElement('button');b.id='poiallbtn';b.type='button';b.className='mealchip busc';b.textContent='📍 '+tr('편의시설 점');b.setAttribute('aria-pressed',String(POIALL));
+ b.onclick=()=>{POIALL=!POIALL;b.setAttribute('aria-pressed',String(POIALL));try{localStorage.setItem('ym_poiall',POIALL?'1':'0')}catch(_){}draw();toast(tr(POIALL?'편의시설을 점으로 모두 보여줘요 · 가까이 확대하면 보여요':'편의시설 점을 숨겼어요 · 분류 칩을 고르면 그 분류만 보여요'))};t.insertBefore(b,t.firstChild)},1900);
 async function stpSearch(v){if(!v||v.length<2)return [];const c=map.getCenter();const j=await apiGet(`/stores?q=${encodeURIComponent(v)}&lat=${c.lat.toFixed(4)}&lng=${c.lng.toFixed(4)}`).catch(()=>null);if(j&&j.meta)STP.meta=j.meta;return (j&&j.ok&&j.items)||[]}
 // v582: 🟡 카카오맵 장소 검색 — 실시간으로만 받아 화면에 보여줘요(저장·재사용 안 함, 카카오 운영정책). 카카오 결과로는 카카오맵 링크만 만들어요(다른 지도 링크 금지).
 //   이 결과로 정한 출발·도착은 「경로 저장」에 넣지 않아요(kk 표시)
@@ -7433,7 +7435,8 @@ const sigMain=x=>{if(!/\(연등\)/.test(x.n))return x;const m=SIG.byId&&SIG.byId
 const sigSibs=m=>SIG.ls.filter(x=>x!==m&&/\(연등\)/.test(x.n)&&x.id.slice(1)===m.id);
 async function sigFetch(items){const out=[];for(let i=0;i<items.length;i+=20){const q=items.slice(i,i+20).map(x=>x.id+'.'+x.sgg).join(',');
  try{const j=await (await fetch(BUS_API+'/sig?q='+q,{cache:'no-store'})).json();if(!j.ok){if(j.err==='no_key'&&!SIG.warn){SIG.warn=1;toast(tr('신호 정보를 아직 받을 수 없어요'))}continue}
-  const rc=Date.now();let lc=0;for(const o of j.list||[]){if(!o||o.err||!o.p)continue;SIG.d.set(o.id,{rc,p:o.p});out.push(o.id);
+  const rc0=Date.now();let lc=0;for(const o of j.list||[]){if(!o||o.err||!o.p)continue;const lag=j.now&&o.t?Math.min(15e3,Math.max(0,j.now-o.t)):0,rc=rc0-lag;SIG.d.set(o.id,{rc,p:o.p});   // 신호가 만들어진 뒤 서버까지 걸린 시간(보통 3초 안팎)만큼 남은 시간을 줄여요
+out.push(o.id);
    for(const[d,[st,n]]of Object.entries(o.p)){if(n<0||(st!=='g'&&st!=='r'))continue;const k=o.id+d+st,v=n/10;if(!(SIG.len[k]>=v)){SIG.len[k]=Math.round(v);lc=1}}}   // 지금까지 본 가장 긴 남은 시간 ≈ 그 색의 길이
   if(lc){try{localStorage.setItem('ym_siglen',JSON.stringify(SIG.len))}catch(e){}}}catch(e){}}return out}
 // 지금(또는 t초 뒤) 이 교차로·방향 횡단보도의 상태
@@ -8289,7 +8292,8 @@ function appBanner(){try{if(isApp()||document.getElementById('appban')||localSto
 setTimeout(appBanner,8000);
 // 앱 바로가기(길게 누르기 메뉴): ?go=route|meal|shuttle
 setTimeout(()=>{const g=GO0;if(g==='route'){const rb0=$('#rbtn');if(rb0&&!document.body.classList.contains('routing'))rb0.click();return}const t={meal:'meal',shuttle:'shuttle',tt:'tt'}[g];const b=t&&document.querySelector(`#tabbar [data-tab=${t}]`);if(b)b.click()},4000);
-const APP_V='v597',CHLOG=[
+const APP_V='v598',CHLOG=[
+ ['v598','🧹 지도가 덜 어지럽게 바뀌었어요. 편의시설 점과 캠퍼스 밖 가게(상가정보) 점은 이제 기본으로 숨기고, 「지도 표시」의 「📍 편의시설 점」「🏪 가게」 버튼으로 켜요. 편의시설 분류 칩(카페·편의점 등)을 고르면 그 분류만 보여요. 검색하면 지금처럼 바로 찾아가요.'],
  ['v597','🚦 「지도 표시」에 「신호등」 버튼이 생겼어요. 켜고 지도를 가까이 확대하면 서울 교차로 횡단보도의 지금 신호(초록·빨강)와 남은 초가 방향별로 보여요(서울교통빅데이터플랫폼 실시간 신호). 도보 길찾기도 도착할 때의 실제 신호 대기 시간을 계산해 경로와 소요 시간에 반영해요. 마지막 몇 초는 숫자 대신 「곧」으로 보여줘요. 참고용이니 건널 땐 실제 신호를 꼭 확인해 주세요.'],
  ['v596','🚍 터미널(검색 결과)과 시외버스가 서는 정류장에 「고속·시외 시간표」「통계」 버튼이 생겼어요. 주요 도착지 시간표를 모아 오늘 출발표를 보여주고(고속·시외·도착지로 거르기), 한 번 본 노선은 매일 기록해서 하루 편수·첫차~막차·시간표 변경을 보여줘요. 🏷 정류장 화면은 네이버식 종류 칩(누르면 그 종류만)과 「곧 도착」 요약, 혼잡도·좌석 배지를 넣고, 휴대폰에서 줄 간격을 줄여 한 화면에 더 많은 노선이 보여요. 정보창과 겹치던 층 막대도 가려요.'],
  ['v595','📄 휴대폰에서 지도가 필요 없는 화면(시간표·학식·생활 메뉴)은 정보창이 화면을 꽉 채워요. 지도가 필요한 화면(셔틀·교통 노선, 정류장, 역, 건물, 검색)만 끌어서 접힘·중간·전체로 조절해요. 「지도 표시」 판도 판 어디를 잡아도 끌리고, 내리면 닫혀요.'],
