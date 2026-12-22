@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-22T18:08+09:00",
+ "updated_at": "2026-12-23T00:08+09:00",
  "source": "https://dorm.yonsei.ac.kr",
  "stale": [],
  "menus": [
@@ -121,7 +121,7 @@
       "title": "2026학년도 2학기 송도학사 퇴사안내",
       "date": "2026-12-08",
       "url": "https://yicdorm.yonsei.ac.kr/yicdorm/entranceExit/entranceExitGuide.do?mode=view&articleNo=486590",
-      "pinned": true
+      "pinned": false
      },
      {
       "title": "2026 겨울방학 송도학사 잔류 및 입사 안내 / 2026 Winter Songdo Dorm. Stay and Admission Guide",
@@ -247,7 +247,7 @@
       "title": "2026학년도 2학기 생활안내문",
       "date": "2026-08-25",
       "url": "https://yicdorm.yonsei.ac.kr/yicdorm/regulations/livingGuide.do?mode=view&articleNo=477342",
-      "pinned": true
+      "pinned": false
      },
      {
       "title": "장기 미수령 택배정리안내",
@@ -334,7 +334,10 @@
    "title": "2026학년도 2학기 생활안내문",
    "date": "2026-08-25",
    "url": "https://yicdorm.yonsei.ac.kr/yicdorm/regulations/livingGuide.do?mode=view&articleNo=477342",
-   "pinned": true
+   "pinned": false
   }
- }
+ },
+ "errors": [
+  "view 9158: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>"
+ ]
 }
