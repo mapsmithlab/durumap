@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>두루맵 교통 리포트 — 기록으로 본 버스의 실제 모습</title>
+<meta name="description" content="두루맵이 2분마다 직접 모은 버스 위치 기록으로 계산한 노선별 배차 고르기, 공식 도착정보 정확도, 두루맵 예측 적중률, 종점 회차 패턴">
+<meta property="og:title" content="두루맵 교통 리포트">
+<meta property="og:description" content="공식 도착정보는 얼마나 맞을까? 2분마다 쌓은 버스 기록으로 직접 채점했어요.">
+<style>
+:root{--navy:#0b2a5b;--blue:#1d4ed8;--yel:#ffd43b;--bg:#f6f8fc;--card:#fff;--line:#e3e8f2;--txt:#1b2333;--sub:#5b6577;--off:#94a3b8;--good:#15803d;--warn:#b45309}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1422;--card:#171e2f;--line:#2a3348;--txt:#e7ebf3;--sub:#9aa5b8;--off:#64748b;--blue:#6b93f5}}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;background:var(--bg);color:var(--txt);line-height:1.6;word-break:keep-all}
+header{background:linear-gradient(135deg,#0b2a5b,#14408a);color:#fff;padding:36px 0 28px}
+.wrap{max-width:860px;margin:0 auto;padding:0 18px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px}
+.brand a{color:#fff;text-decoration:none}
+.badge{background:var(--yel);color:var(--navy);border-radius:9px;padding:2px 10px;font-weight:900}
+h1{font-size:clamp(24px,5vw,34px);line-height:1.25;margin:18px 0 8px;letter-spacing:-.02em}
+.lead{opacity:.92;margin:0}
+main{padding:20px 0 40px}
+.note{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;color:var(--sub);font-size:14px;margin-bottom:18px}
+.route{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:0 0 18px}
+.route h2{margin:0 0 2px;font-size:22px}
+.route .upd{color:var(--sub);font-size:12.5px;margin:0 0 12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:0 0 14px}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.kpi b{display:block;font-size:22px;letter-spacing:-.01em}
+.kpi span{font-size:12.5px;color:var(--sub)}
+.kpi small{display:block;font-size:12px;color:var(--sub);margin-top:2px}
+h3{font-size:15px;margin:16px 0 6px}
+.bars{display:grid;gap:8px;margin:6px 0 4px}
+.bar{display:grid;grid-template-columns:86px 1fr 64px;align-items:center;gap:8px;font-size:13.5px}
+.bar .tk{height:14px;border-radius:4px;background:var(--line);overflow:hidden}
+.bar .tk i{display:block;height:100%;border-radius:4px}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin:4px 0}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--sub);font-weight:700;font-size:12.5px}
+.empty{color:var(--sub);font-size:13.5px}
+.foot{color:var(--sub);font-size:12.5px;margin-top:24px}
+.foot a{color:var(--blue)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
+.tabs a{border:1px solid var(--line);background:var(--card);color:var(--txt);border-radius:999px;padding:5px 12px;font-size:13.5px;font-weight:700;text-decoration:none}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <div class="brand"><a href="./">두루맵</a> <span class="badge">교통 리포트</span></div>
+ <h1>공식 도착정보는 얼마나 맞을까?</h1>
+ <p class="lead">두루맵이 2분마다 직접 모은 버스 위치 기록으로, 노선마다 실제 배차와 도착 예측을 채점했어요.</p>
+</div></header>
+<main><div class="wrap">
+ <div class="note" id="intro">불러오는 중…</div>
+ <nav class="tabs" id="tabs"></nav>
+ <div id="list"></div>
+ <p class="foot">
+  · 기록: 두루맵 서버가 서울·경기·지방 버스 위치 API를 2분 간격으로 받아 정류장 통과 시각을 추정해요(±1분 안팎). 원본 API는 서울특별시·경기도·국토교통부(TAGO) 공공데이터예요.<br>
+  · 「공식 도착정보 오차」는 API가 말한 「N분 뒤 도착」과 그 차가 실제로 지나간 시각의 차이예요. 「두루맵 예측」은 같은 순간 두루맵이 낸 예측이에요.<br>
+  · 「예상시간표 적중」은 그날 이전 기록만으로 만든 예상 시각이 그날 실제 통과와 2분 안으로 맞은 비율이에요. 배차가 짧은 노선은 가까운 회차에 붙어서 실제보다 좋게 나올 수 있어요.<br>
+  · 「종점 바로 출발」은 최근 7일 동안 종점 근처에서 사라진 차가 쉬지 않고 다시 나온 비율이에요(회송·휴식은 빼요).<br>
+  <a href="./">← 두루맵으로 돌아가기</a>
+ </p>
+</div></main>
+<script>
+const API='https://yonseimap-bus.mapsmithlab.workers.dev';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const getJ=u=>fetch(u,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
+const pct=x=>x==null?'–':Math.round(x*100)+'%';
+const mn=x=>x==null?'–':(Math.round(x*10)/10).toFixed(1)+'분';
+// 남은 시간 구간 이름(서버 etahb와 같은 순서)
+const HB=['2분 안','2~5분','5~10분','10~20분','20분 넘게'];
+function hbName(k,hbs){const i=+k;if(hbs&&hbs[i]){const [a,b]=hbs[i];return b==null?`${a}분 넘게`:a===0?`${b}분 안`:`${a}~${b}분`}return HB[i]||k}
+function bars(rows,max){return `<div class="bars">${rows.map(r=>`<div class="bar"><span>${esc(r.n)}</span><span class="tk"><i style="width:${Math.max(2,Math.min(100,r.v/max*100))}%;background:${r.c}"></i></span><span class="v">${esc(r.t)}</span></div>`).join('')}</div>`}
+function cvTxt(cv){return cv==null?'–':cv<.3?'고른 편':cv<.5?'보통':cv<.75?'들쭉날쭉':'매우 들쭉날쭉'}
+function regAvg(reg){if(!reg)return null;const v=[];for(const c of ['mon','tue','wed','thu','fri'])for(const x of Object.values(reg[c]||{}))if(typeof x==='number')v.push(x);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null}
+function turnRate(t){if(!t||!t.vt)return null;let a=0,b=0;for(const v of Object.values(t.vt)){a+=v[0];b+=v[1]}return b>=5?{p:a/b,n:b}:null}
+async function card(name){
+ const [ix,tn]=await Promise.all([getJ(`stats/${encodeURIComponent(name)}/index.json`),getJ(`${API}/turn?route=${encodeURIComponent(name)}`)]);
+ if(!ix)return '';
+ const dm=ix.etadm&&ix.etadm.all,bt=ix.bt&&ix.bt.sum,cv=regAvg(ix.reg),tr=turnRate(tn&&tn.ok?tn:null);
+ const k=[];
+ k.push(`<div class="kpi"><span>배차 고르기 (평일)</span><b>${esc(cvTxt(cv))}</b><small>변동계수 ${cv==null?'–':cv.toFixed(2)} · 0에 가까울수록 고르게 와요</small></div>`);
+ if(dm)k.push(`<div class="kpi"><span>도착 예측 평균 오차</span><b>${mn(dm[2])}</b><small>공식 도착정보 ${mn(dm[1])} · 표본 ${dm[0].toLocaleString()}번</small></div>`);
+ if(bt)k.push(`<div class="kpi"><span>예상시간표 2분 안 적중</span><b>${pct(bt.w2)}</b><small>평균 차이 ${mn(bt.mae)} · 최근 ${bt.days}일</small></div>`);
+ if(tr)k.push(`<div class="kpi"><span>종점 바로 출발</span><b>${pct(tr.p)}</b><small>최근 7일 회차 ${tr.n}번 중 · 회송·휴식 제외</small></div>`);
+ let h=`<section class="route" id="r-${esc(name)}"><h2>🚌 ${esc(name)}</h2><p class="upd">통계 갱신 ${esc((ix.updated||'').replace('T',' ').slice(0,16))} · 최근 4주 기록</p><div class="kpis">${k.join('')}</div>`;
+ if(dm){const mx=Math.max(dm[1],dm[2],.1)*1.1;h+=`<h3>도착 예측 평균 오차 (작을수록 정확)</h3>`+bars([{n:'공식 도착정보',v:dm[1],t:mn(dm[1]),c:'var(--off)'},{n:'두루맵 예측',v:dm[2],t:mn(dm[2]),c:'var(--blue)'}],mx)+(dm[3]!=null?`<p class="empty">두루맵이 낸 「N~M분 사이」 범위 안에 실제로 온 비율 ${pct(dm[3])} · 공식이 ±1분 안으로 맞은 비율 ${pct(dm[4])}</p>`:'')}
+ const et=ix.eta;if(et&&Object.keys(et).length){h+=`<h3>공식 도착정보 — 남은 시간별 오차</h3><table><tr><th>「N분 뒤 도착」이라고 할 때</th><th>평균 오차</th><th>늦게 온 쪽(+)</th><th>표본</th></tr>${Object.entries(et).sort((a,b)=>+a[0]-+b[0]).map(([b,v])=>`<tr><td>${esc(hbName(b,ix.etahb))}</td><td>${mn(v[2])}</td><td>${v[1]>0?'+':''}${(Math.round(v[1]*10)/10).toFixed(1)}분</td><td>${v[0].toLocaleString()}</td></tr>`).join('')}</table>`}
+ if(!dm&&!bt&&!et)h+=`<p class="empty">아직 표본이 부족해요. 기록이 쌓이면 자동으로 채워져요.</p>`;
+ return h+`</section>`}
+(async()=>{
+ const R=await getJ(`${API}/rids`),names=R&&R.ok?Object.keys(R.r):[];
+ if(!names.length){$('#intro').textContent='노선 목록을 받아오지 못했어요. 잠시 뒤 다시 열어 주세요.';return}
+ $('#intro').innerHTML=`두루맵이 기록하는 노선 <b>${names.length}개</b>의 최근 기록이에요. 숫자는 매일 자동으로 갱신돼요.`;
+ const out=[];for(let i=0;i<names.length;i+=4){out.push(...await Promise.all(names.slice(i,i+4).map(card)))}
+ const have=names.filter((n,i)=>out[i]);
+ $('#tabs').innerHTML=have.map(n=>`<a href="#r-${esc(n)}">${esc(n)}</a>`).join('');
+ $('#list').innerHTML=out.join('')||'<p class="empty">아직 통계가 만들어진 노선이 없어요.</p>';
+})();
+</script>
+</body>
+</html>
