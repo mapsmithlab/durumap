@@ -1,5 +1,5 @@
 {
-"count": 74,
+"count": 78,
 "items": {
 "944606": {
 "cat": "장학",
@@ -592,6 +592,38 @@
 "first_seen": "2026-12-22",
 "title": "2027-2028 헝가리 정부초청 장학생(Stipendium Hungaricum) 선발 안내",
 "url": "https://www.yonsei.ac.kr/bbs/sc/58/945074/artclView.do"
+},
+"945075": {
+"cat": "일반",
+"date": "2026-12-22",
+"dept": "",
+"first_seen": "2026-12-22",
+"title": "신규 전자출결시스템 오픈 및 이용 안내(학생용)",
+"url": "https://www.yonsei.ac.kr/bbs/sc/58/945075/artclView.do"
+},
+"945076": {
+"cat": "일반",
+"date": "2026-12-22",
+"dept": "",
+"first_seen": "2026-12-22",
+"title": "How to Use New Electronic Attendance System (Y-ONE APP) — Students",
+"url": "https://www.yonsei.ac.kr/bbs/sc/58/945076/artclView.do"
+},
+"945079": {
+"cat": "일반",
+"date": "2026-12-22",
+"dept": "",
+"first_seen": "2026-12-22",
+"title": "신규 전자출결시스템 오픈 및 이용 안내 (교원·직원용)",
+"url": "https://www.yonsei.ac.kr/bbs/sc/58/945079/artclView.do"
+},
+"945081": {
+"cat": "일반",
+"date": "2026-12-22",
+"dept": "",
+"first_seen": "2026-12-22",
+"title": "How to Use New Electronic Attendance System(Faculty and Staff)",
+"url": "https://www.yonsei.ac.kr/bbs/sc/58/945081/artclView.do"
 }
 }
 }
