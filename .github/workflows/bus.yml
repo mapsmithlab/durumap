@@ -44,9 +44,12 @@ jobs:
           # 날짜별로 한 묶음(tar)씩: raw_2026-12-18.tar (안에 노선별 .json.gz)
           for day in $(ls raw_out | sed -E 's/__.*//' | sort -u); do
             m=${day:0:7}
-            tar -cf "raw_${day}.tar" -C raw_out $(cd raw_out && ls "${day}__"*)
             gh release view "raw-$m" >/dev/null 2>&1 || gh release create "raw-$m" -t "버스 위치 원본 $m" -n "두루맵 서버가 2~4분마다 모은 버스 위치 원본(날짜별 tar, 안에 노선별 gzip JSON). 통과 기록·예상시간표는 저장소 history/·stats/에 있어요."
-            gh release upload "raw-$m" "raw_${day}.tar" --clobber
+            # v600: 같은 날짜 묶음이 이미 있으면 덮어쓰지 않고 실행 번호를 붙여 따로 올려요(예전엔 --clobber로 진짜 원본이 빈 묶음에 덮였어요)
+            name="raw_${day}.tar"
+            if gh release view "raw-$m" --json assets -q '.assets[].name' | grep -qx "$name"; then name="raw_${day}__run${GITHUB_RUN_ID}.tar"; fi
+            tar -cf "$name" -C raw_out $(cd raw_out && ls "${day}__"*)
+            gh release upload "raw-$m" "$name"
           done
       - name: 바뀌었으면 커밋
         id: commit
