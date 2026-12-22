@@ -219,10 +219,11 @@ def compact(j, route):
     """원본 위치 기록 → 정류장 통과 기록(pass: [정류장순번, 분, (남은좌석)]) — 사이트·통계에 필요한 것만, 용량 수분의 1.
     원본은 raw_out/ 에 gzip으로 따로 떨어뜨려요."""
     log = j.get("log") or []
-    os.makedirs(RAW_OUT, exist_ok=True)
-    rp = os.path.join(RAW_OUT, f"{j.get('day')}__{route}.json.gz")
-    with gzip.open(rp, "wt", encoding="utf-8") as f:
-        json.dump(j, f, ensure_ascii=False, separators=(",", ":"))
+    if log:   # v600: 빈 기록은 원본 묶음에 안 넣어요(빈 묶음이 Releases의 진짜 원본 묶음을 덮어쓰던 문제)
+        os.makedirs(RAW_OUT, exist_ok=True)
+        rp = os.path.join(RAW_OUT, f"{j.get('day')}__{route}.json.gz")
+        with gzip.open(rp, "wt", encoding="utf-8") as f:
+            json.dump(j, f, ensure_ascii=False, separators=(",", ":"))
     lg = sorted(log, key=lambda x: x[0])
     ps = sorted(passages(lg), key=lambda x: (x[1], x[0]))
     # v406: [정류장순번, 분, 떠난 뒤 남은좌석, 직접관측 1/보간 0, 운행ID, 도착 전 남은좌석, 떠난 뒤 혼잡도, 도착 전 혼잡도] — 운행ID는 차량·회차를 섞은 짧은 해시(차량번호는 안 남겨요)
@@ -436,6 +437,19 @@ def compact_old(route, hdir):
     return n
 
 
+REFETCH_DAYS = 25   # 서버(D1)는 GitHub 백업을 확인한 뒤 30일 지난 원본만 지워요 → 25일 안쪽은 다시 받을 수 있어요
+
+
+def hist_ver(p):
+    """v600: 백업 파일 형식 번호(통과 기록 v5가 최신). 못 읽으면 99(건드리지 않음)"""
+    try:
+        with gzip.open(p, "rt", encoding="utf-8") as f:
+            j = json.load(f)
+        return int(j.get("v") or 0) if "pass" in j else 99
+    except Exception:  # noqa: BLE001
+        return 99
+
+
 def archive(api, route, hdir):
     os.makedirs(hdir, exist_ok=True)
     today = dt.datetime.now(KST).date()
@@ -443,16 +457,19 @@ def archive(api, route, hdir):
     d = GG_ROUTES.get(route) or SE_START.get(route) or START
     while d < today:  # 오늘은 아직 쌓이는 중이라 어제까지만
         p = os.path.join(hdir, f"{d}.json.gz")
-        if not os.path.exists(p) and not os.path.exists(p[:-3]):
+        old = os.path.exists(p) and d >= today - dt.timedelta(days=REFETCH_DAYS) and hist_ver(p) < 5   # v600: 예전 형식(v2: 도착 전 좌석·혼잡도·운행ID 없음)이면 서버에 원본이 남아 있는 동안 다시 받아요
+        if old or (not os.path.exists(p) and not os.path.exists(p[:-3])):
             try:
                 j = fetch(api, "/history", day=str(d), route=route)  # v188: 노선별로 받아요(서울 노선도 D1 기록 포함)
                 log = (j.get("log") or {}).get(route) or []
                 st = (j.get("stations") or {}).get(route) or []
                 fl = (j.get("fail") or {}).get(route) if isinstance(j.get("fail"), dict) else j.get("fail")
-                if log or d < today - dt.timedelta(days=3):
+                if old and not log:
+                    print("다시 받기 건너뜀(서버에 원본 없음)", d)
+                elif log or d < today - dt.timedelta(days=3):
                     save_hist(p, compact({"day": str(d), "route": route, "stations": st, "log": log, "fail": fl or []}, route))
                     got += 1
-                    print("백업", d, "기록", len(log))
+                    print("다시 받음(새 형식)" if old else "백업", d, "기록", len(log))
             except Exception as e:  # noqa: BLE001
                 print("백업 실패", d, e, file=sys.stderr)
         d += dt.timedelta(days=1)
