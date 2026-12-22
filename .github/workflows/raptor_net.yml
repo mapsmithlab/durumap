@@ -1,0 +1,41 @@
+# v363용 — 전국 버스 노선망(통합 길찾기 2단계) → net/stops.json · net/routes.json · net/meta.json
+# - 서버가 모은 노선별 경유정류장 + 「전국 버스정류장 위치정보」 파일(Release에 올린 주소)로 정류장 좌표를 이어 붙여요
+# - 손으로 돌려요: Actions → '버스 노선망 만들기' → Run workflow → stops_url 칸에 Release 파일 주소
+name: 버스 노선망 만들기
+
+on:
+  workflow_dispatch:
+    inputs:
+      stops_url:
+        description: "전국 버스정류장 위치정보 파일 주소 (GitHub Release의 csv 또는 zip)"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: raptor-net
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 노선망 만들기
+        env:
+          STOPS_URL: ${{ github.event.inputs.stops_url }}
+        run: python scripts/raptor_net.py
+      - name: 바뀌었으면 커밋
+        run: |
+          git add -A net
+          if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
+          git config user.name  "net-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "버스 노선망 $(TZ=Asia/Seoul date +'%Y-%m-%d')"
+          git pull --rebase --autostash || true
+          git push

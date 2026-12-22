@@ -1,0 +1,43 @@
+# v377용 — 소상공인시장진흥공단 상가(상권)정보를 서버에 올려요 (분기마다 한 번, 손으로)
+# - 준비: GitHub → Settings → Secrets and variables → Actions → New repository secret → 이름 ADMIN_KEY (Cloudflare의 ADMIN_KEY와 같은 값)
+# - 실행: Actions → '상가정보 올리기' → Run workflow → store_url 칸에 Release 파일 주소
+name: 상가정보 올리기
+
+on:
+  workflow_dispatch:
+    inputs:
+      store_url:
+        description: "상가(상권)정보 파일 주소 (GitHub Release의 zip 또는 csv)"
+        required: true
+      quarter:
+        description: "분기 (예: 2026Q3 — 비우면 파일 이름의 연월로)"
+        required: false
+        default: ""
+      sido:
+        description: "시도만 올리기 (예: 서울,경기 — 비우면 전국)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: store-import
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 상가정보 올리기
+        env:
+          STORE_URL: ${{ github.event.inputs.store_url }}
+          QUARTER: ${{ github.event.inputs.quarter }}
+          SIDO: ${{ github.event.inputs.sido }}
+          ADMIN_KEY: ${{ secrets.ADMIN_KEY }}
+        run: python scripts/store_import.py
