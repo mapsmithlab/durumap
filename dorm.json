@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-23T00:08+09:00",
+ "updated_at": "2026-12-23T01:07+09:00",
  "source": "https://dorm.yonsei.ac.kr",
  "stale": [],
  "menus": [
@@ -336,8 +336,5 @@
    "url": "https://yicdorm.yonsei.ac.kr/yicdorm/regulations/livingGuide.do?mode=view&articleNo=477342",
    "pinned": false
   }
- },
- "errors": [
-  "view 9158: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>"
- ]
+ }
 }
