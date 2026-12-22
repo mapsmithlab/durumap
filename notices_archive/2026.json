@@ -1,5 +1,5 @@
 {
-"count": 78,
+"count": 80,
 "items": {
 "944606": {
 "cat": "장학",
@@ -624,6 +624,22 @@
 "first_seen": "2026-12-22",
 "title": "How to Use New Electronic Attendance System(Faculty and Staff)",
 "url": "https://www.yonsei.ac.kr/bbs/sc/58/945081/artclView.do"
+},
+"945085": {
+"cat": "장학",
+"date": "2026-12-22",
+"dept": "장학취업팀",
+"first_seen": "2026-12-22",
+"title": "2027년도 유한재단 장학생 선발 안내",
+"url": "https://www.yonsei.ac.kr/bbs/sc/58/945085/artclView.do"
+},
+"945086": {
+"cat": "모집",
+"date": "2026-12-22",
+"dept": "",
+"first_seen": "2026-12-22",
+"title": "[앵커사업단] 2026년 제1회 (예비)스타트업 「i-MAKE7 캠프」 참여자 모집 안내(~1/7)",
+"url": "https://www.yonsei.ac.kr/bbs/sc/58/945086/artclView.do"
 }
 }
 }
