@@ -1,0 +1,37 @@
+# v588용 — 🌊 풍경 쪽 창가용 물 지도(water.png · water_meta.json) 만들기
+# OpenStreetMap 해안선(땅 다각형)과 큰 강·호수로 남한 범위 400m 칸 흑백 그림을 만들어 커밋해요.
+# 손으로 돌려요: Actions → '물 지도 만들기' → Run workflow (해안선은 잘 안 바뀌어서 가끔이면 충분해요)
+name: 물 지도 만들기
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: water-map
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 준비
+        run: pip install pyshp pillow
+      - name: 물 지도 만들기
+        run: python scripts/water.py
+      - name: 바뀌었으면 커밋
+        run: |
+          git add water.png water_meta.json
+          if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
+          git config user.name  "water-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "물 지도 $(TZ=Asia/Seoul date +'%Y-%m-%d')"
+          git pull --rebase --autostash || true
+          git push

@@ -1,0 +1,56 @@
+# 두루맵 서버 자동 배포 (v379용)
+# worker/worker.js 를 GitHub에 올리면 Cloudflare Worker(yonseimap-bus)의 「코드만」 바꿔요.
+# D1·KV 연결, 변수, Secret, 크론(예약 실행)은 그대로 둬요(대시보드에서 붙여넣고 Deploy 누르는 것과 같아요).
+# 필요한 GitHub Secret 2개: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID
+name: 서버 배포
+
+on:
+  push:
+    branches: [main]
+    paths: ["worker/worker.js"]
+  workflow_dispatch:
+
+concurrency:
+  group: worker-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: 문법 검사(틀리면 배포 안 함)
+        run: |
+          cp worker/worker.js /tmp/w.mjs
+          node --check /tmp/w.mjs
+          V=$(grep -o '철도 서버 v[0-9]*' worker/worker.js | head -1)
+          echo "올릴 버전: $V"
+          echo "WANT=$V" >> "$GITHUB_ENV"
+
+      - name: Cloudflare에 코드 교체
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ACC: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$TOKEN" ] || [ -z "$ACC" ]; then echo "GitHub Secret CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID 가 없어요"; exit 1; fi
+          code=$(curl -sS -o /tmp/res.json -w '%{http_code}' -X PUT \
+            "https://api.cloudflare.com/client/v4/accounts/${ACC}/workers/scripts/yonseimap-bus/content" \
+            -H "Authorization: Bearer ${TOKEN}" \
+            -F 'metadata={"main_module":"worker.js"};type=application/json' \
+            -F 'worker.js=@worker/worker.js;type=application/javascript+module')
+          echo "HTTP $code"
+          python3 -c "import json;j=json.load(open('/tmp/res.json'));print('success:',j.get('success'));[print('error:',e.get('code'),e.get('message')) for e in j.get('errors') or []]"
+          [ "$code" = "200" ] || exit 1
+
+      - name: 확인(서버 첫 화면의 버전)
+        run: |
+          sleep 8
+          GOT=$(curl -sS https://yonseimap-bus.mapsmithlab.workers.dev/ | grep -o '철도 서버 v[0-9]*' | head -1)
+          echo "지금 서버: $GOT / 올린 것: $WANT"
+          [ "$GOT" = "$WANT" ] || { echo "버전이 아직 안 바뀌었어요(캐시일 수 있어요). 1분 뒤 서버 주소를 직접 열어 확인해 주세요"; }
