@@ -1,5 +1,5 @@
 {
-"count": 71,
+"count": 73,
 "items": {
 "944606": {
 "cat": "장학",
@@ -568,6 +568,22 @@
 "first_seen": "2026-12-21",
 "title": "2027년 종근당고촌재단 생활비 및 무상기숙사 장학생 선발 안내",
 "url": "https://www.yonsei.ac.kr/bbs/sc/58/945061/artclView.do"
+},
+"945066": {
+"cat": "일반",
+"date": "2026-12-22",
+"dept": "",
+"first_seen": "2026-12-22",
+"title": "신규 전자출결시스템 오픈 및 이용 안내(How to Use the New Electronic Attendance System)",
+"url": "https://www.yonsei.ac.kr/bbs/sc/58/945066/artclView.do"
+},
+"945071": {
+"cat": "장학",
+"date": "2026-12-22",
+"dept": "장학취업팀",
+"first_seen": "2026-12-22",
+"title": "2027학년도 1학기 성련장학재단 장학생 추천 안내",
+"url": "https://www.yonsei.ac.kr/bbs/sc/58/945071/artclView.do"
 }
 }
 }
