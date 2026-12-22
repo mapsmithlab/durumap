@@ -251,9 +251,31 @@ def load_hist(p):
 ETA_ROUTES = {"서대문03", "서대문04", "M6724"}
 ETA_START = dt.date(2026, 12, 19)
 ETA_HB = [(0, 2), (2, 5), (5, 10), (10, 20), (20, 999)]   # 「몇 분 후」 구간(분)
+ETA_DM = None   # v579: eta_stats가 채우는 두루맵 예측 채점 요약
+TREND_W = 0.5
+SB_K = 20   # v579: 정류장×시간대 보정을 노선 전체 값 쪽으로 얼마나 당길지(표본 n이면 n/(n+20)만 믿어요)
+ETA_SB = None   # v579: eta_stats가 채우는 정류장×시간대 보정표 {정류장: {시간대: {구간: [n, 평균 오차, 평균|오차|]}}}
 
 
-def eta_eval(eta, log):
+def hband(h):
+    """v579: 시 → 시간대 0 새벽(0~5) · 1 출근(6~9) · 2 낮(10~15) · 3 퇴근(16~19) · 4 저녁(20~23)"""
+    h = int(h) % 24
+    return 0 if h < 6 else 1 if h < 10 else 2 if h < 16 else 3 if h < 20 else 4
+
+
+def sb_corr(corr, fine, o, band, hb):
+    """v579: 노선 전체 구간 보정 + 정류장×시간대 보정을 표본 수로 섞어요 → (평균 오차, 평균|오차|) 또는 None"""
+    c = (corr or {}).get(str(hb))
+    f = (fine or {}).get((str(o), band, str(hb)))
+    if not c or c[0] < 20:
+        return None
+    if not f or f[0] < 3:
+        return c[1], c[2]
+    w = f[0] / (f[0] + SB_K)
+    return c[1] * (1 - w) + f[1] * w, c[2] * (1 - w) + f[2] * w   # v579: 예정 시각 밀림을 남은 시간에 얼마나 반영할지(사이트 bsPred와 같은 값)
+
+
+def eta_eval(eta, log, corr=None, fine=None):
     """eta: [[분, [[정류장순번, 남은초, 차량ID], ...]], ...], log: 그날 위치 원본 → {"정류장|구간|시": [표본 수, 오차 합, |오차| 합]}
     오차 = 실제 도착 − 공식 예상(분). +면 공식 앱이 실제보다 빨리 온다고 말한 것(=실제로는 늦게 옴)"""
     act, anyv = {}, {}
@@ -262,9 +284,19 @@ def eta_eval(eta, log):
         anyv.setdefault(k, []).append(t)
     for x in list(act.values()) + list(anyv.values()):
         x.sort()
-    agg = {}
-    for tm, rows in eta:
-        for o, sec, v in rows:
+    agg, dm, hist = {}, {}, {}
+    for tm, rows in sorted(eta, key=lambda r: r[0]):
+        for o, sec, v, *_x in rows:
+            # v579: 같은 차·같은 정류장의 「예정 도착 시각」이 최근 몇 분 동안 밀린 속도(분/분) — 사이트 📡 줄과 같은 계산
+            hk = (str(v), o) if v else None
+            H = hist.setdefault(hk, []) if hk else None
+            if H is not None:
+                H.append((tm, tm + sec / 60.0))
+                while H and tm - H[0][0] > 20:
+                    H.pop(0)
+            slope = None
+            if H and len(H) >= 3 and tm - H[0][0] >= 6:
+                slope = max(-0.3, min(0.8, (H[-1][1] - H[0][1]) / (tm - H[0][0])))
             ts = act.get((str(v), o)) if v else anyv.get(o)   # v239: 차량ID 없는 기록(TAGO)은 그 정류장을 지난 아무 차 중 가장 먼저 온 차
             if not ts:
                 continue
@@ -279,7 +311,42 @@ def eta_eval(eta, log):
             key = f"{o}|{hb}|{int(tm // 60) % 24}"
             g = agg.setdefault(key, [0, 0.0, 0.0])
             g[0] += 1; g[1] += e; g[2] += abs(e)
-    return {k: [n, round(se, 1), round(sa, 1)] for k, (n, se, sa) in agg.items()}
+            # v579: 두루맵 예측도 같은 차·같은 순간으로 채점 — 그날 이전 기록으로만 배운 보정(사이트 etaFix·bsPred와 같은 식)을 적용해서
+            m = sec / 60.0
+            c = (corr or {}).get(str(hb))
+            if c and c[0] >= 20:
+                mu, sd = m + c[1], max(0.4, c[2] * 1.25)
+            else:
+                mu, sd = m, 0.5 + 0.18 * m
+            e2 = t - (tm + mu)
+            mu3 = mu + (TREND_W * slope * m if slope is not None else 0.0)   # v579: 밀림 반영 변형(앞으로도 같은 속도로 밀린다고 보고 그 절반만)
+            e3 = t - (tm + mu3)
+            sbc = sb_corr(corr, fine, o, hband(tm // 60), hb)   # v579: 정류장×시간대 보정 변형
+            mu4, sd4 = (m + sbc[0], max(0.4, sbc[1] * 1.25)) if sbc else (mu, sd)
+            e4 = t - (tm + mu4)
+            d2 = dm.setdefault(str(hb), [0, 0.0, 0.0, 0, 0, 0.0, 0, 0, 0.0, 0])   # [n, 공식 |오차| 합, 두루맵 |오차| 합, 두루맵 범위 적중, 공식 ±1분 적중, 밀림 반영 |오차| 합, 밀림 반영 범위 적중, 밀림 계산된 표본 수]
+            d2[0] += 1; d2[1] += abs(e); d2[2] += abs(e2); d2[3] += 1 if abs(e2) <= 1.3 * sd else 0; d2[4] += 1 if abs(e) <= 1 else 0
+            d2[5] += abs(e3); d2[6] += 1 if abs(e3) <= 1.3 * sd else 0; d2[7] += 1 if slope is not None else 0
+            d2[8] += abs(e4); d2[9] += 1 if abs(e4) <= 1.3 * sd4 else 0
+    out = {k: [n, round(se, 1), round(sa, 1)] for k, (n, se, sa) in agg.items()}
+    if corr is not None:
+        return out, {k: [v[0], round(v[1], 1), round(v[2], 1), v[3], v[4], round(v[5], 1), v[6], v[7], round(v[8], 1), v[9]] for k, v in dm.items()}
+    return out
+
+
+def eta_corr_before(ed, day):
+    """v579: 그 날짜 「이전」 채점 파일(최대 28일)만으로 구간별 보정값 {구간: [n, 평균 오차, 평균 |오차|]} — 미래 정보를 안 쓰는 정직한 백테스트용"""
+    tot, fin = {}, {}
+    if not os.path.isdir(ed):
+        return tot, fin
+    fs = [f for f in sorted(os.listdir(ed)) if f[:10] < str(day)][-28:]
+    for f in fs:
+        for k, (n, se, sa) in (load_hist(os.path.join(ed, f)).get("agg") or {}).items():
+            o, hb, h = k.split("|")
+            for g in (tot.setdefault(hb, [0, 0.0, 0.0]), fin.setdefault((o, hband(h), hb), [0, 0.0, 0.0])):
+                g[0] += n; g[1] += se; g[2] += sa
+    f2 = lambda D: {k: [g[0], g[1] / g[0], g[2] / g[0]] for k, g in D.items() if g[0]}
+    return f2(tot), f2(fin)
 
 
 def archive_eta(api, route, hdir):
@@ -290,7 +357,14 @@ def archive_eta(api, route, hdir):
     d = ETA_START
     while d < today:
         p = os.path.join(ed, f"{d}.json.gz")
-        if not os.path.exists(p):
+        redo = False
+        if os.path.exists(p) and d >= today - dt.timedelta(days=25):   # v579: 두루맵 예측 채점(dm)이 없는 최근 날은 서버(D1, 30일 보관)에서 다시 받아 채점
+            try:
+                h0 = load_hist(p)
+                redo = (h0.get("ticks") or 0) > 0 and any(len(v) < 10 for v in (h0.get("dm") or {"x": []}).values())   # dm이 없거나 예전(칸 수 적은) 형식이면 다시
+            except Exception:  # noqa: BLE001
+                redo = False
+        if not os.path.exists(p) or redo:
             try:
                 j = fetch(api, "/etalog", day=str(d), route=route)
                 eta = j.get("eta") or []
@@ -298,9 +372,12 @@ def archive_eta(api, route, hdir):
                     h = fetch(api, "/history", day=str(d), route=route)
                     log = (h.get("log") or {}).get(route) or []
                     os.makedirs(RAW_OUT, exist_ok=True)   # 원본은 Releases로(저장소엔 채점 결과만) · 날짜 뒤에 e를 붙여 위치 원본 묶음(raw_날짜.tar)을 덮어쓰지 않게 따로 묶여요
-                    with gzip.open(os.path.join(RAW_OUT, f"{d}e__{route}.json.gz"), "wt", encoding="utf-8") as f:
-                        json.dump(j, f, ensure_ascii=False, separators=(",", ":"))
-                    save_hist(p, {"day": str(d), "route": route, "agg": eta_eval(eta, log), "ticks": len(eta)})
+                    if not redo:
+                        with gzip.open(os.path.join(RAW_OUT, f"{d}e__{route}.json.gz"), "wt", encoding="utf-8") as f:
+                            json.dump(j, f, ensure_ascii=False, separators=(",", ":"))
+                    cb, fb = eta_corr_before(ed, d)
+                    agg, dm = eta_eval(eta, log, cb, fb)
+                    save_hist(p, {"day": str(d), "route": route, "agg": agg, "dm": dm, "ticks": len(eta)})
                     print("공식 도착정보 채점", d, "기록", len(eta))
                 elif d < today - dt.timedelta(days=3):
                     save_hist(p, {"day": str(d), "route": route, "agg": {}, "ticks": 0})
@@ -311,16 +388,29 @@ def archive_eta(api, route, hdir):
 
 def eta_stats(hdir):
     """최근 28일 채점 → 노선 전체 {구간: [n, 평균 오차, 평균 |오차|]}, 정류장별 {정류장: {구간: [...]}}"""
+    global ETA_DM, ETA_SB
+    ETA_DM = None
+    ETA_SB = None
     ed = os.path.join(hdir, "eta")
     if not os.path.isdir(ed):
         return None, {}
-    tot, per = {}, {}
+    tot, per, dmt, sbt = {}, {}, {}, {}
     for f in sorted(os.listdir(ed))[-28:]:
-        for k, (n, se, sa) in (load_hist(os.path.join(ed, f)).get("agg") or {}).items():
+        j0 = load_hist(os.path.join(ed, f))
+        for hb, v in (j0.get("dm") or {}).items():
+            g = dmt.setdefault(hb, [0, 0.0, 0.0, 0, 0, 0.0, 0, 0, 0.0, 0])
+            for i in range(min(10, len(v))):
+                g[i] += v[i]
+        for k, (n, se, sa) in (j0.get("agg") or {}).items():
             o, hb, _h = k.split("|")
+            g4 = sbt.setdefault(o, {}).setdefault(str(hband(_h)), {}).setdefault(hb, [0, 0.0, 0.0]); g4[0] += n; g4[1] += se; g4[2] += sa
             for g in (tot.setdefault(hb, [0, 0.0, 0.0]), per.setdefault(o, {}).setdefault(hb, [0, 0.0, 0.0])):
                 g[0] += n; g[1] += se; g[2] += sa
     f = lambda g: [g[0], round(g[1] / g[0], 2), round(g[2] / g[0], 2)]
+    allg = [sum(g[i] for g in dmt.values()) for i in range(10)] if dmt else [0] * 10
+    fd = lambda g: [g[0], round(g[1] / g[0], 2), round(g[2] / g[0], 2), round(g[3] / g[0], 3), round(g[4] / g[0], 3), round(g[5] / g[0], 2), round(g[6] / g[0], 3), g[7], round(g[8] / g[0], 2), round(g[9] / g[0], 3)]   # 9·10번째: 정류장×시간대 보정 평균|오차|·범위 적중률
+    ETA_SB = {o: {b: {hb: [g[0], round(g[1] / g[0], 2), round(g[2] / g[0], 2)] for hb, g in x.items() if g[0] >= 3} for b, x in bs.items()} for o, bs in sbt.items()} or None   # 6~8번째: 밀림 반영 평균|오차|·범위 적중률·밀림 계산 표본 수
+    ETA_DM = ({"all": fd(allg), **{hb: fd(g) for hb, g in dmt.items() if g[0] >= 20}} if allg[0] >= 20 else None)   # [n, 공식 평균|오차|, 두루맵 평균|오차|, 두루맵 범위 적중률, 공식 ±1분 적중률]
     return ({hb: f(g) for hb, g in tot.items() if g[0] >= 20} or None,
             {o: {hb: f(g) for hb, g in x.items() if g[0] >= 10} for o, x in per.items()})
 
@@ -735,7 +825,7 @@ def build_stats(hdir, sdir, route):
     except Exception as e:  # noqa: BLE001
         print("seg 실패:", e)
     idx = {"route": route, "start": str(GG_ROUTES.get(route) or SE_START.get(route) or START), "updated": dt.datetime.now(KST).isoformat(timespec="minutes"),
-           "days": cat_days, "pool": pool, "stations": [stations[o] for o in sorted(stations)], "bt": bt, "reg": reg, "nveh": nveh, "full": fullout, "eta": etot, "etahb": [list(x) for x in ETA_HB[:-1]] + [[20, None]],
+           "days": cat_days, "pool": pool, "stations": [stations[o] for o in sorted(stations)], "bt": bt, "reg": reg, "nveh": nveh, "full": fullout, "eta": etot, "etadm": ETA_DM, "etasb": ETA_SB, "etahb": [list(x) for x in ETA_HB[:-1]] + [[20, None]],
            "note": "2분 간격 버스 위치 기록으로 정류장 통과 시각을 추정했어요(±1분 안팎). 예상 시각은 최근 기록에 더 큰 가중치를 준 중앙값이에요. 원본은 history/ 폴더에 날짜별로 전부 있어요."}
     with open(os.path.join(sdir, "index.json"), "w", encoding="utf-8") as f:
         json.dump(idx, f, ensure_ascii=False, separators=(",", ":"))
