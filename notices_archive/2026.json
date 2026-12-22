@@ -1,5 +1,5 @@
 {
-"count": 73,
+"count": 74,
 "items": {
 "944606": {
 "cat": "장학",
@@ -584,6 +584,14 @@
 "first_seen": "2026-12-22",
 "title": "2027학년도 1학기 성련장학재단 장학생 추천 안내",
 "url": "https://www.yonsei.ac.kr/bbs/sc/58/945071/artclView.do"
+},
+"945074": {
+"cat": "장학",
+"date": "2026-12-22",
+"dept": "학생지원팀(장학)",
+"first_seen": "2026-12-22",
+"title": "2027-2028 헝가리 정부초청 장학생(Stipendium Hungaricum) 선발 안내",
+"url": "https://www.yonsei.ac.kr/bbs/sc/58/945074/artclView.do"
 }
 }
 }
