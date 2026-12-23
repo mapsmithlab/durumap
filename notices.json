@@ -1,7 +1,40 @@
 {
- "updated_at": "2026-12-23T08:53+09:00",
+ "updated_at": "2026-12-23T13:13+09:00",
  "source": "https://www.yonsei.ac.kr/sc/254/subview.do",
  "items": [
+  {
+   "id": "945093",
+   "title": "2027년 1학기 국가장학금 1차 신청 안내",
+   "date": "2026-12-23",
+   "time": "11:25",
+   "dept": "학생지원팀(장학)",
+   "cat": "장학",
+   "url": "https://www.yonsei.ac.kr/bbs/sc/58/945093/artclView.do",
+   "summary": "1. 신청 일정26. 11. 24.(화) 9시 ~ 27. 01. 07(목) 18시2. 신청 대상신입생, 재학생, 편입생, 재입학생, 복학생 등 모든 대학생※ 재학생은 1차 신청이 원칙이며, 재학 중 2회에 한해 2차 신청으로 수혜 가능3. 신청 방법한",
+   "attach": false
+  },
+  {
+   "id": "945092",
+   "title": "2027년 우양재단 마루ㆍ나래ㆍ다솜 장학생 모집 안내",
+   "date": "2026-12-23",
+   "time": "11:15",
+   "dept": "학생지원팀(장학)",
+   "cat": "장학",
+   "url": "https://www.yonsei.ac.kr/bbs/sc/58/945092/artclView.do",
+   "summary": "1. 대상마루 장학● 대한민국 국적을 가진 자 중 아래의 조건을 모두 충족하는 자- 서울, 경기, 인천 지역 정규 4년제 대학에 재학 중인 자 (방송통신 및 사이버 대학 제외)- (2027년 1학기 기준) 3학년 1학기 진학 예정자※ 3학년 2학기 진",
+   "attach": false
+  },
+  {
+   "id": "945091",
+   "title": "2027학년도 상반기 제49회 r굿패밀리•대원•장학생』 선발 안내",
+   "date": "2026-12-23",
+   "time": "11:09",
+   "dept": "학생지원팀(장학)",
+   "cat": "장학",
+   "url": "https://www.yonsei.ac.kr/bbs/sc/58/945091/artclView.do",
+   "summary": "1. 접수기간 : 2026. 12 21(월) - 2027. 1. 29(금)2. 신청접수 : 이메일 접수 ( goodfamily0510@daum.net )3. 제출서류 : 굿파일리복지재단 봉페이지 서식 다운로드 ( goodfamily.or.kr ) 4.",
+   "attach": false
+  },
   {
    "id": "945086",
    "title": "[앵커사업단] 2026년 제1회 (예비)스타트업 「i-MAKE7 캠프」 참여자 모집 안내(~1/7)",
@@ -517,39 +550,6 @@
    "cat": "장학",
    "url": "https://www.yonsei.ac.kr/bbs/sc/58/944799/artclView.do",
    "summary": "1. 지원자격: 아래 두 가지 자격을 모두 충족하는 자 1) 학업 성적 기준 - 국내 4년제 대학교 재학생으로서, 26-1학기 성적의 평균이 3.8/4.5점 이상 - 만점이 4.3점인 경우, 3.6/4.3점 이상 - 복학생인 경우, 휴학 직전학기 성적",
-   "attach": false
-  },
-  {
-   "id": "944798",
-   "title": "[교외장학] IDH 제4차 북한배경대학생 어학교육지원 장학사업 안내",
-   "date": "2026-12-04",
-   "time": "11:11",
-   "dept": "학생지원팀(장학)",
-   "cat": "장학",
-   "url": "https://www.yonsei.ac.kr/bbs/sc/58/944798/artclView.do",
-   "summary": "국제민주주의허브(IDH)는 DB김준기문화재단, 파고다어학원과 함께 북한배경대학생을 대상으로 '제4차 북한배경대학생 어학교육지원' 장학사업을 진행합니다. 1. 지원대상 (모집인원: 40명 내외) 가. 북한 출생 북한이탈주민 대학생 (학부생, 휴학생, 졸",
-   "attach": false
-  },
-  {
-   "id": "944796",
-   "title": "연세메일 로그인 2단계 인증 시행 안내( Guide to Two-Step Authentication for Yonsei Mail Login)",
-   "date": "2026-12-04",
-   "time": null,
-   "dept": "",
-   "cat": "일반",
-   "url": "https://www.yonsei.ac.kr/bbs/sc/58/944796/artclView.do",
-   "summary": "계정 보안 강화를 위해 연세메일 로그인에 2단계 인증이 적용됩니다.To enhance account security, two-step authentication will be applied to logins for the Yonsei Mail. 연세메",
-   "attach": false
-  },
-  {
-   "id": "944793",
-   "title": "연세대학교 멀티LLM 서비스 오픈 안내",
-   "date": "2026-12-04",
-   "time": null,
-   "dept": "",
-   "cat": "일반",
-   "url": "https://www.yonsei.ac.kr/bbs/sc/58/944793/artclView.do",
-   "summary": "연세인의 일상에 AI를 더하다연세대학교 멀티LLM 서비스[1. 서비스 소개]다양한 생성형 AI 모델을 한 곳에서 비교 활용여러 LLM을 하나의 플랫폼에서 편리하게 이용하고, 업무 연구 학습 등 다양한 목적에 맞게 활용할 수 있는 서비스입니다.[2. 이",
    "attach": false
   }
  ]
