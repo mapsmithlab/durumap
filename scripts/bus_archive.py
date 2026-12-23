@@ -17,7 +17,7 @@ GG_ROUTES = {"고양1000": dt.date(2026, 12, 18), "수원7770": dt.date(2026, 12
              "성남3330": dt.date(2026, 12, 18), "수원7800": dt.date(2026, 12, 18),
              "용인1500-2": dt.date(2026, 12, 18), "구리1650": dt.date(2026, 12, 18), "수원7780": dt.date(2026, 12, 18)}
 # 서울시 API로 기록하는 노선 중 늦게 추가한 것(Cloudflare 변수 ROUTES에 넣어요) — 기록 시작일
-SE_START = {"칠곡250R": dt.date(2026, 12, 24), "7612": dt.date(2026, 12, 20), "9201": dt.date(2026, 12, 18), "M6450": dt.date(2026, 12, 18), "1302": dt.date(2026, 12, 18), "7700": dt.date(2026, 12, 18),
+SE_START = {"칠곡250R": dt.date(2026, 12, 24), "세종601R": dt.date(2026, 12, 24), "세종1000R": dt.date(2026, 12, 24), "세종1003R": dt.date(2026, 12, 24), "부산1224R": dt.date(2026, 12, 24), "울산134R": dt.date(2026, 12, 24), "울산742R": dt.date(2026, 12, 24), "울산523R": dt.date(2026, 12, 24), "울산513R": dt.date(2026, 12, 24), "울산5002R": dt.date(2026, 12, 24), "전주5001R": dt.date(2026, 12, 24), "전주1001R": dt.date(2026, 12, 24), "전주1002R": dt.date(2026, 12, 24), "순천77R": dt.date(2026, 12, 24), "순천52R": dt.date(2026, 12, 24), "여수2R": dt.date(2026, 12, 24), "여수777R": dt.date(2026, 12, 24), "여수3001R": dt.date(2026, 12, 24), "진주251R": dt.date(2026, 12, 24), "진주120R": dt.date(2026, 12, 24), "진주151-1R": dt.date(2026, 12, 24), "구미380R": dt.date(2026, 12, 24), "구미171R": dt.date(2026, 12, 24), "구미5000R": dt.date(2026, 12, 24), "거제10R": dt.date(2026, 12, 24), "거제11R": dt.date(2026, 12, 24), "통영141R": dt.date(2026, 12, 24), "통영400R": dt.date(2026, 12, 24), "제천970R": dt.date(2026, 12, 24), "천안400R": dt.date(2026, 12, 24), "천안13R": dt.date(2026, 12, 24), "천안5R": dt.date(2026, 12, 24), "전주200R": dt.date(2026, 12, 24), "거제55R": dt.date(2026, 12, 24), "7612": dt.date(2026, 12, 20), "9201": dt.date(2026, 12, 18), "M6450": dt.date(2026, 12, 18), "1302": dt.date(2026, 12, 18), "7700": dt.date(2026, 12, 18),
             "M6751": dt.date(2026, 12, 20), "M6405": dt.date(2026, 12, 20),
             "인천320": dt.date(2026, 12, 20), "인천81": dt.date(2026, 12, 20), "인천41": dt.date(2026, 12, 20), "인천42": dt.date(2026, 12, 20), "인천16": dt.date(2026, 12, 20),
             "인천연수02": dt.date(2026, 12, 20), "인천연수03": dt.date(2026, 12, 20), "인천급행91": dt.date(2026, 12, 20), "인천급행99": dt.date(2026, 12, 20), "인천4": dt.date(2026, 12, 20), "인천6": dt.date(2026, 12, 20), "인천6-1": dt.date(2026, 12, 20), "인천9": dt.date(2026, 12, 20), "인천16-1": dt.date(2026, 12, 20), "인천순환43": dt.date(2026, 12, 20), "인천4401": dt.date(2026, 12, 20), "인천4403": dt.date(2026, 12, 20), "인천303-1": dt.date(2026, 12, 20), "1301": dt.date(2026, 12, 20), "6777-1": dt.date(2026, 12, 20),
@@ -895,6 +895,23 @@ def archive_events(api):
             os.remove(os.path.join(edir, fn))
 
 
+# v619: 🚧 연세로 통제·우회 기록(서버 /yro?hist=1&json=1 — 감지 시작·해제 시각, 서울시 돌발 공지 문구) → stats/_events/yro.json (영구 보관, 시작 시각으로 합쳐요)
+#   앱의 예상시간표·날짜별 기록 「비고」에 「그날 몇 시~몇 시 연세로 통제로 우회·결행 · 사유」를 적는 데 써요
+def archive_yro(api):
+    p = os.path.join("stats", "_events", "yro.json")
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    old = json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {"events": []}
+    j = fetch(api, "/yro", hist="1", json="1")
+    by = {e.get("start"): e for e in old.get("events") or [] if e.get("start")}
+    for e in j.get("events") or []:
+        if e.get("start"):
+            by[e["start"]] = {k: e.get(k) for k in ("start", "end", "min", "sun", "st", "nt", "ntAt", "dt", "sk") if e.get(k) is not None}
+    ev = sorted(by.values(), key=lambda e: e["start"])
+    with open(p, "w", encoding="utf-8") as f:
+        json.dump({"updated": dt.datetime.now(KST).isoformat(timespec="minutes"), "events": ev}, f, ensure_ascii=False, separators=(",", ":"))
+    print("연세로 통제 기록", len(ev))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--api", default=API)
@@ -921,6 +938,10 @@ def main():
             archive_events(a.api)
         except Exception as e:  # noqa: BLE001
             print("돌발 기록 정리 실패:", e)
+        try:
+            archive_yro(a.api)
+        except Exception as e:  # noqa: BLE001
+            print("연세로 통제 기록 실패:", e)
     if bad == len(routes):
         raise SystemExit(1)
 
