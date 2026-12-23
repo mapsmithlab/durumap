@@ -1,4 +1,4 @@
-# 두루맵 서버 자동 배포 (v379용)
+# 두루맵 서버 자동 배포 (v392용 · 토큰 공백 정리 추가)
 # worker/worker.js 를 GitHub에 올리면 Cloudflare Worker(yonseimap-bus)의 「코드만」 바꿔요.
 # D1·KV 연결, 변수, Secret, 크론(예약 실행)은 그대로 둬요(대시보드에서 붙여넣고 Deploy 누르는 것과 같아요).
 # 필요한 GitHub Secret 2개: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID
@@ -38,6 +38,8 @@ jobs:
           TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           ACC: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
+          TOKEN=$(printf '%s' "$TOKEN" | tr -d ' \r\n\t'); TOKEN=${TOKEN#Bearer}; ACC=$(printf '%s' "$ACC" | tr -d ' \r\n\t')   # 붙여넣을 때 섞인 공백·줄바꿈·「Bearer」 제거
+          echo "토큰 길이: ${#TOKEN}자 / 계정 ID 길이: ${#ACC}자(32자가 정상)"
           if [ -z "$TOKEN" ] || [ -z "$ACC" ]; then echo "GitHub Secret CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID 가 없어요"; exit 1; fi
           code=$(curl -sS -o /tmp/res.json -w '%{http_code}' -X PUT \
             "https://api.cloudflare.com/client/v4/accounts/${ACC}/workers/scripts/yonseimap-bus/content" \
