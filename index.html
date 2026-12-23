@@ -26,6 +26,8 @@
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="두루맵 · 연대맵 — 연세대 신촌·송도 캠퍼스 비공식 지도">
 <meta name="twitter:description" content="연세대 신촌·송도 캠퍼스 비공식 지도 — 건물·강의실·편의시설·학식·셔틀·길찾기">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin="anonymous">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <style>
@@ -257,8 +259,8 @@ h1{font-size:22px;line-height:1.1;margin:0;font-weight:700}
 </style>
 <header>
 <div class="top"><h1><span class="logo" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%"><rect width="100%" height="100%" rx="112" fill="#003876"/><g transform="translate(256 256) scale(1.0) translate(-256 -222)"><ellipse cx="256" cy="321" rx="168" ry="60" fill="none" stroke="#ffc928" stroke-width="23"/><path d="M256 353 L175.78 175.19 A88 88 0 1 1 336.22 175.19 Z" fill="#fff"/><circle cx="256" cy="182" r="35" fill="#003876"/><path d="M88 321 A168 60 0 0 0 424 321" fill="none" stroke="#ffc928" stroke-width="23" stroke-linecap="butt"/><circle cx="107" cy="349" r="21" fill="#fff" stroke="#ffc928" stroke-width="9"/></g></svg></span><span class="ttl">두루맵</span><span class="subttl" data-i18n="연대맵">연대맵</span></h1><span class="tag">비공식 프로토타입 · OSM 데이터</span></div>
-<div class="srow"><div class="sbox"><input id="q" type="search" placeholder="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" data-i18n-ph="건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)" autocomplete="off"><div id="res"></div></div><button id="rbtn" type="button" aria-label="길찾기" data-i18n-aria="길찾기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 9-9 9-9-9z"/><path d="M9.5 13.5V11a1 1 0 0 1 1-1H15"/><path d="M13 8l2 2-2 2"/></svg><span data-i18n="길찾기">길찾기</span></button><div class="lngw"><button id="lngbtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="언어" title="언어">KO</button><div id="lngmenu" role="menu" hidden><button type="button" data-l="ko" role="menuitem" lang="ko">한국어</button><button type="button" data-l="en" role="menuitem" lang="en">English</button><button type="button" data-l="ja" role="menuitem" lang="ja">日本語</button><button type="button" data-l="zh" role="menuitem" lang="zh">中文</button></div></div></div>
-<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기"><small class="ver17" data-i18n="개발자의 데이터 기여 SINCE 2017">개발자의 데이터 기여 SINCE 2017</small>SINCE 2026.12.14 · <b>v602</b></button>
+<div class="srow"><div class="sbox"><input id="q" type="search" placeholder="건물·강의실·편의시설 검색" data-i18n-ph="건물·강의실·편의시설 검색" autocomplete="off"><div id="res"></div></div><button id="rbtn" type="button" aria-label="길찾기" data-i18n-aria="길찾기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 9-9 9-9-9z"/><path d="M9.5 13.5V11a1 1 0 0 1 1-1H15"/><path d="M13 8l2 2-2 2"/></svg><span data-i18n="길찾기">길찾기</span></button><div class="lngw"><button id="lngbtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="언어" title="언어">KO</button><div id="lngmenu" role="menu" hidden><button type="button" data-l="ko" role="menuitem" lang="ko">한국어</button><button type="button" data-l="en" role="menuitem" lang="en">English</button><button type="button" data-l="ja" role="menuitem" lang="ja">日本語</button><button type="button" data-l="zh" role="menuitem" lang="zh">中文</button></div></div></div>
+<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기"><small class="ver17" data-i18n="개발자의 데이터 기여 SINCE 2017">개발자의 데이터 기여 SINCE 2017</small>SINCE 2026.12.14 · <b>v603</b></button>
 </header>
 <style>
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg);scrollbar-width:none}
@@ -572,6 +574,8 @@ const LANGS=['ko','en','ja','zh'];
 const GO0=new URLSearchParams(location.search).get('go');const RSH0=(()=>{const q=new URLSearchParams(location.search),f=k=>{const v=q.get(k);if(!v)return null;const m=/^(-?\d+\.\d+),(-?\d+\.\d+),?(.*)$/.exec(v);return m?{ll:[+m[1],+m[2]],name:decodeURIComponent(m[3]||'')}:null};const a=f('ra'),b=f('rb');return a&&b?{a,b,v:f('rv'),t:q.get('rt')||'',m:q.get('rm')||'',st:+q.get('rs')||0}:null})();   // v312: 공유받은 경로 링크   // v95: 앱 바로가기 (주소가 정리되기 전에 읽어둬요)
 const BRAND='두루맵';   // 겉 간판 이름(범용). 바꾸려면 이 한 줄 + <title>·og 메타·헤더 .ttl만 고치면 돼요. 연대맵은 부제로 병기
 const I18N={
+'💡 밝은 길로':['💡 Well-lit','💡 明るい道','💡 明亮路线'],
+'검색창과 지도 메뉴, 길찾기와 정보창 디자인을 다듬었어요. 정류장 화면은 노선마다 한 줄 2단(번호·방면 / 도착 두 대)으로 얇게 바꾸고, 예측·출발 마지노선 같은 부가 정보는 그 아래 한 줄로 모아 한 화면에 더 많은 노선이 보여요. 정보창을 끌 때 덜 버벅이고, 화면이 당겨지거나 튕기지 않게 고정했어요. 연세로 통제 중엔 본 지도에도 막힌 구간을 빨간 점선과 ⛔로 그려요(알림을 누르면 그 구간으로 가요).':['Updated the search bar, map controls, directions and info panels. Bus stop lists are now slimmer (one two-column row per route: number and direction / next two arrivals), with predictions and departure tips gathered on one line below, so more routes fit on screen. Dragging panels is smoother, and the page no longer bounces or pulls to refresh. While Yonsei-ro is closed, the closed section is drawn on the main map with a red dashed line and ⛔ (tap the alert to jump there).','検索バー、地図メニュー、経路案内、情報パネルのデザインを改善しました。停留所画面は路線ごとに2列1行（番号・方面／到着2台）に細くし、予測などの補足は下の1行にまとめて、1画面により多くの路線が表示されます。パネルのドラッグが滑らかになり、画面が引っ張られたり跳ねたりしなくなりました。延世路の通行止め中は、メイン地図にも区間を赤い点線と⛔で表示します（通知をタップするとその区間へ移動）。','优化了搜索栏、地图菜单、路线和信息面板的设计。车站页面每条线路改为两栏一行（线路号·方向／两班到站），预测等补充信息合并为下方一行，一屏可显示更多线路。拖动面板更流畅，页面不再回弹或下拉刷新。延世路管制期间，主地图上也会用红色虚线和⛔标出封闭路段（点击提醒即可跳转）。'],
 '다음 {t} 출발은 {f}에서 {s}에 출발한 차가 여기 도착하면 바로 되돌아가는 편이에요 (예상 도착 {a}). 그 차가 늦으면 같이 늦어요.':['The next {t} departure is the bus that left {f} at {s}, turning right back once it arrives here (est. {a}). If it runs late, this one does too.','次の{t}発は{s}に{f}を出た車が到着後すぐ折り返す便です（到着予想{a}）。遅れると一緒に遅れます。','下一班{t}出发的是{s}从{f}出发的车到站后立即折返（预计{a}到）。那班晚点这班也会晚。'],
 '빠른 하차':['Quick exit car','早く降りる車両','快速下车车厢'],'계단':['stairs','階段','楼梯'],
 '🍂 잎 진 철이라 낙엽수 그늘은 빼고 계산했어요 (소나무 같은 상록수·건물 그늘은 그대로)':['🍂 Leaf-off season: deciduous tree shade not counted (evergreens and buildings still count)','🍂 落葉の季節なので落葉樹の日陰は除外（常緑樹・建物の日陰はそのまま）','🍂 落叶季节，不计落叶树阴影（常绿树和建筑阴影照算）'],'🌱 잎이 덜 무성한 철이라 나무 그늘을 줄여서 계산했어요':['🌱 Trees are not in full leaf, so tree shade is reduced','🌱 葉が茂りきっていない季節なので木陰を少なめに計算','🌱 树叶未茂盛，树荫按较少计算'],
@@ -1109,7 +1113,20 @@ const I18N={
 '연대맵':['Yonsei Map','延世マップ','延世地图'],
 '두루맵':['Durumap','ドゥルマップ','都路地图'],
 '비공식 프로토타입 · OSM 데이터':['Unofficial prototype · OSM data','非公式プロトタイプ · OSM データ','非官方原型 · OSM 数据'],
-'건물, 강의실, 편의시설 검색 (예: 중앙도서관, 편의점)':['Search buildings, rooms and facilities (e.g. Central Library, CU)','建物・教室・施設を検索（例：中央図書館、コンビニ）','搜索建筑、教室、设施（例：中央图书馆、便利店）'],
+'배차':['Every','間隔','间隔'],
+'📹 오늘 CCTV 조회가 많아 일부만 보여요':['📹 CCTV lookups are busy today — showing only some','📹 本日はCCTVの照会が多く、一部のみ表示します','📹 今日CCTV查询较多，仅显示部分'],
+'📹 오늘 CCTV 조회가 많아 이 지역은 내일 다시 보여요':['📹 CCTV lookups are busy today — this area will show again tomorrow','📹 本日はCCTVの照会が多く、この地域は明日また表示されます','📹 今日CCTV查询较多，该地区明天再显示'],
+'📹 CCTV 정보를 일부만 받았어요':['📹 Got only part of the CCTV info','📹 CCTV情報を一部だけ取得しました','📹 仅获取到部分CCTV信息'],
+'📹 CCTV 정보를 지금 못 받았어요. 잠시 뒤 다시 켜 주세요':['📹 Could not load CCTV info right now. Please turn it on again later','📹 今はCCTV情報を取得できません。しばらくしてから再度オンにしてください','📹 暂时无法获取CCTV信息，请稍后重新打开'],
+'📹 조금 더 확대하면 CCTV가 보여요':['📹 Zoom in a bit more to see CCTVs','📹 もう少し拡大するとCCTVが表示されます','📹 再放大一点即可看到CCTV'],
+'지금은 신호 정보를 못 받았어요(서울시 신호 서버 응답 없음) · 잠시 뒤 다시 눌러 주세요':['Could not get signal info right now (Seoul signal server not responding) · please tap again shortly','現在、信号情報を取得できません（ソウル市の信号サーバーが応答しません）· しばらくしてから再度タップしてください','暂时无法获取信号信息（首尔市信号服务器无响应）· 请稍后再点'],
+'두루맵 자동 감지 · 버스가 연세로를 지나지 않아요':['Auto-detected by Durumap · buses are not passing Yonsei-ro','Durumapが自動検知 · バスが延世路を通っていません','Durumap自动检测 · 公交未经过延世路'],
+'일요일 09~22시 차 없는 거리':['Car-free street on Sundays 09–22','日曜09〜22時は歩行者天国','周日09~22时无车街'],
+'{t}부터':['since {t}','{t}から','{t}起'],
+'버스는 우회해요 · 신촌오거리·연세대앞 정류장을 이용하세요 · 참고용':['Buses detour · use Sinchon-ogeori or Yonsei Univ. stops · for reference','バスは迂回します · 新村五差路・延世大前の停留所をご利用ください · 参考用','公交绕行 · 请使用新村五岔路·延世大前车站 · 仅供参考'],
+'중앙':['Median','中央','中央'],
+'중앙버스전용차로 정류장':['Median bus-lane stop','中央バス専用車線の停留所','中央公交专用道车站'],
+'건물·강의실·편의시설 검색':['Search places and rooms','建物・教室・施設を検索','搜索建筑、教室、设施'],
 '길찾기':['Directions','ルート検索','路线'],
 ' (일요일 임시 정차)':[' (Sunday temporary stop)','（日曜の臨時停車）','（周日临时停靠）'],
 '24시간':['24 hours','24時間','24 小时'],
@@ -1767,6 +1784,7 @@ let CAMP=CAMPS[new URLSearchParams(location.search).get('c')]||CAMPS[location.ha
 document.title=tr(BRAND)+' · '+tr('연대맵')+' '+campName(CAMP);
 // 신촌·송도 사이는 OSM 배경 지도로 그냥 끌어서 이동할 수 있어요
 const map=L.map('map',{tapHold:true,fadeAnimation:true,markerZoomAnimation:true,zoomAnimationThreshold:6,inertiaDeceleration:2600,inertiaMaxSpeed:2200,easeLinearity:0.22,   /* v342: 확대 애니메이션 범위 넓히고 끌기 관성 부드럽게 */zoomControl:false,zoomSnap:0,zoomDelta:1,wheelPxPerZoomLevel:90,wheelDebounceTime:12,   /* v302: 연속 확대·축소 — 두 손가락·트랙패드·휠이 단계 없이 부드럽게, +/− 버튼은 한 단계씩 */minZoom:6,maxBounds:[[32.6,123.8],[39.2,132.2]],maxBoundsViscosity:.6,   /* v84: 배경지도는 전국(대한민국)으로. 건물·시설 상세 데이터는 지금처럼 캠퍼스만 */maxZoom:21,preferCanvas:true,attributionControl:true});
+new ResizeObserver(([entry])=>{document.querySelector('main').style.setProperty('--credit-height',entry.target.offsetHeight+'px')}).observe(map.attributionControl.getContainer());
 map.attributionControl.setPrefix(false).addAttribution(`${tr('지도 데이터')} © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> ${tr('기여자')} (ODbL)`);
 L.control.zoom({position:'bottomright'}).addTo(map);
 map.fitBounds(CAMP.fit);
@@ -1779,7 +1797,7 @@ setCamp(CAMP);applyLang();
 map.on('moveend',()=>{const c=campAt(map.getCenter());if(c!==CAMP)setCamp(c)});
 const rend=L.canvas({tolerance:6});
 tiles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:21,maxNativeZoom:19,opacity:.55,crossOrigin:'anonymous',updateWhenZooming:false,keepBuffer:3}).addTo(map);
-{let t=0;new ResizeObserver(()=>{clearTimeout(t);t=setTimeout(()=>map.invalidateSize({pan:false}),60)}).observe($('#map'))}
+{let t=0;new ResizeObserver(([entry])=>{entry.target.classList.toggle('short-map',entry.contentRect.height<280);clearTimeout(t);t=setTimeout(()=>map.invalidateSize({pan:false}),60)}).observe($('#map'))}
 window.addEventListener('orientationchange',()=>setTimeout(()=>map.invalidateSize(),300));
 map.createPane('acc').style.zIndex=450;map.createPane('poi').style.zIndex=660;
 const rendP=L.svg({pane:'poi'});
@@ -4806,7 +4824,7 @@ function rjMetroFare(h){if(!h)return 0;let km=0,cap=false,loc=false;(h.legs||[])
   if(!moved)t=h<H*.7?S[2]:S[1];   // 손잡이를 톡 누르면 펼치기/절반 전환
   set(t);save()};
  g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);
- window.__rtDrag=()=>window.sheetDrag(rt,{on:()=>innerWidth<=700,skip:()=>rt.classList.contains('min'),snaps:()=>[.28,.5,.92].map(f=>Math.round(f*P())),getH:()=>rt.getBoundingClientRect().height,setH:(h,anim)=>{rt.classList.toggle('drag',!anim);set(h);if(anim)save()},start:()=>rt.classList.add('drag'),end:()=>rt.classList.remove('drag'),close:()=>{set(.28*P());save()}})})();
+ window.__rtDrag=()=>window.sheetDrag(rt,{on:()=>innerWidth<=700,skip:()=>rt.classList.contains('min'),listScroll:t=>!!(t.closest&&t.closest('#rsum,#rex,#reng,#rwarr')),snaps:()=>[.28,.5,.92].map(f=>Math.round(f*P())),getH:()=>rt.getBoundingClientRect().height,setH:(h,anim)=>{rt.classList.toggle('drag',!anim);set(h);if(anim)save()},start:()=>rt.classList.add('drag'),end:()=>rt.classList.remove('drag'),close:()=>{set(.28*P());save()}})})();
 
 $('#rsum').addEventListener('click',()=>{if($('#route').classList.contains('min'))setMin(false)});
 $('#rline').addEventListener('click',()=>setMin(false));
@@ -4959,7 +4977,16 @@ function yroStopHtml(o){if(!yroOn()||!(YRO_ARS.has(String((BS.d&&BS.d.ars)||(o&&
 function yroLegHtml(l){if(!yroOn())return '';const hit=[l.a&&l.a.n,l.b&&l.b.n].some(n=>YRO_RE.test(String(n||'')));return hit?`<div class="yrow">🚧 ${esc(yroMsg())} — ${esc(tr('연세로 정류장에 안 설 수 있어요'))}</div>`:''}
 async function yroLoad(){try{if(document.hidden)return;const j=await apiGet('/yro').catch(()=>null)||{ok:true,st:'unknown'};if(!j||!j.ok)return;const was=yroOn();YRO.s=j;YRO.t=Date.now();
  if(yroOn()){let x='';try{x=localStorage.getItem('ym_evtx')||''}catch(_){}const id=yroSrv()?'yro'+(j.since||''):'yrosun'+new Date().toDateString();if(!was&&x!==id)evtBanner(yroSrv()?{id,icon:'🚧',title:YRO.s.st==='closed'?tr('연세로 통제 중'):tr('연세로 통제 의심'),banner:tr('버스 우회 · 두루맵 자동 감지 · 참고용')}:{id,icon:'🚧',title:tr('연세로 차 없는 거리'),banner:tr('일요일 09~22시 · 버스 우회')});const b=$('#evtbar');if(b)b.classList.add('yro')}
- else{const b=$('#evtbar');if(b&&b.classList.contains('yro'))b.remove()}}catch(_){}}
+ else{const b=$('#evtbar');if(b&&b.classList.contains('yro'))b.remove()}yroMapDraw()}catch(_){}}
+// v603: 🚧 통제 중이면 본 지도에도 연세로 막힌 구간(연세대 앞 ~ 현대유플렉스·신촌로터리 앞)을 빨간 점선 + ⛔로 그려요. 알림을 누르면 그 구간으로 가요
+const YRO_ROAD=[[37.55985,126.93690],[37.558942,126.936919],[37.55725,126.936906],[37.55625,126.93689]];
+function yroMapDraw(){const on=yroOn();if(!on){if(YRO.lay){YRO.lay.remove();YRO.lay=null}return}if(YRO.lay)return;
+ const sc=YRO.s&&YRO.s.since?new Date(+YRO.s.since||YRO.s.since):null,tm=sc&&!isNaN(sc)?String(sc.getHours()).padStart(2,'0')+':'+String(sc.getMinutes()).padStart(2,'0'):'';
+ const pop=`<div class="yropop"><b>🚧 ${esc(yroMsg())}</b><small>${esc(yroSrv()?tr('두루맵 자동 감지 · 버스가 연세로를 지나지 않아요'):tr('일요일 09~22시 차 없는 거리'))}${tm?' · '+esc(tr('{t}부터',{t:tm})):''}</small><small>${esc(tr('버스는 우회해요 · 신촌오거리·연세대앞 정류장을 이용하세요 · 참고용'))}</small></div>`;
+ const z=YRO_ROAD,mk=L.marker(z[z.length-1],{icon:L.divIcon({className:'yrom',html:'<b>⛔</b>',iconSize:[26,26],iconAnchor:[13,13]})}).bindPopup(pop,{maxWidth:260});
+ YRO.lay=L.layerGroup([L.polyline(z,{color:'#fff',weight:9,opacity:.9,interactive:false}),L.polyline(z,{color:'#dc2626',weight:5,dashArray:'8 7',lineCap:'butt'}).bindPopup(pop,{maxWidth:260}),mk]).addTo(map);
+ const b=$('#evtbar');if(b&&b.classList.contains('yro')){const g=b.querySelector('.evtgo');if(g)g.onclick=()=>{try{map.fitBounds(L.latLngBounds(z),{padding:[60,60],maxZoom:17});setTimeout(()=>mk.openPopup(),400)}catch(_){}}}}
+document.head.insertAdjacentHTML('beforeend','<style>.yrom{background:none;border:0}.yrom b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 0 0 6px #dc262633,0 2px 6px #0004;font-size:17px;line-height:1}.yropop b{display:block;font-size:14px;color:#b91c1c}.yropop small{display:block;font-size:12px;color:#475569;margin-top:2px}</style>');
 setTimeout(yroLoad,2600);setInterval(yroLoad,120e3);
 // v602: 🛰 우회 중 버스 GPS — 서울 버스 위치 API는 실제 좌표를 줘요. 우회 점선 위(60m 안)를 달리는 버스는 정류장 순서 대신 GPS 자리에 찍고,
 //   우회 길을 따라 남은 거리 ÷ 분당 200m(신촌 시내 평균)로 「약 N분」을 두루맵이 직접 계산해요(공식 도착 정보는 우회 길 정류장을 몰라요)
@@ -5006,7 +5033,7 @@ async function ccPlay(box,o){ccStop();const v=box.querySelector('video'),msg=box
  if(!isM){v.src=U[0];v.onerror=fail;v.play().catch(()=>{});return}
  if(v.canPlayType('application/vnd.apple.mpegurl')){v.src=U[0];v.onerror=fail;v.play().catch(()=>{});return}
  try{const H=await ccHls();if(!H||!H.isSupported()){fail();return}let i=0;const go=()=>{if(i>=U.length){fail();return}if(/^http:/.test(U[i])&&location.protocol==='https:'){i++;go();return}const h=new H({lowLatencyMode:true});CC.hls=h;h.on(H.Events.ERROR,(e,d)=>{if(d&&d.fatal){try{h.destroy()}catch(_){}i++;go()}});h.loadSource(U[i]);h.attachMedia(v);v.play().catch(()=>{})};go()}catch(e){fail()}}
-async function ccDraw(){const z=map.getZoom();if(!CC.on||z<13){if(CC.lay){CC.lay.remove();CC.lay=null;CC.k=''}ccStop();return}
+async function ccDraw(){const z=map.getZoom();if(!CC.on||z<13){if(CC.lay){CC.lay.remove();CC.lay=null;CC.k=''}ccStop();if(CC.on&&!CC.zt){CC.zt=1;toast(tr('📹 조금 더 확대하면 CCTV가 보여요'))}return}CC.zt=0;
  const b=map.getBounds().pad(.1),k=[b.getWest(),b.getSouth(),b.getEast(),b.getNorth()].map(v=>v.toFixed(2)).join(',');if(k===CC.k)return;CC.k=k;
  const j=await apiGet('/cctv?b='+k).catch(()=>null);if(CC.k!==k||!CC.on)return;if(!j||!j.ok){if(j&&j.error==='no_key')toast(tr('CCTV 정보를 아직 받을 수 없어요'));return}
  if(j.zoom){if(CC.lay){CC.lay.remove();CC.lay=null}toast(tr('📹 조금 더 확대하면 CCTV가 보여요'));return}
@@ -5014,7 +5041,7 @@ async function ccDraw(){const z=map.getZoom();if(!CC.on||z<13){if(CC.lay){CC.lay
  const ms=(j.items||[]).map(o=>{const m=L.marker([o.y,o.x],{pane:'ccp',keyboard:false,icon:L.divIcon({className:'ccm',html:'<b>📹</b>',iconSize:[24,24],iconAnchor:[12,12]})});
   m.bindPopup(()=>{const d=document.createElement('div');d.className='ccv';d.innerHTML=`<h4>📹 ${esc(o.n||tr('교통 CCTV'))}</h4><video muted playsinline autoplay controls></video><p class="ccmsg"></p><small>${esc(tr('출처: 국가교통정보센터 · 영상은 몇 초 늦을 수 있어요'))}</small>`;setTimeout(()=>ccPlay(d,o),50);return d},{maxWidth:330,minWidth:260});
   m.on('popupclose',ccStop);return m});
- if(CC.lay)CC.lay.remove();CC.lay=L.layerGroup(ms).addTo(map);if(!ms.length)toast(tr('📹 이 근처엔 공개 교통 CCTV가 없어요 (고속도로·국도·도시고속도로 위주)'))}
+ if(CC.lay)CC.lay.remove();CC.lay=L.layerGroup(ms).addTo(map);if(j.miss)toast(tr(j.miss==='cap'?(ms.length?'📹 오늘 CCTV 조회가 많아 일부만 보여요':'📹 오늘 CCTV 조회가 많아 이 지역은 내일 다시 보여요'):(ms.length?'📹 CCTV 정보를 일부만 받았어요':'📹 CCTV 정보를 지금 못 받았어요. 잠시 뒤 다시 켜 주세요')));else if(!ms.length)toast(tr('📹 이 근처엔 공개 교통 CCTV가 없어요 (고속도로·국도·도시고속도로 위주)'))}   // v603: 못 받은 것과 정말 없는 것을 구분
 map.on('moveend',()=>{if(!CC.on)return;clearTimeout(CC.t);CC.t=setTimeout(ccDraw,400)});
 document.head.insertAdjacentHTML('beforeend','<style>.ccm{background:none;border:0}.ccm b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#111827;border:2px solid #fff;box-shadow:0 2px 6px #0005;font-size:12px}.ccv h4{margin:0 0 6px;font-size:14px}.ccv video{width:100%;aspect-ratio:16/9;background:#000;border-radius:8px;display:block}.ccv .ccmsg{margin:4px 0 0;font-size:12px;color:#b45309}.ccv small{display:block;margin-top:4px;color:#64748b;font-size:11px}</style>');
 setTimeout(()=>{const t=document.getElementById('lp-tiles');if(!t||document.getElementById('cctvbtn'))return;const b=document.createElement('button');b.id='cctvbtn';b.type='button';b.className='mealchip busc';b.textContent='📹 '+tr('CCTV');b.setAttribute('aria-pressed',String(CC.on));
@@ -5970,7 +5997,7 @@ const RMO=(()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matche
 (function(){const s=document.getElementById('sheet');if(!s||!window.MutationObserver)return;let open=getComputedStyle(s).display!=='none',h0='';const hd=()=>{const h=s.querySelector('h2');return h?h.textContent.slice(0,40):''};
  new MutationObserver(ms=>{const on=s.style.display!=='none'&&getComputedStyle(s).display!=='none';if(on&&!open){h0=hd();sheetFx(s,true)}else if(on&&ms.some(m=>m.type==='childList')){const h=hd();if(h&&h!==h0){h0=h;sheetFx(s,false)}}open=on}).observe(s,{attributes:true,attributeFilter:['style'],childList:true})})();
 function sheetFx(s,was){if(RMO||!s||!s.animate)return;try{s.animate(was?[{opacity:.35,transform:'translateY(14px)'},{opacity:1,transform:'none'}]:[{opacity:.55},{opacity:1}],{duration:was?220:140,easing:'cubic-bezier(.2,.8,.2,1)'})}catch(e){}}
-function shSheet(html){const s=$('#sheet');s.dataset.k='sh';s.innerHTML=`<button class="x" aria-label="${tr('닫기')}">✕</button><i class="shmark" hidden></i>${html}<div class="dbrow dbend">${dbBadgeHtml({kind:'ref',o:dbSnap(),title:tr('셔틀 시간표는 학교 안내와 OSM 노선을 바탕으로 만든 값이에요')})}</div>`;s.style.display='block';s.scrollTop=0;
+function shSheet(html){const s=$('#sheet');s.classList.remove('shscr');s.dataset.k='sh';s.innerHTML=`<button class="x" aria-label="${tr('닫기')}">✕</button><i class="shmark" hidden></i>${html}<div class="dbrow dbend">${dbBadgeHtml({kind:'ref',o:dbSnap(),title:tr('셔틀 시간표는 학교 안내와 OSM 노선을 바탕으로 만든 값이에요')})}</div>`;s.style.display='block';s.scrollTop=0;
  s.querySelector('.x').onclick=()=>shToggle(false);setTimeout(()=>map.invalidateSize(),0);return s}
 const grpN=r=>r.kind==='bus'?1:r.kind==='hospital'?2:0;
 function shBadge(r){return`<span class="shb" style="background:${esc(r.colour||'#003876')}">${esc(r.ref||r.name)}</span>`}
@@ -6198,7 +6225,7 @@ function bsDirTxt(x){if(x.arrFrom)return tr('{a} 출발 · 여기 도착(종점)
 // v600: 💺 노선 화면 버스 표시 — 남은 좌석(경기 광역 등)을 가장 크게, 좌석 정보가 없으면 혼잡도(여유·보통·혼잡·매우혼잡), 서울 만차 표시
 const KB_CGC={'여유':'#16a34a','보통':'#ca8a04','혼잡':'#dc2626','매우혼잡':'#7f1d1d'};
 // v600: 한 줄 칩 「💺41 1302」 · 「혼잡 1302」 · 저상 ♿ · 예상 위치는 점선 · 칩을 누르면 탑승(따라가기). 같은 칸에 여러 대가 몰리면 첫 차 + 「+2」만 보이고, 누르면 펼쳐요
-function kbChip(b,m){const f=b.veh&&m.follow;return`<span class="kbus${b.at?' at':''}${f?' fol':''}${b.est?' kbest':''}"${f?` data-veh="${esc(b.veh)}" title="${esc(tr('누르면 이 버스에 탑승(따라가기)'))}"`:''}>${b.no?`<b class="kbno">${esc(b.no)}</b>`:''}${kbSeat(b)}${b.low?'<i class="kblow">♿</i>':''}</span>`}
+function kbChip(b,m){const f=b.veh&&m.follow,no=String(b.no||''),n4=no.replace(/\s/g,'').slice(-4);return`<span class="kbus${b.at?' at':''}${f?' fol':''}${b.est?' kbest':''}"${f?` data-veh="${esc(b.veh)}" title="${esc(no+' · '+tr('누르면 이 버스에 탑승(따라가기)'))}"`:no?` title="${esc(no)}"`:''}>${no?`<b class="kbno">${esc(n4)}</b>`:''}${kbSeat(b)}${b.low?'<i class="kblow">♿</i>':''}</span>`}
 function kbChips(bus,m){return bus.map(b=>kbChip(b,m)).join('')}   // 몰려 있어도 한 대씩 다 보여줘요(칩마다 한 줄)
 function kbSeat(b){if(b.seat!=null&&+b.seat>=0)return +b.seat===0?`<em class="kbst" style="color:#dc2626">${esc(tr('만석'))}</em>`:`<em class="kbst">${+b.seat}${esc(tr('석'))}</em>`;
  if(b.full)return`<em class="kbst" style="color:#dc2626">${esc(tr('만차'))}</em>`;if(b.cg)return`<em class="kbst" style="color:${KB_CGC[b.cg]||'#475569'}">${esc(tr(b.cg))}</em>`;return''}
@@ -6215,7 +6242,7 @@ function bsRowsHtml(o,d){let rows=bsShRows(o);const api=(d&&d.items)||[];
  const kinds=[];ar.forEach(x=>{const k=bsLbl(x);if(k&&!kinds.some(z=>z[0]===k))kinds.push([k,x.color])});const KO=['간선','지선','광역','직행','마을','심야','공항','일반','경기'];kinds.sort((p,q)=>(KO.indexOf(p[0])+99)%99-(KO.indexOf(q[0])+99)%99);
  if(BS.tf&&!kinds.some(z=>z[0]===BS.tf))BS.tf='';const soonL=ar.filter(x=>{const a=x.api&&x.api.a&&x.api.a[0];if(!a||a.sec==null)return false;return a.sec-(Date.now()-BS.at)/1000<=180}).map(x=>x.no);
  const top=(kinds.length>1||soonL.length)?`<li class="bstop">${kinds.length>1?`<div class="bstf">${kinds.map(([k,c])=>`<button type="button" data-bt="${esc(k)}" aria-pressed="${BS.tf===k}">${bsBadge(k,c)}</button>`).join('')}</div>`:''}${soonL.length?`<div class="bssoon"><em>${esc(tr('곧 도착'))}</em><b>${soonL.map(esc).join(', ')}</b></div>`:''}</li>`:'';
- return top+all.map((x,k)=>`<li${x.api?` data-bk="${esc(bsLbl(x))}"`:''}${BS.tf&&x.api&&bsLbl(x)!==BS.tf?' hidden':''}><button type="button" data-k="${k}"><span class="kbl">${bsBadge(bsLbl(x),x.color)}<b>${esc(x.no)}</b><small>${x.api&&x.api.dt?`<i class="kdt">${esc(tr('우회 중'))}</i>`:''}${esc(bsDirTxt(x))}</small></span><span class="kbr${x.live?' kblv':''}">${x.lines.length?x.lines.map((t,i)=>ln1(x,t,i)).join('<br>'):esc(tr('도착 정보 없음'))}${x.sched?`<em>${esc(tr('시간표'))}</em>`:''}${x.ex&&x.ex.length?`<small class="kbex">${x.ex.map(esc).join('<br>')}</small>`:''}</span></button></li>`).join('')||`<li class="scno">${esc(tr('이 정류장을 지나는 노선 정보가 없어요'))}</li>`}
+ return top+all.map((x,k)=>`<li${x.api?` data-bk="${esc(bsLbl(x))}"`:''}${BS.tf&&x.api&&bsLbl(x)!==BS.tf?' hidden':''}><button type="button" data-k="${k}"><span class="kbl">${bsBadge(bsLbl(x),x.color)}<b>${esc(x.no)}</b><small>${x.api&&x.api.dt?`<i class="kdt">${esc(tr('우회 중'))}</i>`:''}${esc(bsDirTxt(x))}</small></span><span class="kbr${x.live?' kblv':''}">${x.lines.length?x.lines.map((t,i)=>ln1(x,t,i)).join('<br>'):esc(tr('도착 정보 없음'))}${x.sched?`<em>${esc(tr('시간표'))}</em>`:''}</span>${x.ex&&x.ex.length?`<small class="kbex">${x.ex.map(esc).join('<i class="kbexs">·</i>')}</small>`:''}</button></li>`).join('')||`<li class="scno">${esc(tr('이 정류장을 지나는 노선 정보가 없어요'))}</li>`}
 // v443: ⏱ 실시간 도착 1초 카운트다운 — 서버가 받은 「남은 초」에서 받은 뒤 지난 시간을 빼서 매초 다시 써요(10초마다 새로 받아 바로잡아요)
 setInterval(()=>{try{const s=$('#sheet');if(!s||s.style.display==='none'||!BS.cd||!BS.cd.length)return;s.querySelectorAll('.bscd').forEach(el=>{const a=BS.cd[+el.dataset.cd];if(!a)return;const t=bsT(a,BS.at);if(t&&el.textContent!==t)el.textContent=t})}catch(e){}},1000);
 // v444: 정류장 목록 버스 배지 — API 유형 이름을 지도 색 규칙 이름으로(직행좌석·광역급행 → 광역, 경기 일반 → 일반). 서버가 유형을 못 준 경기 버스(「경기」)는 M·네 자리 번호면 광역
@@ -6319,11 +6346,11 @@ async function bsSheet(o,_re){BS.o=o;if(!_re){BS.tf='';bsClear();bsPin(o);BS.d=n
  const paint=()=>{const d=BS.d,first=d&&d.items&&d.items[0],rowsH=bsRowsHtml(o,d);
   const sub=[(d&&d.ars)||o.ars||(d&&d.sno)||'',first&&first.next?tr('{n} 방면',{n:first.next}):(()=>{const r=bsShRows(o)[0];if(!r)return '';const nx=r.r.stops[r.i+1];return nx?tr('{n} 방면',{n:nx.name}):''})()].filter(Boolean).join(' · ');
   const tt=bsShRows(o).find(x=>x.r.kind==='bus');
-  const s=shSheet(`<div class="kbx"><h2 class="kbh">${esc(o.name)}<span class="kbgos"><button type="button" class="kbgo" data-r="a">${esc(tr('출발'))}</button><button type="button" class="kbgo" data-r="b">${esc(tr('도착'))}</button></span></h2><p class="kbs">${esc(sub)}</p>${(()=>{try{const t=stopShade(o);return t?`<p class="kbshade">${esc(t)}</p>`:''}catch(e){return ''}})()}${yroStopHtml(o)}${(()=>{const L0=bsTTList(o),n=L0.length,nr=L0.filter(x=>x.rec).length;return n?`<button type="button" class="kbtt" id="bstt">🕒 <b>${esc(tr('정류장 시간표'))}</b><small>${esc(tr('{n}개 노선',{n}))}${nr?' · 📊 '+esc(tr('두루맵 예상시간표 {n}개',{n:nr})):''}</small><span>›</span></button>`:''})()}${(()=>{const rc=(SPL.m&&stopRecOf(SPL.m,{ars:(BS.d&&BS.d.ars)||o.ars,n:o.name}))||(stRecRefs(o).length?{route:1}:null);return rc?`<button type="button" class="kbtt" id="bsstat">📈 <b>${esc(tr('정류장 통계'))}</b><small>${esc(tr('모든 노선 도착 기록 · 실제 배차 · 대기'))}</small><span>›</span></button>`:''})()}
+  const s=shSheet(`<div class="kbx"><h2 class="kbh kbh1"><span class="kbn" title="${esc(o.name)}">${esc(o.name)}</span>${o.cen||/\(중\)|\(중앙|중앙차로/.test(String(o.name||''))?`<em class="kbcen" title="${esc(tr('중앙버스전용차로 정류장'))}">${esc(tr('중앙'))}</em>`:''}<span class="kbgos"><button type="button" class="kbgo" data-r="a">${esc(tr('출발'))}</button><button type="button" class="kbgo" data-r="b">${esc(tr('도착'))}</button></span><button type="button" class="kbx2" aria-label="${esc(tr('닫기'))}">✕</button></h2><p class="kbs">${esc(sub)}</p>${(()=>{try{const t=stopShade(o);return t?`<p class="kbshade">${esc(t)}</p>`:''}catch(e){return ''}})()}${yroStopHtml(o)}${(()=>{const L0=bsTTList(o),n=L0.length,nr=L0.filter(x=>x.rec).length;return n?`<button type="button" class="kbtt" id="bstt">🕒 <b>${esc(tr('정류장 시간표'))}</b><small>${esc(tr('{n}개 노선',{n}))}${nr?' · 📊 '+esc(tr('두루맵 예상시간표 {n}개',{n:nr})):''}</small><span>›</span></button>`:''})()}${(()=>{const rc=(SPL.m&&stopRecOf(SPL.m,{ars:(BS.d&&BS.d.ars)||o.ars,n:o.name}))||(stRecRefs(o).length?{route:1}:null);return rc?`<button type="button" class="kbtt" id="bsstat">📈 <b>${esc(tr('정류장 통계'))}</b><small>${esc(tr('모든 노선 도착 기록 · 실제 배차 · 대기'))}</small><span>›</span></button>`:''})()}
    <ul class="kbl2">${rowsH}</ul>${(BS.rows||[]).some(x=>x.api&&(x.api.a||[]).some(a=>a.sec!=null))?`<div class="lnrep kbnot"><span>🔔 ${esc(tr('도착 알림'))}</span>${(BS.rows||[]).map((x,k)=>x.api&&(x.api.a||[]).some(a=>a.sec!=null)?`<button type="button" data-nt="${k}">${esc(x.no)}</button>`:'').join('')}</div>`:''}${d===null?`<p class="setnote">${esc(tr('실시간 정보를 불러오는 중…'))}</p>`:d&&d.ok===false?`<p class="setnote">${esc(tr('시내버스 실시간 정보는 준비 중이에요'))}</p>`:''}
    ${(BS.rows||[]).some(x=>x.api&&x.api.rid)?`<div class="setseg"><button type="button" id="bsreach" aria-pressed="${RCH.for===o}">🗺 ${esc(tr(RCH.for===o?'「여기로 오는 버스」 끄기':'여기로 오는 버스 — 주변 정류장에서 몇 분'))}</button></div>`:''}${BS.rows&&BS.rows.length>1?`<div class="setseg"><button type="button" id="bsall" aria-pressed="${BS.allFor===o}">🗺 ${esc(tr(BS.allFor===o?'노선 지도 끄기':'이 정류장을 지나는 모든 노선을 지도에 표시'))}</button></div><div id="bsleg"></div>`:''}
    <div class="kbf"><span></span><button type="button" class="kbre" id="kbre" aria-label="${esc(tr('새로고침'))}">↻</button></div></div>`);
-  s.querySelector('.x').onclick=()=>{bsClear();shToggle(false)};
+  s.querySelector('.x').onclick=()=>{bsClear();shToggle(false)};{const x2=s.querySelector('.kbx2');if(x2)x2.onclick=()=>s.querySelector('.x').click()}
   xtStopBtn(o,s);   // v596: 시외버스가 서는 정류장이면 고속·시외 시간표·통계 버튼
   s.querySelectorAll('.kbl2 [data-k]').forEach(b=>b.onclick=()=>{const x=BS.rows[+b.dataset.k];if(!x)return;
    if(x.dtr)dtrSheet(x.r,o);else if(x.api&&!x.api.rid)return;else if(x.api)lineSheet({rid:x.api.rid,no:x.no,type:x.type,ars:d.ars,name:o.name,from:o,gg:!!x.api.gg,tago:!!x.api.tago,city:o.tc,tn:o.tn});
@@ -7536,13 +7563,17 @@ function lnSubB(y,x){if(!(y>30)||!ST.list)return '';const out=[],seen=new Set();
 function lnTurnIx(j){const S=j.stops||[],n=S.length;let k=S.findIndex((s,i)=>i>0&&i<n-1&&(s.tr||s.turn));if(k<0&&j.tago){const i=S.findIndex((s,i)=>i>0&&s.ud&&S[i-1].ud&&s.ud!==S[i-1].ud);if(i>1)k=i-1}return k}
 function lnInfoHtml(j,k){const I=j.info||{},S=j.stops||[],gg=!!j.gg,R=[],tt=v=>{const m=/^(\d{1,2}):?(\d{2})/.exec(String(v||''));return m?m[1].padStart(2,'0')+':'+m[2]:''};
  const a=I.a||j.a||(S[0]||{}).n||'',b=I.b||j.b||(S[k>0?k:S.length-1]||{}).n||'';
- R.push([tr('운행지역'),`${I.region?`<b>${esc(I.region)}</b> · `:''}${esc(a)} ↔ ${esc(b)}`]);
+ const L1=[];if(I.region)L1.push(`<b>${esc(I.region)}</b>`);R.push([tr('운행지역'),`${I.region?`<b>${esc(I.region)}</b> · `:''}${esc(a)} ↔ ${esc(b)}`]);
  const f1=tt(j.f1||I.f1),l1=tt(j.l1||I.l1),T=k>0?S[k]:null,f2=tt(j.f2||(T&&T.b)),l2=tt(j.l2||(T&&T.l));
  if(f1||l1||f2||l2)R.push([tr('운행시간'),`${f1||l1?`<span class="lnit"><em>${esc(tr('기점'))}</em> ${esc(tr('첫차 {a}, 막차 {b}',{a:f1||'-',b:l1||'-'}))}</span>`:''}${f2||l2?`<span class="lnit"><em>${esc(tr('종점'))}</em> ${esc(tr('첫차 {a}, 막차 {b}',{a:f2||'-',b:l2||'-'}))}</span>`:''}`]);
  const iv=[];if(gg){const p=+I.pk||+j.hw||0,q=+I.npk||+j.hw2||0,lo=Math.min(p||q,q||p),hi=Math.max(p,q);if(hi)iv.push(tr('평일 {a}분',{a:lo===hi?hi:lo+'-'+hi}));const E=I.ext||{},sat=Object.entries(E).filter(([k2])=>/^sat.*alloc/i.test(k2)).map(([,v])=>+v).filter(v=>v>0),sun=Object.entries(E).filter(([k2])=>/^(sun|hol|we).*alloc/i.test(k2)).map(([,v])=>+v).filter(v=>v>0);if(sat.length)iv.push(tr('토요일 {a}분',{a:Math.min(...sat)===Math.max(...sat)?sat[0]:Math.min(...sat)+'-'+Math.max(...sat)}));if(sun.length)iv.push(tr('공휴일 {a}분',{a:Math.min(...sun)===Math.max(...sun)?sun[0]:Math.min(...sun)+'-'+Math.max(...sun)}))}
  else{const w=+I.iv||+j.hw||0;if(w)iv.push(tr(j.tago?'평일 {a}분':'{a}분',{a:w}));if(+I.ivSat)iv.push(tr('토요일 {a}분',{a:+I.ivSat}));if(+I.ivSun)iv.push(tr('공휴일 {a}분',{a:+I.ivSun}))}
  if(iv.length)R.push([tr('배차간격'),esc(iv.join(', '))]);if(I.corp)R.push([tr('운수사'),esc(I.corp)]);if(I.len)R.push([tr('노선 길이'),esc(tr('{n}km',{n:(+I.len).toFixed(1)}))]);
- return `<table class="lninf">${R.map(([k2,v])=>`<tr><th>${esc(k2)}</th><td>${v}</td></tr>`).join('')}</table>`}
+ // v603: 촘촘한 요약 — ① 첫차~막차(기점·종점) ② 배차 · 운수사 · 길이 (운행지역 줄은 지역명이 있을 때만, 기점↔종점은 제목 옆에 이미 있어요)
+ const g=k2=>(R.find(r=>r[0]===tr(k2))||[])[1];const hm=(x,y)=>`${esc(x||'-')}~${esc(y||'-')}`;
+ const t1=[f1||l1?`<em>${esc(tr('기점'))}</em> ${hm(f1,l1)}`:'',f2||l2?`<em>${esc(tr('종점'))}</em> ${hm(f2,l2)}`:''].filter(Boolean).join(' <i>·</i> ');
+ const t2=[iv.length?`${esc(tr('배차'))} <b>${esc(iv.join(', '))}</b>`:'',I.corp?esc(I.corp):'',I.len?esc(tr('{n}km',{n:(+I.len).toFixed(1)})):''].filter(Boolean).join(' <i>·</i> ');
+ return `<div class="lninf2">${I.region?`<p>${g('운행지역')}</p>`:''}${t1?`<p>🕒 ${t1}</p>`:''}${t2?`<p>${t2}</p>`:''}</div>`}
 // v556: 방면 탭 = 거르기 대신 그 방면 첫 정류장으로 스크롤(한 줄로 이어진 목록). 스크롤하면 탭도 따라 바뀌어요
 function lnTabScroll(w,lt,smooth){const ol=w&&w.querySelector('.kln');if(!ol)return;const sh=w.closest('#sheet')||w.parentElement,tb=w.querySelector('.lntabs'),li=+lt?ol.querySelector('li.kturn'):ol.querySelector('li');if(!sh||!li)return;
  const y=sh.scrollTop+li.getBoundingClientRect().top-sh.getBoundingClientRect().top-((tb&&tb.offsetHeight)||0)-4;try{sh.scrollTo({top:Math.max(0,y),behavior:smooth?'smooth':'auto'})}catch(e){sh.scrollTop=Math.max(0,y)}}
@@ -7618,9 +7649,9 @@ function lineDraw(m){if(BS.lay)BS.lay.remove();const c=m.color||rtcOf(m.type,m.n
   const step=()=>{const t=Date.now();live.forEach(S=>{const f=Math.min(.95,.25+.7*Math.min(1,(t-S.st)/1000/S.T)),dd=f*S.L0;let k=1;while(k<S.cum.length-1&&S.cum[k]<dd)k++;const s0=S.cum[k-1],s1=S.cum[k]||s0+1,r=(dd-s0)/Math.max(1e-6,s1-s0),P=S.pts[k-1],Q=S.pts[k]||P;S.mk.setLatLng([P[0]+(Q[0]-P[0])*r,P[1]+(Q[1]-P[1])*r])})};
   if((live.length||G.length)&&!matchMedia('(prefers-reduced-motion: reduce)').matches){step();gstep();BS.anim=setInterval(()=>{if(!BS.lay||!map.hasLayer(BS.lay)){clearInterval(BS.anim);return}step();gstep()},500)}else G.forEach(o=>o.mk.setLatLng(at(o.s)))}
  BS.lay=L.layerGroup(lay).addTo(map);lay0.g=BS.lay;const f=m.stops[m.focus];if(f&&!map.getBounds().contains([f.y,f.x]))map.panTo([f.y,f.x])}
-const TT_EXTRA=['서대문03','서대문04','7612','470','742','750A','601','272','710','674','6011','M6724','9201','M6450','1302','7700','M6751','M6405','인천320','인천81','인천41','인천42','인천16','인천연수02','인천연수03','인천급행91','인천급행99','인천4','인천6','인천6-1','인천9','인천16-1','인천순환43','인천4401','인천4403','인천303-1','1301','6777-1','인천303','인천330','인천55','1300','3002','6777','인천연수01','세종B1','부산1224','양산2100','양산2300','대구726','대구401','대구937','대구724','대구623','부산68','부산81','부산155','부산87','부산16','부산67','대전102','대전311','대전301','대전201','대전105','광주진월07','광주수완03','광주문흥18','광주운림54','광주봉선27','광주봉선37','인천8','인천45','인천36','인천12','인천511','인천30','인천2','인천87','인천103','인천14-1','인천11','인천80','인천33','부산31','부산15','부산51','부산126','부산169','부산54','부산110-1','부산115-1','부산179','부산62','부산33','부산80','부산113','부산23','부산99','부산96','제주201','제주365','제주360','제주202','제주415','제주351','제주325','제주281','제주282','제주101','제주102','제주151','제주315','제주600','제주510','제주520','제주531','대구527','대구425','대구503','대구836','대구814','칠곡250','경산814','경산894','포항207','포항302','포항305','포항216','포항5000','포항900','울산213','울산134','울산115','울산114','울산713','울산142','울산742','울산523','울산513','울산1715','울산5001','울산5002','창원103','창원100','창원5000','창원105','창원113','창원122','창원155','창원27','창원315','창원160','창원220','창원221','전주165','전주119','전주200','전주2001','전주4000','전주5001','광주28','광주98','광주09','광주26','광주29','광주19','광주22','광주36','광주51','순천77','순천52','순천71','순천14','여수2','여수80','여수777','광양990','광양87','여수3001','대전106','대전703','대전314','대전604','대전103','대전605','대전급행2','대전108','대전119','대전급행1','대전612','대전704','세종B2','세종601','세종B0','세종1000','세종1003','청주823','청주502','청주711','청주713','청주814','청주105','청주30-1','청주747','청주500','청주407','인천1','인천203','인천34','인천23','인천62','인천701','인천537','원주34-1','원주16','원주16-1','원주13','원주2-1','원주30','원주111','원주51','원주52-1','춘천300','춘천200','춘천3','춘천15','춘천11','강릉300','강릉300-1','강릉300-2','강릉223','강릉223-1','강릉206','강릉202','강릉202-1','강릉227','강릉200','강릉시티1','강릉112','진주251','진주120','진주130','진주350','진주150','진주151','진주151-1','진주290','경주70','경주50','경주51','경주10','경주11','경주710','경주711','경주600','경주210','경주12','경주203','경주150','목포1','목포2','목포3','목포66','목포66-1','목포77','목포200','목포22-1','전주337','전주1001','전주1002','익산100','익산101','익산108','익산111','익산20','익산41','군산7','군산11','군산21','군산83','군산85','군산99','구미급행1','구미급행1-1','구미급행2','구미140','구미340','구미380','구미960','구미171','구미27-3','거제2000','거제10','거제11','거제120','거제132','거제23','거제40','거제55','통영100','통영101','통영231','통영301','통영141','통영400','안동212','안동110','안동순환1','안동순환1-1','안동순환2','안동순환2-1','안동급행1','안동210','충주777','충주888','충주112','충주240','충주301','충주119','속초1','속초1-1','속초7','속초7-1','속초9','속초9-1','속초55','속초505','동해21-1','동해111','동해151','동해152','삼척104','삼척242','삼척80','제천31','제천51','제천21','제천46','제천970','제천160','서산100','서산123','서산900','서산530','서산610','당진251','당진130','당진310','당진순환1','당진순환3','나주160','나주7002','나주999','나주급행01','양산8','양산12','양산52','김해140','김해3-1','김해44','김해220','경산918','경산399','김천11','김천12','구미5000','공주102','공주200','공주500','부여701','영주1','영주27','밀양500','밀양200','대구급행8','대구급행1','대구순환3','대구급행2','대구405','대구650','대구719','대구501','대구직행2','대구급행9','부산1003','부산8','부산172','부산181','부산307','부산3008','부산27','부산86','천안400','천안13','천안5','아산970','아산500'];
+const TT_EXTRA=['서대문03','서대문04','7612','470','742','750A','601','272','710','674','6011','M6724','9201','M6450','1302','7700','M6751','M6405','인천320','인천81','인천41','인천42','인천16','인천연수02','인천연수03','인천급행91','인천급행99','인천4','인천6','인천6-1','인천9','인천16-1','인천순환43','인천4401','인천4403','인천303-1','1301','6777-1','인천303','인천330','인천55','1300','3002','6777','인천연수01','세종B1','부산1224','양산2100','양산2300','대구726','대구401','대구937','대구724','대구623','부산68','부산81','부산155','부산87','부산16','부산67','대전102','대전311','대전301','대전201','대전105','광주진월07','광주수완03','광주문흥18','광주운림54','광주봉선27','광주봉선37','인천8','인천45','인천36','인천12','인천511','인천30','인천2','인천87','인천103','인천14-1','인천11','인천80','인천33','부산31','부산15','부산51','부산126','부산169','부산54','부산110-1','부산115-1','부산179','부산62','부산33','부산80','부산113','부산23','부산99','부산96','제주201','제주365','제주360','제주202','제주415','제주351','제주325','제주281','제주282','제주101','제주102','제주151','제주315','제주600','제주510','제주520','제주531','대구527','대구425','대구503','대구836','대구814','칠곡250','칠곡250R','경산814','경산894','포항207','포항302','포항305','포항216','포항5000','포항900','울산213','울산134','울산115','울산114','울산713','울산142','울산742','울산523','울산513','울산1715','울산5001','울산5002','창원103','창원100','창원5000','창원105','창원113','창원122','창원155','창원27','창원315','창원160','창원220','창원221','전주165','전주119','전주200','전주2001','전주4000','전주5001','광주28','광주98','광주09','광주26','광주29','광주19','광주22','광주36','광주51','순천77','순천52','순천71','순천14','여수2','여수80','여수777','광양990','광양87','여수3001','대전106','대전703','대전314','대전604','대전103','대전605','대전급행2','대전108','대전119','대전급행1','대전612','대전704','세종B2','세종601','세종B0','세종1000','세종1003','청주823','청주502','청주711','청주713','청주814','청주105','청주30-1','청주747','청주500','청주407','인천1','인천203','인천34','인천23','인천62','인천701','인천537','원주34-1','원주16','원주16-1','원주13','원주2-1','원주30','원주111','원주51','원주52-1','춘천300','춘천200','춘천3','춘천15','춘천11','강릉300','강릉300-1','강릉300-2','강릉223','강릉223-1','강릉206','강릉202','강릉202-1','강릉227','강릉200','강릉시티1','강릉112','진주251','진주120','진주130','진주350','진주150','진주151','진주151-1','진주290','경주70','경주50','경주51','경주10','경주11','경주710','경주711','경주600','경주210','경주12','경주203','경주150','목포1','목포2','목포3','목포66','목포66-1','목포77','목포200','목포22-1','전주337','전주1001','전주1002','익산100','익산101','익산108','익산111','익산20','익산41','군산7','군산11','군산21','군산83','군산85','군산99','구미급행1','구미급행1-1','구미급행2','구미140','구미340','구미380','구미960','구미171','구미27-3','거제2000','거제10','거제11','거제120','거제132','거제23','거제40','거제55','통영100','통영101','통영231','통영301','통영141','통영400','안동212','안동110','안동순환1','안동순환1-1','안동순환2','안동순환2-1','안동급행1','안동210','충주777','충주888','충주112','충주240','충주301','충주119','속초1','속초1-1','속초7','속초7-1','속초9','속초9-1','속초55','속초505','동해21-1','동해111','동해151','동해152','삼척104','삼척242','삼척80','제천31','제천51','제천21','제천46','제천970','제천160','서산100','서산123','서산900','서산530','서산610','당진251','당진130','당진310','당진순환1','당진순환3','나주160','나주7002','나주999','나주급행01','양산8','양산12','양산52','김해140','김해3-1','김해44','김해220','경산918','경산399','김천11','김천12','구미5000','공주102','공주200','공주500','부여701','영주1','영주27','밀양500','밀양200','대구급행8','대구급행1','대구순환3','대구급행2','대구405','대구650','대구719','대구501','대구직행2','대구급행9','부산1003','부산8','부산172','부산181','부산307','부산3008','부산27','부산86','천안400','천안13','천안5','아산970','아산500'];
 // v361: 교통 목록 「기록하는 노선」 — 서울·인천(TT_EXTRA) + 경기 광역(GTT) 전부, 노선마다 맞는 설명
-const TT_LB={'천안400':['천안 시내버스',0],'천안13':['천안 시내버스',0],'천안5':['천안 시내버스',0],'아산970':['아산 시내버스',0],'아산500':['아산 시내버스',0],'부산1003':['부산 시내버스',0],'부산8':['부산 시내버스',0],'부산172':['부산 시내버스',0],'부산181':['부산 시내버스',0],'부산307':['부산 시내버스',0],'부산3008':['부산 시내버스',0],'부산27':['부산 시내버스',0],'부산86':['부산 시내버스',0],'대구급행8':['대구 시내버스',0],'대구급행1':['대구 시내버스',0],'대구순환3':['대구 시내버스',0],'대구급행2':['대구 시내버스',0],'대구405':['대구 시내버스',0],'대구650':['대구 시내버스',0],'대구719':['대구 시내버스',0],'대구501':['대구 시내버스',0],'대구직행2':['대구 시내버스',0],'대구급행9':['대구 시내버스',0],'영주1':['영주 시내버스',0],'영주27':['영주 시내버스',0],'밀양500':['밀양 시내버스',0],'밀양200':['밀양 시내버스',0],'공주102':['공주 시내버스',0],'공주200':['공주 시내버스',0],'공주500':['공주 시내버스',0],'부여701':['부여 농어촌버스',0],'김천11':['김천 시내버스',0],'김천12':['김천 시내버스',0],'구미5000':['구미 시내버스',0],'경산918':['경산 시내버스',0],'경산399':['경산 시내버스',0],'양산8':['양산 시내버스',0],'양산12':['양산 시내버스',0],'양산52':['양산 시내버스',0],'김해140':['김해 시내버스',0],'김해3-1':['김해 시내버스',0],'김해44':['김해 시내버스',0],'김해220':['김해 시내버스',0],'나주160':['나주 시내버스',0],'나주7002':['나주 시내버스',0],'나주999':['나주 시내버스',0],'나주급행01':['나주 시내버스',0],'서산100':['서산 시내버스',0],'서산123':['서산 시내버스',0],'서산900':['서산 시내버스',0],'서산530':['서산 시내버스',0],'서산610':['서산 시내버스',0],'당진251':['당진 시내버스',0],'당진130':['당진 시내버스',0],'당진310':['당진 시내버스',0],'당진순환1':['당진 시내버스',0],'당진순환3':['당진 시내버스',0],'제천31':['제천 시내버스',0],'제천51':['제천 시내버스',0],'제천21':['제천 시내버스',0],'제천46':['제천 시내버스',0],'제천970':['제천 시내버스',0],'제천160':['제천 시내버스',0],'동해21-1':['동해·삼척 시내버스',0],'동해111':['동해 시내버스',0],'동해151':['동해 시내버스',0],'동해152':['동해 시내버스',0],'삼척104':['삼척 시내버스',0],'삼척242':['삼척 시내버스',0],'삼척80':['삼척 시내버스',0],'속초1':['속초 시내버스',0],'속초1-1':['속초 시내버스',0],'속초7':['속초 시내버스',0],'속초7-1':['속초 시내버스',0],'속초9':['속초 시내버스',0],'속초9-1':['속초 시내버스',0],'속초55':['속초 시내버스',0],'속초505':['속초 시내버스',0],'충주777':['충주 시내버스',0],'충주888':['충주 시내버스',0],'충주112':['충주 시내버스',0],'충주240':['충주 시내버스',0],'충주301':['충주 시내버스',0],'충주119':['충주 시내버스',0],'안동212':['안동 시내버스',0],'안동110':['안동 시내버스',0],'안동순환1':['안동 시내버스',0],'안동순환1-1':['안동 시내버스',0],'안동순환2':['안동 시내버스',0],'안동순환2-1':['안동 시내버스',0],'안동급행1':['안동 시내버스',0],'안동210':['안동 시내버스',0],'거제2000':['거제 시내버스',0],'거제10':['거제 시내버스',0],'거제11':['거제 시내버스',0],'거제120':['거제 시내버스',0],'거제132':['거제 시내버스',0],'거제23':['거제 시내버스',0],'거제40':['거제 시내버스',0],'거제55':['거제 시내버스',0],'통영100':['통영 시내버스',0],'통영101':['통영 시내버스',0],'통영231':['통영 시내버스',0],'통영301':['통영 시내버스',0],'통영141':['통영 시내버스',0],'통영400':['통영 시내버스',0],'구미급행1':['구미 시내버스',0],'구미급행1-1':['구미 시내버스',0],'구미급행2':['구미 시내버스',0],'구미140':['구미 시내버스',0],'구미340':['구미 시내버스',0],'구미380':['구미 시내버스',0],'구미960':['구미 시내버스',0],'구미171':['구미 시내버스',0],'구미27-3':['구미 시내버스',0],'전주337':['전주 시내버스',0],'전주1001':['전주 시내버스',0],'전주1002':['전주 시내버스',0],'익산100':['익산 시내버스',0],'익산101':['익산 시내버스',0],'익산108':['익산 시내버스',0],'익산111':['익산 시내버스',0],'익산20':['익산 시내버스',0],'익산41':['익산 시내버스',0],'군산7':['군산 시내버스',0],'군산11':['군산 시내버스',0],'군산21':['군산 시내버스',0],'군산83':['군산 시내버스',0],'군산85':['군산 시내버스',0],'군산99':['군산 시내버스',0],'목포1':['목포 시내버스',0],'목포2':['목포 시내버스',0],'목포3':['목포 시내버스',0],'목포66':['목포 시내버스',0],'목포66-1':['목포 시내버스',0],'목포77':['목포 시내버스',0],'목포200':['목포 시내버스',0],'목포22-1':['목포 시내버스',0],'경주70':['경주 시내버스',0],'경주50':['경주 시내버스',0],'경주51':['경주 시내버스',0],'경주10':['경주 시내버스',0],'경주11':['경주 시내버스',0],'경주710':['경주 시내버스',0],'경주711':['경주 시내버스',0],'경주600':['경주 시내버스',0],'경주210':['경주 시내버스',0],'경주12':['경주 시내버스',0],'경주203':['경주 시내버스',0],'경주150':['경주 시내버스',0],'진주251':['진주 시내버스',0],'진주120':['진주 시내버스',0],'진주130':['진주 시내버스',0],'진주350':['진주 시내버스',0],'진주150':['진주 시내버스',0],'진주151':['진주 시내버스',0],'진주151-1':['진주 시내버스',0],'진주290':['진주 시내버스',0],'강릉300':['강릉 시내버스',0],'강릉300-1':['강릉 시내버스',0],'강릉300-2':['강릉 시내버스',0],'강릉223':['강릉 시내버스',0],'강릉223-1':['강릉 시내버스',0],'강릉206':['강릉 시내버스',0],'강릉202':['강릉 시내버스',0],'강릉202-1':['강릉 시내버스',0],'강릉227':['강릉 시내버스',0],'강릉200':['강릉 시내버스',0],'강릉시티1':['강릉 시내버스',0],'강릉112':['강릉 시내버스',0],'춘천300':['춘천 시내버스',0],'춘천200':['춘천 시내버스',0],'춘천3':['춘천 시내버스',0],'춘천15':['춘천 시내버스',0],'춘천11':['춘천 시내버스',0],'원주34-1':['원주 시내버스',0],'원주16':['원주 시내버스',0],'원주16-1':['원주 시내버스',0],'원주13':['원주 시내버스',0],'원주2-1':['원주 시내버스',0],'원주30':['원주 시내버스',0],'원주111':['원주 시내버스',0],'원주51':['원주 시내버스',0],'원주52-1':['원주 시내버스',0],'인천1':['인천 버스 · 인천 시내',0],'인천203':['인천 버스 · 인천 시내',0],'인천34':['인천 버스 · 인천 시내',0],'인천23':['인천 버스 · 인천 시내',0],'인천62':['인천 버스 · 인천 시내',0],'인천701':['인천 버스 · 인천 시내',0],'인천537':['인천 버스 · 인천 시내',0],'청주823':['청주 시내버스',0],'청주502':['청주 시내버스',0],'청주711':['청주 시내버스',0],'청주713':['청주 시내버스',0],'청주814':['청주 시내버스',0],'청주105':['청주 시내버스',0],'청주30-1':['청주 시내버스',0],'청주747':['청주 시내버스',0],'청주500':['청주 시내버스',0],'청주407':['청주 시내버스',0],'세종B2':['세종 BRT',1],'세종601':['세종 시내버스',0],'세종B0':['세종 BRT · 순환',1],'세종1000':['세종 광역버스',1],'세종1003':['세종 광역버스',1],'대전612':['대전 시내버스',0],'대전704':['대전 시내버스',0],'대전106':['대전 시내버스',0],'대전703':['대전 시내버스',0],'대전314':['대전 시내버스',0],'대전604':['대전 시내버스',0],'대전103':['대전 시내버스',0],'대전605':['대전 시내버스',0],'대전급행2':['대전 급행버스',1],'대전108':['대전 시내버스',0],'대전119':['대전 시내버스',0],'대전급행1':['대전 급행버스',1],'순천77':['순천 시내버스',0],'순천52':['순천 시내버스',0],'순천71':['순천 시내버스',0],'순천14':['순천 시내버스',0],'여수2':['여수 시내버스',0],'여수80':['여수 시내버스',0],'여수777':['여수 시내버스',0],'광양990':['광양 시내버스',0],'광양87':['광양 시내버스',0],'여수3001':['광역급행 올타 · 여수 ↔ 순천',1],'광주28':['광주 시내버스',0],'광주98':['광주 시내버스',0],'광주09':['광주 시내버스',0],'광주26':['광주 시내버스',0],'광주29':['광주 시내버스',0],'광주19':['광주 시내버스',0],'광주22':['광주 시내버스',0],'광주36':['광주 시내버스',0],'광주51':['광주 시내버스',0],'전주165':['전주 시내버스',0],'전주119':['전주 시내버스',0],'전주200':['전주 시내버스',0],'전주2001':['전주 시내버스',0],'전주4000':['전주 시내버스',0],'전주5001':['전주 시내버스',0],'창원103':['창원 시내버스',0],'창원100':['창원 시내버스',0],'창원5000':['창원 시내버스',0],'창원105':['창원 시내버스',0],'창원113':['창원 시내버스',0],'창원122':['창원 시내버스',0],'창원155':['창원 시내버스',0],'창원27':['창원 시내버스',0],'창원315':['창원 시내버스',0],'창원160':['창원 시내버스',0],'창원220':['창원 시내버스',0],'창원221':['창원 시내버스',0],'울산213':['울산 시내버스',0],'울산134':['울산 시내버스',0],'울산115':['울산 시내버스',0],'울산114':['울산 시내버스',0],'울산713':['울산 시내버스',0],'울산142':['울산 시내버스',0],'울산742':['울산 시내버스',0],'울산523':['울산 시내버스',0],'울산513':['울산 시내버스',0],'울산1715':['울산 시내버스',0],'울산5001':['울산 시내버스',0],'울산5002':['울산 시내버스',0],'칠곡250':['칠곡 시내버스',0],'경산814':['경산 시내버스',0],'경산894':['경산 시내버스',0],'포항207':['포항 시내버스',0],'포항302':['포항 시내버스',0],'포항216':['포항 시내버스',0],'포항5000':['포항 시내버스',0],'포항900':['포항 시내버스',0],'포항305':['포항 시내버스',0],'대구527':['대구 시내버스',0],'대구425':['대구 시내버스',0],'대구503':['대구 시내버스',0],'대구836':['대구 시내버스',0],'대구814':['대구 시내버스',0],'인천8':['인천 버스 · 인천 시내',0],'인천45':['인천 버스 · 인천 시내',0],'인천36':['인천 버스 · 인천 시내',0],'인천12':['인천 버스 · 인천 시내',0],'인천511':['인천 버스 · 인천 시내',0],'인천30':['인천 버스 · 인천 시내',0],'인천2':['인천 버스 · 인천 시내',0],'인천87':['인천 버스 · 인천 시내',0],'인천103':['인천 버스 · 인천 시내',0],'인천14-1':['인천 버스 · 인천 시내',0],'인천11':['인천 버스 · 인천 시내',0],'인천80':['인천 버스 · 인천 시내',0],'인천33':['인천 버스 · 인천 시내',0],'세종B1':['대전·세종 BRT · 대전역 ↔ 세종 ↔ 오송역',1],'부산1224':['광역버스 · 부산 ↔ 울산',1],'양산2100':['양산 버스 · 양산 ↔ 부산',1],'양산2300':['양산 버스 · 양산 ↔ 부산',1],'대구726':['대구 시내버스',0],'대구401':['대구 시내버스',0],'대구937':['대구 시내버스',0],'대구724':['대구 시내버스',0],'대구623':['대구 시내버스',0],'부산68':['부산 시내버스',0],'부산81':['부산 시내버스',0],'부산155':['부산 시내버스',0],'부산87':['부산 시내버스',0],'부산16':['부산 시내버스',0],'부산67':['부산 시내버스',0],'부산31':['부산 시내버스',0],'부산15':['부산 시내버스',0],'부산51':['부산 시내버스',0],'부산126':['부산 시내버스',0],'부산169':['부산 시내버스',0],'부산54':['부산 시내버스',0],'부산110-1':['부산 시내버스',0],'부산115-1':['부산 시내버스',0],'부산179':['부산 시내버스',0],'부산62':['부산 시내버스',0],'부산33':['부산 시내버스',0],'부산80':['부산 시내버스',0],'부산113':['부산 시내버스',0],'부산23':['부산 시내버스',0],'부산99':['부산 시내버스',0],'부산96':['부산 시내버스',0],'제주201':['제주 버스',0],'제주365':['제주 버스',0],'제주360':['제주 버스',0],'제주202':['제주 버스',0],'제주415':['제주 버스',0],'제주351':['제주 버스',0],'제주325':['제주 버스',0],'제주281':['제주 버스',0],'제주282':['제주 버스',0],'제주101':['제주 급행 · 공항 출발',1],'제주102':['제주 급행 · 공항 경유',1],'제주151':['제주 급행 · 공항 출발',1],'제주315':['제주 간선 · 공항 경유',0],'제주600':['제주 공항리무진',1],'제주510':['서귀포 시내버스',0],'제주520':['서귀포 시내버스',0],'제주531':['서귀포 시내버스',0],'대전102':['대전 시내버스',0],'대전311':['대전 시내버스',0],'대전301':['대전 시내버스',0],'대전201':['대전 시내버스',0],'대전105':['대전 시내버스',0],'광주진월07':['광주 시내버스',0],'광주수완03':['광주 시내버스',0],'광주문흥18':['광주 시내버스',0],'광주운림54':['광주 시내버스',0],'광주봉선27':['광주 시내버스',0],'광주봉선37':['광주 시내버스',0],'서대문03':['서대문구 마을버스 · 홍은2동 ↔ 신촌역',0],'470':['서울 간선버스 · 상암 ↔ 신촌·광화문·강남 안골마을',0],'742':['서울 간선버스 · 구산동 ↔ 신촌·교대역',0],'750A':['서울 간선버스 · 덕은동 ↔ 신촌·여의도·서울대',0],'601':['서울 간선버스 · 개화동 ↔ 신촌·광화문·혜화역',0],'272':['서울 간선버스 · 남가좌동 ↔ 신촌·종로·면목동',0],'710':['서울 간선버스 · 상암 ↔ 신촌·종로·수유역',0],'674':['서울 지선버스 · 연세대 ↔ 신월동',0],'6011':['서울 공항버스 · 월계동 ↔ 신촌·인천공항',0],'서대문04':['서대문구 마을버스',0],'7612':['서울 지선버스 · 신촌',0],'M6724':['광역버스 · 송도 국제캠 ↔ 신촌',1],'9201':['인천 광역버스',1],'M6450':['인천 광역버스',1],'1302':['인천 버스',1],'7700':['인천 광역버스 · 인천 ↔ 화곡역',1],'M6751':['인천 광역버스 · 송도 국제캠 ↔ 서울',1],'M6405':['인천 광역버스 · 송도 국제캠 ↔ 서울',1],'인천320':['인천 버스 · 송도',1],'인천81':['인천 버스 · 송도',1],'인천41':['인천 버스 · 송도 순환',1],'인천42':['인천 버스 · 송도 순환',1],'인천16':['인천 버스 · 송도',1],'인천연수02':['인천 마을버스 · 연수구',1],'인천연수03':['인천 마을버스 · 연수구',1],'인천급행91':['인천 급행버스 · 송도',1],'인천급행99':['인천 급행버스 · 송도',1],'인천4':['인천 버스 · 송도',1],'인천6':['인천 버스 · 송도',1],'인천6-1':['인천 버스 · 송도',1],'인천9':['인천 버스 · 송도',1],'인천16-1':['인천 버스 · 송도',1],'인천순환43':['인천 버스 · 송도 순환',1],'인천4401':['인천 버스 · 송도',1],'인천4403':['인천 버스 · 송도',1],'인천303-1':['인천 좌석버스 · 송도',1],'1301':['인천 광역버스 · 송도',1],'6777-1':['인천 공항버스 · 송도',1],'인천303':['인천 버스 · 송도',1],'인천330':['인천 버스 · 송도',1],'인천55':['인천 버스 · 송도',1],'1300':['인천 광역버스 · 송도',1],'3002':['인천 직행버스 · 송도',1],'6777':['인천 공항버스 · 송도',1],'인천연수01':['인천 마을버스 · 연수구',1]};
+const TT_LB={'천안400':['천안 시내버스',0],'천안13':['천안 시내버스',0],'천안5':['천안 시내버스',0],'아산970':['아산 시내버스',0],'아산500':['아산 시내버스',0],'부산1003':['부산 시내버스',0],'부산8':['부산 시내버스',0],'부산172':['부산 시내버스',0],'부산181':['부산 시내버스',0],'부산307':['부산 시내버스',0],'부산3008':['부산 시내버스',0],'부산27':['부산 시내버스',0],'부산86':['부산 시내버스',0],'대구급행8':['대구 시내버스',0],'대구급행1':['대구 시내버스',0],'대구순환3':['대구 시내버스',0],'대구급행2':['대구 시내버스',0],'대구405':['대구 시내버스',0],'대구650':['대구 시내버스',0],'대구719':['대구 시내버스',0],'대구501':['대구 시내버스',0],'대구직행2':['대구 시내버스',0],'대구급행9':['대구 시내버스',0],'영주1':['영주 시내버스',0],'영주27':['영주 시내버스',0],'밀양500':['밀양 시내버스',0],'밀양200':['밀양 시내버스',0],'공주102':['공주 시내버스',0],'공주200':['공주 시내버스',0],'공주500':['공주 시내버스',0],'부여701':['부여 농어촌버스',0],'김천11':['김천 시내버스',0],'김천12':['김천 시내버스',0],'구미5000':['구미 시내버스',0],'경산918':['경산 시내버스',0],'경산399':['경산 시내버스',0],'양산8':['양산 시내버스',0],'양산12':['양산 시내버스',0],'양산52':['양산 시내버스',0],'김해140':['김해 시내버스',0],'김해3-1':['김해 시내버스',0],'김해44':['김해 시내버스',0],'김해220':['김해 시내버스',0],'나주160':['나주 시내버스',0],'나주7002':['나주 시내버스',0],'나주999':['나주 시내버스',0],'나주급행01':['나주 시내버스',0],'서산100':['서산 시내버스',0],'서산123':['서산 시내버스',0],'서산900':['서산 시내버스',0],'서산530':['서산 시내버스',0],'서산610':['서산 시내버스',0],'당진251':['당진 시내버스',0],'당진130':['당진 시내버스',0],'당진310':['당진 시내버스',0],'당진순환1':['당진 시내버스',0],'당진순환3':['당진 시내버스',0],'제천31':['제천 시내버스',0],'제천51':['제천 시내버스',0],'제천21':['제천 시내버스',0],'제천46':['제천 시내버스',0],'제천970':['제천 시내버스',0],'제천160':['제천 시내버스',0],'동해21-1':['동해·삼척 시내버스',0],'동해111':['동해 시내버스',0],'동해151':['동해 시내버스',0],'동해152':['동해 시내버스',0],'삼척104':['삼척 시내버스',0],'삼척242':['삼척 시내버스',0],'삼척80':['삼척 시내버스',0],'속초1':['속초 시내버스',0],'속초1-1':['속초 시내버스',0],'속초7':['속초 시내버스',0],'속초7-1':['속초 시내버스',0],'속초9':['속초 시내버스',0],'속초9-1':['속초 시내버스',0],'속초55':['속초 시내버스',0],'속초505':['속초 시내버스',0],'충주777':['충주 시내버스',0],'충주888':['충주 시내버스',0],'충주112':['충주 시내버스',0],'충주240':['충주 시내버스',0],'충주301':['충주 시내버스',0],'충주119':['충주 시내버스',0],'안동212':['안동 시내버스',0],'안동110':['안동 시내버스',0],'안동순환1':['안동 시내버스',0],'안동순환1-1':['안동 시내버스',0],'안동순환2':['안동 시내버스',0],'안동순환2-1':['안동 시내버스',0],'안동급행1':['안동 시내버스',0],'안동210':['안동 시내버스',0],'거제2000':['거제 시내버스',0],'거제10':['거제 시내버스',0],'거제11':['거제 시내버스',0],'거제120':['거제 시내버스',0],'거제132':['거제 시내버스',0],'거제23':['거제 시내버스',0],'거제40':['거제 시내버스',0],'거제55':['거제 시내버스',0],'통영100':['통영 시내버스',0],'통영101':['통영 시내버스',0],'통영231':['통영 시내버스',0],'통영301':['통영 시내버스',0],'통영141':['통영 시내버스',0],'통영400':['통영 시내버스',0],'구미급행1':['구미 시내버스',0],'구미급행1-1':['구미 시내버스',0],'구미급행2':['구미 시내버스',0],'구미140':['구미 시내버스',0],'구미340':['구미 시내버스',0],'구미380':['구미 시내버스',0],'구미960':['구미 시내버스',0],'구미171':['구미 시내버스',0],'구미27-3':['구미 시내버스',0],'전주337':['전주 시내버스',0],'전주1001':['전주 시내버스',0],'전주1002':['전주 시내버스',0],'익산100':['익산 시내버스',0],'익산101':['익산 시내버스',0],'익산108':['익산 시내버스',0],'익산111':['익산 시내버스',0],'익산20':['익산 시내버스',0],'익산41':['익산 시내버스',0],'군산7':['군산 시내버스',0],'군산11':['군산 시내버스',0],'군산21':['군산 시내버스',0],'군산83':['군산 시내버스',0],'군산85':['군산 시내버스',0],'군산99':['군산 시내버스',0],'목포1':['목포 시내버스',0],'목포2':['목포 시내버스',0],'목포3':['목포 시내버스',0],'목포66':['목포 시내버스',0],'목포66-1':['목포 시내버스',0],'목포77':['목포 시내버스',0],'목포200':['목포 시내버스',0],'목포22-1':['목포 시내버스',0],'경주70':['경주 시내버스',0],'경주50':['경주 시내버스',0],'경주51':['경주 시내버스',0],'경주10':['경주 시내버스',0],'경주11':['경주 시내버스',0],'경주710':['경주 시내버스',0],'경주711':['경주 시내버스',0],'경주600':['경주 시내버스',0],'경주210':['경주 시내버스',0],'경주12':['경주 시내버스',0],'경주203':['경주 시내버스',0],'경주150':['경주 시내버스',0],'진주251':['진주 시내버스',0],'진주120':['진주 시내버스',0],'진주130':['진주 시내버스',0],'진주350':['진주 시내버스',0],'진주150':['진주 시내버스',0],'진주151':['진주 시내버스',0],'진주151-1':['진주 시내버스',0],'진주290':['진주 시내버스',0],'강릉300':['강릉 시내버스',0],'강릉300-1':['강릉 시내버스',0],'강릉300-2':['강릉 시내버스',0],'강릉223':['강릉 시내버스',0],'강릉223-1':['강릉 시내버스',0],'강릉206':['강릉 시내버스',0],'강릉202':['강릉 시내버스',0],'강릉202-1':['강릉 시내버스',0],'강릉227':['강릉 시내버스',0],'강릉200':['강릉 시내버스',0],'강릉시티1':['강릉 시내버스',0],'강릉112':['강릉 시내버스',0],'춘천300':['춘천 시내버스',0],'춘천200':['춘천 시내버스',0],'춘천3':['춘천 시내버스',0],'춘천15':['춘천 시내버스',0],'춘천11':['춘천 시내버스',0],'원주34-1':['원주 시내버스',0],'원주16':['원주 시내버스',0],'원주16-1':['원주 시내버스',0],'원주13':['원주 시내버스',0],'원주2-1':['원주 시내버스',0],'원주30':['원주 시내버스',0],'원주111':['원주 시내버스',0],'원주51':['원주 시내버스',0],'원주52-1':['원주 시내버스',0],'인천1':['인천 버스 · 인천 시내',0],'인천203':['인천 버스 · 인천 시내',0],'인천34':['인천 버스 · 인천 시내',0],'인천23':['인천 버스 · 인천 시내',0],'인천62':['인천 버스 · 인천 시내',0],'인천701':['인천 버스 · 인천 시내',0],'인천537':['인천 버스 · 인천 시내',0],'청주823':['청주 시내버스',0],'청주502':['청주 시내버스',0],'청주711':['청주 시내버스',0],'청주713':['청주 시내버스',0],'청주814':['청주 시내버스',0],'청주105':['청주 시내버스',0],'청주30-1':['청주 시내버스',0],'청주747':['청주 시내버스',0],'청주500':['청주 시내버스',0],'청주407':['청주 시내버스',0],'세종B2':['세종 BRT',1],'세종601':['세종 시내버스',0],'세종B0':['세종 BRT · 순환',1],'세종1000':['세종 광역버스',1],'세종1003':['세종 광역버스',1],'대전612':['대전 시내버스',0],'대전704':['대전 시내버스',0],'대전106':['대전 시내버스',0],'대전703':['대전 시내버스',0],'대전314':['대전 시내버스',0],'대전604':['대전 시내버스',0],'대전103':['대전 시내버스',0],'대전605':['대전 시내버스',0],'대전급행2':['대전 급행버스',1],'대전108':['대전 시내버스',0],'대전119':['대전 시내버스',0],'대전급행1':['대전 급행버스',1],'순천77':['순천 시내버스',0],'순천52':['순천 시내버스',0],'순천71':['순천 시내버스',0],'순천14':['순천 시내버스',0],'여수2':['여수 시내버스',0],'여수80':['여수 시내버스',0],'여수777':['여수 시내버스',0],'광양990':['광양 시내버스',0],'광양87':['광양 시내버스',0],'여수3001':['광역급행 올타 · 여수 ↔ 순천',1],'광주28':['광주 시내버스',0],'광주98':['광주 시내버스',0],'광주09':['광주 시내버스',0],'광주26':['광주 시내버스',0],'광주29':['광주 시내버스',0],'광주19':['광주 시내버스',0],'광주22':['광주 시내버스',0],'광주36':['광주 시내버스',0],'광주51':['광주 시내버스',0],'전주165':['전주 시내버스',0],'전주119':['전주 시내버스',0],'전주200':['전주 시내버스',0],'전주2001':['전주 시내버스',0],'전주4000':['전주 시내버스',0],'전주5001':['전주 시내버스',0],'창원103':['창원 시내버스',0],'창원100':['창원 시내버스',0],'창원5000':['창원 시내버스',0],'창원105':['창원 시내버스',0],'창원113':['창원 시내버스',0],'창원122':['창원 시내버스',0],'창원155':['창원 시내버스',0],'창원27':['창원 시내버스',0],'창원315':['창원 시내버스',0],'창원160':['창원 시내버스',0],'창원220':['창원 시내버스',0],'창원221':['창원 시내버스',0],'울산213':['울산 시내버스',0],'울산134':['울산 시내버스',0],'울산115':['울산 시내버스',0],'울산114':['울산 시내버스',0],'울산713':['울산 시내버스',0],'울산142':['울산 시내버스',0],'울산742':['울산 시내버스',0],'울산523':['울산 시내버스',0],'울산513':['울산 시내버스',0],'울산1715':['울산 시내버스',0],'울산5001':['울산 시내버스',0],'울산5002':['울산 시내버스',0],'칠곡250':['칠곡 시내버스',0],'칠곡250R':['칠곡 시내버스 (반대 방향)',0],'경산814':['경산 시내버스',0],'경산894':['경산 시내버스',0],'포항207':['포항 시내버스',0],'포항302':['포항 시내버스',0],'포항216':['포항 시내버스',0],'포항5000':['포항 시내버스',0],'포항900':['포항 시내버스',0],'포항305':['포항 시내버스',0],'대구527':['대구 시내버스',0],'대구425':['대구 시내버스',0],'대구503':['대구 시내버스',0],'대구836':['대구 시내버스',0],'대구814':['대구 시내버스',0],'인천8':['인천 버스 · 인천 시내',0],'인천45':['인천 버스 · 인천 시내',0],'인천36':['인천 버스 · 인천 시내',0],'인천12':['인천 버스 · 인천 시내',0],'인천511':['인천 버스 · 인천 시내',0],'인천30':['인천 버스 · 인천 시내',0],'인천2':['인천 버스 · 인천 시내',0],'인천87':['인천 버스 · 인천 시내',0],'인천103':['인천 버스 · 인천 시내',0],'인천14-1':['인천 버스 · 인천 시내',0],'인천11':['인천 버스 · 인천 시내',0],'인천80':['인천 버스 · 인천 시내',0],'인천33':['인천 버스 · 인천 시내',0],'세종B1':['대전·세종 BRT · 대전역 ↔ 세종 ↔ 오송역',1],'부산1224':['광역버스 · 부산 ↔ 울산',1],'양산2100':['양산 버스 · 양산 ↔ 부산',1],'양산2300':['양산 버스 · 양산 ↔ 부산',1],'대구726':['대구 시내버스',0],'대구401':['대구 시내버스',0],'대구937':['대구 시내버스',0],'대구724':['대구 시내버스',0],'대구623':['대구 시내버스',0],'부산68':['부산 시내버스',0],'부산81':['부산 시내버스',0],'부산155':['부산 시내버스',0],'부산87':['부산 시내버스',0],'부산16':['부산 시내버스',0],'부산67':['부산 시내버스',0],'부산31':['부산 시내버스',0],'부산15':['부산 시내버스',0],'부산51':['부산 시내버스',0],'부산126':['부산 시내버스',0],'부산169':['부산 시내버스',0],'부산54':['부산 시내버스',0],'부산110-1':['부산 시내버스',0],'부산115-1':['부산 시내버스',0],'부산179':['부산 시내버스',0],'부산62':['부산 시내버스',0],'부산33':['부산 시내버스',0],'부산80':['부산 시내버스',0],'부산113':['부산 시내버스',0],'부산23':['부산 시내버스',0],'부산99':['부산 시내버스',0],'부산96':['부산 시내버스',0],'제주201':['제주 버스',0],'제주365':['제주 버스',0],'제주360':['제주 버스',0],'제주202':['제주 버스',0],'제주415':['제주 버스',0],'제주351':['제주 버스',0],'제주325':['제주 버스',0],'제주281':['제주 버스',0],'제주282':['제주 버스',0],'제주101':['제주 급행 · 공항 출발',1],'제주102':['제주 급행 · 공항 경유',1],'제주151':['제주 급행 · 공항 출발',1],'제주315':['제주 간선 · 공항 경유',0],'제주600':['제주 공항리무진',1],'제주510':['서귀포 시내버스',0],'제주520':['서귀포 시내버스',0],'제주531':['서귀포 시내버스',0],'대전102':['대전 시내버스',0],'대전311':['대전 시내버스',0],'대전301':['대전 시내버스',0],'대전201':['대전 시내버스',0],'대전105':['대전 시내버스',0],'광주진월07':['광주 시내버스',0],'광주수완03':['광주 시내버스',0],'광주문흥18':['광주 시내버스',0],'광주운림54':['광주 시내버스',0],'광주봉선27':['광주 시내버스',0],'광주봉선37':['광주 시내버스',0],'서대문03':['서대문구 마을버스 · 홍은2동 ↔ 신촌역',0],'470':['서울 간선버스 · 상암 ↔ 신촌·광화문·강남 안골마을',0],'742':['서울 간선버스 · 구산동 ↔ 신촌·교대역',0],'750A':['서울 간선버스 · 덕은동 ↔ 신촌·여의도·서울대',0],'601':['서울 간선버스 · 개화동 ↔ 신촌·광화문·혜화역',0],'272':['서울 간선버스 · 남가좌동 ↔ 신촌·종로·면목동',0],'710':['서울 간선버스 · 상암 ↔ 신촌·종로·수유역',0],'674':['서울 지선버스 · 연세대 ↔ 신월동',0],'6011':['서울 공항버스 · 월계동 ↔ 신촌·인천공항',0],'서대문04':['서대문구 마을버스',0],'7612':['서울 지선버스 · 신촌',0],'M6724':['광역버스 · 송도 국제캠 ↔ 신촌',1],'9201':['인천 광역버스',1],'M6450':['인천 광역버스',1],'1302':['인천 버스',1],'7700':['인천 광역버스 · 인천 ↔ 화곡역',1],'M6751':['인천 광역버스 · 송도 국제캠 ↔ 서울',1],'M6405':['인천 광역버스 · 송도 국제캠 ↔ 서울',1],'인천320':['인천 버스 · 송도',1],'인천81':['인천 버스 · 송도',1],'인천41':['인천 버스 · 송도 순환',1],'인천42':['인천 버스 · 송도 순환',1],'인천16':['인천 버스 · 송도',1],'인천연수02':['인천 마을버스 · 연수구',1],'인천연수03':['인천 마을버스 · 연수구',1],'인천급행91':['인천 급행버스 · 송도',1],'인천급행99':['인천 급행버스 · 송도',1],'인천4':['인천 버스 · 송도',1],'인천6':['인천 버스 · 송도',1],'인천6-1':['인천 버스 · 송도',1],'인천9':['인천 버스 · 송도',1],'인천16-1':['인천 버스 · 송도',1],'인천순환43':['인천 버스 · 송도 순환',1],'인천4401':['인천 버스 · 송도',1],'인천4403':['인천 버스 · 송도',1],'인천303-1':['인천 좌석버스 · 송도',1],'1301':['인천 광역버스 · 송도',1],'6777-1':['인천 공항버스 · 송도',1],'인천303':['인천 버스 · 송도',1],'인천330':['인천 버스 · 송도',1],'인천55':['인천 버스 · 송도',1],'1300':['인천 광역버스 · 송도',1],'3002':['인천 직행버스 · 송도',1],'6777':['인천 공항버스 · 송도',1],'인천연수01':['인천 마을버스 · 연수구',1]};
 // v417: 교통 탭 기록 노선 묶음 — 신촌캠 근처 / 국제캠↔서울 / 국제캠·인천 안 / 경기 광역(서울↔경기) · 배지 색은 실제 버스 종류 색(광역 빨강·급행 주황·간선 파랑·지선 초록·좌석 하늘·공항 갈색)
 const TT_TYC=BUSK;
 const TT_TY={'세종B2':'급행','세종B0':'급행','세종1000':'광역','세종1003':'광역','대전급행1':'급행','대전급행2':'급행','여수3001':'급행','세종B1':'급행','부산1224':'광역','양산2100':'광역','양산2300':'광역','서대문03':'마을','470':'간선','742':'간선','750A':'간선','601':'간선','272':'간선','710':'간선','674':'지선','6011':'공항','서대문04':'마을','7612':'지선','M6724':'광역','9201':'광역','M6450':'광역','M6751':'광역','M6405':'광역','1301':'광역','1302':'광역','7700':'광역','인천320':'좌석','인천303-1':'좌석','인천81':'간선','인천16':'간선','인천4':'간선','인천6':'간선','인천6-1':'간선','인천9':'간선','인천16-1':'간선','인천41':'지선','인천42':'지선','인천순환43':'지선','인천4401':'지선','인천4403':'지선','인천연수02':'지선','인천연수03':'지선','인천급행91':'급행','인천급행99':'급행','6777-1':'공항','인천303':'좌석','인천330':'좌석','인천55':'간선','1300':'광역','3002':'광역','6777':'공항','인천연수01':'지선'};
@@ -7828,7 +7859,7 @@ const sigMain=x=>{if(!/\(연등\)/.test(x.n))return x;const m=SIG.byId&&SIG.byId
 const sigSibs=m=>SIG.ls.filter(x=>x!==m&&/\(연등\)/.test(x.n)&&x.id.slice(1)===m.id);
 async function sigFetch(items){const out=[];for(let i=0;i<items.length;i+=20){const q=items.slice(i,i+20).map(x=>x.id+'.'+x.sgg).join(',');
  try{const j=await (await fetch(BUS_API+'/sig?q='+q,{cache:'no-store'})).json();if(!j.ok){if(j.err==='no_key'&&!SIG.warn){SIG.warn=1;toast(tr('신호 정보를 아직 받을 수 없어요'))}continue}
-  const rc0=Date.now();let lc=0;for(const o of j.list||[]){if(!o||o.err||!o.p)continue;const lag=j.now&&o.t?Math.min(15e3,Math.max(0,j.now-o.t)):0,rc=rc0-lag;SIG.d.set(o.id,{rc,p:o.p});   // 신호가 만들어진 뒤 서버까지 걸린 시간(보통 3초 안팎)만큼 남은 시간을 줄여요
+  const rc0=Date.now();let lc=0;for(const o of j.list||[]){if(o&&o.id)(SIG.e=SIG.e||new Map()).set(o.id,o.err?'err':o.none?'none':'');if(!o||o.err||!o.p)continue;const lag=j.now&&o.t?Math.min(15e3,Math.max(0,j.now-o.t)):0,rc=rc0-lag;SIG.d.set(o.id,{rc,p:o.p});   // 신호가 만들어진 뒤 서버까지 걸린 시간(보통 3초 안팎)만큼 남은 시간을 줄여요
 out.push(o.id);
    for(const[d,[st,n]]of Object.entries(o.p)){if(n<0||(st!=='g'&&st!=='r'))continue;const k=o.id+d+st,v=n/10;if(!(SIG.len[k]>=v)){SIG.len[k]=Math.round(v);lc=1}}}   // 지금까지 본 가장 긴 남은 시간 ≈ 그 색의 길이
   if(lc){try{localStorage.setItem('ym_siglen',JSON.stringify(SIG.len))}catch(e){}}}catch(e){}}return out}
@@ -7847,7 +7878,7 @@ function sigPopup(m){const M=sigMerged(m),ds=Object.keys(SIG_ANG).filter(d=>M[d]
   else if(c.s==='f')t=tr('🟢 초록 깜빡임 · 건너기 시작하지 마세요');
   else if(c.s==='r')t=r==null?tr('🔴 빨강 · 남은 시간 정보 없음(감응식일 수 있어요)'):r<=6?tr('🔴 빨강 · 곧 초록불'):tr('🔴 빨강 · 초록까지 {n}초',{n:r});
   else t=tr('⚪ 신호 정보 없음');return`<li><b>${esc(tr(SIG_KO[d]))} ${esc(tr('횡단보도'))}</b> ${esc(t)}</li>`}).join('');
- return`<div class="sgpop"><h4>🚦 ${esc(sigNm(m))}</h4>${li?`<ul>${li}</ul>`:`<div>${esc(tr('지금은 보행 신호 정보가 없어요'))}</div>`}<small>${esc(tr('참고용이에요. 길을 건널 땐 실제 신호를 꼭 확인하세요.'))}<br>${esc(tr('방향은 교차로 중심 기준이에요. 출처: 서울교통빅데이터플랫폼(서울특별시)'))}</small></div>`}
+ return`<div class="sgpop"><h4>🚦 ${esc(sigNm(m))}</h4>${li?`<ul>${li}</ul>`:`<div>${esc(tr(SIG.e&&SIG.e.get(m.id)==='err'?'지금은 신호 정보를 못 받았어요(서울시 신호 서버 응답 없음) · 잠시 뒤 다시 눌러 주세요':'지금은 보행 신호 정보가 없어요'))}</div>`}<small>${esc(tr('참고용이에요. 길을 건널 땐 실제 신호를 꼭 확인하세요.'))}<br>${esc(tr('방향은 교차로 중심 기준이에요. 출처: 서울교통빅데이터플랫폼(서울특별시)'))}</small></div>`}
 function sigIcon(m){const M=sigMerged(m),R0=27;let h='<div class="sgi"><i class="sgc">🚦</i>';
  for(const d of Object.keys(SIG_ANG)){if(!M[d])continue;const a=SIG_ANG[d]*Math.PI/180,[cl,tx]=sigTxt(M[d].c);h+=`<b class="${cl}" style="left:${(Math.sin(a)*R0).toFixed(1)}px;top:${(-Math.cos(a)*R0).toFixed(1)}px">${esc(tx)}</b>`}
  return L.divIcon({className:'sgm',html:h+'</div>',iconSize:[1,1],iconAnchor:[0,0]})}
@@ -8505,7 +8536,7 @@ function showNtcSheet(){const s=$('#sheet');s.dataset.k='ntc';
   map:SV2('<path d="M9 4 3 6.5v13L9 17l6 2.5 6-2.5v-13L15 6.5 9 4z"/><path d="M9 4v13M15 6.5v13"/>'),
   meal:SV2('<path d="M4 11h16a8 8 0 0 1-16 0z"/><path d="M8 7c0-1.5 1-1.5 1-3M12 7c0-1.5 1-1.5 1-3M16 7c0-1.5 1-1.5 1-3"/>'),
   train:SV2('<rect x="6" y="3" width="12" height="14" rx="3"/><path d="M6 10h12M9 20l1.5-3M15 20l-1.5-3"/><circle cx="9" cy="13.5" r=".6" fill="currentColor"/><circle cx="15" cy="13.5" r=".6" fill="currentColor"/>'),
-  bus:SV2('<rect x="5" y="3.5" width="14" height="14" rx="3"/><path d="M5 11h14M8.5 17.5V20M15.5 17.5V20"/><circle cx="8.5" cy="14.3" r=".6" fill="currentColor"/><circle cx="15.5" cy="14.3" r=".6" fill="currentColor"/>'),
+  bus:SV2('<path d="M5 18H3V7a2 2 0 0 1 2-2h11q2 0 3 2l2 5v6h-2M9 18h6M3 12h18M9 5v7m5-7v7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>'),
   life:SV2('<path d="M4 11 12 4l8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/>'),
   route:SV2('<path d="M12 3 21 12l-9 9-9-9z"/><path d="M9.5 13.5v-2a1.5 1.5 0 0 1 1.5-1.5h3.5"/><path d="m13 8 2 2-2 2"/>'),
   layers:SV2('<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>'),
@@ -8519,9 +8550,20 @@ function showNtcSheet(){const s=$('#sheet');s.dataset.k='ntc';
  {const fb=document.createElement('button');fb.id='routefab';fb.type='button';fb.setAttribute('aria-label',tr('길찾기'));fb.innerHTML=TI.route+`<span>${esc(tr('길찾기'))}</span>`;fb.onclick=()=>{if(!document.body.classList.contains('routing'))rb.click()};$('#gps').before(fb)}
  const closeSheet=()=>{if(sh.style.display!=='none'&&sh.dataset.k!==undefined){const x=sh.querySelector('.x');if(x)x.click();else{sh.style.display='none';sh.dataset.k=''}}};
  {const ab=document.createElement('button');ab.id='appbtn';ab.type='button';ab.hidden=true;ab.onclick=()=>appInstall();(document.querySelector('nav.chips')||document.body).appendChild(ab)}
+ const lifeIcons={
+  appbtn:SV2('<rect x="5" y="2" width="14" height="20" rx="3"/><path d="M12 6v8m-3-3 3 3 3-3m-4 7h2"/>'),
+  nowbtn:SV2('<path d="M14 2 4 14h7l-1 8 10-12h-7z"/>'),
+  ttbtn:TI.tt,dormbtn:TI.life,chgbtn:TI.map,
+  ntcbtn:SV2('<path d="M3 10h5l11-5v14L8 14H3zM8 10v4m-3 0 2 6h3l-2-6m14-4v4"/>'),
+  libbtn:SV2('<path d="M6 12V6q0-2 2-2h8q2 0 2 2v6M6 18v3m12-3v3"/><rect x="3" y="12" width="18" height="6" rx="2"/>'),
+  clubb:SV2('<circle cx="9" cy="8" r="3"/><path d="M2 20v-2a7 6 0 0 1 14 0v2m-1-15a3 3 0 0 1 0 6m3 2q4 1 4 7"/>'),
+  favbtn:SV2('<path d="m12 3 3 6 7 1-5 5 1 6-6-3-6 3 1-6-5-5 7-1z"/>'),
+  accbtn:SV2('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/>'),
+  setbtn:SV2('<path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/>')
+ };
  const LIFE=[['appbtn','📲','앱으로 설치','홈 화면에 두루맵 아이콘 추가'],['nowbtn','⚡','지금 캠퍼스','인파·지하철·따릉이·실시간 제보'],['ttbtn','📅','시간표','다음 수업·강의실 길찾기·주간 표'],['ntcbtn','📢','학교 공지','연세대 전체 공지사항'],['dormbtn','🏠','기숙사','신촌 생활관 · 송도학사'],['libbtn','🪑','도서관 좌석','세 곳 도서관의 빈자리를 한 번에 봐요'],['clubb','🎸','동방',''],['chgbtn','🆕','최근 바뀐 캠퍼스','OSM 지도에 반영된 변화를 날짜별로 모았어요'],['favbtn','⭐','즐겨찾기','저장한 장소와 자주 가는 길'],['accbtn','👤','내 계정','로그인·기기 간 동기화·제보 배지'],['setbtn','⚙️','설정','언어·시작 캠퍼스·걷는 속도·기본 길찾기']];
  function showLife(){sh.dataset.k='life';
-  sh.innerHTML=`<button class="x" aria-label="${tr('닫기')}">✕</button><h2>${esc(tr('생활'))}</h2><p>${esc(tr('기숙사·도서관·동방 소식을 한곳에'))}</p><div class="lifeg">${LIFE.filter(([id])=>$('#'+id)).map(([id,e,n,d])=>`<button type="button" data-go="${id}"><b>${e}</b><span>${esc(tr(n))}</span>${d?`<small>${esc(tr(d))}</small>`:''}</button>`).join('')}</div>`;
+  sh.innerHTML=`<button class="x" aria-label="${tr('닫기')}">✕</button><h2>${esc(tr('생활'))}</h2><p>${esc(tr('기숙사·도서관·동방 소식을 한곳에'))}</p><div class="lifeg">${LIFE.filter(([id])=>$('#'+id)).map(([id,e,n,d])=>`<button type="button" data-go="${id}"><b aria-hidden="true">${lifeIcons[id]||e}</b><span>${esc(tr(n))}</span>${d?`<small>${esc(tr(d))}</small>`:''}</button>`).join('')}</div>`;
   sh.style.display='block';sh.scrollTop=0;
   sh.querySelector('.x').onclick=()=>{sh.style.display='none';sh.dataset.k=''};
   sh.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const t=$('#'+b.dataset.go);if(t)t.click()});
@@ -8578,12 +8620,12 @@ function showNtcSheet(){const s=$('#sheet');s.dataset.k='ntc';
  //   손을 떼면 가까운 단(접힘·중간·전체)에 붙고, 빠르게 튕기면 그 방향 다음 단으로. 끌고 난 뒤엔 버튼이 눌리지 않아요. 가로로 미는 칩 줄은 그대로 가로 스크롤
  function sheetDrag(el,o){let T=null,kill=0;
   const hScroll=t=>{for(let n=t;n&&n!==el;n=n.parentElement){if(n.scrollWidth>n.clientWidth+4){const st=getComputedStyle(n).overflowX;if(st==='auto'||st==='scroll')return true}if(n.matches&&n.matches('input,textarea,select,[contenteditable],.leaflet-container,canvas'))return true}return false};
-  el.addEventListener('touchstart',e=>{if(!o.on()||e.touches.length!==1||(o.skip&&o.skip()))return;const t=e.touches[0];T={y0:t.clientY,x0:t.clientX,h0:o.getH(),m:null,hs:hScroll(e.target),v:[[t.clientY,performance.now()]]}},{passive:true});
+  el.addEventListener('touchstart',e=>{if(!o.on()||e.touches.length!==1||(o.skip&&o.skip()))return;const t=e.touches[0];T={y0:t.clientY,x0:t.clientX,h0:o.getH(),m:null,hs:hScroll(e.target),ls:!!(o.listScroll&&o.listScroll(e.target)),v:[[t.clientY,performance.now()]]}},{passive:true});
   el.addEventListener('touchmove',e=>{if(!T)return;const t=e.touches[0],dy=t.clientY-T.y0,dx=t.clientX-T.x0;
    if(T.m==null){if(Math.abs(dy)<7&&Math.abs(dx)<7)return;const S=o.snaps(),full=T.h0>=S[S.length-1]-4;
-    if(Math.abs(dx)>Math.abs(dy)||T.hs&&Math.abs(dx)>=Math.abs(dy)*.8)T.m='x';else if(dy<0)T.m=full?'s':'d';else T.m=(el.scrollTop<=0)?'d':'s';if(T.m==='d'){T.y0=t.clientY;T.h0=o.getH();if(o.start)o.start()}}
-   if(T.m!=='d')return;e.preventDefault();const S=o.snaps(),h=Math.max(Math.min(80,S[0]),Math.min(S[S.length-1],T.h0-(t.clientY-T.y0)));o.setH(h,false);T.v.push([t.clientY,performance.now()]);if(T.v.length>6)T.v.shift()},{passive:false});
-  const end=()=>{if(!T)return;const D=T;T=null;if(D.m!=='d')return;kill=Date.now();const S=o.snaps(),h=o.getH(),a=D.v[0],b=D.v[D.v.length-1],vel=b&&a&&b[1]>a[1]?(b[0]-a[0])/(b[1]-a[1]):0;
+    if(Math.abs(dx)>Math.abs(dy)||T.hs&&Math.abs(dx)>=Math.abs(dy)*.8)T.m='x';else if(dy<0)T.m=full||(T.ls&&T.h0>=S[1]-4)?'s':'d';else T.m=(el.scrollTop<=0)?'d':'s';if(T.m==='d'){T.y0=t.clientY;T.h0=o.getH();if(o.start)o.start()}}
+   if(T.m!=='d')return;e.preventDefault();const S=o.snaps(),h=Math.max(Math.min(80,S[0]),Math.min(S[S.length-1],T.h0-(t.clientY-T.y0)));T.ph=h;if(!T.raf)T.raf=requestAnimationFrame(()=>{if(T){T.raf=0;o.setH(T.ph,false)}});T.v.push([t.clientY,performance.now()]);if(T.v.length>6)T.v.shift()},{passive:false});   // v603: 프레임마다 한 번만 높이 바꿈
+  const end=()=>{if(!T)return;const D=T;T=null;if(D.raf){cancelAnimationFrame(D.raf);o.setH(D.ph,false)}if(D.m!=='d')return;kill=Date.now();const S=o.snaps(),h=o.getH(),a=D.v[0],b=D.v[D.v.length-1],vel=b&&a&&b[1]>a[1]?(b[0]-a[0])/(b[1]-a[1]):0;
    if(h<Math.min(80,S[0])+6&&vel>=0){if(o.end)o.end();if(D.h0>S[0]+12){o.setH(S[0],true);return}kill=0;o.close();kill=Date.now();return}   // 중간·전체에서 끝까지 내리면 먼저 접힘, 접힘에서 한 번 더 내리면 닫기
    if(h<S[0]*.6&&D.h0<=S[0]+12&&vel>-.2){if(o.end)o.end();kill=0;o.close();kill=Date.now();return}   // 가장 낮은 단에서 한참 아래(60%)까지 내리면 속도와 상관없이 닫기
    let tg;if(vel<-.45)tg=S.find(x=>x>h+8)||S[S.length-1];else if(vel>.45){const lo=S.filter(x=>x<h-8);tg=lo.length?lo[lo.length-1]:(vel>1.2&&h<S[0]+40&&D.h0<=S[0]+12?-1:S[0])}else tg=S.reduce((p,q)=>Math.abs(q-h)<Math.abs(p-h)?q:p);
@@ -8594,7 +8636,7 @@ function showNtcSheet(){const s=$('#sheet');s.dataset.k='ntc';
  // v341: 휴대폰 정보창 높이 조절 — 위쪽 손잡이를 위아래로 끌면 작게·반·전체 화면 중 가까운 곳에 붙어요(네이버 지도식). 손잡이 두 번 누르면 반↔전체
  {const mob=()=>innerWidth<900,hdrH=()=>{const h=document.querySelector('header');return h?h.getBoundingClientRect().bottom:60},tbH=()=>{const t=$('#tabbar');return t?t.getBoundingClientRect().height:60};
   const snaps=()=>{const H=innerHeight-hdrH()-tbH();return [Math.round(Math.min(170,H*.3)),Math.round(H*.55),H]};   // v594: 카카오맵식 3단 — 접힘(제목·버튼만) · 중간 · 전체
-  const setH=(h,anim)=>{sh.style.transition=anim?'height .22s cubic-bezier(.2,.8,.2,1),max-height .22s cubic-bezier(.2,.8,.2,1)':'none';sh.style.height=h+'px';sh.style.maxHeight=h+'px';sh.classList.toggle('shfull',h>=snaps()[2]-4);document.body.classList.toggle('shfullb',h>=snaps()[2]-4);setTimeout(lvFix,anim?260:0);setTimeout(()=>map.invalidateSize(),anim?240:0)};
+  const setH=(h,anim)=>{sh.style.transition=anim?'height .22s cubic-bezier(.2,.8,.2,1),max-height .22s cubic-bezier(.2,.8,.2,1)':'none';sh.style.height=h+'px';sh.style.maxHeight=h+'px';sh.classList.toggle('shfull',h>=snaps()[2]-4);document.body.classList.toggle('shfullb',h>=snaps()[2]-4);if(anim){setTimeout(lvFix,260);setTimeout(()=>map.invalidateSize(),240)}};   // v603: 끄는 동안엔 지도 크기 계산 안 함(버벅임 원인) — 손 뗄 때 한 번만
   let D=null,lastTap=0;
   const grip=()=>{if(!mob()||sh.style.display==='none'||sh.querySelector(':scope > .shgrip'))return;const g=document.createElement('div');g.className='shgrip';g.setAttribute('aria-hidden','true');sh.prepend(g)};
   new MutationObserver(grip).observe(sh,{childList:true,attributes:true,attributeFilter:['style']});
@@ -8612,13 +8654,14 @@ function showNtcSheet(){const s=$('#sheet');s.dataset.k='ntc';
   const isPage=()=>mob()&&sh.style.display!=='none'&&PAGEK.has(sh.dataset.k||'');let wasPage=false;
   const pageSync=()=>{const p=isPage();sh.classList.toggle('shpage',p);document.body.classList.toggle('shpg',p);if(p){const H=snaps()[2];if(Math.abs(sh.getBoundingClientRect().height-H)>2)setH(H,!wasPage)}else if(wasPage&&sh.style.display!=='none'){sh.style.height='';sh.style.maxHeight='';sh.classList.remove('shfull');setTimeout(()=>map.invalidateSize(),0)}wasPage=p};
   new MutationObserver(pageSync).observe(sh,{attributes:true,attributeFilter:['data-k','style']});addEventListener('resize',()=>{if(isPage())setH(snaps()[2],false)});
-  sheetDrag(sh,{on:()=>mob()&&!isPage(),snaps,getH:()=>sh.getBoundingClientRect().height,setH,close:()=>{const x=sh.querySelector('.x');if(x)x.click()}})}
+  sh.addEventListener('scroll',()=>{const on=sh.scrollTop>36;if(sh.classList.contains('shscr')!==on)sh.classList.toggle('shscr',on)},{passive:true});   // v603: 스크롤하면 제목 줄 그림자 + 출발/도착을 제목 옆으로
+  sheetDrag(sh,{on:()=>mob()&&!isPage(),listScroll:t=>!!(t.closest&&t.closest('#sheet .kbx')&&!t.closest('.kbh,.kbs,.shgrip')),snaps,getH:()=>sh.getBoundingClientRect().height,setH,close:()=>{const x=sh.querySelector('.x');if(x)x.click()}})}
  // v339: ← 뒤로가기(휴대폰 뒤로 버튼·브라우저 뒤로)로 정보창 안에서 한 단계씩 돌아가요. 처음 화면에서 뒤로 → 정보창 닫기. 길찾기·지도 표시 판도 뒤로로 닫혀요
  //   정보창 내용이 바뀌기 직전 화면(이벤트까지 그대로)을 보관했다가 되돌려요. 사용자가 누른 직후에 바뀐 것만 기록(자동 새로고침은 제외)
  {const NAV={st:[],act:0,shown:0,rest:0,unw:0,k:sh.dataset.k||'',vis:sh.style.display!=='none'&&sh.style.display!=='',sc:0,rt:document.body.classList.contains('routing'),lp:false};
   // v340: 화면 안 「← 뒤로」 버튼 — 아이폰(특히 홈 화면 앱)은 뒤로 버튼이 없어서. 이전 화면이 있을 때만, 원래 「←」 버튼이 있는 화면엔 안 붙여요
-  const backBtn=()=>{sh.querySelectorAll(':scope > .navback').forEach(b=>b.remove());const top=NAV.st[NAV.st.length-1];if(!top||top.t!=='swap'||sh.querySelector('.shback'))return;
-   const b=document.createElement('button');b.type='button';b.className='navback';b.textContent='← '+tr('뒤로');b.onclick=()=>history.back();NAV.rest++;{const g=sh.querySelector(':scope > .shgrip');if(g)g.after(b);else sh.prepend(b)}setTimeout(()=>{NAV.rest--},0)};
+  const backBtn=()=>{sh.querySelectorAll(':scope > .navback, .kbh1 > .navback').forEach(b=>b.remove());const top=NAV.st[NAV.st.length-1];if(!top||top.t!=='swap'||sh.querySelector('.shback'))return;
+   const b=document.createElement('button');b.type='button';b.className='navback';b.textContent='← '+tr('뒤로');b.onclick=()=>history.back();NAV.rest++;{const h1=sh.querySelector('.kbh1'),g=sh.querySelector(':scope > .shgrip');if(h1)h1.prepend(b);else if(g)g.after(b);else sh.prepend(b)}setTimeout(()=>{NAV.rest--},0)};
   const push=e=>{NAV.st.push(e);if(NAV.st.length>60)NAV.st.shift();try{history.pushState({ym:Date.now()},'')}catch(_){}setTimeout(backBtn,0)};
   const hold=()=>{NAV.rest++;setTimeout(()=>{NAV.rest--},30)};
   // v342: 정보창 안 화면이 바뀔 때 새 화면은 오른쪽에서, 뒤로 가면 왼쪽에서 살짝 미끄러져 들어와요
@@ -8725,7 +8768,8 @@ function appBanner(){try{if(isApp()||document.getElementById('appban')||localSto
 setTimeout(appBanner,8000);
 // 앱 바로가기(길게 누르기 메뉴): ?go=route|meal|shuttle
 setTimeout(()=>{const g=GO0;if(g==='route'){const rb0=$('#rbtn');if(rb0&&!document.body.classList.contains('routing'))rb0.click();return}const t={meal:'meal',shuttle:'shuttle',tt:'tt'}[g];const b=t&&document.querySelector(`#tabbar [data-tab=${t}]`);if(b)b.click()},4000);
-const APP_V='v602',CHLOG=[
+const APP_V='v603',CHLOG=[
+ ['v603','검색창과 지도 메뉴, 길찾기와 정보창 디자인을 다듬었어요. 정류장 화면은 노선마다 한 줄 2단(번호·방면 / 도착 두 대)으로 얇게 바꾸고, 예측·출발 마지노선 같은 부가 정보는 그 아래 한 줄로 모아 한 화면에 더 많은 노선이 보여요. 정보창을 끌 때 덜 버벅이고, 화면이 당겨지거나 튕기지 않게 고정했어요. 연세로 통제 중엔 본 지도에도 막힌 구간을 빨간 점선과 ⛔로 그려요(알림을 누르면 그 구간으로 가요).'],
  ['v602','🚧 연세로 통제를 자동으로 알아내요. 두루맵 서버가 연세로.명물거리 정류장을 2분마다 지켜보다가, 서울시가 「우회 중」으로 표시한 노선이 2개 이상이면 「연세로 통제 중」, 버스들이 정류장 바로 앞에서 오래 머물다 서지 않고 사라지면 「통제 의심」 알림을 띄워요. 연세로 정류장 화면과 길찾기에도 안내가 붙고, 모든 정류장 화면에서 지금 우회 중인 노선엔 「우회 중」 표시가  붙어요. 매주 일요일 09~22시(연세로 차 없는 거리)도 자동으로 통제로 봐요. 이때 연세로.스타광장을 지나는 노선(7720·7727·7728·7737·65 등)의 노선 지도에는 막힌 연세로 구간이 회색 점선으로, 실제로 도는 길(연세대학교앞 → 세브란스병원 → 신촌기차역 → 신촌자이엘라 → 신촌전철역)이 노선 색 점선으로 보여요. 🛰 우회 길을 달리는 버스는 실제 GPS 자리에 찍히고, 신촌기차역·세브란스병원·신촌전철역 정류장 화면과 노선 화면에 「약 N분」(두루맵 추정)이 떠요. 반대 방향(명물거리 경유 시내버스)은 172번 임시우회 공지 기준으로 신촌기차역 → 세브란스병원(중앙) → 연세대학교 우회 길과 임시정류장 13-211·13-015를 그리고, 무정차 정류장(신촌아트레온·연세로 문화의거리·명물거리)에 안내가 붙어요. 🚌 노선 화면에 「🚧 일요일 연세로 우회 정보」를 누르면 평소 길·우회 길·무정차·대신 타는 곳(임시정류장)을 보여주고 지도에 점선으로 그려요 — 서대문03·04·05는 2026년 8월 각 운수사 공식 우회 안내 그대로(신촌역 → 동교동삼거리 → 연희동대우아파트 → 연희교차로, 05는 → 연세대학교 → 세브란스병원까지)예요. 📊 두루맵 기록 정류장(신촌·연희·홍대 등)에서는 노선 기록이 없는 버스도 「정류장 시간표」에서 실제 도착 기록으로 만든 요일별 예상시간표가 떠요. 🏁 셔틀(송도·경복궁·신촌역·무악)은 종점 정류장에 초록 「도착」 줄이 따로 생겨요 — 신촌캠(백양누리)에선 「연세대 국제캠 출발 · 여기 도착」, 국제캠에선 「백양누리 출발 · 여기 도착」으로 언제 도착하는지 보이고, 정류장 시간표에서도 「연대 송도 · 여기 도착」(첫 도착·마지막 도착·다음 도착)을 골라 볼 수 있어요. 🚦 정류장 화면에 「근처 신호등」 줄이 생겼어요 — 정류장 130m 안에 서울시 실시간 신호 교차로가 있으면(세브란스·연세대·이대역 등) 방향별 보행 신호와 남은 초를 바로 보여줘요(「지도 표시」의 신호등을 안 켜도 돼요). 중앙버스정류장에선 정류장 가는 횡단보도 신호와 「지금 건너면 이 버스 탈 수 있나」(✅ 탈 수 있어요 · ⚠️ 아슬아슬 · ❌ 놓쳐요)를 버스마다 보여줘요. 🧭 길찾기(두루맵 엔진 「버스로만 가기」·「전철로 가기」, 외부 엔진 모두)의 버스 구간에도 「○번 버스 타려면 몇 시까지 출발」과 ✅⚠️❌가 붙고, 환승해서 걸어가 타는 버스도 그때 신호 대기와 탈 수 있는지 알려줘요. 🚐 연대 신촌역 셔틀 겨울방학 시간표(2026.12.22~2027.2.26)를 넣었어요: 신촌역 출발 08:00~11:30·13:00~15:30 30분 간격(평일만). 교통광장 출발은 학교가 첫차 8:10·막차 17:00만 정해서, 중간 시각은 기사님 안내대로 「신촌역 출발 − 20분」으로 계산한 예상 시각을 보여줘요. 🚏 송도 셔틀(국제캠 → 신촌캠) 노선 화면에 「16:30부터 국제캠에서 출발하는 차량은 연대 정문 앞 버스 중앙정거장에서도 하차 가능」 안내를 붙이고, 다음 편이 정문 앞에 서는지 알려줘요(전체 시간표에도 * 표시). 🐞 동문 정류장에서 경복궁 셔틀 돌아오는 방향(백양누리행)이 길 건너 반대쪽 동문에 붙어 나오던 문제를 고쳤어요. ↻ 갔다가 돌아오는 셔틀은 노선 화면 종점 아래에 「회차 ↻ → 돌아오는 셔틀 출발 → 도착(예상)」이 이어 붙고, 지도에도 돌아오는 길이 옅은 점선으로 그려져요. 🕐 길찾기 「시간 지정」 버튼 이름을 「출발시간 지정」으로 바꿨어요. 🌙 막차가 지나간 노선은 「운행종료」 대신 「막차통과 HH:MM」으로 보여줘요(시각을 알 때). 🚪 전철 길찾기에 「빠른하차」가 붙어요 — 서울교통공사 1~8호선은 내리는 역에서 계단·에스컬레이터·엘리베이터와 가장 가까운 칸-문 번호(예: 🪜 계단 1-1 · 3-4 · ↗ 에스컬레이터 9-2 · 🛗 엘리베이터 5-1)를 타는 방향에 맞춰 보여줘요(출처: 서울교통공사 빠른하차정보). 👥 대중교통 길찾기 위에 「출발 동네 → 도착 동네 · 하루 약 N명이 대중교통으로 오가요 · 평균 M분」(국토교통부 일반버스·도시철도 이용 O/D 월별, 교통카드 실제 이용)을 보여줘요. 🕐 그 아래 작은 막대로 시간대별 이용(15분 단위 O/D)을 보여주고, 지금(출발 시각) 시간대의 평균 소요와 붐빔 정도를 알려줘요. 🚌 15km 넘는 도시 사이 길찾기엔 고속·시외버스로 한 달 몇 명이 오가는지(고속·시외 나눠서)도 보여줘요. 한 달 기록이 없는 구간은 지난해 한 해 기록으로 보여줘요(인천공항 가는 길은 「시외·공항버스」). 🧭 두루맵 엔진도 이 기록으로 고쳤어요: 버스로만 가기는 실시간 구간 속도가 없을 때 「지금 시간대에 이 동네 사이가 평소보다 얼마나 더 걸리나」(15분 단위 기록)만큼 버스 시간을 늘리거나 줄이고, 고속·시외버스로 잇기는 이 구간에서 실제로 많이 타는 쪽(고속/시외)을 10분 안 차이면 앞에 보여줘요. 🛰 고속버스 도착예정 정보(국토교통부 TAGO): 고속·시외버스 시간표에 「지금 운행 중인 같은 구간 버스의 위치·도착 예정」을 띄우고, 그 차들이 시간표보다 늦게 달리고 있으면 앞으로 탈 버스의 도착도 그만큼 미뤄 계산해요(고속·시외버스로 잇기). 🛰 노선 화면의 버스를 정류장 칸이 아니라 실제 GPS 자리(노선 위에 붙여서)에 두고, 새 위치가 오면 미끄러지듯 옮긴 뒤 그 버스의 실제 속도로 노선을 따라 움직여요(서울·경기·전국 위치 정보가 있는 노선). 📊 경의중앙선 역 화면에 「기록·분석」 탭: 두루맵이 4분마다 기록한 열차 위치로 추정한 이 역 실제 도착을 시간표(열차번호)와 맞춰 정시성·예측 채점(시간표 vs 두루맵 예상)·날짜별 기록·비고(날씨)를 보여줘요. 📈 고속버스도 「실제 도착 기록·분석」: 길찾기 고속·시외버스 칸과 터미널 통계에서 열면 출발 회차별 실제 소요(시간표 대비)·정시성·공식 도착예정 채점·날짜별 기록·비고(도착지 날씨)를 보여줘요. 「터미널 시간표」 버튼도 같은 칸에. 🚍 수도권·지방 시외버스 가중치: 수도권 안에서는 시외버스를 공항 갈 때만 보여주고, 지방(한쪽이라도 수도권 밖)은 8km부터·같은 시·군 안 터미널끼리도 찾아서 결과 맨 위에 보여줘요(터미널까지는 시내버스·택시 어림 시간). 🗺 브이월드 배경 버그: 많이 확대하면(15.5단계 이상) 캠퍼스 밖에도 두루맵(OSM) 건물을 다시 그려서 브이월드의 상호·지명 글자를 덮던 문제를 고쳤어요. 이제 브이월드일 땐 캠퍼스 밖 건물은 브이월드 그림 그대로예요. 🎓 경복궁 셔틀 실측 추가(12/21 탑승·관찰 7회): 백양누리 → 경복궁역 평균 10.3분(12회), 경복궁역에선 약 30초 만에 바로 출발, 돌아오는 길 백양누리까지 약 7분. 경복궁역 출발 예상 시각이 백양누리 출발 + 11분으로 바뀌었어요. 📓 셔틀 운행일지: 개발자가 직접 타고 남긴 GPX·기록(12/21 경복궁·송도)을 쌓아 두고, 셔틀에 탔을 때(탑승 모드) 위치를 그날 실제로 달린 모양대로 보간해요(터널·고가·정체 구간). 송도 셔틀 16:30 이후 편은 정문 앞 도착 예상 시각도 보여줘요. 📊 전철 「기록·분석」을 버스 예상시간표처럼 바꿨어요: 기록된 열차(열차번호)마다 예상 도착·대부분·기록 n/N·비고(날짜·늦은 분·날씨)를 보여주고, 다음 열차 예상과 예측 채점을 띄워요. 시간표가 있으면 같이 맞춰 보고, 공휴일은 공휴일 탭으로 따로 모아요. 📊 전철 「기록·분석」을 버스 예상시간표와 똑같은 틀로: 월~일·공휴일 탭(기록 적으면 비슷한 요일 묶음), 다음 열차와 「몇 시까지 가면 90%」, 시간표 배차·평균 대기·정시성, 예측 채점(최근 7일), 날짜별 실제 도착 달력(늦은 열차 빨간색), 회차표(예상·대부분·기록·비고·새 시각·막차·급행). 🚄 경의중앙선 기록에 계통(기록 시작역>종착역)·중랑 통과 시각을 더하고, 같은 선로를 쓰는 코레일 기차(청량리·상봉) 시간표를 날마다 남겨 늦은 열차 옆에 「대피 가능성」(🚄 등급·시각)과 늦은 열차 중 기차와 겹친 비율을 보여줘요(철도 서버 v386 필요). ⏸ 열차가 출발·종착역이 아닌 역에 2분 넘게 머물면 「대피」로 기록하고(역·시간), 서빙고 대피를 보려고 용산(ITX-청춘)·서울(강릉선 KTX) 기준 기차 시간표도 함께 남겨요. 기록·분석에 대피한 역 순위(평균 정차 시간)와 늦은 열차 옆 「⏸중랑 4분 🚄KTX-이음 8:23」 표시가 나와요(철도 서버 v387 필요). 출퇴근 시간(06~10시·17~21시)에는 경의중앙선 위치를 2분마다 모아요(철도 서버 v388).'],
  ['v601','📹 「지도 표시」에 「CCTV」 버튼이 생겼어요. 켜고 지도를 확대하면 국가교통정보센터 교통 CCTV가 보이고, 누르면 실시간 영상이 정보창에서 바로 재생돼요(고속도로·국도·도시고속도로 위주). 재생이 막힌 영상은 새 창에서 볼 수 있어요.'],
  ['v600','🚌 노선 화면의 버스 표시를 한 줄로 얇게 바꿨어요: 「1302 41석」(남은 좌석, 0석이면 만석) 또는 「7103 여유」(혼잡도 색). 누르면 탑승(따라가기), 같은 곳에 여러 대가 몰려도 한 대씩 다 보여줘요. 🚦 정류장 사이 노선 선을 도로 속도로 색칠해요(초록 원활 · 노랑 서행 · 빨강 정체)하고 구간마다 작은 속도(km/h)도 보여줘요. 🛠 노선 화면에서 버스가 있는 정류장 줄이 깨지던 문제(노선 선이 끊기고 🚌가 정류장 이름 첫 글자를 가리고 차량 표시가 잘리던 것)를 고쳤어요. 🚏 정류장 화면의 버스 줄 아래 안내를 수도권 전철처럼 「이대후문 경유 인천공항행」으로 바꿨어요(다음 정류장 + 종점 방향). 서지 않는 정류장(미정차)은 경유에서 빼요. 🚌🚦 대중교통 길찾기에서 걸어가서 버스를 타는 경로면, 첫 정류장 근처 교차로의 실시간 보행 신호와 그 버스의 실시간 도착을 같이 계산해 「○번 버스(4분 뒤)를 타려면 22:58:10까지 출발」처럼 알려줘요. 신호 때문에 지금 나가도 못 타면 다음 버스 기준으로 알려줘요(서울, 참고용).'],
@@ -9286,7 +9330,7 @@ const APP_V='v602',CHLOG=[
 map.attributionControl.addAttribution(`<a href="#" class="verlink" title="${tr('업데이트 기록')}">SINCE 2026.12.14 · ${APP_V}</a>`);
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('.verlink');if(a){e.preventDefault();$('#verbtn').onclick()}});
 const OSM_USER='MapSmithLab';   // 개발자 OSM 사용자 이름을 넣으면 '기여 기록 보기' 링크가 생겨요
-$('#verbtn').onclick=()=>{const s=$('#sheet');s.dataset.k='ver';s.innerHTML=`<button class="x" aria-label="${tr('닫기')}">✕</button><h2>${tr('업데이트 기록')}</h2><p>${tr('SINCE 2026.12.14 · 현재 {v}',{v:APP_V})}</p><div class="since2"><p>🗺 <b>${tr('두루맵(연대맵) SINCE 2026.12.14 (durumap.com 공개) · 개발 시작 2026.12.13')}</b></p><p>✏️ ${tr('지도 데이터 SINCE 2017.01.26 — 개발자가 OpenStreetMap에 가입하여 신촌을 비롯하여 대한민국 전국의 지도 데이터를 기여하기 시작한 날이에요')}${OSM_USER?` · <a href="https://www.openstreetmap.org/user/${encodeURIComponent(OSM_USER)}" target="_blank" rel="noopener">${tr('OSM 기여 기록 보기')} ↗</a>`:''}</p></div><ul class="chlog">${CHLOG.map(([v,t])=>`<li><b>${v}</b><span>${t}</span></li>`).join('')}</ul>`;
+$('#verbtn').onclick=()=>{const s=$('#sheet');s.dataset.k='ver';s.innerHTML=`<button class="x" aria-label="${tr('닫기')}">✕</button><h2>${tr('업데이트 기록')}</h2><p>${tr('SINCE 2026.12.14 · 현재 {v}',{v:APP_V})}</p><div class="since2"><p>🗺 <b>${tr('두루맵(연대맵) SINCE 2026.12.14 (durumap.com 공개) · 개발 시작 2026.12.13')}</b></p><p>✏️ ${tr('지도 데이터 SINCE 2017.01.26 — 개발자가 OpenStreetMap에 가입하여 신촌을 비롯하여 대한민국 전국의 지도 데이터를 기여하기 시작한 날이에요')}${OSM_USER?` · <a href="https://www.openstreetmap.org/user/${encodeURIComponent(OSM_USER)}" target="_blank" rel="noopener">${tr('OSM 기여 기록 보기')} ↗</a>`:''}</p></div><ul class="chlog">${CHLOG.map(([v,t])=>`<li><b>${v}</b><span>${tr(t)}</span></li>`).join('')}</ul>`;
  s.style.display='block';s.scrollTop=0;s.querySelector('.x').onclick=()=>{s.style.display='none'};setTimeout(()=>map.invalidateSize(),0)};
 
 // ===== 네이버 지도 연결 (API 키 없이 링크로만) =====
@@ -11364,5 +11408,230 @@ header{position:relative;z-index:3500}#layerp,#mcal,#gaud{top:var(--hdr,66px)!im
 /* v389: 통로로 이어진 환승역 안내 */
 #sheet .stlink{margin:2px 0 4px;font-size:12.5px;color:var(--sub,#64748b)}#sheet .stlink button{border:0;background:none;padding:0;color:var(--blue,#1d4ed8);font-weight:700;font-size:inherit;cursor:pointer;text-decoration:underline}
 </style>
+<style id="durumap-ui-603">
+/* Shared chrome. Keep geometry for map overlays and draggable sheets. */
+:root{
+ --dm-accent:light-dark(#1258c5,#8abaff);--dm-tint:light-dark(#eaf2ff,#223d60);
+ --dm-muted:light-dark(#53657d,#afc0d8);--dm-brand:light-dark(#063770,#e0edff);
+ --dm-soft:light-dark(#f2f5fa,#202e43);--dm-line:light-dark(#dce4ef,#35465e);
+ --dm-float:0 2px 5px #0c234415,0 5px 16px #0c23441c;
+ --dm-pop:0 8px 32px #09254c21,0 2px 5px #09254c0a;
+}
+body header{background:var(--surface);color:var(--ink);box-shadow:0 1px 0 #0e2b5114,0 3px 12px #0e2b5114}
+header .top h1{color:var(--dm-brand);gap:7px;font-weight:800;letter-spacing:-.045em}
+header .top .logo{box-shadow:none;background:none}
+header .top h1 .subttl.subttl{font-size:12px;line-height:18px;border-radius:6px;background:#ffda60;color:#102f53;padding:1px 7px;box-shadow:none}
+header #verbtn{border:0;background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:2px 0 2px 5px;text-align:right;color:var(--dm-muted);letter-spacing:0;line-height:1.28;border-radius:6px;font-variant-numeric:tabular-nums}
+#verbtn .ver17{color:var(--dm-muted);font-weight:500;letter-spacing:0}
+#verbtn b{color:var(--dm-accent);font-weight:800}
+#verbtn:hover{background:var(--dm-soft)}
+header .srow{gap:7px;align-items:center}
+header #q,header #lngbtn{border:1px solid transparent;background-color:var(--dm-soft);color:var(--ink);border-radius:13px;box-shadow:none;height:44px}
+header #q{font-size:16px;background-position:13px center;padding-left:40px;letter-spacing:-.02em}
+header #q::placeholder{font-size:14px;color:var(--dm-muted);opacity:1}
+header #q:focus,#route .rin input:focus{border-color:var(--dm-accent);background-color:var(--surface);box-shadow:0 0 0 3px var(--dm-tint)}
+header #lngbtn{font-size:12px;color:var(--dm-brand);min-width:44px;font-weight:800}
+header #lngbtn[aria-expanded=true],header #lngbtn:hover{background:var(--dm-tint);color:var(--dm-accent)}
+header #res,#lngmenu,#route .rres{box-shadow:var(--dm-pop);border-color:var(--dm-line);border-radius:16px}
+header #res{top:calc(100% + 7px)}
+header #rbtn,#routefab{background:#1258c5;color:white;border-radius:13px;font-weight:700;box-shadow:none}
+#routefab{border-radius:26px;box-shadow:0 3px 12px #00387644,0 1px 3px #03224a33;height:49px;padding:0 17px 0 14px;bottom:23px}
+#layerbtn,#gps,#lv,.leaflet-bar{box-shadow:var(--dm-float)!important}
+#layerbtn,#gps{border-radius:50%;width:44px;height:44px}
+#layerbtn:not(.on),#gps:not([aria-pressed=true]):not(.wait){color:var(--dm-brand);background-color:var(--surface)}
+#lv button[aria-pressed=true],#layerbtn.on{background:#1258c5;color:white}
+body.v64 #tabbar{box-shadow:0 -2px 12px #0f27410c;border-color:var(--line)}
+body.v64 #tabbar button{position:relative;min-width:0;color:var(--dm-muted);letter-spacing:-.015em;border-radius:13px;line-height:1.3}
+#tabbar button svg{width:23px;height:23px;stroke-width:1.85;flex-shrink:0}
+body.v64 #tabbar button[aria-current=page]{color:var(--dm-accent);background:var(--dm-tint);font-weight:800}
+#tabbar button[aria-current=page] svg{stroke-width:2.2}
+body.v64 #tabbar button:not([aria-current=page]):hover{background:var(--dm-soft)}
+#sheet,#route,#layerp .lpc{box-shadow:var(--dm-pop)}
+#sheet h2,#layerp h2{font-weight:800;letter-spacing:-.035em;line-height:1.35}
+#sheet .x,#layerp .x,#route #rx,#route #rmin{background:var(--dm-soft);color:var(--dm-muted);border-color:transparent}
+#sheet .lifeg{gap:8px}
+#sheet .lifeg button{background:var(--dm-soft);border:1px solid transparent;border-radius:15px;gap:5px;padding:13px;box-shadow:none}
+#sheet .lifeg button:hover,#sheet .lifeg button:active{border-color:var(--dm-accent);background:var(--dm-tint)}
+#sheet .lifeg small,#layerp h3{color:var(--dm-muted)}
+#layerp .lpbg{background:#081e3c52}
+#layerp .lpc{border:1px solid var(--line)}
+#layerp h3{margin:16px 0 7px;font-weight:700}
+#layerp .chiprow button,#layerp .seg button{height:36px}
+#layerp .chiprow button[aria-pressed=true],#layerp .seg button[aria-pressed=true]{background:var(--dm-tint);color:var(--dm-accent);border-color:var(--dm-accent);font-weight:700}
+#route .rin input:not(:focus),#route #rdt{background:var(--dm-soft);border-color:transparent}
+#route .rmode{background:var(--dm-soft);border-color:transparent;padding:3px;border-radius:12px}
+#route .rmode button{border-radius:9px}
+#route .rmode button[aria-pressed=true]{background:var(--surface);color:var(--dm-accent);box-shadow:var(--sh1)}
+#route .ropt button,#route .odcard{border-color:var(--dm-line);box-shadow:var(--sh1)}
+:is(header,#tabbar,#layerp,#sheet,#route) button:focus-visible{outline:2px solid var(--dm-accent);outline-offset:-2px}
+@media(max-width:899px){
+ body header{padding:5px 12px 9px;gap:5px 3px}
+ header .top h1{font-size:18px}
+ header .top .logo{width:28px;height:28px}
+ header .srow{margin:0}
+ header #verbtn{font-size:10px;min-height:32px}
+ body.v64 #tabbar{gap:2px;padding:5px 7px calc(5px + env(safe-area-inset-bottom))}
+ body.v64 #tabbar button{gap:3px;padding:5px 0 4px;min-height:48px;font-size:11px;overflow-wrap:anywhere}
+ :root:lang(en) body.v64 #tabbar button{font-size:clamp(9px,2.7vw,11px)}
+}
+@media(max-width:365px){
+ body header{padding-inline:8px}
+ header .top h1{font-size:16px;gap:5px}
+ header .top h1 .subttl.subttl{font-size:11px;padding-inline:5px}
+ header #verbtn{font-size:9px;white-space:normal;max-width:49vw}
+ header #q::placeholder{font-size:13px}
+}
+@media(min-width:900px){
+ body header{padding:9px 18px;gap:24px}
+ header .srow{max-width:680px}
+ header #rbtn{height:44px}
+ body.v64 #tabbar{box-shadow:2px 0 10px #0f274109;padding-top:14px;gap:7px;overflow-y:auto}
+ body.v64 #tabbar button{padding:11px 0;gap:5px}
+ body.v64 #tabbar button[aria-current=page]::before{content:"";position:absolute;left:-6px;top:23%;height:54%;width:3px;border-radius:0 4px 4px 0;background:var(--dm-accent)}
+}
+@media(max-width:640px){
+ #map~#lv{max-height:clamp(48px,calc(100% - 211px),200px)!important}
+ #map.short-map~#lv{max-height:clamp(36px,calc(100% - 100px),150px)!important}
+ #map.short-map~#layerbtn{right:61px;bottom:39px}
+ #map.short-map~#gps{right:10px;bottom:39px!important}
+ #map.short-map~#routefab{right:113px;bottom:39px;height:44px;font-size:14px;padding:0 12px}
+}
+@media(max-width:380px){
+ #routefab{height:44px;bottom:35px}
+}
+#sheet .chlog li b{color:var(--dm-accent)}
+#sheet .chlog li{border-color:var(--line)}
+#sheet .lifeg b{color:var(--dm-accent);display:grid;place-items:center;height:25px}
+#sheet .lifeg small{word-break:keep-all;overflow-wrap:anywhere;line-height:1.5}
+#sheet .lifeg button{min-width:0}
+#sheet .lifeg{grid-template-columns:repeat(2,minmax(0,1fr))}
+#sheet .lifeg [data-go=nowbtn] b,#sheet .lifeg [data-go=favbtn] b{color:light-dark(#b96100,#ffd35b)}
+#sheet .lifeg [data-go=libbtn] b,#sheet .lifeg [data-go=ntcbtn] b{color:light-dark(#067766,#61dac1)}
+#route:not(.min) #rgrip{padding:17px 0 20px!important}
+#route #rmode{overflow-x:auto;scrollbar-width:thin}
+#route #rmode button{min-width:max-content;white-space:nowrap;padding-inline:10px}
+@media(max-width:700px){
+ #route:not(.min) #rgrip{padding:15px 0 16px!important}
+ #route{bottom:calc(var(--credit-height,20px) + 4px);max-height:calc(100% - var(--credit-height,20px) - 12px)!important}
+ #routefab{bottom:calc(var(--credit-height,20px) + 6px)}
+ #map:not(.short-map)~#gps{bottom:calc(var(--credit-height,20px) + 65px)!important}
+ #map:not(.short-map)~#layerbtn{bottom:calc(var(--credit-height,20px) + 119px)}
+}
+@media(max-width:365px){
+ :root:not(:lang(ko)) header .top h1{font-size:14px}
+ :root:not(:lang(ko)) header .top .logo{height:23px;width:23px}
+ :root:not(:lang(ko)) header .top h1 .subttl.subttl{font-size:10px}
+}
+#sheet .lifeg b{align-self:flex-start}
+#sheet .lifeg small{word-break:normal;text-wrap:pretty}
+#route .rrow.rwhen{padding-right:0}
+#route .rrow.rwhen span#rwseg{max-width:100%;overflow-x:auto;scrollbar-width:none}
+#route .rrow.rwhen span#rwseg button{padding-inline:7px}
+@media(max-width:365px){#route .rrow.rwhen span#rwseg button{font-size:11px;padding-inline:4px}}
+#route #rmode:not([hidden]){display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px}
+#route #rmode button:nth-child(-n+3){grid-column:span 4}
+#route #rmode button{grid-column:span 3;padding:3px 1px;min-width:0;height:auto;min-height:30px;white-space:normal;overflow-wrap:anywhere}
+</style>
+<style id="durumap-dense-603">
+/* v603 · 정보창 밀도 레이어 — 카카오 정보량(한 줄 2단·도착 2개) + 네이버 모던(흰 바탕·굵기 위계·얇은 선·작은 테두리 칩) */
+:root{--dm-font:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans KR",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--dn-red:#e5292f;--dn-sub:light-dark(#6b7684,#9aa6b8);--dn-hair:light-dark(#eef1f5,#2a3548)}
+body,button,input,select,textarea,.leaflet-container{font-family:var(--dm-font)}
+#sheet,#route,#layerp{font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+/* 머리: 이름 굵게 · 번호·방면 회색 한 줄 · 출발/도착 네이버식 */
+#sheet .kbh{font-size:20px;font-weight:800;letter-spacing:-.035em;margin:0 0 1px;min-height:30px}
+#sheet .kbs{font-size:12.5px;color:var(--dn-sub);margin:0 0 6px}
+#sheet .kbgo{height:30px;padding:0 14px;border-radius:15px;font-size:13px;font-weight:700;background:#1258c5;box-shadow:none}
+#sheet .kbgo[data-r=a]{background:light-dark(#e8f1ff,#223d60);color:light-dark(#1258c5,#8abaff)}
+/* 신호·볕·통제 같은 부가 줄은 얇게 */
+#sheet .bssig{padding:3px 8px;margin:2px 0 4px;font-size:12px;border-radius:8px;background:var(--dm-soft,#f2f5fa);border-color:transparent}
+#sheet .bssig .bssg{padding:0}
+#sheet .bssig > :last-child:not(.bssg){display:none}
+#sheet .kbshade{margin:0 0 4px;font-size:12px}
+/* 시간표·통계 버튼은 칩 두 개(한 줄) */
+#sheet .kbx .kbtt{height:32px;padding:0 10px;margin:2px 0 6px;font-size:13px;border:1px solid var(--dm-line,#dce4ef);border-radius:16px;background:var(--surface);color:var(--ink);justify-content:center}
+#sheet .kbx .kbtt b{font-weight:700}
+/* 종류 칩 · 곧 도착 */
+#sheet .kbl2 li.bstop{padding:0 0 5px}
+#sheet .bstf{flex-wrap:nowrap;gap:4px;overflow-x:auto;scrollbar-width:none}#sheet .bstf::-webkit-scrollbar{display:none}#sheet .kbl2 .bstf button{display:inline-block;flex:none;min-width:0;min-height:0;width:auto;padding:0;margin:0}
+#sheet .bstf .kbty{display:inline-block;white-space:nowrap;word-break:keep-all;font-size:11px;line-height:18px;padding:0 6px;border-radius:5px}
+.kbty{white-space:nowrap;word-break:keep-all}
+#sheet .bssoon{margin-top:5px;font-size:13.5px}
+#sheet .bssoon em{font-size:11px;padding:0 6px;border-width:1px}
+/* 노선 줄: 2단 그리드 — 왼쪽 [종류][번호] / 방면(한 줄), 오른쪽 도착 1·2 (한 줄씩), 부가 정보는 아래 한 줄 */
+#sheet .kbl2 li{border-top:1px solid var(--dn-hair)}
+#sheet .kbl2 li:last-child{border-bottom:1px solid var(--dn-hair)}
+#sheet .kbl2 > li > button{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px;row-gap:0;padding:6px 2px}
+#sheet .kbl{min-width:0}
+#sheet .kbl .kbty{font-size:10.5px;padding:0 5px;line-height:16px;border-radius:4px;vertical-align:2px}
+#sheet .kbl b{font-size:17px;line-height:1.3;font-weight:800;letter-spacing:-.03em;margin-left:5px}
+#sheet .kbl small{display:block;font-size:12px;color:var(--dn-sub);margin-top:1px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sheet .kbl small .kdt{font-style:normal;font-weight:700;color:#d97706;margin-right:4px}
+#sheet .kbr{font-size:13px;line-height:1.38;text-align:right;color:var(--dn-sub)}
+#sheet .kbr.kblv .bscd{color:var(--dn-red);font-weight:700;font-size:14.5px}
+#sheet .kbr .bsn{font-size:11px;font-weight:500;color:var(--dn-sub);margin-left:2px}
+#sheet .kbr .cgb{font-size:10px;font-weight:700;line-height:14px;padding:0 3px;border-width:1px;border-radius:3px;margin-left:3px;vertical-align:1px}
+#sheet .kbr em:not(.cgb){font-size:10px;display:inline;margin-left:4px}
+#sheet .kbex{grid-column:1/-1;display:block;max-width:none;margin:0;font-size:11px;line-height:1.35;color:var(--dn-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+#sheet .kbexs{font-style:normal;margin:0 5px;color:var(--dn-hair);color:#c3cad4}
+#sheet .kbl2 > li > button:active,#sheet .kbl2 > li > button:hover{background:light-dark(#f6f8fb,#1a2538)}
+/* 정보창 공통: 제목·구분선·여백 */
+#sheet h2{font-size:20px}
+#sheet h3{font-size:14.5px;font-weight:800;letter-spacing:-.02em;margin:12px 0 6px}
+#sheet .setnote,#sheet .stnort{font-size:11.5px;color:var(--dn-sub)}
+#sheet .lnrep{gap:5px}
+#sheet .setseg button{min-height:34px;font-size:12.5px}
+/* 표(시간표·기록)도 촘촘하게 */
+#sheet .ttt{font-size:13px}
+#sheet .ttt td,#sheet .ttt th{padding:5px 6px;border-color:var(--dn-hair)}
+#sheet .ttt th{font-size:11.5px;font-weight:600;color:var(--dn-sub)}
+#sheet .ttinfo,#sheet .ttnext{font-size:12.5px;line-height:1.45;margin:4px 0}
+/* v603: 정류장 제목 한 줄 — 「← 뒤로」·이름은 첫 줄, 출발/도착은 번호·방면 줄 오른쪽(줄 수 그대로) */
+#sheet>.navback{font-size:12.5px;margin-right:8px}
+#sheet .kbh.kbh1{flex-wrap:nowrap;gap:6px;min-height:30px}
+@media (max-width:899px){#sheet:has(.kbh1)>.x{position:sticky;top:5px;z-index:7;box-shadow:0 0 0 5px var(--surface,#fff)}#sheet .kbh.kbh1{position:sticky;top:4px;z-index:5;background:var(--surface,#fff);padding:2px 0;box-shadow:0 6px 6px -6px transparent}#sheet .kbh1>.navback{flex:none;display:inline-flex;align-items:center;border:0;background:none;color:var(--blue,#1d4ed8);font:inherit;font-size:12.5px;font-weight:700;padding:0;margin:0 2px 0 0;cursor:pointer;float:none}#sheet .kbx .kbh1 .kbgos{right:-44px;top:31px}#sheet .kbh1 .kbx2{display:none}#sheet.shscr .kbh.kbh1{box-shadow:0 6px 6px -6px rgba(15,23,42,.18);padding-right:0}#sheet.shscr .kbx .kbh1 .kbgos{position:static;flex:none}}
+#sheet .kbx2{flex:none;align-items:center;justify-content:center;width:30px;height:30px;border:0;border-radius:15px;background:var(--dm-soft,#f2f5fa);color:var(--dn-sub);font-size:15px;cursor:pointer;margin-left:2px}
+#sheet .kbh1 .kbn{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sheet .kbcen{flex:none;font-style:normal;font-size:11.5px;font-weight:600;letter-spacing:0;line-height:20px;padding:0 7px;border:1px solid light-dark(#b8c2cf,#4a5a72);border-radius:6px;color:light-dark(#5b6878,#a9b6c8);background:var(--surface)}
+#sheet .kbh1{padding-right:34px}
+#sheet .kbx{position:relative}
+#sheet .kbh1 .kbgos{position:absolute;right:0;top:32px;gap:4px;margin:0}
+#sheet .kbh1+.kbs{padding-right:132px;min-height:28px;line-height:28px;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sheet .kbh1 .kbgo{height:28px;padding:0 11px;font-size:12.5px}
+
+/* v603: 정보창 맨 위 손잡이 — 회색 띠(빈 공간) 없애고 흰 바탕에 작은 손잡이만 */
+@media (max-width:899px){#sheet>.shgrip{top:-12px;height:16px;margin:-10px -12px 0;background:var(--surface,#fff)}#sheet>.shgrip::after{top:4px;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:light-dark(#d5dbe3,#45546b)}}
+
+/* v603: 노선 화면 — 정보 칸 촘촘하게(줄·자간), 버스 칩은 왼쪽 칸 안에 딱 맞게 */
+#sheet .lninf2{margin:2px 0 6px;font-size:12.5px;line-height:1.45;letter-spacing:-.025em;color:var(--ink)}
+#sheet .lninf2 p{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sheet .lninf2 em{font-style:normal;font-size:10.5px;border:1px solid var(--dm-line,#cbd5e1);border-radius:4px;padding:0 3px;margin-right:2px;color:var(--dn-sub)}
+#sheet .lninf2 i{font-style:normal;color:#c3cad4;margin:0 2px}
+#sheet .lninf2 b{font-weight:700}
+#sheet .lnpre{padding:6px 9px;font-size:12px;line-height:1.4;letter-spacing:-.025em;margin:4px 0;border-radius:9px}
+#sheet .lnprego{padding:0 7px;font-size:11.5px;line-height:20px}
+#sheet .lnstatb{margin:4px 0;padding:6px 10px;font-size:13px;letter-spacing:-.02em;border-radius:9px}
+#sheet .lnstatb small{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sheet .yrod{margin:4px 0}#sheet .yrod>summary{padding:5px 9px;font-size:12.5px;letter-spacing:-.02em}
+#sheet .lntabs button{min-height:32px;padding:4px 8px;font-size:13px;letter-spacing:-.02em}
+#sheet .kln .kbus{display:inline-flex!important;align-items:baseline;width:max-content!important;max-width:72px;gap:2px;padding:0 3px!important;letter-spacing:-.03em}
+#sheet .kln .kbus>*{display:inline-block!important;width:auto!important;min-width:0!important;flex:none;text-align:left}
+#sheet .kln .kbus .kbno{font-size:10px;margin:0}
+#sheet .kln .kbus .kbst{font-size:11px!important}
+.kbus .kbst{padding:0!important;margin:0!important;max-height:none!important;overflow:visible!important}
+#sheet .kln .kbus .kblow{font-size:8.5px!important;margin-left:-1px}
+
+/* v603: 앱처럼 — 화면 전체가 끌려 내려가거나(당겨서 새로고침) 튕기지 않게, 정보창 스크롤이 바깥으로 번지지 않게, 버튼 두 번 눌러 확대·길게 눌러 글자 선택 막기, 주소창 접힘에도 높이 안 흔들리게 */
+html,body{overscroll-behavior:none}
+@supports (height:100dvh){html,body{height:100dvh}}
+#sheet,#route,#layerp,#res,.xtsheet,.xtbody{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+button,a,label,summary,select,[role=button],.kbty,.kbus,.tab,#tabbar *{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button,summary,[role=button],#tabbar,.kbty,.kbus,.shgrip,.lntabs,.tttab{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#sheet.shdrag,#route.drag{will-change:height}
+</style>
+
+
+
+
+
 </body>
 </html>
