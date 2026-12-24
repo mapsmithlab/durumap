@@ -1,0 +1,18 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.durumap.app",
+      "sha256_cert_fingerprints": ["97:E4:6E:EE:35:8F:31:C3:BF:83:54:90:0F:BC:02:A1:5C:22:E0:39:7D:8D:6C:CA:04:9E:C6:06:DE:EF:D9:1F"]
+    }
+  },
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.durumap.twa",
+      "sha256_cert_fingerprints": ["97:E4:6E:EE:35:8F:31:C3:BF:83:54:90:0F:BC:02:A1:5C:22:E0:39:7D:8D:6C:CA:04:9E:C6:06:DE:EF:D9:1F"]
+    }
+  }
+]
