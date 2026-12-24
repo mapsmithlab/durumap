@@ -5826,7 +5826,7 @@ let TAUTO = [], TAUTO_AT = 0, TG_CAP = 0;   // v401: TG_CAP = 호출 예산으�
 const troutesOf = (env) => { const base = String((env && env.TROUTES) || TROUTES_DEF).split(",").map((x) => x.trim().split(":")).filter((x) => x[0] && x[1])
   .map(([name, no, city, iv]) => { const [n0, pin] = String(no).split("@"); return { name, no: n0, pin: pin || "", city: city || "23", iv: Math.max(2, +iv || 4) }; });   // v389: 「번호@노선ID」로 계통 고정
   const nm = new Set(base.map((r) => r.name)), all = base.concat(TAUTO.filter((r) => !nm.has(r.name)));
-  return all.slice(0, tgMax(env)); };
+  return all.slice(0, Math.max(tgMax(env), base.length)); };   // v439: 고정 노선은 상한 때문에 통째로 빠지지 않게(모자라면 tgTurn이 돌아가며 쉬게 해요)
 const tgMax = (env) => Math.max(1, Math.min(2000, +(env && env.TROUTE_MAX) || TG_CAP || 1600));   // v428: 인천 139개 추가로 고정 노선 1,206개 → 1400 → 1600   // v421: 고정 노선이 900개를 넘어 기본 상한 1200 → 1400(자동 선정 자리 확보)   // v407: 기본 900 → 1200(오늘 TAGO 호출이 한도의 5%뿐 — 한도 근처면 collectTG가 알아서 감속)
 // v288: TAGO 도시 코드를 이름으로도(「칠곡」「포항」) — getCtyCodeList(30일 저장)에서 찾아요. 숫자면 그대로
 async function tCityCode(env, d, v) {
@@ -6075,6 +6075,7 @@ async function tRoute(env, d, R) {
 // v399: 최대한 많이 기록하기 — ① 배차 적은 노선은 4분 간격, 많은 노선은 2분 ② 4분 노선은 이름으로 짝·홀 차례를 나눠 고르게
 //   ③ 8개씩 동시에 불러 2분 안에 끝내요 ④ D1 쓰기는 묶어서(batch) ⑤ 하루 TAGO 호출을 세서(tgc:날짜) 한도(기본 47만)에 가까우면 남은 시간에 맞춰 줄여요
 const TG_HW = 5, TG_SPS = 1.2, tgHash = (s) => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+const tgTurn = (due, n, slot) => { if (n >= due.length || n <= 0) return due.slice(0, Math.max(0, n)); const at = (Math.floor(slot / 2) * n) % due.length; return due.slice(at).concat(due.slice(0, at)).slice(0, n); };
 async function collectTG(env, mode) {
   const now = kstNow(), h = now.getUTCHours();
   if (h >= 1 && h < 5) return { skipped: true };
@@ -6102,7 +6103,8 @@ async function collectTG(env, mode) {
     if (idle && (slot + off) % 5 !== 0) continue;
     due.push({ R, idle });
   }
-  const todo = due.slice(0, allow), W = [], NEWN = {};
+  // v439: 이번에 다 못 부르면 늘 목록 뒤쪽(경기·자동 선정)만 빠지던 것 → 시작 자리를 돌려가며 모두 고르게 쉬어요
+  const todo = tgTurn(due, allow, slot), W = [], NEWN = {};
   let calls = 0, look = 0, pf = 0, i = 0;
   const one = async ({ R, idle }) => {
     let info = null; const c = S.get("trt:" + R.name);
@@ -6584,7 +6586,7 @@ export default {
       if (url.pathname === "/kfac") return await kfacApi(req, env, url);
       if (url.pathname === "/stop") return await busStopApi(req, env, url);
       if (url.pathname === "/line") return await busLineApi(req, env, url);
-      return new Response(JSON.stringify({ hello: "두루맵 버스·제보·계정·철도 서버 v438", paths: ["/arr", "/stations", "/history?day=YYYY-MM-DD", "/history?day=&route=고양1000", "/gerr", "/days", "/test?key=(관리자)", "/trigger-menu?key=(관리자)", "/admin/recent|hide|unhide|count?key=(관리자)", "/menu-review?key=", "/menu-soldout", "/shuttle-checkin?route=", "/spot-report?site=sinchon&id=", "/cart?sem=2027-1", "/auth/config", "/auth/google", "/me", "/me/sync", "/live?site=sinchon", "/live/top", "/now", "/stop?ars=13821", "/line?rid=…", "/gnear?lat=&lon=", "/tnear?lat=&lon=", "/addr?q=","/rgeo?lat=&lon=","/corrprobe","/corrprobe?roads=봉담과천로","/corrauto?roads=신촌로,성산로", "/rtpick?nos=143:38955,160:34261", "/cov", "/odsid?n=", "/tsub?st=&ln=&rg=&week=", "/etalog?day=&route=", "/road?t=375_1269", "/event", "/busrep?no=", "/push/key", "/tnear?lat=&lon=", "/stoplist", "/cpseg?c=songdo", "/cpplan?c=songdo&dir=to&at=17:30", "/cpscore?c=m6724&route=인천M6724", "/rscol", "/cproad?c=songdo", "/corr?c=gyeongbu", "/posraw?route=6011", "/xbus", "/xbus?pair=exp:서울경부>부산", "/xtterm?n=동서울", "/xarr?op=GetExpBusTmnList&tmnNm=서울", "/xarr?svc=tsig&itstId=2459", "/sig?q=3665.11130,2459.11130", "/cctv?b=126.90,37.52,126.99,37.58", "/yro", "/qe?stn=서울역", "/odg?a=37.5658,126.9386&b=37.5551,126.9368", "/odq?a=37.5658,126.9386&b=37.5551,126.9368&d=wd", "/odx?a=37.5658,126.9386&b=36.3505,127.4378", "/xbarr?ai=NAEK010&bi=NAEK700", "/xbstat?ai=NAEK010&bi=NAEK700", "/subst?line=경의중앙선&stn=서강대", "/quota", "/opp", "/stoptt?ars=13149&no=7734", "/subrec", "/subrec?line=경의중앙선", "/nowrec", "/flight", "/flight?raw=1", "/flight?flt=KE123", "/etatrend?route=6011&ord=10", "/turn?route=6011", "/wxfc?pt=신촌", "/wxfc?pt=신촌&score=14"] }), { headers: CORS });
+      return new Response(JSON.stringify({ hello: "두루맵 버스·제보·계정·철도 서버 v439", paths: ["/arr", "/stations", "/history?day=YYYY-MM-DD", "/history?day=&route=고양1000", "/gerr", "/days", "/test?key=(관리자)", "/trigger-menu?key=(관리자)", "/admin/recent|hide|unhide|count?key=(관리자)", "/menu-review?key=", "/menu-soldout", "/shuttle-checkin?route=", "/spot-report?site=sinchon&id=", "/cart?sem=2027-1", "/auth/config", "/auth/google", "/me", "/me/sync", "/live?site=sinchon", "/live/top", "/now", "/stop?ars=13821", "/line?rid=…", "/gnear?lat=&lon=", "/tnear?lat=&lon=", "/addr?q=","/rgeo?lat=&lon=","/corrprobe","/corrprobe?roads=봉담과천로","/corrauto?roads=신촌로,성산로", "/rtpick?nos=143:38955,160:34261", "/cov", "/odsid?n=", "/tsub?st=&ln=&rg=&week=", "/etalog?day=&route=", "/road?t=375_1269", "/event", "/busrep?no=", "/push/key", "/tnear?lat=&lon=", "/stoplist", "/cpseg?c=songdo", "/cpplan?c=songdo&dir=to&at=17:30", "/cpscore?c=m6724&route=인천M6724", "/rscol", "/cproad?c=songdo", "/corr?c=gyeongbu", "/posraw?route=6011", "/xbus", "/xbus?pair=exp:서울경부>부산", "/xtterm?n=동서울", "/xarr?op=GetExpBusTmnList&tmnNm=서울", "/xarr?svc=tsig&itstId=2459", "/sig?q=3665.11130,2459.11130", "/cctv?b=126.90,37.52,126.99,37.58", "/yro", "/qe?stn=서울역", "/odg?a=37.5658,126.9386&b=37.5551,126.9368", "/odq?a=37.5658,126.9386&b=37.5551,126.9368&d=wd", "/odx?a=37.5658,126.9386&b=36.3505,127.4378", "/xbarr?ai=NAEK010&bi=NAEK700", "/xbstat?ai=NAEK010&bi=NAEK700", "/subst?line=경의중앙선&stn=서강대", "/quota", "/opp", "/stoptt?ars=13149&no=7734", "/subrec", "/subrec?line=경의중앙선", "/nowrec", "/flight", "/flight?raw=1", "/flight?flt=KE123", "/etatrend?route=6011&ord=10", "/turn?route=6011", "/wxfc?pt=신촌", "/wxfc?pt=신촌&score=14"] }), { headers: CORS });
     } catch (e) {
       return new Response(JSON.stringify({ error: e.message }), { status: 500, headers: CORS });
     }
