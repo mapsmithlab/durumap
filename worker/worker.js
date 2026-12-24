@@ -5695,8 +5695,13 @@ async function collectGG(env) {
 // 형식: 이름:번호:도시코드:간격분. TAGO 버스위치는 개발계정(하루 1,000회)일 수 있어 기본 4분 간격. 변수 TROUTES로 바꿀 수 있어요.
 const TROUTES_DEF = "인천M6724:M6724:23:2,M6450:M6450:23:2,1302:1302:23:4,7700:7700:23:2,M6751:M6751:23:2,M6405:M6405:23:2,인천320:320:23:2,인천81:81:23:2,인천41:41:23:2,인천42:42:23:2,인천16:16:23:2,인천연수02:연수02:23:2,인천연수03:연수03:23:2,인천급행91:급행91:23:2,인천급행99:급행99:23:2,인천4:4:23:2,인천6:6:23:2,인천6-1:6-1:23:2,인천9:9:23:2,인천16-1:16-1:23:2,인천순환43:순환43:23:2,인천4401:4401:23:2,인천4403:4403:23:2,인천303-1:303-1:23:2,1301:1301:23:2,6777-1:6777-1:23:2,인천303:303:23:2,인천330:330:23:2,인천55:55:23:2,1300:1300:23:2,3002:3002:23:2,6777:6777:23:2,인천연수01:연수01:23:2,세종B1:B1:12|25:2,부산1224:1224:21|26:2,양산2100:2100:양산:2,양산2300:2300:양산:2,대구726:726:22:2,대구401:401:22:2,대구937:937:22:2,대구724:724:22:2,대구623:623:22:2,부산68:68:21:2,부산81:81:21:2,부산155:155:21:2,부산87:87:21:2,부산16:16:21:2,부산67:67:21:2,대전102:102:25:2,대전311:311:25:2,대전301:301:25:2,대전201:201:25:2,대전105:105:25:2,광주진월07:진월07:24:2,광주수완03:수완03:24:2,광주문흥18:문흥18:24:2,광주운림54:운림54:24:2,광주봉선27:봉선27:24:2,광주봉선37:봉선37:24:2,인천8:8:23:2,인천45:45:23:2,인천36:36:23:2,인천12:12:23:2,인천511:511:23:2,인천30:30:23:2,인천2:2:23:2,인천87:87:23:2,인천103:103:23:2,인천14-1:14-1:23:2,인천11:11:23:2,인천80:80:23:2,인천33:33:23:2,부산31:31:21:2,부산15:15:21:2,부산51:51:21:2,부산126:126:21:2,부산169:169:21:2,부산54:54:21:2,부산110-1:110-1:21:2,부산115-1:115-1:21:2,부산179:179:21:2,부산62:62:21:2,부산33:33:21:2,부산80:80:21:2,부산113:113:21:2,부산23:23:21:2,부산99:99:21:2,부산96:96:21:2,제주201:201:39:2,제주365:365:39:2,제주360:360:39:2,제주202:202:39:2,제주415:415:39:2,제주351:351:39:2,제주325:325:39:2,제주281:281:39:2,제주282:282:39:2,제주101:101:39:2,제주102:102:39:2,제주151:151:39:2,제주315:315:39:2,제주600:600:39:2,제주510:510:39:2,제주520:520:39:2,제주531:531:39:2,대구527:527:22:2,대구425:425:22:2,대구503:503:22:2,대구836:836:22:2,대구814:814:22:2,칠곡250:250@CGB25010:칠곡:2,칠곡250R:250@CGB25020:칠곡:2,경산814:814:경산:2,경산894:894:경산:2,포항207:207:포항:2,포항302:302:포항:2,포항305:305:포항:2,포항216:216:포항:2,포항5000:5000:포항:2,포항900:900:포항:2,울산213:213:울산:2,울산134:134:울산:2,울산115:115:울산:2,울산114:114:울산:2,울산713:713:울산:2,울산142:142:울산:2,울산742:742:울산:2,울산523:523:울산:2,울산513:513:울산:2,울산1715:1715:울산:2,울산5001:5001:울산:2,울산5002:5002:울산:2,창원103:103:창원:2,창원100:100:창원:2,창원5000:5000:창원:2,창원105:105:창원:2,창원113:113:창원:2,창원122:122:창원:2,창원155:155:창원:2,창원27:27:창원:2,창원315:315:창원:2,창원160:160:창원:2,창원220:220:창원:2,창원221:221:창원:2,전주165:165:전주:2,전주119:119:전주:2,전주200:200@JUB305001423:전주:2,전주200R:200@JUB305001424:전주:2,전주2001:2001:전주:2,전주4000:4000:전주:2,전주5001:5001:전주:2,광주28:28:24:2,광주98:98:24:2,광주09:09:24:2,광주26:26:24:2,광주29:29:24:2,광주19:19:24:2,광주22:22:24:2,광주36:36:24:2,광주51:51:24:2,순천77:77:순천:2,순천52:52:순천:2,순천71:71:순천:2,순천14:14:순천:2,여수2:2:여수:2,여수80:80:여수:2,여수777:777:여수:2,광양990:990:광양:2,광양87:87:광양:2,여수3001:3001:여수|순천|광양:2,대전106:106:25:2,대전703:703:25:2,대전314:314:25:2,대전604:604:25:2,대전103:103:25:2,대전605:605:25:2,대전급행2:급행2:25:2,대전108:108:25:2,대전119:119:25:2,대전급행1:급행1:25:2,대전612:612:25:2,대전704:704:25:2,세종B2:B2:12:2,세종601:601:12:2,세종B0:B0:12:2,세종1000:1000:12:2,세종1003:1003:12:2,청주823:823:청주:2,청주502:502:청주:2,청주711:711:청주:2,청주713:713:청주:2,청주814:814:청주:2,청주105:105:청주:2,청주30-1:30-1:청주:2,청주747:747:청주:2,청주500:500:청주:2,청주407:407:청주:2,인천1:1:23:2,인천203:203:23:2,인천34:34:23:2,인천23:23:23:2,인천62:62:23:2,인천701:701:23:2,인천537:537:23:2,원주34-1:34-1:원주:2,원주16:16:원주:2,원주16-1:16-1:원주:2,원주13:13:원주:2,원주2-1:2-1:원주:2,원주30:30:원주:2,원주111:111:원주:2,원주51:51:원주:2,원주52-1:52-1:원주:2,춘천300:300:춘천:2,춘천200:200:춘천:2,춘천3:3:춘천:2,춘천15:15:춘천:2,춘천11:11:춘천:2,강릉300:300:강릉:2,강릉300-1:300-1:강릉:2,강릉300-2:300-2:강릉:2,강릉223:223:강릉:2,강릉223-1:223-1:강릉:2,강릉206:206:강릉:2,강릉202:202:강릉:2,강릉202-1:202-1:강릉:2,강릉227:227:강릉:2,강릉200:200:강릉:2,강릉시티1:시티1:강릉:2,강릉112:112:강릉:2,진주251:251:진주:2,진주120:120:진주:2,진주130:130:진주:2,진주350:350:진주:2,진주150:150:진주:2,진주151:151:진주:2,진주151-1:151-1:진주:2,진주290:290:진주:2,경주70:70:경주:2,경주50:50:경주:2,경주51:51:경주:2,경주10:10:경주:2,경주11:11:경주:2,경주710:710:경주:2,경주711:711:경주:2,경주600:600:경주:2,경주210:210:경주:2,경주12:12:경주:2,경주203:203:경주:2,경주150:150:경주:2,목포1:1:목포:2,목포2:2:목포:2,목포3:3:목포:2,목포66:66:목포:2,목포66-1:66-1:목포:2,목포77:77:목포:2,목포200:200:목포:2,목포22-1:22-1:목포:2,전주337:337:전주:2,전주1001:1001:전주:2,전주1002:1002:전주:2,익산100:100:익산:2,익산101:101:익산:2,익산108:108:익산:2,익산111:111:익산:2,익산20:20:익산:2,익산41:41:익산:2,군산7:7:군산:2,군산11:11:군산:2,군산21:21:군산:2,군산83:83:군산:2,군산85:85:군산:2,군산99:99:군산:2,구미급행1:급행1:구미:2,구미급행1-1:급행1-1:구미:2,구미급행2:급행2:구미:2,구미140:140:구미:2,구미340:340:구미:2,구미380:380:구미:2,구미960:960:구미:2,구미171:171:구미:2,구미27-3:27-3:구미:2,거제2000:2000:거제:2,거제10:10:거제:2,거제11:11:거제:2,거제120:120:거제:2,거제132:132:거제:2,거제23:23:거제:2,거제40:40:거제:2,거제55:55@GJB9129:거제:2,거제55R:55@GJB423:거제:2,통영100:100:통영:2,통영101:101:통영:2,통영231:231:통영:2,통영301:301:통영:2,통영141:141:통영:2,통영400:400:통영:2,안동212:212:안동:2,안동110:110:안동:2,안동순환1:순환1:안동:2,안동순환1-1:순환1-1:안동:2,안동순환2:순환2:안동:2,안동순환2-1:순환2-1:안동:2,안동급행1:급행1:안동:2,안동210:210:안동:2,충주777:777:충주:2,충주888:888:충주:2,충주112:112:충주:2,충주240:240:충주:2,충주301:301:충주:2,충주119:119@CHB272000338:충주:2,속초1:1:속초:2,속초1-1:1-1:속초:2,속초7:7:속초:2,속초7-1:7-1:속초:2,속초9:9:속초:2,속초9-1:9-1:속초:2,속초55:55:속초:2,속초505:505:속초:2,동해21-1:21-1:동해|삼척:2,동해111:111:동해:2,동해151:151:동해:2,동해152:152:동해:2,삼척104:104:삼척:2,삼척242:242:삼척:2,삼척80:80:삼척:2,제천31:31:제천:2,제천51:51:제천:2,제천21:21:제천:2,제천46:46:제천:2,제천970:970:제천:2,제천160:160:제천:2,서산100:100:서산:2,서산123:123:서산:2,서산900:900:서산:2,서산530:530:서산:2,서산610:610:서산:2,당진251:251:당진:2,당진130:130:당진:2,당진310:310:당진:2,당진순환1:순환1:당진:2,당진순환3:순환3:당진:2,나주160:160:나주:2,나주7002:7002:나주:2,나주999:999:나주:2,나주급행01:급행01@NJB7107:나주:2,양산8:8:양산:2,양산12:12:양산:2,양산52:52:양산:2,김해140:140:김해:2,김해3-1:3-1:김해:2,김해44:44:김해:2,김해220:220:김해:2,경산918:918:경산:2,경산399:399:경산:2,김천11:11:김천:2,김천12:12@GCB47201253:김천:2,구미5000:5000:구미|김천:2,공주102:102:공주:2,공주200:200:공주:2,공주500:500:공주:2,부여701:701:부여|공주:2,영주1:1:영주:2,영주27:27:영주:2,밀양500:500:밀양:2,밀양200:200:밀양:2,대구급행8:급행8:대구:2,대구급행1:급행1:대구:2,대구순환3:순환3:대구:2,대구급행2:급행2:대구:2,대구405:405:대구:2,대구650:650:대구:2,대구719:719:대구:2,대구501:501:대구:2,대구직행2:직행2:대구:2,대구급행9:급행9:대구:2,부산1003:1003:부산:2,부산8:8:부산:2,부산172:172:부산:2,부산181:181:부산:2,부산307:307:부산:2,부산3008:3008:부산:2,부산27:27:부산:2,부산86:86:부산:2,천안400:400:천안:2,천안13:13:천안:2,천안5:5:천안:2,아산970:970:아산:2,아산500:500:아산:2,세종601R:601@SJB293000103:12:2,세종1000R:1000@SJB293000169:12:2,세종1003R:1003@SJB293000342:12:2,부산1224R:1224@USB195000248:26:2,울산134R:134@USB194000100:울산:2,울산742R:742@USB195000213:울산:2,울산523R:523@USB196000435:울산:2,울산513R:513@USB196000422:울산:2,울산5002R:5002@USB196000458:울산:2,전주5001R:5001@JUB305001574:전주:2,전주1001R:1001@JUB305001564:전주:2,전주1002R:1002@JUB305001566:전주:2,순천77R:77@SCB326000156:순천:2,순천52R:52@SCB326000229:순천:2,여수2R:2@YEB325000001:여수:2,여수777R:777@YEB325000146:여수:2,여수3001R:3001@YEB325000292:여수:2,진주251R:251@JJB381025120:진주:2,진주120R:120@JJB381012020:진주:2,진주151-1R:151-1@JJB381115131:진주:2,구미380R:380@GMB38020:구미:2,구미171R:171@GMB17120:구미:2,구미5000R:5000@GMB500020:구미:2,거제10R:10@GJB11:거제:2,거제11R:11@GJB41:거제:2,통영141R:141@TSB383000223:통영:2,통영400R:400@TSB383000266:통영:2,제천970R:970@JCB273000184:제천:2,천안400R:400@CAB285000143:천안:2,천안13R:13@CAB285000011:천안:2,천안5R:5@CAB285000386:천안:2";   // v326: 경산 803 뺌 · v325: 천안 400·13·5 · 아산 970·500   // v324: 제주 정리 302·303·316·331·332·370·453·465·466·532·800 뺌 · v323: 부산 1003·8·172·181·307·3008·27·86   // v322: 대구 급행8·급행1·순환3·급행2·405·650·719·501·직행2·급행9   // v321: 영주 1·27 · 밀양 500·200   // v320: 공주 102·200·500 · 부여 701   // v319: 김천 11·12 · 구미 5000   // v318: 경산 918·399·803   // v317: 양산 8·12·52 · 김해 140·3-1·44·220   // v316: 나주 160·7002·999·급행01   // v315: 서산 100·123·900·530·610 · 당진 251·130·310·순환1·순환3   // v314: 제천 31·51·21·46·970·160   // v313: 동해·삼척 21-1 · 동해 111·151·152 · 삼척 104·242·80   // v312: 속초 1·1-1·7·7-1·9·9-1·55·505   // v311: 충주 777·888·112·240·301·119   // v310: 안동 212·110·순환1·순환1-1·순환2·순환2-1·급행1·210   // v309: 거제 2000·10·11·120·132·23·40·55 · 통영 100·101·231·301·141·400   // v308: 구미 급행1·급행1-1·급행2·140·340·380·960·171·27-3   // v307: 전주 337·1001·1002 · 익산 100·101·108·111·20·41 · 군산 7·11·21·83·85·99   // v306: 목포 1·2·3·66·66-1·77·200·22-1   // v305: 경주 70·50·51·10·11·710·711·600·210·12·203·150   // v304: 진주 251·120·130·350·150·151·151-1·290   // v303: 강릉 300·300-1·300-2·223·223-1·206·202·202-1·227·200·시티1·112   // v302: 춘천 300·200·3·15·11   // v301: 원주 34-1·16·16-1·13·2-1·30·111·51·52-1   // v299: 인천 시내 1·203·34·23·62·701·537   // v298: 청주 823·502·711·713·814·105·30-1·747·500·407   // v297: 세종 B2·601·B0·1000·1003   // v295: 대전 최종 16개(B1 포함) — 106·703·314·604·103·605·급행2·108·119·급행1 추가   // v294: 여수·순천·광양 10개(순천 77·52·71·14 · 여수 2·80·777 · 광양 990·87 · 광역급행 올타 3001)   // v293: 광주 최종 15개(07·03·18·54·27·37은 기존 이름 그대로) — 좌석02 뺌, 28·98·09·26·29·19·22·36·51 추가(번호만 → 「문흥18」처럼 앞에 지명 붙은 노선을 번호로 찾아요)   // v292: 전주 165·119·200·2001·4000·5001   // v290: 창원 103·100·5000·105·113·122·155·27·315·160·220·221   // v289: 울산 213·134·115·114·713·142·742·523·513·1715·5001·5002   // v288: 칠곡 250 · 경산 814·894 · 포항 207·302·305 (v291: 120·121 빼고 216·5000·900) (도시는 이름으로 → TAGO 코드 자동)   // v286: 대구 527·425·503·836·814   // v280: 제주공항 경유 일상 노선 303·316·331·332·370·453·465·466 + 서귀포 시내 510·520·531·532   // v279: 제주공항 경유 — 급행 101·102·151, 간선 315, 공항리무진 600·800   // v278: 제주 이용 상위 노선 201·365·360·202·415·351·325·302 + 281·282   // v277: 부산 시내버스 31·15·51·126·169·54·110-1·115-1·179·62·33·80·113·23·99·96   // v276: 인천 시내버스 8·45·36·12·511·30·2·87·103·14-1·11·80·33   // v275: 광주 진월07·수완03·문흥18·운림54·봉선27·봉선37   // v274: 대전 102·311·301·201·105   // v273: 대구 726·401·937·724·623 · 부산 68·81·155·87·16·67   // v271: 부산-울산 1224 · 양산 2100·2300 · 광주 좌석02   // v270: 대전·세종 BRT B1(대전역 ↔ 세종 ↔ 오송역) — 전국 광역버스 이용 1위   // v238: 송도센트럴파크 정류장 연수01 추가   // v237: 해양경찰청 일대(송도 상권) 정류장 노선 추가 — 303·330·55·1300·3002·6777   // v219: 송도 국제캠 주변 정류장 인천 노선 전부(형이 카카오맵 정류장 화면으로 확인한 목록)   // v216: 송도(국제캠) ↔ 서울 광역 M6751·M6405 · v217: 송도 시내버스 320·81·41·42·16(연세대 국제캠 안내 노선)   // v194: TAGO 운영계정(하루 50만 회) 승인 → M6450·7700은 2분, 배차 긴 1302는 4분
 // v393: 노선 420개라 기본 상한 400 → 450(최대 600)
-const troutesOf = (env) => String((env && env.TROUTES) || TROUTES_DEF).split(",").map((x) => x.trim().split(":")).filter((x) => x[0] && x[1]).slice(0, Math.max(1, Math.min(600, +(env && env.TROUTE_MAX) || 450)))   // v300: 기본 400(변수 없이도) · v287: 130 → 250(최대 400, 변수 TROUTE_MAX) — TAGO 하루 50만 회(250개 × 600회 = 15만) · 한 번에 600회 안에서
+// v399: 기본 상한 450 → 900(최대 1200, 변수 TROUTE_MAX) · 지방 시군 자동 선정 노선(TAUTO)을 뒤에 붙여요
+let TAUTO = [], TAUTO_AT = 0, TG_CAP = 0;   // v401: TG_CAP = 호출 예산으로 계산한 상한(/tgplan)
+const troutesOf = (env) => { const base = String((env && env.TROUTES) || TROUTES_DEF).split(",").map((x) => x.trim().split(":")).filter((x) => x[0] && x[1])
   .map(([name, no, city, iv]) => { const [n0, pin] = String(no).split("@"); return { name, no: n0, pin: pin || "", city: city || "23", iv: Math.max(2, +iv || 4) }; });   // v389: 「번호@노선ID」로 계통 고정
+  const nm = new Set(base.map((r) => r.name)), all = base.concat(TAUTO.filter((r) => !nm.has(r.name)));
+  return all.slice(0, tgMax(env)); };
+const tgMax = (env) => Math.max(1, Math.min(2000, +(env && env.TROUTE_MAX) || TG_CAP || 900));
 // v288: TAGO 도시 코드를 이름으로도(「칠곡」「포항」) — getCtyCodeList(30일 저장)에서 찾아요. 숫자면 그대로
 async function tCityCode(env, d, v) {
   const s = String(v || "").trim(); if (/^\d+$/.test(s)) return s;
@@ -5864,43 +5869,203 @@ async function tRoute(env, d, R) {
 // v217: TAGO(인천 등) 기록 — 노선이 많아져도 D1 조회가 노선 수만큼 늘지 않게, 상태(노선 정보·쉬는 중·못 찾음)를 한 번에 읽어요.
 //   Cloudflare에 홀수 분 트리거(1-59/2 * * * *)를 추가하면 TAGO는 거기서만 돌아요(짝수 분 서울·경기와 한도를 나눠 씀).
 //   홀수 분 트리거가 10분 넘게 안 돌면 짝수 분에서 대신 돌아요.
+// v400: 호출 간격을 「추정 배차」로 — 배차 ≈ 정류장 수 × 1.2분 ÷ 지금 운행 차 대수 → 5분 이내 2분 · 6분 이상 4분(상한) · 차 없음 10분
+// v399: 최대한 많이 기록하기 — ① 배차 적은 노선은 4분 간격, 많은 노선은 2분 ② 4분 노선은 이름으로 짝·홀 차례를 나눠 고르게
+//   ③ 8개씩 동시에 불러 2분 안에 끝내요 ④ D1 쓰기는 묶어서(batch) ⑤ 하루 TAGO 호출을 세서(tgc:날짜) 한도(기본 47만)에 가까우면 남은 시간에 맞춰 줄여요
+const TG_HW = 5, TG_SPS = 1.2, tgHash = (s) => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
 async function collectTG(env, mode) {
   const now = kstNow(), h = now.getUTCHours();
   if (h >= 1 && h < 5) return { skipped: true };
   const d = await db(env);
   if (!d || !env.BUS_KEY) return { skipped: "no_db" };
+  await tautoLoad(env, d, true).catch(() => {});
   const day = kstDay(now), tmin = h * 60 + now.getUTCMinutes(), errors = [];
-  const rows = (await d.prepare(`SELECT k, at, v FROM rtcache WHERE k='tgodd' OR k LIKE 'trt:%' OR k LIKE 'gidle:%' OR k LIKE 'grtfail:%'`).all()).results || [];
+  const rows = (await d.prepare(`SELECT k, at, v FROM rtcache WHERE k='tgodd' OR k='tgh' OR k=?1 OR k LIKE 'tpl:%' OR k LIKE 'trt:%' OR k LIKE 'gidle:%' OR k LIKE 'grtfail:%'`).bind("tgc:" + day).all()).results || [];
   const S = new Map(rows.map((r) => [r.k, r]));
   if (mode === "odd") await d.prepare(`INSERT INTO rtcache (k, at, v) VALUES ('tgodd', ?1, '{}') ON CONFLICT(k) DO UPDATE SET at=?1`).bind(Date.now()).run();
   else { const hb = S.get("tgodd"); if (hb && Date.now() - hb.at < 10 * 60e3) return { skipped: "odd" }; }
-  const slot = Math.floor(tmin / 2);
-  let calls = 0, qn = 3;
+  let TGN = {}; try { TGN = JSON.parse((S.get("tgh") || {}).v || "{}"); } catch (e) {}   // 노선별 추정 배차(분)
+  const used = +((S.get("tgc:" + day) || {}).v || 0) || 0, LIMIT = +env.TG_DAILY || 470000, CAP = Math.min(2000, +env.TG_RUN || 1100);
+  const minLeft = tmin >= 300 ? 24 * 60 - tmin + 60 : Math.max(2, 60 - tmin), allow = Math.max(0, Math.min(CAP, Math.floor((LIMIT - used) / Math.max(1, minLeft / 2))));
+  const slot = Math.floor(tmin / 2), due = [];
   for (const R of troutesOf(env)) {
-    if (calls >= 600 || qn >= 1400) break;   // v300: DB 900 → 1400 (노선 400개)   // v287: 300 → 600 / DB 400 → 900 (노선 250개) · v240: Workers 유료(한 번에 1만 회) — 외부 호출 300회 · DB 400회까지 — 못 한 노선은 다음 차례에
-    qn++;
-    try {
-      const nf = S.get("grtfail:" + R.name);
-      if (nf && Date.now() - nf.at < 6 * 3600e3) throw new Error("노선 못 찾음(6시간 뒤 다시 시도)");
-      if (slot % Math.max(1, Math.round(offIv(env, R.name, R.iv) / 2)) !== 0) continue;   // v364: 쌍둥이 노선은 출퇴근 밖 4분
-      const idle = S.has("gidle:" + R.name);
-      if (idle && slot % 5 !== 0) continue;
-      let info = null; const c = S.get("trt:" + R.name);
-      if (c && Date.now() - c.at < 7 * 86400e3) { try { info = JSON.parse(c.v); } catch (e) {} }
-      if (info && info.rid && info.v !== 2 && calls < 30) { await d.prepare(`DELETE FROM rtcache WHERE k=?1`).bind("trt:" + R.name).run(); info = null; }   // v239: 정류장 ID 없는 옛 저장 → 새로
-      if (!info || !info.rid) { info = await tRoute(env, d, R); calls += 3; qn += 2; }
-      if (!info.rid) { await d.prepare(`INSERT INTO rtcache (k, at, v) VALUES (?1, ?2, '{}') ON CONFLICT(k) DO UPDATE SET at=?2`).bind("grtfail:" + R.name, Date.now()).run(); throw new Error(info.err || "route"); }
-      const list = await tago(env, "BusLcInfoInqireService/getRouteAcctoBusLcList", { cityCode: info.city || String(R.city).split("|")[0], routeId: info.rid }); calls++;
-      const pos = list.map((x) => { const a = [String(x.vehicleno || ""), +x.nodeord, 0]; if ((GPS_LOG.has(R.name) || cpZone(+x.gpslati, +x.gpslong)) && +x.gpslati > 30) a.push(-1, 0, null, +(+x.gpslati).toFixed(5), +(+x.gpslong).toFixed(5)); return a; }).filter((x) => x[0] && x[1] > 0);   // v346: 쌍둥이 노선은 7·8번째에 위도·경도(4~6번째는 서울 기록과 같은 자리: 좌석 -1·혼잡 0·저상 모름 — 통계 스크립트가 좌석으로 잘못 읽지 않게)
-      if (pos.length && idle) await d.prepare(`DELETE FROM rtcache WHERE k=?1`).bind("gidle:" + R.name).run();
-      if (!pos.length && !idle) await d.prepare(`INSERT INTO rtcache (k, at, v) VALUES (?1, ?2, '{}') ON CONFLICT(k) DO UPDATE SET at=?2`).bind("gidle:" + R.name, Date.now()).run();
-      if (pos.length) await d.prepare(`INSERT OR IGNORE INTO glog (day, route, t, v) VALUES (?1, ?2, ?3, ?4)`).bind(day, R.name, tmin, JSON.stringify(pos)).run();
-      if (pos.length && !GPS_LOG.has(R.name)) await cpAutoNote(d, R.name, pos);   // v390: 다리 위에서 잡힌 노선 → 송도 셔틀 쌍둥이 자동 등록
-    } catch (e) { errors.push(`${R.name}: ${String(e.message || e).slice(0, 120)}`); if (!/노선 못 찾음/.test(String(e.message))) await pfail(d, day, R.name, tmin); }
+    const nf = S.get("grtfail:" + R.name);
+    if (nf && Date.now() - nf.at < 6 * 3600e3) continue;
+    let P = null; try { const pr = S.get("tpl:" + R.name); P = pr && JSON.parse(pr.v); } catch (e) {}
+    if (P && !tplOn(P, tmin)) continue;   // v401: 첫차 10분 전 ~ 막차 + 한 바퀴 밖은 아예 안 불러요
+    const ofc = P ? tplIv(P, now) : 0, hw = ofc > 0 ? ofc : TGN[R.name], low = hw == null ? !!R.auto : hw > TG_HW;   // v401: 공식 배차(TAGO) 먼저, 없으면 추정 배차 · 5분 이내 → 2분, 6분 이상 → 4분
+    const k = Math.max(1, Math.round(offIv(env, R.name, low ? Math.max(4, R.iv) : R.iv) / 2)), off = tgHash(R.name);
+    if ((slot + off) % k !== 0) continue;   // v364: 쌍둥이 노선은 출퇴근 밖 4분
+    const idle = S.has("gidle:" + R.name);
+    if (idle && (slot + off) % 5 !== 0) continue;
+    due.push({ R, idle });
   }
-  try { const left = Math.min(60, 600 - calls); /* v240: 채점 정류장 한 번에 60곳까지 */ if (left > 0) await etaStations(env, d, "tg", left, day, tmin); } catch (e) { errors.push("eta: " + String(e.message || e).slice(0, 80)); }   // v239: 공식 도착정보 채점용(정류장 단위)
-  await d.prepare(`INSERT INTO rtcache (k, at, v) VALUES ('terr', ?1, ?2) ON CONFLICT(k) DO UPDATE SET at=?1, v=?2`).bind(Date.now(), JSON.stringify({ errors, mode: mode || "even", at: tmin })).run().catch(() => {});
-  return { ok: !errors.length, errors };
+  const todo = due.slice(0, allow), W = [], NEWN = {};
+  let calls = 0, look = 0, pf = 0, i = 0;
+  const one = async ({ R, idle }) => {
+    let info = null; const c = S.get("trt:" + R.name);
+    if (c && Date.now() - c.at < 7 * 86400e3) { try { info = JSON.parse(c.v); } catch (e) {} }
+    if (info && info.rid && info.v !== 2) { if (look >= 40) return; await d.prepare(`DELETE FROM rtcache WHERE k=?1`).bind("trt:" + R.name).run(); info = null; }   // v239: 정류장 ID 없는 옛 저장 → 새로
+    if (!info || !info.rid) { if (look >= 40) return; look++; info = await tRoute(env, d, R); calls += 3; }   // 처음 보는 노선은 한 번에 40개까지(나머지는 다음 차례)
+    if (!info.rid) { W.push(d.prepare(`INSERT INTO rtcache (k, at, v) VALUES (?1, ?2, '{}') ON CONFLICT(k) DO UPDATE SET at=?2`).bind("grtfail:" + R.name, Date.now())); throw new Error(info.err || "route"); }
+    const list = await tago(env, "BusLcInfoInqireService/getRouteAcctoBusLcList", { cityCode: info.city || String(R.city).split("|")[0], routeId: info.rid }); calls++;
+    const pos = list.map((x) => { const a = [String(x.vehicleno || ""), +x.nodeord, 0]; if ((GPS_LOG.has(R.name) || cpZone(+x.gpslati, +x.gpslong)) && +x.gpslati > 30) a.push(-1, 0, null, +(+x.gpslati).toFixed(5), +(+x.gpslong).toFixed(5)); return a; }).filter((x) => x[0] && x[1] > 0);   // v346: 쌍둥이 노선은 7·8번째에 위도·경도
+    if (pos.length) NEWN[R.name] = Math.round(((info.st || []).length || 40) * TG_SPS / pos.length * 10) / 10;   // 추정 배차(분) — 차 없을 땐 지난 값 유지
+    if (pos.length && idle) W.push(d.prepare(`DELETE FROM rtcache WHERE k=?1`).bind("gidle:" + R.name));
+    if (!pos.length && !idle) W.push(d.prepare(`INSERT INTO rtcache (k, at, v) VALUES (?1, ?2, '{}') ON CONFLICT(k) DO UPDATE SET at=?2`).bind("gidle:" + R.name, Date.now()));
+    if (pos.length) W.push(d.prepare(`INSERT OR IGNORE INTO glog (day, route, t, v) VALUES (?1, ?2, ?3, ?4)`).bind(day, R.name, tmin, JSON.stringify(pos)));
+    if (pos.length && !GPS_LOG.has(R.name) && pos.some((a) => a.length > 6)) await cpAutoNote(d, R.name, pos);   // v390: 다리 위에서 잡힌 노선 → 송도 셔틀 쌍둥이 자동 등록
+  };
+  const run = async () => { while (i < todo.length && calls < allow) { const x = todo[i++]; try { await one(x); } catch (e) { errors.push(`${x.R.name}: ${String(e.message || e).slice(0, 120)}`); if (!/노선 못 찾음/.test(String(e.message)) && pf++ < 30) await pfail(d, day, x.R.name, tmin).catch(() => {}); } } };
+  await Promise.all(Array.from({ length: Math.min(8, todo.length || 1) }, run));
+  for (let j = 0; j < W.length; j += 50) { try { await d.batch(W.slice(j, j + 50)); } catch (e) { errors.push("batch: " + String(e.message || e).slice(0, 80)); } }
+  try { const left = Math.min(60, allow - calls); /* v240: 채점 정류장 한 번에 60곳까지 */ if (left > 0) { await etaStations(env, d, "tg", left, day, tmin); calls += left; } } catch (e) { errors.push("eta: " + String(e.message || e).slice(0, 80)); }   // v239: 공식 도착정보 채점용(정류장 단위)
+  const live = new Set(troutesOf(env).map((r) => r.name)); for (const k of Object.keys(TGN)) if (!live.has(k)) delete TGN[k]; Object.assign(TGN, NEWN);
+  await d.batch([
+    d.prepare(`INSERT INTO rtcache (k, at, v) VALUES ('tgh', ?1, ?2) ON CONFLICT(k) DO UPDATE SET at=?1, v=?2`).bind(Date.now(), JSON.stringify(TGN)),
+    d.prepare(`INSERT INTO rtcache (k, at, v) VALUES (?1, ?2, ?3) ON CONFLICT(k) DO UPDATE SET at=?2, v=CAST(CAST(v AS INTEGER) + ?3 AS TEXT)`).bind("tgc:" + day, Date.now(), String(calls)),
+    d.prepare(`INSERT INTO rtcache (k, at, v) VALUES ('terr', ?1, ?2) ON CONFLICT(k) DO UPDATE SET at=?1, v=?2`).bind(Date.now(), JSON.stringify({ errors: errors.slice(0, 80), mode: mode || "even", at: tmin, due: due.length, done: Math.min(i, todo.length), allow, calls, used })),
+  ]).catch(() => {});
+  return { ok: !errors.length, errors: errors.length, due: due.length, calls };
+}
+// ===== v401: 📊 TAGO 기록 노선 계획(/tgplan) — 노선마다 공식 배차(평일·토·일)·첫차·막차·정류장 수·노선 길이(정류장 좌표로)를 14일 저장(tpl:이름)하고,
+//   ① 호출 간격(배차 5분 이내 2분, 그 외 4분) ② 운행 시간 밖은 호출 안 함 ③ 그걸로 하루 호출을 계산해 「한도 안에서 몇 개까지」(tgcap)를 정해요
+const tplMin = (v) => { const m = /^(\d{1,2}):?(\d{2})$/.exec(String(v == null ? "" : v).trim().padStart(4, "0")); return m ? (+m[1] % 24) * 60 + +m[2] : null; };
+const tplIv = (P, now) => { const w = (now || kstNow()).getUTCDay(); return (w === 0 ? P.ivu : w === 6 ? P.ivs : 0) || P.iv || P.ivs || P.ivu || 0; };
+const tplDur = (P) => Math.round((P.st || 40) * TG_SPS);
+function tplOn(P, tmin) {
+  if (P.f == null || P.l == null) return true;
+  const a = (P.f - 10 + 1440) % 1440, b = (P.l + tplDur(P)) % 1440, inW = (t) => (a <= b ? t >= a && t <= b : t >= a || t <= b);
+  return (P.l + tplDur(P) - P.f >= 1430) || inW(tmin);
+}
+function tplCalls(P, hwEst) {   // 하루 예상 호출(평일) — 운행 시간 ÷ 간격 + 운행 시간 안 빈 시간은 10분에 1번이라 무시
+  const iv = (P && P.iv) || hwEst || 0, step = iv > 0 && iv <= TG_HW ? 2 : 4;
+  let mins = 20 * 60; if (P && P.f != null && P.l != null) { mins = ((P.l + tplDur(P)) - (P.f - 10) + 1440) % 1440 || 1440; mins = Math.min(mins, 20 * 60); }
+  return { step, calls: Math.round(mins / step), mins };
+}
+async function tplOne(env, d, R, info) {
+  const city = info.city || String(R.city).split("|")[0], rid = info.rid;
+  const x = (await tago(env, "BusRouteInfoInqireService/getRouteInfoIem", { cityCode: city, routeId: rid }).catch(() => []))[0] || {};
+  const S = await tago(env, "BusRouteInfoInqireService/getRouteAcctoThrghSttnList", { cityCode: city, routeId: rid }).catch(() => []);
+  const pts = S.map((o) => [+o.nodeord, +o.gpslati, +o.gpslong]).filter((o) => o[1] > 30).sort((a, b) => a[0] - b[0]); let km = 0;
+  for (let i = 1; i < pts.length; i++) { const dy = (pts[i][1] - pts[i - 1][1]) * 111.0, dx = (pts[i][2] - pts[i - 1][2]) * 88.5; km += Math.hypot(dx, dy); }
+  const P = { rid, city, tp: String(x.routetp || ""), a: String(x.startnodenm || ""), b: String(x.endnodenm || ""), f: tplMin(x.startvehicletime), l: tplMin(x.endvehicletime), iv: +x.intervaltime || 0, ivs: +x.intervalsattime || 0, ivu: +x.intervalsuntime || 0, st: S.length || (info.st || []).length, km: Math.round(km * 1.15 * 10) / 10 };   // 정류장 사이 직선 × 1.15 ≈ 도로 길이
+  await d.prepare(`INSERT INTO rtcache (k, at, v) VALUES (?1, ?2, ?3) ON CONFLICT(k) DO UPDATE SET at=?2, v=?3`).bind("tpl:" + R.name, Date.now(), JSON.stringify(P)).run();
+  return P;
+}
+async function tplTick(env, force) {   // 낮 05~24시 짝수 분마다 40개씩 채워요(노선당 TAGO 2회 · 14일마다 다시)
+  const h = kstNow().getUTCHours(); if (!force && h >= 1 && h < 5) return { skipped: true };
+  const d = await db(env); if (!d || !env.BUS_KEY) return { skipped: "no_db" };
+  await tautoLoad(env, d);
+  const rows = (await d.prepare(`SELECT k, at FROM rtcache WHERE k LIKE 'tpl:%' OR k LIKE 'trt:%'`).all()).results || [], T = new Map(rows.map((r) => [r.k, r.at]));
+  const todo = troutesOf(env).filter((R) => T.has("trt:" + R.name) && !(Date.now() - (T.get("tpl:" + R.name) || 0) < 14 * 864e5)).slice(0, force ? 60 : 40);
+  let i = 0, n = 0;
+  await Promise.all(Array.from({ length: 6 }, async () => { while (i < todo.length) { const R = todo[i++]; try { const t = await d.prepare(`SELECT v FROM rtcache WHERE k=?1`).bind("trt:" + R.name).first(); const info = t && JSON.parse(t.v); if (info && info.rid) { await tplOne(env, d, R, info); n++; } } catch (e) {} } }));
+  if (!todo.length || force) await tgCapCalc(env, d).catch(() => {});
+  return { tpl: n, left: Math.max(0, troutesOf(env).length - (rows.filter((r) => r.k.startsWith("tpl:")).length + n)) };
+}
+async function tgPlanRows(env, d) {
+  const R0 = troutesOf(env), rows = (await d.prepare(`SELECT k, v FROM rtcache WHERE k LIKE 'tpl:%' OR k='tgh'`).all()).results || [], M = new Map(rows.map((r) => [r.k, r.v]));
+  let H = {}; try { H = JSON.parse(M.get("tgh") || "{}"); } catch (e) {}
+  return R0.map((R) => { let P = null; try { P = JSON.parse(M.get("tpl:" + R.name) || "null"); } catch (e) {} const c = tplCalls(P, H[R.name]); return { R, P, est: H[R.name] ?? null, ...c }; });
+}
+async function tgCapCalc(env, d) {   // 예산 = 하루 한도 − 채점용(하루 약 3.6만) − 여유 3% → 지금 노선 호출을 빼고 남은 걸 「새 지방 노선 평균 호출」로 나눠요
+  const L = await tgPlanRows(env, d), known = L.filter((x) => x.P), LIMIT = +env.TG_DAILY || 470000, ETA = 36000, budget = Math.floor(LIMIT * 0.97) - ETA;
+  const used = L.reduce((a, x) => a + x.calls, 0), auto = known.filter((x) => x.R.auto), avgNew = Math.max(150, Math.round((auto.length ? auto : known).reduce((a, x) => a + x.calls, 0) / Math.max(1, (auto.length ? auto : known).length)) || 260);
+  const perRun = L.reduce((a, x) => a + 2 / x.step, 0), runCap = Math.min(2000, +env.TG_RUN || 1100) - 60;   // 2분 한 바퀴에 부를 수 있는 양
+  const byBudget = L.length + Math.floor(Math.max(0, budget - used) / avgNew), byRun = L.length + Math.floor(Math.max(0, runCap - perRun) * 2);
+  const cap = known.length < L.length * 0.9 ? Math.max(900, L.length) : Math.max(L.length, Math.min(2000, byBudget, byRun));   // 자료가 90% 넘게 모이기 전엔 900 유지
+  const o = { cap, now: L.length, known: known.length, used, budget, avgNew, perRun: Math.round(perRun), byBudget, byRun, at: Date.now() };
+  await d.prepare(`INSERT INTO rtcache (k, at, v) VALUES ('tgcap', ?1, ?2) ON CONFLICT(k) DO UPDATE SET at=?1, v=?2`).bind(Date.now(), JSON.stringify(o)).run();
+  TG_CAP = cap; return o;
+}
+async function tgPlanApi(env, url) {
+  const d = await db(env); if (!d) return NO_DB();
+  if (url.searchParams.get("run") && url.searchParams.get("key") === env.ADMIN_KEY) await tplTick(env, true);
+  const L = await tgPlanRows(env, d), cap = await tgCapCalc(env, d), hm = (m) => m == null ? "?" : `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+  if (url.searchParams.get("csv")) return new Response("\ufeff이름,도시,종류,기점,종점,정류장,길이km,첫차,막차,배차평일,배차토,배차일,추정배차,호출간격분,하루호출\n" + L.map((x) => { const P = x.P || {}; return [x.R.name, x.R.auto || x.R.city, P.tp || "", P.a || "", P.b || "", P.st ?? "", P.km ?? "", hm(P.f), hm(P.l), P.iv || "", P.ivs || "", P.ivu || "", x.est ?? "", x.step, x.calls].map((v) => `"${String(v).replace(/"/g, "'")}"`).join(","); }).join("\n"), { headers: { ...CORS, "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": "attachment; filename=tgplan.csv" } });
+  const med = (a) => { a = a.filter((v) => v > 0).sort((p, q) => p - q); return a.length ? a[Math.floor(a.length / 2)] : "?"; };
+  const G = new Map(); for (const x of L) { const c = x.R.auto ? String(x.R.auto) : String(x.R.name).replace(/[A-Z]?[\d-]+R?$|(급행|순환|직행|좌석|연수|진월|수완|문흥|운림|봉선|시티)[\d-]*R?$/, "") || "?"; if (!G.has(c)) G.set(c, []); G.get(c).push(x); }
+  const s2 = L.filter((x) => x.step === 2).length;
+  const out = [`[TAGO 기록 노선 계획] 노선 ${L.length}개 · 자료 모음 ${cap.known}/${L.length} (낮에 2분마다 40개씩, 다 모이면 숫자가 정확해져요)`,
+    `호출 간격: 2분 ${s2}개(배차 5분 이내) · 4분 ${L.length - s2}개 · 운행 시간 밖은 호출 안 함`,
+    `하루 예상 호출: ${cap.used.toLocaleString()}회 + 채점 약 36,000회 / 예산 ${cap.budget.toLocaleString()}회(한도 ${(+env.TG_DAILY || 470000).toLocaleString()}의 97% − 채점)`,
+    `2분 한 바퀴 예상 ${cap.perRun}회 / 한 바퀴 상한 ${Math.min(2000, +env.TG_RUN || 1100) - 60}회`,
+    `→ 기록 가능 노선 수: ${cap.cap}개 (예산 기준 ${cap.byBudget} · 한 바퀴 기준 ${cap.byRun} 중 작은 것) · 새 지방 노선 평균 하루 ${cap.avgNew}회`,
+    `→ 지금보다 ${Math.max(0, cap.cap - L.length)}개 더 넣을 수 있어요${env.TROUTE_MAX ? ` (단, 변수 TROUTE_MAX=${env.TROUTE_MAX}가 우선이에요 — 지우면 이 값으로)` : ""}`, "",
+    "도시 | 노선 | 정류장(중앙) | 길이km(중앙) | 평일 배차(중앙) | 2분/4분 | 하루 호출"];
+  for (const [c, A] of [...G.entries()].sort((a, b) => b[1].length - a[1].length)) out.push(`${c} | ${A.length} | ${med(A.map((x) => (x.P || {}).st || 0))} | ${med(A.map((x) => (x.P || {}).km || 0))} | ${med(A.map((x) => (x.P || {}).iv || x.est || 0))}분 | ${A.filter((x) => x.step === 2).length}/${A.filter((x) => x.step === 4).length} | ${A.reduce((a, x) => a + x.calls, 0).toLocaleString()}`);
+  out.push("", "노선별 전체 표(엑셀): /tgplan?csv=1");
+  return new Response(out.join("\n"), { headers: { ...CORS, "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
+}
+// ===== v399: 🗺 지방 시군 자동 선정(TAUTO) — 아직 기록 안 하는 TAGO 도시(경기·이미 하는 도시 빼고)를 낮 07~22시에 2분마다 2곳씩 훑어,
+//   그 도시 전체 노선의 「지금 다니는 차 대수」를 세서 많은 순으로 몇 개(도시 수로 나눠 2~6개)를 골라 기록 대상에 붙여요.
+//   한 번 고른 노선은 바뀌지 않아요(기록이 이어지게). /tauto 에서 진행·고른 노선을 봐요. 변수 TAUTO=0이면 꺼요.
+async function tautoLoad(env, d, force) {
+  if (!force && Date.now() - TAUTO_AT < 10 * 60e3) return; d = d || (await db(env)); if (!d) return;
+  const rows = ((await d.prepare(`SELECT v FROM rtcache WHERE k LIKE 'tauto:%'`).all()).results || []).map((x) => { try { return JSON.parse(x.v); } catch (e) { return null; } }).filter(Boolean);
+  TAUTO = env.TAUTO === "0" ? [] : rows.flatMap((c) => (c.picks || []).map(([name, no, rid]) => ({ name, no, pin: rid, city: c.code, iv: 2, auto: c.sn || 1 }))); TAUTO_AT = Date.now();
+  try { const c = await d.prepare(`SELECT v FROM rtcache WHERE k='tgcap'`).first(); if (c) TG_CAP = +JSON.parse(c.v).cap || 0; } catch (e) {}
+}
+const tShort = (n) => String(n || "").replace(/(특별자치|특별|광역)?(시|군)$/, "");
+async function tautoCities(env, d) {
+  const L = (await rtCached(d, "tcity", 30 * 86400e3, async () => ({ c: (await tago(env, "BusRouteInfoInqireService/getCtyCodeList", {})).map((x) => [String(x.citycode || ""), String(x.cityname || "")]) }))).c || [];
+  const base = String(env.TROUTES || TROUTES_DEF).split(",").map((x) => x.split(":")[2] || "23").flatMap((c) => c.split("|")), have = new Set();
+  for (const c of base) { if (/^\d+$/.test(c)) { have.add(c); continue; } const hit = L.find((x) => tShort(x[1]) === tShort(c)) || L.find((x) => x[1].includes(c)); if (hit) have.add(hit[0]); }
+  return L.filter(([c]) => c && !have.has(c) && !/^31/.test(c) && c !== "11");   // 31xxx = 경기(경기 API로 따로), 11 = 서울
+}
+async function tautoCity(env, d, code, cname, n) {
+  const ex = await d.prepare(`SELECT v FROM rtcache WHERE k=?1`).bind("tauto:" + code).first().catch(() => null);
+  if (ex) { try { const o = JSON.parse(ex.v), pk = o.picks || [];   // v401: 상한이 늘면 저장해 둔 순위(rank)에서 더 붙여요 — 이미 고른 노선은 그대로
+      if (pk.length >= n) return { skip: 1 };
+      if (pk.length && o.rank) { const used = new Set(pk.map((p) => p[0])), have = new Set(pk.map((p) => p[2])); for (const r of o.rank) { if (pk.length >= n) break; if (have.has(r[1]) || r[2] < 1) continue; let nm = o.sn + r[0]; if (used.has(nm)) nm += "R"; if (used.has(nm)) continue; used.add(nm); pk.push([nm, r[0], r[1], r[2], r[3]]); }
+        o.picks = pk; o.n = n; await d.prepare(`UPDATE rtcache SET at=?2, v=?3 WHERE k=?1`).bind("tauto:" + code, Date.now(), JSON.stringify(o)).run(); return { topup: pk.length, calls: 0 }; } } catch (e) {} }
+  let list = await tago(env, "BusRouteInfoInqireService/getRouteNoList", { cityCode: code, numOfRows: "1000" }).catch(() => []), calls = 1;
+  if (!list.length) { const m = new Map(); for (const q of "1234567890") { calls++; for (const x of await tago(env, "BusRouteInfoInqireService/getRouteNoList", { cityCode: code, routeNo: q, numOfRows: "500" }).catch(() => [])) m.set(String(x.routeid), x); } list = [...m.values()]; }
+  list = list.filter((x) => x.routeid && x.routeno).slice(0, 320);
+  const cnt = new Map(); let i = 0;
+  await Promise.all(Array.from({ length: 8 }, async () => { while (i < list.length) { const x = list[i++]; try { cnt.set(String(x.routeid), (await tago(env, "BusLcInfoInqireService/getRouteAcctoBusLcList", { cityCode: code, routeId: x.routeid })).length); } catch (e) { cnt.set(String(x.routeid), -1); } calls++; } }));
+  const tpr = (t) => /간선|급행|좌석|직행|광역|BRT/.test(t || "") ? 0 : /지선|일반/.test(t || "") ? 1 : 2;
+  const rk = list.map((x) => ({ no: String(x.routeno).replace(/\s/g, ""), rid: String(x.routeid), n: cnt.get(String(x.routeid)) || 0, tp: String(x.routetp || "") })).sort((a, b) => b.n - a.n || tpr(a.tp) - tpr(b.tp));
+  const sn = tShort(cname), used = new Set(), picks = [];
+  for (const o of rk) { if (picks.length >= n || o.n < 1) break; let nm = sn + o.no; if (used.has(nm)) nm += "R"; if (used.has(nm)) continue; used.add(nm); picks.push([nm, o.no, o.rid, o.n, o.tp]); }
+  await d.prepare(`INSERT INTO rtcache (k, at, v) VALUES (?1, ?2, ?3) ON CONFLICT(k) DO UPDATE SET at=?2, v=?3`).bind("tauto:" + code, Date.now(), JSON.stringify({ code, name: cname, sn, at: Date.now(), n, routes: list.length, picks, top: rk.slice(0, 12).map((o) => [o.no, o.n, o.tp]), rank: rk.filter((o) => o.n >= 1).slice(0, 40).map((o) => [o.no, o.rid, o.n, o.tp]) })).run();
+  return { picks: picks.length, calls };
+}
+async function tautoTick(env, force) {
+  const h = kstNow().getUTCHours(); if (!force && (h < 7 || h >= 22)) return { skipped: true };
+  if (env.TAUTO === "0" || !env.BUS_KEY) return { skipped: "off" };
+  const d = await db(env); if (!d) return { skipped: "no_db" };
+  const r = await d.prepare(`SELECT v FROM rtcache WHERE k='tautost'`).first().catch(() => null); let st = null; try { st = r && JSON.parse(r.v); } catch (e) {}
+  await tautoLoad(env, d);
+  const nOf = (cn) => Math.max(2, Math.min(+env.TAUTO_N || 30, Math.floor(Math.max(0, tgMax(env) - String(env.TROUTES || TROUTES_DEF).split(",").length) / Math.max(1, cn))));   // v401: 도시당 개수 = (상한 − 고정 노선) ÷ 도시 수 (2~30)
+  if (st && st.i >= st.c.length && nOf(st.c.length) > st.n) { st.i = 0; st.n = nOf(st.c.length); st.done = 0; }   // 상한이 늘면 한 바퀴 더(이미 고른 건 그대로, 순위에서 덧붙이기)
+  if (st && st.i >= st.c.length && Date.now() - (st.done || 0) < 14 * 864e5) return { skipped: "done" };
+  if (!st || st.i >= st.c.length) { const c = await tautoCities(env, d); st = { c, i: 0, n: nOf(c.length), start: Date.now(), calls: 0, err: [] }; }
+  for (let k = 0; k < 3 && st.i < st.c.length; k++) { const [code, name] = st.c[st.i]; try { const o = await tautoCity(env, d, code, name, st.n); st.calls += o.calls || 0; } catch (e) { st.err = (st.err || []).concat(`${name}: ${String(e.message || e).slice(0, 60)}`).slice(-30); } st.i++; }
+  if (st.i >= st.c.length) st.done = Date.now();
+  await d.prepare(`INSERT INTO rtcache (k, at, v) VALUES ('tautost', ?1, ?2) ON CONFLICT(k) DO UPDATE SET at=?1, v=?2`).bind(Date.now(), JSON.stringify(st)).run();
+  TAUTO_AT = 0; return { tauto: `${st.i}/${st.c.length}` };
+}
+async function tautoApi(env, url) {
+  const d = await db(env); if (!d) return NO_DB();
+  if (url.searchParams.get("run") && url.searchParams.get("key") === env.ADMIN_KEY) { const o = await tautoTick(env, true); if (url.searchParams.get("json")) return J(o); }
+  const st = await d.prepare(`SELECT v FROM rtcache WHERE k='tautost'`).first().then((r) => r && JSON.parse(r.v)).catch(() => null);
+  const C = ((await d.prepare(`SELECT v FROM rtcache WHERE k LIKE 'tauto:%'`).all()).results || []).map((x) => { try { return JSON.parse(x.v); } catch (e) { return null; } }).filter(Boolean).sort((a, b) => a.code.localeCompare(b.code));
+  if (url.searchParams.get("list")) return J({ ok: true, routes: C.flatMap((c) => (c.picks || []).map((p) => ({ name: p[0], no: p[1], city: c.sn, code: c.code }))) }, 200, "public, max-age=600");
+  const day = kstDay(), row = (k) => d.prepare(`SELECT at, v FROM rtcache WHERE k=?1`).bind(k).first().catch(() => null);
+  const [tc, te, od, th] = await Promise.all([row("tgc:" + day), row("terr"), row("tgodd"), row("tgh")]); let terr = {}, H = {}; try { terr = JSON.parse(te.v); } catch (e) {} try { H = JSON.parse(th.v); } catch (e) {}
+  const hv = Object.values(H), b2 = hv.filter((x) => x <= TG_HW).length, b4 = hv.length - b2;
+  const base = String(env.TROUTES || TROUTES_DEF).split(",").length, auto = C.reduce((a, c) => a + (c.picks || []).length, 0), tot = troutesOf(env).length;
+  const L = [`[지방 시군 자동 선정] ${st ? `${Math.min(st.i, st.c.length)}/${st.c.length}곳 훑음${st.done ? " · 완료" : " · 진행 중(07~22시, 2분마다 3곳)"} · 도시당 최대 ${st.n}개` : "아직 시작 전(07~22시 짝수 분에 시작)"}`,
+    `기록 노선: 고정 ${base} + 자동 ${auto} = ${tot}개(상한 ${tgMax(env)} — 호출 예산으로 자동 계산, /tgplan)`,
+    `오늘 TAGO 호출(기록분): ${tc ? (+tc.v).toLocaleString() : 0}회 / 하루 한도 ${(+env.TG_DAILY || 470000).toLocaleString()}회(운영계정 50만)`,
+    `지난 차례: 대상 ${terr.due ?? "?"} · 처리 ${terr.done ?? "?"} · 호출 ${terr.calls ?? "?"} · 이번 허용 ${terr.allow ?? "?"} · 오류 ${(terr.errors || []).length}`,
+    `호출 간격(추정 배차 기준): 2분 ${b2}개(배차 ${TG_HW}분 이내) · 4분 ${b4}개 · 아직 모름 ${Math.max(0, tot - hv.length)}개`,
+    `홀수 분 트리거: ${od && Date.now() - od.at < 10 * 60e3 ? "작동 중" : "안 보임(짝수 분에서 같이 돌아요)"}`, ""];
+  for (const c of C) L.push(`${c.sn}(${c.code}) 노선 ${c.routes}개 중 → ${(c.picks || []).map((p) => `${p[1]}(${p[3]}대)`).join(" · ") || "고를 노선 없음(지금 다니는 차 없음 → 다음 바퀴에 다시)"}`);
+  if (st && st.err && st.err.length) L.push("", "오류: " + st.err.join(" / "));
+  return new Response(L.join("\n"), { headers: { ...CORS, "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
 }
 // v195: D1 버스 기록 정리 — 30일 지난 날짜는 GitHub 백업(history/<노선>/<날짜>.json(.gz))이 있는 걸 확인한 뒤에만 지워요.
 //   새벽 1~5시(수집 쉬는 시간)에 2분마다 최대 12개(날짜·노선)씩. 백업이 없으면 안 지우고 남겨둬요.
@@ -5913,6 +6078,7 @@ async function pruneOld(env) {
   try { await d.prepare(`DELETE FROM rtcache WHERE k LIKE 'day:%' AND k < ?1`).bind("day:" + cut).run(); } catch (e) { }
   try { await d.prepare(`DELETE FROM rtcache WHERE k LIKE 'pf:%' AND k < ?1`).bind("pf:" + cut).run(); } catch (e) { }
   try { await d.prepare(`DELETE FROM rtcache WHERE k LIKE 'q:%' AND k < ?1`).bind("q:" + cut).run(); } catch (e) { }
+  try { await d.prepare(`DELETE FROM rtcache WHERE k LIKE 'tgc:%' AND k < ?1`).bind("tgc:" + cut).run(); } catch (e) { }   // v399
   try { const c2 = kstDay(new Date(now.getTime() - 90 * 86400e3)); for (const x of ((await d.prepare(`SELECT k FROM rtcache WHERE k LIKE 'sstat2:%' LIMIT 400`).all()).results || [])) if (x.k.slice(-10) < c2) await d.prepare(`DELETE FROM rtcache WHERE k=?1`).bind(x.k).run(); } catch (e) { }   // v385: 정류장 하루 요약은 90일   // v211: 기록 실패 표시도 30일 뒤 정리(그 전에 GitHub 백업에 들어가요)   // v208: KV에 1시간마다 복사본이 있어요
   try { await d.prepare(`DELETE FROM glog WHERE route LIKE '관:%' AND day < ?1`).bind(kstDay(new Date(now.getTime() - 120 * 86400e3))).run(); } catch (e) { }   // v385: 보는 김에 기록은 120일
   const { results } = await d.prepare(`SELECT DISTINCT day, route FROM glog WHERE day < ?1 AND route NOT LIKE '관:%' LIMIT 12`).bind(cut).all();
@@ -5964,10 +6130,12 @@ async function sStations(env, name) {
 export default {
   async scheduled(event, env, ctx) {
     if (event.cron === "1-59/2 * * * *" || event.cron === env.TG_CRON) { ctx.waitUntil(collectTG(env, "odd")); return; }   // v217: 홀수 분 트리거 = TAGO 전용
-    ctx.waitUntil(Promise.allSettled([collect(env), collectGG(env), collectTG(env, "even"), collectStops(env), rsCollect(env), cpRoadTick(env), xbTick(env), xbaTick(env), qFlush(env, true), subRecTick(env), korTtTick(env), tgpScanTick(env), nowRecTick(env), flTick(env), wxTick(env), pruneOld(env), triggerMenuIfDue(env), pushTick(env), evLogTick(env), yroTick(env)]));   // v385: 연세로 통제 감지   // v330: 돌발 기록
+    try { await tautoLoad(env); } catch (e) {}   // v399: 자동 선정 노선도 다른 기록(정류장·채점)에서 보이게
+    ctx.waitUntil(Promise.allSettled([collect(env), collectGG(env), collectTG(env, "even"), collectStops(env), rsCollect(env), cpRoadTick(env), tautoTick(env), tplTick(env), xbTick(env), xbaTick(env), qFlush(env, true), subRecTick(env), korTtTick(env), tgpScanTick(env), nowRecTick(env), flTick(env), wxTick(env), pruneOld(env), triggerMenuIfDue(env), pushTick(env), evLogTick(env), yroTick(env)]));   // v385: 연세로 통제 감지   // v330: 돌발 기록
   },
   async fetch(req, env, ctx) {
-    if (ctx) try { ctx.waitUntil(qFlush(env)); } catch (e) {}   // v385: 호출 수 세기(30초에 한 번 D1에 더해요)
+    if (ctx) try { ctx.waitUntil(qFlush(env)); } catch (e) {}
+    try { await tautoLoad(env); } catch (e) {}   // v399: 자동 선정 노선도 /history 등에서 보이게(10분 저장)   // v385: 호출 수 세기(30초에 한 번 D1에 더해요)
     const url = new URL(req.url);
     if (req.method === "OPTIONS") return new Response(null, { headers: { ...CORS, "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, X-Admin-Key, Authorization", "Access-Control-Max-Age": "86400" } });
     try {
@@ -6185,6 +6353,8 @@ export default {
       if (url.pathname === "/stopwait") return await stopWaitApi(req, env, url);   // v282
       if (url.pathname === "/recstops") return await recStopsApi(req, env, url);   // v281
       if (url.pathname === "/tgprobe" && url.searchParams.get("report")) return await tgpReport(env, url);   // v389: 전국 기록 노선 자동 점검 보고서
+      if (url.pathname === "/tgplan") return await tgPlanApi(env, url);   // v401: TAGO 기록 노선 배차·길이·정류장·호출 계획
+      if (url.pathname === "/tauto") return await tautoApi(env, url);   // v399: 지방 시군 자동 선정 현황
       if (url.pathname === "/tgprobe") return await tgProbeApi(req, env, url);   // v327: TAGO 노선 점검(읽기 전용)
       if (url.pathname === "/corseg") return await corSegApi(req, env, url);   // v272
       if (url.pathname === "/recroutes") return J({ ok: true, routes: recRoutes(env) }, 200, "public, max-age=600");   // v239
@@ -6200,7 +6370,7 @@ export default {
       if (url.pathname === "/kfac") return await kfacApi(req, env, url);
       if (url.pathname === "/stop") return await busStopApi(req, env, url);
       if (url.pathname === "/line") return await busLineApi(req, env, url);
-      return new Response(JSON.stringify({ hello: "두루맵 버스·제보·계정·철도 서버 v398", paths: ["/arr", "/stations", "/history?day=YYYY-MM-DD", "/history?day=&route=고양1000", "/gerr", "/days", "/test?key=(관리자)", "/trigger-menu?key=(관리자)", "/admin/recent|hide|unhide|count?key=(관리자)", "/menu-review?key=", "/menu-soldout", "/shuttle-checkin?route=", "/spot-report?site=sinchon&id=", "/cart?sem=2027-1", "/auth/config", "/auth/google", "/me", "/me/sync", "/live?site=sinchon", "/live/top", "/now", "/stop?ars=13821", "/line?rid=…", "/gnear?lat=&lon=", "/tnear?lat=&lon=", "/addr?q=","/rgeo?lat=&lon=","/corrprobe","/corrprobe?roads=봉담과천로","/corrauto?roads=신촌로,성산로", "/odsid?n=", "/tsub?st=&ln=&rg=&week=", "/etalog?day=&route=", "/road?t=375_1269", "/event", "/busrep?no=", "/push/key", "/tnear?lat=&lon=", "/stoplist", "/cpseg?c=songdo", "/cpplan?c=songdo&dir=to&at=17:30", "/cpscore?c=m6724&route=인천M6724", "/rscol", "/cproad?c=songdo", "/corr?c=gyeongbu", "/posraw?route=6011", "/xbus", "/xbus?pair=exp:서울경부>부산", "/xtterm?n=동서울", "/xarr?op=GetExpBusTmnList&tmnNm=서울", "/xarr?svc=tsig&itstId=2459", "/sig?q=3665.11130,2459.11130", "/cctv?b=126.90,37.52,126.99,37.58", "/yro", "/qe?stn=서울역", "/odg?a=37.5658,126.9386&b=37.5551,126.9368", "/odq?a=37.5658,126.9386&b=37.5551,126.9368&d=wd", "/odx?a=37.5658,126.9386&b=36.3505,127.4378", "/xbarr?ai=NAEK010&bi=NAEK700", "/xbstat?ai=NAEK010&bi=NAEK700", "/subst?line=경의중앙선&stn=서강대", "/quota", "/opp", "/stoptt?ars=13149&no=7734", "/subrec", "/subrec?line=경의중앙선", "/nowrec", "/flight", "/flight?raw=1", "/flight?flt=KE123", "/etatrend?route=6011&ord=10", "/turn?route=6011", "/wxfc?pt=신촌", "/wxfc?pt=신촌&score=14"] }), { headers: CORS });
+      return new Response(JSON.stringify({ hello: "두루맵 버스·제보·계정·철도 서버 v401", paths: ["/arr", "/stations", "/history?day=YYYY-MM-DD", "/history?day=&route=고양1000", "/gerr", "/days", "/test?key=(관리자)", "/trigger-menu?key=(관리자)", "/admin/recent|hide|unhide|count?key=(관리자)", "/menu-review?key=", "/menu-soldout", "/shuttle-checkin?route=", "/spot-report?site=sinchon&id=", "/cart?sem=2027-1", "/auth/config", "/auth/google", "/me", "/me/sync", "/live?site=sinchon", "/live/top", "/now", "/stop?ars=13821", "/line?rid=…", "/gnear?lat=&lon=", "/tnear?lat=&lon=", "/addr?q=","/rgeo?lat=&lon=","/corrprobe","/corrprobe?roads=봉담과천로","/corrauto?roads=신촌로,성산로", "/odsid?n=", "/tsub?st=&ln=&rg=&week=", "/etalog?day=&route=", "/road?t=375_1269", "/event", "/busrep?no=", "/push/key", "/tnear?lat=&lon=", "/stoplist", "/cpseg?c=songdo", "/cpplan?c=songdo&dir=to&at=17:30", "/cpscore?c=m6724&route=인천M6724", "/rscol", "/cproad?c=songdo", "/corr?c=gyeongbu", "/posraw?route=6011", "/xbus", "/xbus?pair=exp:서울경부>부산", "/xtterm?n=동서울", "/xarr?op=GetExpBusTmnList&tmnNm=서울", "/xarr?svc=tsig&itstId=2459", "/sig?q=3665.11130,2459.11130", "/cctv?b=126.90,37.52,126.99,37.58", "/yro", "/qe?stn=서울역", "/odg?a=37.5658,126.9386&b=37.5551,126.9368", "/odq?a=37.5658,126.9386&b=37.5551,126.9368&d=wd", "/odx?a=37.5658,126.9386&b=36.3505,127.4378", "/xbarr?ai=NAEK010&bi=NAEK700", "/xbstat?ai=NAEK010&bi=NAEK700", "/subst?line=경의중앙선&stn=서강대", "/quota", "/opp", "/stoptt?ars=13149&no=7734", "/subrec", "/subrec?line=경의중앙선", "/nowrec", "/flight", "/flight?raw=1", "/flight?flt=KE123", "/etatrend?route=6011&ord=10", "/turn?route=6011", "/wxfc?pt=신촌", "/wxfc?pt=신촌&score=14"] }), { headers: CORS });
     } catch (e) {
       return new Response(JSON.stringify({ error: e.message }), { status: 500, headers: CORS });
     }
