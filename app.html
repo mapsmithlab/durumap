@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>두루맵 앱</title>
+<meta name="description" content="두루맵 - 연세대 신촌·국제캠 캠퍼스 지도와 전국 대중교통 길찾기">
+<meta name="theme-color" content="#003876">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/icons/apple-180.png">
+<style>
+body{margin:0;font-family:system-ui,sans-serif;background:#003876;color:#fff;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center}
+a{display:inline-block;margin-top:16px;padding:12px 22px;border-radius:12px;background:#fff;color:#003876;font-weight:700;text-decoration:none}
+img{width:96px;height:96px;border-radius:22px}
+</style>
+</head>
+<body>
+<main>
+<img src="/icons/icon-192.png" alt="두루맵">
+<h1>두루맵</h1>
+<p>연세대 캠퍼스 지도 · 전국 대중교통 길찾기</p>
+<a href="/?src=app">두루맵 열기</a>
+</main>
+<script>
+// 앱 포장 도구(PWABuilder 등)가 읽기 쉬운 가벼운 입구 페이지. 실제 앱은 / (index.html)
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(function(){});
+</script>
+</body>
+</html>
