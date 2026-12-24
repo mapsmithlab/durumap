@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-24T12:09+09:00",
+ "updated_at": "2026-12-24T18:10+09:00",
  "source": "https://dorm.yonsei.ac.kr",
  "stale": [],
  "menus": [
@@ -60,6 +60,12 @@
  "closures": [],
  "notices": [
   {
+   "title": "2027년도 충남학사관(서울) 입사생 모집 홍보 안내",
+   "url": "https://dorm.yonsei.ac.kr/board/?mode=V&idx=9201&id=notice&p=1",
+   "date": "2026-12-24",
+   "pinned": false
+  },
+  {
    "title": "[중요] 2026학년도 겨울학기 연장거주 취소 신청 시스템 장애 관련 안내",
    "url": "https://dorm.yonsei.ac.kr/board/?mode=V&idx=9195&id=notice&p=1",
    "date": "2026-12-16",
@@ -111,12 +117,6 @@
    "title": "2026학년도 2학기 홍제행복기숙사 입주생 상시 모집(9. 1.~)공고",
    "url": "https://dorm.yonsei.ac.kr/board/?mode=V&idx=9144&id=notice&p=1",
    "date": "2026-09-01",
-   "pinned": false
-  },
-  {
-   "title": "생활관 구역 보안 강화 안내",
-   "url": "https://dorm.yonsei.ac.kr/board/?mode=V&idx=9137&id=notice&p=1",
-   "date": "2026-08-20",
    "pinned": false
   }
  ],

@@ -1,5 +1,5 @@
 {
-"count": 90,
+"count": 91,
 "posts": {
 "foodbus:9125": {
 "board": "foodbus",
@@ -369,6 +369,15 @@
 "idx": 9195,
 "title": "[중요] 2026학년도 겨울학기 연장거주 취소 신청 시스템 장애 관련 안내",
 "url": "https://dorm.yonsei.ac.kr/board/?mode=V&idx=9195&id=notice&p=1"
+},
+"notice:9201": {
+"board": "notice",
+"cat": "",
+"date": "2026-12-24",
+"first_seen": "2026-12-24",
+"idx": 9201,
+"title": "2027년도 충남학사관(서울) 입사생 모집 홍보 안내",
+"url": "https://dorm.yonsei.ac.kr/board/?mode=V&idx=9201&id=notice&p=1"
 },
 "yic-dorm:476370": {
 "board": "yic-dorm",
