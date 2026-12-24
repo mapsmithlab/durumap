@@ -21,13 +21,14 @@ const ROUTES = ["서대문03"];           // 기본값
 //   Cloudflare 변수 ROUTES가 있으면 그걸 써요 → 이 목록을 쓰려면 ROUTES 변수를 지우세요.
 // v346: 📍 「가상 체크포인트」용 — 셔틀·M6724 쌍둥이 노선은 위치 기록에 좌표도 같이 남겨요(정류장이 없는 공항신도시JC·인천대교 양끝·부천IC 같은 지점을 지난 시각을 좌표로 계산하려고)
 const GPS_LOG = new Set(["6011", "6777", "6777-1", "인천303", "인천303-1", "인천320", "인천330", "1300", "1301", "1302", "M6724", "인천M6724", "272", "601"]);   // v360: 인천M6724 = TAGO로 받는 M6724(진짜 GPS — 서울 API는 서울 밖에서 좌표를 동춘역 자리에 고정해서 줘요)
-const SEOUL_DEF = "서대문03,서대문04,M6724,9201:9201:인천,7612,470,742,750A,601,272,710,674,6011:6011::4";   // v268: 신촌캠(연세대앞) 지나는 서울 노선 8개 — 위치 기록만(도착정보 API는 정류장 기록으로 꽉 차서)   // v223: 서울 지선 7612(신촌) 추가
+const SEOUL_DEF = "서대문03,서대문04,M6724:M6724::4,9201:9201:인천:4,7612,470,742,750A,601,272,710,674,6011:6011::4";   // v268: 신촌캠(연세대앞) 지나는 서울 노선 8개 — 위치 기록만(도착정보 API는 정류장 기록으로 꽉 차서)   // v223: 서울 지선 7612(신촌) 추가
 const sRoutesOf = (env) => String((env && env.ROUTES) || SEOUL_DEF).split(",").map((x) => x.trim().split(":")).filter((x) => x[0]).slice(0, 60)   // v240: Workers 유료 — 24 → 60
   .map(([name, no, reg, iv]) => ({ name, no: no || name, reg: reg || "", iv: Math.max(2, +iv || 2) }));
 const routesOf = (env) => sRoutesOf(env).map((r) => r.name);
 // v364: ⏱ 시간대별 간격 — 「같은 길 정체」용으로만 기록하는 노선(쌍둥이)은 출퇴근(평일 06:30~10:00, 16:00~20:30)엔 2분, 그 밖엔 4분마다. 아낀 호출로 새 노선을 더 넣을 수 있어요
 //   시간표·정류장 기록에 쓰는 캠퍼스 노선(6011·272·601 등)은 그대로 2분. 바꾸려면 Cloudflare 변수 OFFPEAK(노선 이름을 쉼표로)
-const OFFPEAK_DEF = "6777,6777-1,인천303,인천303-1,인천320,인천330,1300,1301,1302,안성4401,수원M5422";   // v366: 경부 광역 2개는 출퇴근 2분(전엔 하루 종일 4분)
+const OFFPEAK_DEF = "6777,6777-1,인천303,인천303-1,인천320,인천330,1300,1301,1302,안성4401,수원M5422,수원7770,수원7800,수원7780,수원5100,용인8100,용인1500-2,용인1151,성남3330,오산5300";   // v396: 경기 경부축 9개도 출퇴근 밖 4분(호출 약 1,700회/일 아껴서 강변북로·올림픽대로 노선에)
+// v396: 배차 긴 M6724(약 40분)·9201은 4분 간격(SEOUL_DEF) — 서울 위치 API 약 600회/일 아낌   // v366: 경부 광역 2개는 출퇴근 2분(전엔 하루 종일 4분)
 let OFFPEAK_SET = null;
 const isPeak = (now = kstNow()) => { const wd = now.getUTCDay(), m = now.getUTCHours() * 60 + now.getUTCMinutes(); return wd >= 1 && wd <= 5 && ((m >= 390 && m < 600) || (m >= 960 && m < 1230)); };
 const offIv = (env, name, iv) => { if (!OFFPEAK_SET) OFFPEAK_SET = new Set(String((env && env.OFFPEAK) || OFFPEAK_DEF).split(",").map((x) => x.trim()).filter(Boolean)); return OFFPEAK_SET.has(name) && !isPeak() ? Math.max(4, iv * 2) : iv; };
@@ -1762,6 +1763,168 @@ async function tNearApi(req, env, url) {
 }
 // v162: 📮 주소·건물 검색 — 브이월드(국토교통부 공간정보 오픈플랫폼) 검색 API. Cloudflare Secret VWORLD_KEY(없으면 조용히 빈 결과)
 // type=address(도로명) + type=place(건물·장소 이름). 같은 검색어는 7일 저장. 선택: VWORLD_DOMAIN(키 신청 때 적은 서비스 URL)
+// ---- v394: 🗺 역지오코딩 — GET /rgeo?lat=&lon= → {ok, road, parcel, zip}. 브이월드 getAddress(type both), 좌표 약 10m 격자로 30일 저장
+async function rgeoApi(req, env, url) {
+  const d = await db(env);
+  if (!d) return NO_DB();
+  if (!env.VWORLD_KEY) return J({ ok: false, error: "no_key" }, 200, "public, max-age=3600");
+  const lat = +url.searchParams.get("lat"), lon = +url.searchParams.get("lon");
+  if (!isFinite(lat) || !isFinite(lon) || lat < 32 || lat > 39.5 || lon < 124 || lon > 132.5) return J({ ok: false, error: "range" }, 400);
+  const k = `rgeo:${lat.toFixed(4)},${lon.toFixed(4)}`;
+  try {
+    const v = await rtCached(d, k, 30 * 86400e3, async () => {
+      const dom = (env.VWORLD_DOMAIN || "durumap.com").replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+      const p = new URLSearchParams({ service: "address", request: "getAddress", version: "2.0", crs: "epsg:4326", point: `${lon},${lat}`, type: "both", zipcode: "true", simple: "false", format: "json", errorformat: "json", key: env.VWORLD_KEY, domain: dom });
+      let j = null;
+      for (const base of ["https://api.vworld.kr", "http://api.vworld.kr"]) { try { const r = await fetch(base + "/req/address?" + p, { headers: { "User-Agent": "Mozilla/5.0 (durumap)", Referer: "https://" + dom + "/" } }); j = JSON.parse(await r.text()); break; } catch (e) {} }
+      const res = (j && j.response && j.response.result) || [];
+      const pick = (ty) => res.find((x) => x && String(x.type || "").toLowerCase() === ty);
+      const rd = pick("road"), pc = pick("parcel");
+      if (!rd && !pc) return { road: null, parcel: null, zip: null };
+      return { road: rd ? String(rd.text || "") : null, parcel: pc ? String(pc.text || "") : null, zip: String((rd && rd.zipcode) || (pc && pc.zipcode) || "") || null };
+    });
+    return J({ ok: true, ...v }, 200, "public, max-age=86400");
+  } catch (e) { return J({ ok: false, error: "rgeo" }, 200, "public, max-age=300"); }
+}
+
+// ---- v395: 🛣 도시고속도로 구간 덮기 점검 — GET /corrprobe[?c=서울:9301,경기:하남:9301,...][&fresh=1]
+//   강변북로·올림픽대로(·동부간선도로)를 실제로 달리는 버스를 노선 모양(서울 getRoutePath · 경기 getBusRouteLineListv2)으로 재서, 도로 위를 달리는 km를 보여줘요.
+//   기록할 노선을 고르기 전에 검증용(고르는 건 운영자가 승인). 결과 하루 저장 · 도로 모양은 OSM(Overpass) 30일 저장
+const CORR_CAND = "서울:6006,서울:6000,서울:6001,서울:6002,서울:6705,서울:6707A,서울:9301,서울:9401,서울:9707,서울:9711,서울:9714,경기:하남:9301,경기:하남:9302,경기:하남:9303,경기:하남:1100,경기:김포:8600,경기:김포:8601,경기:김포:8106,경기:김포:1002,경기:남양주:1100,경기:남양주:1200,경기:남양주:1650,경기:남양주:8002,경기:남양주:M2341,경기:고양:M7106,경기:고양:9700,경기:고양:1200,경기:고양:9714,경기:파주:M7111,경기:파주:9030,경기:구리:1650,경기:포천:3100";
+async function corrRoads(d) {
+  return rtCached(d, "corr:roads", 30 * 86400e3, async () => {
+    const q = `[out:json][timeout:60];way["highway"~"^(motorway|trunk)$"]["name"~"강변북로|올림픽대로|동부간선도로"](37.42,126.70,37.70,127.25);out geom;`;
+    let j = null;
+    for (const u of ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"]) { try { const r = await fetch(u, { method: "POST", body: "data=" + encodeURIComponent(q), headers: { "content-type": "application/x-www-form-urlencoded", "User-Agent": "durumap/1.0" } }); if (r.ok) { j = await r.json(); break; } } catch (e) {} }
+    if (!j) throw new Error("overpass");
+    const roads = { 강변북로: [], 올림픽대로: [], 동부간선도로: [] };
+    for (const e of j.elements || []) { const nm = String((e.tags && e.tags.name) || ""); const k = Object.keys(roads).find((x) => nm.includes(x)); if (k && e.geometry) roads[k].push(e.geometry.map((p) => [+p.lat.toFixed(5), +p.lon.toFixed(5)])); }
+    return roads;
+  });
+}
+function corrMeasure(path, roads) {
+  // path: [[lat,lon],...] → 도로별 「도로에서 60m 안으로 달린 거리(km)」. 120m 격자에 도로 선분을 넣어 빠르게 찾아요
+  const G = new Map(), cell = (la, lo) => Math.floor(la / 0.0011) + ":" + Math.floor(lo / 0.0014), kx = 88000, ky = 111000;
+  for (const [nm, ways] of Object.entries(roads)) for (const w of ways) for (let i = 1; i < w.length; i++) { const a = w[i - 1], b = w[i], n = Math.max(1, Math.ceil(Math.hypot((b[0] - a[0]) * ky, (b[1] - a[1]) * kx) / 60)); for (let s = 0; s <= n; s++) { const la = a[0] + (b[0] - a[0]) * s / n, lo = a[1] + (b[1] - a[1]) * s / n; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const k = (Math.floor(la / 0.0011) + dy) + ":" + (Math.floor(lo / 0.0014) + dx); if (!G.has(k)) G.set(k, []); G.get(k).push([nm, a, b]); } } }
+  const near = (la, lo) => { const L = G.get(cell(la, lo)); if (!L) return null; let best = null; for (const [nm, a, b] of L) { const ax = (a[1] - lo) * kx, ay = (a[0] - la) * ky, bx = (b[1] - lo) * kx, by = (b[0] - la) * ky, dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy; let t = l2 ? -(ax * dx + ay * dy) / l2 : 0; t = Math.max(0, Math.min(1, t)); const dd = Math.hypot(ax + dx * t, ay + dy * t); if (dd < 60 && (!best || dd < best.d)) best = { nm, d: dd }; } return best; };
+  const out = {}; let tot = 0;
+  for (let i = 1; i < path.length; i++) { const a = path[i - 1], b = path[i], seg = Math.hypot((b[0] - a[0]) * ky, (b[1] - a[1]) * kx); tot += seg; if (seg > 20000) continue; const n = Math.max(1, Math.ceil(seg / 50)); for (let s = 0; s < n; s++) { const f = (s + 0.5) / n, m = near(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f); if (m) out[m.nm] = (out[m.nm] || 0) + seg / n; } }
+  for (const k of Object.keys(out)) out[k] = +(out[k] / 1000).toFixed(1);
+  return { on: out, km: +(tot / 1000).toFixed(1) };
+}
+async function corrProbe(req, env, url) {
+  const d = await db(env);
+  if (!d) return NO_DB();
+  // v398: &roads=봉담과천로,… 처럼 다른 도로도 재요. c가 없으면 지금 기록 중인 경기 노선 전부(그 도로를 이미 덮는지 확인용)
+  const rnames = String(url.searchParams.get("roads") || "").split(",").map((x) => x.trim()).filter(Boolean).slice(0, 8);
+  const defC = rnames.length ? groutesOf(env).map((r) => "경기:" + (r.reg || "") + ":" + r.no).join(",") : CORR_CAND;
+  const list = String(url.searchParams.get("c") || defC).split(",").map((x) => x.trim()).filter(Boolean).slice(0, 40);
+  const key = "corr:p:" + rnames.join("|") + ":" + list.join(",").slice(0, 300);
+  if (url.searchParams.get("fresh") === "1") await d.prepare(`DELETE FROM rtcache WHERE k=?1`).bind(key).run().catch(() => {});
+  let roads;
+  try { roads = rnames.length ? await corrRoadsBy(d, rnames, "37.00,126.60,37.75,127.40") : await corrRoads(d); } catch (e) { return J({ ok: false, error: "roads", why: "OSM 도로 모양을 못 받았어요(Overpass) — 잠시 뒤 다시" }, 200, "no-store"); }
+  const rec = new Set([...sRoutesOf(env).map((r) => "서울:" + r.no), ...groutesOf(env).map((r) => "경기:" + (r.reg || "") + ":" + r.no)]);
+  const res = await rtCached(d, key, 86400e3, async () => {
+    const one = async (c) => {
+      const p = c.split(":"), src = p[0], reg = p.length > 2 ? p[1] : "", no = p[p.length - 1];
+      try {
+        let path = [], rid = "", nm = no;
+        if (src === "서울") {
+          const L = await call(env, "busRouteInfo/getBusRouteList", { strSrch: no });
+          const hit = L.find((x) => String(x.busRouteNm) === no);
+          if (!hit) return { c, err: "노선 없음" };
+          rid = String(hit.busRouteId);
+          path = (await call(env, "busRouteInfo/getRoutePath", { busRouteId: rid })).sort((a, b) => (+a.no || 0) - (+b.no || 0)).map((x) => [+x.gpsY, +x.gpsX]).filter((x) => x[0] > 30 && x[1] > 120);
+        } else {
+          const L = rowsOf(await gg(env, "busrouteservice/v2/getBusRouteListv2", { keyword: no }), "routeId") || [];
+          const same = L.filter((x) => String(x.routeName) === no), hit = same.find((x) => reg && String(x.regionName || "").includes(reg)) || same[0];
+          if (!hit) return { c, err: "노선 없음" };
+          rid = String(hit.routeId); nm = no + " (" + String(hit.regionName || "") + ")";
+          const jl = await gg(env, "busrouteservice/v2/getBusRouteLineListv2", { routeId: rid }), Ln = rowsOf(jl, "lineSeq") || rowsOf(jl, "x") || [];
+          path = Ln.sort((a, b) => (+a.lineSeq || 0) - (+b.lineSeq || 0)).map((x) => [+(x.y || x.gpsY), +(x.x || x.gpsX)]).filter((x) => x[0] > 30 && x[1] > 120);
+        }
+        if (path.length < 2) return { c, nm, rid, err: "노선 모양 없음" };
+        const m = corrMeasure(path, roads);
+        return { c, nm, rid, ...m };
+      } catch (e) { return { c, err: String(e.message || e).replace(/serviceKey=[^&"\s]+/gi, "***").slice(0, 80) }; }
+    };
+    const out = [];
+    for (let i = 0; i < list.length; i += 6) out.push(...(await Promise.all(list.slice(i, i + 6).map(one))));
+    return { at: Date.now(), rows: out };
+  });
+  const rows = (res.rows || []).map((r) => ({ ...r, 기록중: rec.has(r.c) || rec.has(r.c.replace(/^경기:[^:]*:/, "경기::")), 합계km: Object.values(r.on || {}).reduce((a, b) => a + b, 0) })).sort((a, b) => (b.합계km || 0) - (a.합계km || 0));
+  const cover = {}; for (const r of rows) if (r.기록중) for (const [k, v] of Object.entries(r.on || {})) cover[k] = Math.max(cover[k] || 0, v);
+  const roadKm = Object.fromEntries(Object.entries(roads).map(([k, ws]) => [k, +(ws.reduce((s, w) => { let x = 0; for (let i = 1; i < w.length; i++) x += Math.hypot((w[i][0] - w[i - 1][0]) * 111000, (w[i][1] - w[i - 1][1]) * 88000); return s + x; }, 0) / 2000).toFixed(1)]));
+  return J({ ok: true, 안내: "on = 그 도로 위(60m 안)를 달리는 km · 기록중 = 이미 기록하는 노선 · 4분 간격으로 넣으면 노선당 하루 약 285회(서울·경기 위치 API 각 1만 회 안에서)", 도로길이km_대략: roadKm, 지금기록노선이덮는km: cover, rows, at: res.at }, 200, "public, max-age=600");
+}
+
+// ---- v396: 🛣 생활권 간선도로 자동 후보 — GET /corrauto?roads=신촌로,성산로,…[&budget=2500][&fresh=1]
+//   ① OSM에서 그 이름 도로 모양 ② 400m마다 정류장(서울 getStationByPos 150m) → 서는 노선(getRouteByStation) 모으기 ③ 자주 나온 노선 25개의 실제 노선 모양으로 그 도로를 몇 km 달리는지 재기
+//   ④ 아직 안 덮인 도로를 가장 많이 덮는 노선부터 고르기(지금 기록 노선이 덮는 구간은 빼고) · 배차 15분 넘으면 값 낮춤 · 4분 간격 하루 약 300회로 예산 안에서 추천
+async function corrRoadsBy(d, names, bbox) {
+  const key = "corr:rn:" + names.join("|");
+  return rtCached(d, key, 30 * 86400e3, async () => {
+    const q = `[out:json][timeout:60];way["highway"~"^(motorway|trunk|primary|secondary|tertiary)$"]["name"~"^(${names.join("|")})$"](${bbox});out geom;`;
+    let j = null;
+    for (const u of ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"]) { try { const r = await fetch(u, { method: "POST", body: "data=" + encodeURIComponent(q), headers: { "content-type": "application/x-www-form-urlencoded", "User-Agent": "durumap/1.0" } }); if (r.ok) { j = await r.json(); break; } } catch (e) {} }
+    if (!j) throw new Error("overpass");
+    const roads = Object.fromEntries(names.map((n) => [n, []]));
+    for (const e of j.elements || []) { const nm = String((e.tags && e.tags.name) || ""); if (roads[nm] && e.geometry) roads[nm].push(e.geometry.map((p) => [+p.lat.toFixed(5), +p.lon.toFixed(5)])); }
+    return roads;
+  });
+}
+async function corrAuto(req, env, url) {
+  const d = await db(env);
+  if (!d) return NO_DB();
+  const names = String(url.searchParams.get("roads") || "신촌로,성산로,연희로,양화로,마포대로,통일로,세종대로,의주로").split(",").map((x) => x.trim()).filter(Boolean).slice(0, 12);
+  const budget = Math.max(300, Math.min(9000, +url.searchParams.get("budget") || 2400));
+  const key = "corr:auto:" + names.join("|");
+  if (url.searchParams.get("fresh") === "1") await d.prepare(`DELETE FROM rtcache WHERE k=?1`).bind(key).run().catch(() => {});
+  let roads;
+  try { roads = await corrRoadsBy(d, names, "37.42,126.76,37.70,127.20"); } catch (e) { return J({ ok: false, error: "roads", why: "OSM 도로 모양을 못 받았어요 — 잠시 뒤 다시" }, 200, "no-store"); }
+  const res = await rtCached(d, key, 3 * 86400e3, async () => {
+    // ② 도로마다 400m 간격 점 → 근처 정류장 → 노선
+    const pts = [];
+    for (const [nm, ways] of Object.entries(roads)) for (const w of ways) { let acc = 0; for (let i = 1; i < w.length; i++) { const a = w[i - 1], b = w[i], seg = Math.hypot((b[0] - a[0]) * 111000, (b[1] - a[1]) * 88000); acc += seg; if (acc >= 400) { acc = 0; pts.push([nm, b[0], b[1]]); } } }
+    const seenSt = new Set(), cnt = new Map(), meta = new Map();
+    const P = pts.slice(0, 160);
+    for (let i = 0; i < P.length; i += 8) {
+      await Promise.all(P.slice(i, i + 8).map(async ([nm, la, lo]) => {
+        try {
+          const st = await call(env, "stationinfo/getStationByPos", { tmX: String(lo), tmY: String(la), radius: "150" });
+          for (const s of st.slice(0, 2)) { const a = String(s.arsId || ""); if (!a || a === "0" || seenSt.has(a)) continue; seenSt.add(a);
+            const rs = await call(env, "stationinfo/getRouteByStation", { arsId: a });
+            for (const r of rs) { const id = String(r.busRouteId || ""), no = String(r.busRouteNm || ""); if (!id || /^N|심야/.test(no)) continue; cnt.set(id, (cnt.get(id) || 0) + 1); if (!meta.has(id)) meta.set(id, { no, term: +r.term || 0, type: RT_TYPE[r.busRouteType] || "" }); } }
+        } catch (e) {}
+      }));
+    }
+    const top = [...cnt.entries()].sort((a, b) => b[1] - a[1]).slice(0, 25).map(([id]) => id);
+    // v397: 이미 기록하는 서울 노선은 후보에 없어도 모양을 받아 「이미 덮은 구간」으로 먼저 빼요(연세대앞 노선 중복 방지)
+    const have = new Set(top.map((id) => (meta.get(id) || {}).no));
+    for (const r of sRoutesOf(env)) { if (have.has(r.no)) continue; try { const L = await call(env, "busRouteInfo/getBusRouteList", { strSrch: r.no }); const h = L.find((x) => String(x.busRouteNm) === r.no); if (h) { const id = String(h.busRouteId); if (!meta.has(id)) meta.set(id, { no: r.no, term: +h.term || 0, type: RT_TYPE[h.routeType] || "" }); top.push(id); have.add(r.no); } } catch (e) {} }
+    const rows = [];
+    for (let i = 0; i < top.length; i += 6) rows.push(...(await Promise.all(top.slice(i, i + 6).map(async (id) => {
+      try { const path = (await call(env, "busRouteInfo/getRoutePath", { busRouteId: id })).sort((a, b) => (+a.no || 0) - (+b.no || 0)).map((x) => [+x.gpsY, +x.gpsX]).filter((x) => x[0] > 30 && x[1] > 120);
+        return { rid: id, ...meta.get(id), st: cnt.get(id), path: path.length > 1 ? path : null }; } catch (e) { return { rid: id, ...meta.get(id), err: 1 }; }
+    }))));
+    return { at: Date.now(), samples: P.length, stations: seenSt.size, rows };
+  });
+  // ③④ 도로 덮기 — 200m 칸 단위
+  const cellOf = (la, lo) => Math.round(la / 0.0018) + ":" + Math.round(lo / 0.0023);
+  const roadCells = new Map(); for (const [nm, ways] of Object.entries(roads)) for (const w of ways) for (let i = 1; i < w.length; i++) { const a = w[i - 1], b = w[i], n = Math.max(1, Math.ceil(Math.hypot((b[0] - a[0]) * 111000, (b[1] - a[1]) * 88000) / 100)); for (let s = 0; s <= n; s++) { const c = cellOf(a[0] + (b[0] - a[0]) * s / n, a[1] + (b[1] - a[1]) * s / n); if (!roadCells.has(c)) roadCells.set(c, nm); } }
+  const cellsOfPath = (path) => { const S = new Set(); for (let i = 1; i < path.length; i++) { const a = path[i - 1], b = path[i], n = Math.max(1, Math.ceil(Math.hypot((b[0] - a[0]) * 111000, (b[1] - a[1]) * 88000) / 100)); for (let s = 0; s <= n; s++) { const c = cellOf(a[0] + (b[0] - a[0]) * s / n, a[1] + (b[1] - a[1]) * s / n); if (roadCells.has(c)) S.add(c); } } return S; };
+  const rec = new Set(sRoutesOf(env).map((r) => r.no));
+  const R = (res.rows || []).filter((r) => r.path).map((r) => { const S = cellsOfPath(r.path), by = {};   // 기록중 노선 = Cloudflare 변수 ROUTES(없으면 기본 목록) 기준
+ S.forEach((c) => { const nm = roadCells.get(c); by[nm] = +(((by[nm] || 0) + 0.2)).toFixed(1); }); return { no: r.no, rid: r.rid, type: r.type, 배차분: r.term || null, 정류장겹침: r.st, 덮는도로km: by, S, 기록중: rec.has(r.no) }; });
+  const covered = new Set(); R.filter((r) => r.기록중).forEach((r) => r.S.forEach((c) => covered.add(c)));
+  const before = covered.size; let spent = 0; const pick = [];
+  for (;;) { let best = null, bv = 0; for (const r of R) { if (r.기록중 || pick.includes(r)) continue; let g = 0; r.S.forEach((c) => { if (!covered.has(c)) g++; }); const w = r.배차분 && r.배차분 > 15 ? 0.6 : 1; if (g * w > bv) { bv = g * w; best = r; } } if (!best || bv < 5 || spent + 300 > budget) break; pick.push(best); best.S.forEach((c) => covered.add(c)); spent += 300; }
+  const total = roadCells.size;
+  return J({ ok: true, 안내: "덮는도로km는 200m 칸 기준 근사 · 추천은 아직 안 덮인 칸을 많이 덮는 순(배차 15분 넘으면 0.6배) · 4분 간격 하루 약 300회로 계산",
+    도로: names, 표본점: res.samples, 정류장: res.stations, 도로칸: total, 지금덮음칸: before, 추천후덮음칸: covered.size, 예산: budget, 추천사용: spent,
+    추천: pick.map((r) => ({ no: r.no, type: r.type, 배차분: r.배차분, 덮는도로km: r.덮는도로km })), 이미기록중: R.filter((r) => r.기록중).map((r) => ({ no: r.no, 덮는도로km: r.덮는도로km })), 후보: R.map(({ S, ...x }) => x).sort((a, b) => Object.values(b.덮는도로km).reduce((s, v) => s + v, 0) - Object.values(a.덮는도로km).reduce((s, v) => s + v, 0)), at: res.at }, 200, "public, max-age=600");
+}
+
 async function addrApi(req, env, url) {
   const d = await db(env);
   if (!d) return NO_DB();
@@ -5907,6 +6070,9 @@ export default {
       if (url.pathname === "/gnear") return await ggNearApi(req, env, url);
       if (url.pathname === "/tnear") return await tNearApi(req, env, url);
       if (url.pathname === "/addr") return await addrApi(req, env, url);
+      if (url.pathname === "/rgeo") return await rgeoApi(req, env, url);
+      if (url.pathname === "/corrprobe") return await corrProbe(req, env, url);
+      if (url.pathname === "/corrauto") return await corrAuto(req, env, url);   // v396: 생활권 간선도로 자동 후보·추천   // v395: 강변북로·올림픽대로 달리는 버스 점검   // v394: 🗺 지도에서 선택 — 가운데 핀 좌표 → 도로명·지번·우편번호
       if (url.pathname === "/air") return await airApi(req, env, url);
       if (url.pathname === "/shipprobe") return await shipProbeApi(req, env, url);
       if (url.pathname === "/ship") return await shipApi(req, env, url);
@@ -6034,7 +6200,7 @@ export default {
       if (url.pathname === "/kfac") return await kfacApi(req, env, url);
       if (url.pathname === "/stop") return await busStopApi(req, env, url);
       if (url.pathname === "/line") return await busLineApi(req, env, url);
-      return new Response(JSON.stringify({ hello: "두루맵 버스·제보·계정·철도 서버 v393", paths: ["/arr", "/stations", "/history?day=YYYY-MM-DD", "/history?day=&route=고양1000", "/gerr", "/days", "/test?key=(관리자)", "/trigger-menu?key=(관리자)", "/admin/recent|hide|unhide|count?key=(관리자)", "/menu-review?key=", "/menu-soldout", "/shuttle-checkin?route=", "/spot-report?site=sinchon&id=", "/cart?sem=2027-1", "/auth/config", "/auth/google", "/me", "/me/sync", "/live?site=sinchon", "/live/top", "/now", "/stop?ars=13821", "/line?rid=…", "/gnear?lat=&lon=", "/tnear?lat=&lon=", "/addr?q=", "/odsid?n=", "/tsub?st=&ln=&rg=&week=", "/etalog?day=&route=", "/road?t=375_1269", "/event", "/busrep?no=", "/push/key", "/tnear?lat=&lon=", "/stoplist", "/cpseg?c=songdo", "/cpplan?c=songdo&dir=to&at=17:30", "/cpscore?c=m6724&route=인천M6724", "/rscol", "/cproad?c=songdo", "/corr?c=gyeongbu", "/posraw?route=6011", "/xbus", "/xbus?pair=exp:서울경부>부산", "/xtterm?n=동서울", "/xarr?op=GetExpBusTmnList&tmnNm=서울", "/xarr?svc=tsig&itstId=2459", "/sig?q=3665.11130,2459.11130", "/cctv?b=126.90,37.52,126.99,37.58", "/yro", "/qe?stn=서울역", "/odg?a=37.5658,126.9386&b=37.5551,126.9368", "/odq?a=37.5658,126.9386&b=37.5551,126.9368&d=wd", "/odx?a=37.5658,126.9386&b=36.3505,127.4378", "/xbarr?ai=NAEK010&bi=NAEK700", "/xbstat?ai=NAEK010&bi=NAEK700", "/subst?line=경의중앙선&stn=서강대", "/quota", "/opp", "/stoptt?ars=13149&no=7734", "/subrec", "/subrec?line=경의중앙선", "/nowrec", "/flight", "/flight?raw=1", "/flight?flt=KE123", "/etatrend?route=6011&ord=10", "/turn?route=6011", "/wxfc?pt=신촌", "/wxfc?pt=신촌&score=14"] }), { headers: CORS });
+      return new Response(JSON.stringify({ hello: "두루맵 버스·제보·계정·철도 서버 v398", paths: ["/arr", "/stations", "/history?day=YYYY-MM-DD", "/history?day=&route=고양1000", "/gerr", "/days", "/test?key=(관리자)", "/trigger-menu?key=(관리자)", "/admin/recent|hide|unhide|count?key=(관리자)", "/menu-review?key=", "/menu-soldout", "/shuttle-checkin?route=", "/spot-report?site=sinchon&id=", "/cart?sem=2027-1", "/auth/config", "/auth/google", "/me", "/me/sync", "/live?site=sinchon", "/live/top", "/now", "/stop?ars=13821", "/line?rid=…", "/gnear?lat=&lon=", "/tnear?lat=&lon=", "/addr?q=","/rgeo?lat=&lon=","/corrprobe","/corrprobe?roads=봉담과천로","/corrauto?roads=신촌로,성산로", "/odsid?n=", "/tsub?st=&ln=&rg=&week=", "/etalog?day=&route=", "/road?t=375_1269", "/event", "/busrep?no=", "/push/key", "/tnear?lat=&lon=", "/stoplist", "/cpseg?c=songdo", "/cpplan?c=songdo&dir=to&at=17:30", "/cpscore?c=m6724&route=인천M6724", "/rscol", "/cproad?c=songdo", "/corr?c=gyeongbu", "/posraw?route=6011", "/xbus", "/xbus?pair=exp:서울경부>부산", "/xtterm?n=동서울", "/xarr?op=GetExpBusTmnList&tmnNm=서울", "/xarr?svc=tsig&itstId=2459", "/sig?q=3665.11130,2459.11130", "/cctv?b=126.90,37.52,126.99,37.58", "/yro", "/qe?stn=서울역", "/odg?a=37.5658,126.9386&b=37.5551,126.9368", "/odq?a=37.5658,126.9386&b=37.5551,126.9368&d=wd", "/odx?a=37.5658,126.9386&b=36.3505,127.4378", "/xbarr?ai=NAEK010&bi=NAEK700", "/xbstat?ai=NAEK010&bi=NAEK700", "/subst?line=경의중앙선&stn=서강대", "/quota", "/opp", "/stoptt?ars=13149&no=7734", "/subrec", "/subrec?line=경의중앙선", "/nowrec", "/flight", "/flight?raw=1", "/flight?flt=KE123", "/etatrend?route=6011&ord=10", "/turn?route=6011", "/wxfc?pt=신촌", "/wxfc?pt=신촌&score=14"] }), { headers: CORS });
     } catch (e) {
       return new Response(JSON.stringify({ error: e.message }), { status: 500, headers: CORS });
     }
