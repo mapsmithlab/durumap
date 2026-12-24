@@ -1792,7 +1792,10 @@ async function rgeoApi(req, env, url) {
 //   강변북로·올림픽대로(·동부간선도로)를 실제로 달리는 버스를 노선 모양(서울 getRoutePath · 경기 getBusRouteLineListv2)으로 재서, 도로 위를 달리는 km를 보여줘요.
 //   기록할 노선을 고르기 전에 검증용(고르는 건 운영자가 승인). 결과 하루 저장 · 도로 모양은 OSM(Overpass) 30일 저장
 const CORR_CAND = "서울:6006,서울:6000,서울:6001,서울:6002,서울:6705,서울:6707A,서울:9301,서울:9401,서울:9707,서울:9711,서울:9714,경기:하남:9301,경기:하남:9302,경기:하남:9303,경기:하남:1100,경기:김포:8600,경기:김포:8601,경기:김포:8106,경기:김포:1002,경기:남양주:1100,경기:남양주:1200,경기:남양주:1650,경기:남양주:8002,경기:남양주:M2341,경기:고양:M7106,경기:고양:9700,경기:고양:1200,경기:고양:9714,경기:파주:M7111,경기:파주:9030,경기:구리:1650,경기:포천:3100";
-async function corrRoads(d) {
+async function corrRoads(d) {   // v404: age·stale·err 떼고 도로 배열만
+  const { age, stale, err, ...R } = await corrRoads0(d); if (!Object.values(R).some((w) => Array.isArray(w) && w.length)) throw new Error(err || "overpass"); return R;
+}
+async function corrRoads0(d) {
   return rtCached(d, "corr:roads", 30 * 86400e3, async () => {
     const q = `[out:json][timeout:60];way["highway"~"^(motorway|trunk)$"]["name"~"강변북로|올림픽대로|동부간선도로"](37.42,126.70,37.70,127.25);out geom;`;
     let j = null;
@@ -1865,7 +1868,7 @@ async function corrProbe(req, env, url) {
 async function corrRoadsBy(d, names, bbox) {
   const key = "corr:rn:" + names.join("|");
   try { const c = await d.prepare(`SELECT v FROM rtcache WHERE k=?1`).bind(key).first(); if (c && !Object.values(JSON.parse(c.v)).some((w) => w && w.length)) await d.prepare(`DELETE FROM rtcache WHERE k=?1`).bind(key).run(); } catch (e) {}   // v403: 예전에 저장된 빈 도로 결과는 지우고 다시 받아요
-  return rtCached(d, key, 30 * 86400e3, async () => {
+  const { age, ...R } = await rtCached(d, key, 30 * 86400e3, async () => {   // v404: rtCached가 붙이는 age(숫자)가 도로 목록에 섞여 「ways is not iterable」 — 떼고 돌려줘요
     const q = `[out:json][timeout:60];way["highway"~"^(motorway|trunk|primary|secondary|tertiary)$"]["name"~"^(${names.join("|")})$"](${bbox});out geom;`;
     let j = null;
     for (const u of ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://overpass.private.coffee/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter"]) { try { const r = await fetch(u, { method: "POST", body: "data=" + encodeURIComponent(q), headers: { "content-type": "application/x-www-form-urlencoded", "User-Agent": "durumap/1.0" } }); if (r.ok) { const x = await r.json(); if ((x.elements || []).length) { j = x; break; } }   /* v403: 200인데 빈 결과(시간초과·과부하)면 다음 서버로 — 예전엔 빈 결과를 30일 저장해서 /corrauto가 전부 0 */ } catch (e) {} }
@@ -1874,6 +1877,9 @@ async function corrRoadsBy(d, names, bbox) {
     for (const e of j.elements || []) { const nm = String((e.tags && e.tags.name) || ""); if (roads[nm] && e.geometry) roads[nm].push(e.geometry.map((p) => [+p.lat.toFixed(5), +p.lon.toFixed(5)])); }
     return roads;
   });
+  const { stale, err, ...R2 } = R;
+  if (!Object.values(R2).some((w) => Array.isArray(w) && w.length)) throw new Error(err || "overpass");
+  return R2;
 }
 async function corrAuto(req, env, url) {
   const d = await db(env);
@@ -6373,7 +6379,7 @@ export default {
       if (url.pathname === "/kfac") return await kfacApi(req, env, url);
       if (url.pathname === "/stop") return await busStopApi(req, env, url);
       if (url.pathname === "/line") return await busLineApi(req, env, url);
-      return new Response(JSON.stringify({ hello: "두루맵 버스·제보·계정·철도 서버 v403", paths: ["/arr", "/stations", "/history?day=YYYY-MM-DD", "/history?day=&route=고양1000", "/gerr", "/days", "/test?key=(관리자)", "/trigger-menu?key=(관리자)", "/admin/recent|hide|unhide|count?key=(관리자)", "/menu-review?key=", "/menu-soldout", "/shuttle-checkin?route=", "/spot-report?site=sinchon&id=", "/cart?sem=2027-1", "/auth/config", "/auth/google", "/me", "/me/sync", "/live?site=sinchon", "/live/top", "/now", "/stop?ars=13821", "/line?rid=…", "/gnear?lat=&lon=", "/tnear?lat=&lon=", "/addr?q=","/rgeo?lat=&lon=","/corrprobe","/corrprobe?roads=봉담과천로","/corrauto?roads=신촌로,성산로", "/odsid?n=", "/tsub?st=&ln=&rg=&week=", "/etalog?day=&route=", "/road?t=375_1269", "/event", "/busrep?no=", "/push/key", "/tnear?lat=&lon=", "/stoplist", "/cpseg?c=songdo", "/cpplan?c=songdo&dir=to&at=17:30", "/cpscore?c=m6724&route=인천M6724", "/rscol", "/cproad?c=songdo", "/corr?c=gyeongbu", "/posraw?route=6011", "/xbus", "/xbus?pair=exp:서울경부>부산", "/xtterm?n=동서울", "/xarr?op=GetExpBusTmnList&tmnNm=서울", "/xarr?svc=tsig&itstId=2459", "/sig?q=3665.11130,2459.11130", "/cctv?b=126.90,37.52,126.99,37.58", "/yro", "/qe?stn=서울역", "/odg?a=37.5658,126.9386&b=37.5551,126.9368", "/odq?a=37.5658,126.9386&b=37.5551,126.9368&d=wd", "/odx?a=37.5658,126.9386&b=36.3505,127.4378", "/xbarr?ai=NAEK010&bi=NAEK700", "/xbstat?ai=NAEK010&bi=NAEK700", "/subst?line=경의중앙선&stn=서강대", "/quota", "/opp", "/stoptt?ars=13149&no=7734", "/subrec", "/subrec?line=경의중앙선", "/nowrec", "/flight", "/flight?raw=1", "/flight?flt=KE123", "/etatrend?route=6011&ord=10", "/turn?route=6011", "/wxfc?pt=신촌", "/wxfc?pt=신촌&score=14"] }), { headers: CORS });
+      return new Response(JSON.stringify({ hello: "두루맵 버스·제보·계정·철도 서버 v404", paths: ["/arr", "/stations", "/history?day=YYYY-MM-DD", "/history?day=&route=고양1000", "/gerr", "/days", "/test?key=(관리자)", "/trigger-menu?key=(관리자)", "/admin/recent|hide|unhide|count?key=(관리자)", "/menu-review?key=", "/menu-soldout", "/shuttle-checkin?route=", "/spot-report?site=sinchon&id=", "/cart?sem=2027-1", "/auth/config", "/auth/google", "/me", "/me/sync", "/live?site=sinchon", "/live/top", "/now", "/stop?ars=13821", "/line?rid=…", "/gnear?lat=&lon=", "/tnear?lat=&lon=", "/addr?q=","/rgeo?lat=&lon=","/corrprobe","/corrprobe?roads=봉담과천로","/corrauto?roads=신촌로,성산로", "/odsid?n=", "/tsub?st=&ln=&rg=&week=", "/etalog?day=&route=", "/road?t=375_1269", "/event", "/busrep?no=", "/push/key", "/tnear?lat=&lon=", "/stoplist", "/cpseg?c=songdo", "/cpplan?c=songdo&dir=to&at=17:30", "/cpscore?c=m6724&route=인천M6724", "/rscol", "/cproad?c=songdo", "/corr?c=gyeongbu", "/posraw?route=6011", "/xbus", "/xbus?pair=exp:서울경부>부산", "/xtterm?n=동서울", "/xarr?op=GetExpBusTmnList&tmnNm=서울", "/xarr?svc=tsig&itstId=2459", "/sig?q=3665.11130,2459.11130", "/cctv?b=126.90,37.52,126.99,37.58", "/yro", "/qe?stn=서울역", "/odg?a=37.5658,126.9386&b=37.5551,126.9368", "/odq?a=37.5658,126.9386&b=37.5551,126.9368&d=wd", "/odx?a=37.5658,126.9386&b=36.3505,127.4378", "/xbarr?ai=NAEK010&bi=NAEK700", "/xbstat?ai=NAEK010&bi=NAEK700", "/subst?line=경의중앙선&stn=서강대", "/quota", "/opp", "/stoptt?ars=13149&no=7734", "/subrec", "/subrec?line=경의중앙선", "/nowrec", "/flight", "/flight?raw=1", "/flight?flt=KE123", "/etatrend?route=6011&ord=10", "/turn?route=6011", "/wxfc?pt=신촌", "/wxfc?pt=신촌&score=14"] }), { headers: CORS });
     } catch (e) {
       return new Response(JSON.stringify({ error: e.message }), { status: 500, headers: CORS });
     }
