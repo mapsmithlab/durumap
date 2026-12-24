@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-24T10:29+09:00",
+ "updated_at": "2026-12-24T12:09+09:00",
  "source": "https://dorm.yonsei.ac.kr",
  "stale": [],
  "menus": [
@@ -15,7 +15,16 @@
     "https://dorm.yonsei.ac.kr/editorFile/623e0cc444dfd57063624f672416ac58.jpg"
    ],
    "place": "무악학사 식당",
-   "current": true
+   "current": true,
+   "next": {
+    "title": "무악학사 식당 주간식단 (2026. 12. 28. ~ 12. 31.)",
+    "url": "https://dorm.yonsei.ac.kr/board/?mode=V&idx=9200&id=foodbus&p=1",
+    "from": "2026-12-28",
+    "to": "2026-12-31",
+    "images": [
+     "https://dorm.yonsei.ac.kr/editorFile/a09d72a4269137d95cfa90371531a262.jpg"
+    ]
+   }
   },
   {
    "title": "법현학사 식당 주간식단 (2026-9. 21~ 9. 23)",

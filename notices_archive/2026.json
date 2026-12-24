@@ -1,5 +1,5 @@
 {
-"count": 86,
+"count": 87,
 "items": {
 "944606": {
 "cat": "장학",
@@ -688,6 +688,14 @@
 "first_seen": "2026-12-24",
 "title": "2026학년도 겨울학기 국가근로장학 2차 희망근로지 신청 안내",
 "url": "https://www.yonsei.ac.kr/bbs/sc/58/945142/artclView.do"
+},
+"945143": {
+"cat": "장학",
+"date": "2026-12-24",
+"dept": "학생지원팀(장학)",
+"first_seen": "2026-12-24",
+"title": "인천공항 가치점프 7기 대학생 교육봉사자 선발 안내",
+"url": "https://www.yonsei.ac.kr/bbs/sc/58/945143/artclView.do"
 }
 }
 }
