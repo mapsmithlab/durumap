@@ -3642,15 +3642,19 @@ async function ridsApi(req, env, url) {
   if (!d) return NO_DB();
   const r = {};
   await Promise.all(sRoutesOf(env).map(async (R) => { const rid = await env.BUS.get(`rid:${R.name}`); if (rid) r[R.name] = { rid, src: "seoul", no: R.no }; }));
-  const rows = (await d.prepare(`SELECT k, v FROM rtcache WHERE k LIKE 'grt:%' OR k LIKE 'trt:%'`).all()).results || [];
+  // v441: 노선이 1,400개가 되면서 정류장 목록까지 통째로 읽으면 10MB쯤이라, 필요한 값(노선ID·도시)만 꺼내요
+  await tautoLoad(env, d).catch(() => {});
+  const rows = (await d.prepare(`SELECT k, json_extract(v,'$.rid') AS rid, json_extract(v,'$.city') AS city FROM rtcache WHERE ((k >= 'grt:' AND k < 'grt;') OR (k >= 'trt:' AND k < 'trt;')) AND json_valid(v)`).all()).results || [];
   const G = new Map(groutesOf(env).map((x) => [x.name, x])), T = new Map(troutesOf(env).map((x) => [x.name, x]));
   for (const x of rows) {
-    const name = x.k.slice(4); let v; try { v = JSON.parse(x.v); } catch (e) { continue; }
-    if (!v || !v.rid) continue;
+    const name = x.k.slice(4), v = x;
+    if (!v.rid) continue;
     if (x.k.startsWith("grt:") && G.has(name)) r[name] = { rid: v.rid, src: "gg", no: G.get(name).no };
     if (x.k.startsWith("trt:") && T.has(name)) r[name] = { rid: v.rid, src: "tago", city: v.city || T.get(name).city, no: T.get(name).no };
   }
-  return J({ ok: true, r }, 200, "public, max-age=600");
+  // p = 기록 대상인데 아직 노선을 못 찾은 것(새로 넣은 직후이거나, TAGO에 없는 번호) — 앱 목록에 「확인 중」으로
+  const p = [...G.values()].map((x) => [x.name, x.no, "gg"]).concat([...T.values()].map((x) => [x.name, x.no, "tago"])).filter((x) => !r[x[0]]);
+  return J({ ok: true, r, p }, 200, "public, max-age=120");
 }
 // ---- v224: 🚏 정류장 단위 기록 — 정류장 하나를 부르면 그 정류장에 서는 모든 노선의 도착 정보가 한 번에 와요(노선별 기록보다 훨씬 싸요)
 //   지점(이름:위도:경도)마다 150m 안 정류장(양방향) 최대 2곳 → 2분마다 도착정보를 glog에 route="@정류장번호"로 저장
@@ -6586,7 +6590,7 @@ export default {
       if (url.pathname === "/kfac") return await kfacApi(req, env, url);
       if (url.pathname === "/stop") return await busStopApi(req, env, url);
       if (url.pathname === "/line") return await busLineApi(req, env, url);
-      return new Response(JSON.stringify({ hello: "두루맵 버스·제보·계정·철도 서버 v440", paths: ["/arr", "/stations", "/history?day=YYYY-MM-DD", "/history?day=&route=고양1000", "/gerr", "/days", "/test?key=(관리자)", "/trigger-menu?key=(관리자)", "/admin/recent|hide|unhide|count?key=(관리자)", "/menu-review?key=", "/menu-soldout", "/shuttle-checkin?route=", "/spot-report?site=sinchon&id=", "/cart?sem=2027-1", "/auth/config", "/auth/google", "/me", "/me/sync", "/live?site=sinchon", "/live/top", "/now", "/stop?ars=13821", "/line?rid=…", "/gnear?lat=&lon=", "/tnear?lat=&lon=", "/addr?q=","/rgeo?lat=&lon=","/corrprobe","/corrprobe?roads=봉담과천로","/corrauto?roads=신촌로,성산로", "/rtpick?nos=143:38955,160:34261", "/cov", "/odsid?n=", "/tsub?st=&ln=&rg=&week=", "/etalog?day=&route=", "/road?t=375_1269", "/event", "/busrep?no=", "/push/key", "/tnear?lat=&lon=", "/stoplist", "/cpseg?c=songdo", "/cpplan?c=songdo&dir=to&at=17:30", "/cpscore?c=m6724&route=인천M6724", "/rscol", "/cproad?c=songdo", "/corr?c=gyeongbu", "/posraw?route=6011", "/xbus", "/xbus?pair=exp:서울경부>부산", "/xtterm?n=동서울", "/xarr?op=GetExpBusTmnList&tmnNm=서울", "/xarr?svc=tsig&itstId=2459", "/sig?q=3665.11130,2459.11130", "/cctv?b=126.90,37.52,126.99,37.58", "/yro", "/qe?stn=서울역", "/odg?a=37.5658,126.9386&b=37.5551,126.9368", "/odq?a=37.5658,126.9386&b=37.5551,126.9368&d=wd", "/odx?a=37.5658,126.9386&b=36.3505,127.4378", "/xbarr?ai=NAEK010&bi=NAEK700", "/xbstat?ai=NAEK010&bi=NAEK700", "/subst?line=경의중앙선&stn=서강대", "/quota", "/opp", "/stoptt?ars=13149&no=7734", "/subrec", "/subrec?line=경의중앙선", "/nowrec", "/flight", "/flight?raw=1", "/flight?flt=KE123", "/etatrend?route=6011&ord=10", "/turn?route=6011", "/wxfc?pt=신촌", "/wxfc?pt=신촌&score=14"] }), { headers: CORS });
+      return new Response(JSON.stringify({ hello: "두루맵 버스·제보·계정·철도 서버 v441", paths: ["/arr", "/stations", "/history?day=YYYY-MM-DD", "/history?day=&route=고양1000", "/gerr", "/days", "/test?key=(관리자)", "/trigger-menu?key=(관리자)", "/admin/recent|hide|unhide|count?key=(관리자)", "/menu-review?key=", "/menu-soldout", "/shuttle-checkin?route=", "/spot-report?site=sinchon&id=", "/cart?sem=2027-1", "/auth/config", "/auth/google", "/me", "/me/sync", "/live?site=sinchon", "/live/top", "/now", "/stop?ars=13821", "/line?rid=…", "/gnear?lat=&lon=", "/tnear?lat=&lon=", "/addr?q=","/rgeo?lat=&lon=","/corrprobe","/corrprobe?roads=봉담과천로","/corrauto?roads=신촌로,성산로", "/rtpick?nos=143:38955,160:34261", "/cov", "/odsid?n=", "/tsub?st=&ln=&rg=&week=", "/etalog?day=&route=", "/road?t=375_1269", "/event", "/busrep?no=", "/push/key", "/tnear?lat=&lon=", "/stoplist", "/cpseg?c=songdo", "/cpplan?c=songdo&dir=to&at=17:30", "/cpscore?c=m6724&route=인천M6724", "/rscol", "/cproad?c=songdo", "/corr?c=gyeongbu", "/posraw?route=6011", "/xbus", "/xbus?pair=exp:서울경부>부산", "/xtterm?n=동서울", "/xarr?op=GetExpBusTmnList&tmnNm=서울", "/xarr?svc=tsig&itstId=2459", "/sig?q=3665.11130,2459.11130", "/cctv?b=126.90,37.52,126.99,37.58", "/yro", "/qe?stn=서울역", "/odg?a=37.5658,126.9386&b=37.5551,126.9368", "/odq?a=37.5658,126.9386&b=37.5551,126.9368&d=wd", "/odx?a=37.5658,126.9386&b=36.3505,127.4378", "/xbarr?ai=NAEK010&bi=NAEK700", "/xbstat?ai=NAEK010&bi=NAEK700", "/subst?line=경의중앙선&stn=서강대", "/quota", "/opp", "/stoptt?ars=13149&no=7734", "/subrec", "/subrec?line=경의중앙선", "/nowrec", "/flight", "/flight?raw=1", "/flight?flt=KE123", "/etatrend?route=6011&ord=10", "/turn?route=6011", "/wxfc?pt=신촌", "/wxfc?pt=신촌&score=14"] }), { headers: CORS });
     } catch (e) {
       return new Response(JSON.stringify({ error: e.message }), { status: 500, headers: CORS });
     }
