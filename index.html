@@ -246,7 +246,21 @@ button.mealchip.busc.kbusc{border-color:#0f766e!important;background:#e6f6f3!imp
 .stnm em.bw{display:inline-flex;flex-direction:column;gap:2px;font-style:normal}.stnm em.bw u{display:flex;gap:2px;align-items:center;text-decoration:none}.stnm em.bw u b{margin-left:3px}.stnm.uostn span{opacity:.92}.stnm.uostn b{font-style:italic}
 .stnm.uostn i{outline:1.5px dashed #fff;outline-offset:-3px}.uostn i.op{outline:none}
 </style>
-</head>
+<style id="v655">#rpeek,#rpin{display:none}
+@media (max-width:700px){#route.min:not(:has(#rsum:empty)){height:var(--rh,50%)!important}
+#route:has(#rsum .ropt):not(.peek),#route:has(#rsum .rbig):not(:has(.odcard)):not(.peek){height:auto!important;max-height:var(--rh,50%)!important}
+body.routing.rfull #route{max-height:none!important;z-index:3600}
+#route{-webkit-overflow-scrolling:touch;touch-action:pan-y}
+#rpin:not([hidden]){display:flex;align-items:baseline;gap:8px;position:absolute;left:0;right:0;top:100%;margin-top:-14px;padding:0 48px 9px 12px;min-height:34px;background:var(--surface,#fff);border-bottom:1px solid var(--line,#e4e7ec);box-shadow:0 5px 8px -6px #0003;white-space:nowrap;overflow:hidden}#rpin b{font-size:20px;font-weight:900;letter-spacing:-.5px;color:var(--ink,#101828)}#rpin b i{font-style:normal;font-size:14px}#rpin span{font-size:12.5px;color:var(--sub,#5b6576);overflow:hidden;text-overflow:ellipsis}#route.min #rpin{margin-top:-1px}#route #rpin button{position:absolute;right:8px;top:-1px;width:32px;height:32px;border:0;border-radius:10px;background:var(--surface-2,#f2f4f7);color:var(--sub,#5b6576);font-size:14px}
+#route.peek{overflow:hidden!important}#route.peek>*:not(#rgrip):not(#rpeek):not(#rx):not(#rshare){display:none!important}
+#route.peek #rpeek{display:block;cursor:pointer;touch-action:none;margin-top:-8px}
+#route.peek #rgrip{padding:11px 0 14px!important}
+#route #rgrip::before{content:"";position:absolute;left:0;right:96px;top:-6px;bottom:-4px}
+#rpeek .pkt{display:flex;align-items:baseline;gap:8px;padding-right:76px;white-space:nowrap;overflow:hidden}#rpeek .pkt b{font-size:24px;font-weight:900;letter-spacing:-.6px;color:var(--ink,#101828)}#rpeek .pkt b i{font-style:normal;font-size:15px}#rpeek .pkt b.pkw{font-size:17px}#rpeek .pkt span{font-size:13px;color:var(--sub,#5b6576);overflow:hidden;text-overflow:ellipsis}
+#rpeek .odbar{height:24px;margin-top:9px}#rpeek .odbar span{border-radius:12px;font-size:11.5px}#rpeek .pkl{margin-top:8px;font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+/* 「버스로만 가기」·제주 등 카드가 기본 버튼 모양으로 보이던 것 */
+#rsum .odcard{text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:8px 10px;margin:6px 0;cursor:pointer;font-family:inherit}#rsum .odcard[aria-pressed=true]{border-color:#1a73e8;box-shadow:0 0 0 2px #1a73e855}#rsum .odopts .odcard{margin:0}
+</style></head>
 <body>
 <style>
 header{background:var(--blue);color:#fff;padding:10px 14px 12px}
@@ -264,7 +278,7 @@ h1{font-size:22px;line-height:1.1;margin:0;font-weight:700}
 <header>
 <div class="top"><h1><span class="logo" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%"><rect width="100%" height="100%" rx="112" fill="#003876"/><g transform="translate(256 256) scale(1.0) translate(-256 -222)"><ellipse cx="256" cy="321" rx="168" ry="60" fill="none" stroke="#ffc928" stroke-width="23"/><path d="M256 353 L175.78 175.19 A88 88 0 1 1 336.22 175.19 Z" fill="#fff"/><circle cx="256" cy="182" r="35" fill="#003876"/><path d="M88 321 A168 60 0 0 0 424 321" fill="none" stroke="#ffc928" stroke-width="23" stroke-linecap="butt"/><circle cx="107" cy="349" r="21" fill="#fff" stroke="#ffc928" stroke-width="9"/></g></svg></span><span class="ttl">두루맵</span><span class="subttl" data-i18n="연대맵">연대맵</span></h1><span class="tag">비공식 프로토타입 · OSM 데이터</span></div>
 <div class="srow"><div class="sbox"><input id="q" type="search" placeholder="건물·강의실·편의시설 검색" data-i18n-ph="건물·강의실·편의시설 검색" autocomplete="off"><div id="res"></div></div><button id="rbtn" type="button" aria-label="길찾기" data-i18n-aria="길찾기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 9-9 9-9-9z"/><path d="M9.5 13.5V11a1 1 0 0 1 1-1H15"/><path d="M13 8l2 2-2 2"/></svg><span data-i18n="길찾기">길찾기</span></button><div class="lngw"><button id="lngbtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="언어" title="언어">KO</button><div id="lngmenu" role="menu" hidden><button type="button" data-l="ko" role="menuitem" lang="ko">한국어</button><button type="button" data-l="en" role="menuitem" lang="en">English</button><button type="button" data-l="ja" role="menuitem" lang="ja">日本語</button><button type="button" data-l="zh" role="menuitem" lang="zh">中文</button></div></div></div>
-<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기"><small class="ver17" data-i18n="개발자의 데이터 기여 SINCE 2017">개발자의 데이터 기여 SINCE 2017</small>SINCE 2026.12.14 · <b>v654</b></button>
+<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기"><small class="ver17" data-i18n="개발자의 데이터 기여 SINCE 2017">개발자의 데이터 기여 SINCE 2017</small>SINCE 2026.12.14 · <b>v657</b></button>
 </header>
 <style>
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg);scrollbar-width:none}
@@ -480,7 +494,7 @@ body.routing .legend{display:none}
 <button id="gps" aria-pressed="false" aria-label="내 위치" data-i18n-aria="내 위치"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg></button>
 <button id="mehere" type="button">📍 <span>여기 있어요</span></button><div id="mepin" hidden aria-hidden="true"><i>📍</i></div><div id="mebar" hidden role="dialog"><p></p><div><button type="button" data-c="1">취소</button><button type="button" data-ok="1">여기예요</button></div></div>
 <div id="toast" role="status"></div>
-<div id="rpk" hidden><div class="rpkt"><button type="button" id="rpkb" aria-label="뒤로">‹</button><div><b id="rpkh">도착지 선택</b><small data-i18n="지도를 움직여 위치를 정하세요">지도를 움직여 위치를 정하세요</small></div></div><div class="rpkpin" aria-hidden="true"><i></i><s></s></div><div class="rpkc"><b id="rpkn"></b><small id="rpks"></small><button type="button" id="rpko" data-i18n="이 위치로 선택">이 위치로 선택</button></div></div><div id="route" hidden><div id="rgrip" role="separator" aria-label="안내창 크기 조절 (위아래로 끌기)" title="끌어서 크기 조절 (PC는 위·오른쪽으로 끌면 커져요, 톡 누르면 크게/원래대로)"><i></i></div>
+<div id="rpk" hidden><div class="rpkt"><button type="button" id="rpkb" aria-label="뒤로">‹</button><div><b id="rpkh">도착지 선택</b><small data-i18n="지도를 움직여 위치를 정하세요">지도를 움직여 위치를 정하세요</small></div></div><div class="rpkpin" aria-hidden="true"><i></i><s></s></div><div class="rpkc"><b id="rpkn"></b><small id="rpks"></small><button type="button" id="rpko" data-i18n="이 위치로 선택">이 위치로 선택</button></div></div><div id="route" hidden><div id="rgrip" role="separator" aria-label="안내창 크기 조절 (위아래로 끌기)" title="끌어서 크기 조절 (PC는 위·오른쪽으로 끌면 커져요, 톡 누르면 크게/원래대로)"><i></i><div id="rpin" hidden><b></b><span></span><button type="button" aria-label="길찾기 닫기" data-i18n-aria="길찾기 닫기">✕</button></div></div><div id="rpeek" role="button" tabindex="0"></div>
  <button id="rx" aria-label="길찾기 닫기" data-i18n-aria="길찾기 닫기">✕</button><button id="rshare" type="button" aria-label="경로 공유" title="경로 공유 링크" data-i18n-aria="경로 공유">🔗</button><button id="rmin" type="button" aria-label="길찾기 창 접기" data-i18n-aria="길찾기 창 접기">▾</button><button id="rback" type="button" data-i18n="← 조건 바꾸기">← 조건 바꾸기</button><div id="rline"></div>
  <div class="rrow rA"><b class="ra" data-i18n="출발">출발</b><span class="rin"><input id="ra" type="search" placeholder="출발지 검색 또는 지도를 꾹 누르기" data-i18n-ph="출발지 검색 또는 지도를 꾹 누르기" autocomplete="off"><span class="rres" id="rra"></span></span><button type="button" class="rpkbtn" data-pk="a" aria-label="지도에서 선택" data-i18n-aria="지도에서 선택" title="지도에서 선택">🗺</button><button id="rme" type="button" data-i18n="내 위치">내 위치</button></div>
  <div class="rrow rV" id="rvrow" hidden><b class="rvb" data-i18n="경유">경유</b><span class="rin"><input id="rv" type="search" placeholder="경유지 검색 또는 지도를 꾹 누르기" data-i18n-ph="경유지 검색 또는 지도를 꾹 누르기" autocomplete="off"><span class="rres" id="rrv"></span></span><button type="button" class="rpkbtn" data-pk="v" aria-label="지도에서 선택" data-i18n-aria="지도에서 선택" title="지도에서 선택">🗺</button><select id="rvstay" aria-label="경유지에서 머무는 시간" title="경유지에서 머무는 시간"><option value="0">0분</option><option value="10">10분</option><option value="20">20분</option><option value="30" selected>30분</option><option value="60">1시간</option><option value="90">1시간 30분</option><option value="120">2시간</option></select><button id="rvx" type="button" aria-label="경유지 빼기">✕</button></div>
@@ -1016,7 +1030,7 @@ const I18N={'📱 앱 버전 위치 보호: 원스토어 앱에서는 내 위치
 '새 노선 목록을 못 받았어요':['Could not load the latest routes','最新の路線一覧を取得できませんでした','未能获取最新线路列表'],
 '다시 받기':['Retry','再取得','重试'],
 '경기 버스':['Gyeonggi bus','京畿バス','京畿公交'],
-'{n}번 출구':['Exit {n}','{n}番出口','{n}号出口'],'예정 시간 {t}':['Planned {t}','予定時間 {t}','预定时间 {t}'],'운행종료':['Service ended','運行終了','运营结束'],
+'{n}번 출구':['Exit {n}','{n}番出口','{n}号出口'],'예정 시간 {t}':['Planned {t}','予定時間 {t}','预定时间 {t}'],'보던 화면을 이어서 열었어요':['Picked up where you left off','続きから開きました','已恢复到刚才的页面'],'운행종료':['Service ended','運行終了','运营结束'],
 '출발대기':['Waiting to depart','出発待ち','等待发车'],
 '지하철 실시간 도착':['Live subway arrivals','地下鉄リアルタイム到着','地铁实时到站'],
 'M6724 (송도 국제캠 ↔ 신촌)':['M6724 (Songdo Int\'l Campus ↔ Sinchon)','M6724（松島国際キャンパス↔新村）','M6724（松岛国际校区↔新村）'],
@@ -1830,7 +1844,13 @@ const map=L.map('map',{tapHold:true,fadeAnimation:true,markerZoomAnimation:true,
 new ResizeObserver(([entry])=>{document.querySelector('main').style.setProperty('--credit-height',entry.target.offsetHeight+'px')}).observe(map.attributionControl.getContainer());
 map.attributionControl.setPrefix(false).addAttribution(`© <a href="https://www.openstreetmap.org/copyright" title="${tr('지도 데이터')} © OpenStreetMap ${tr('기여자')} (ODbL)">OpenStreetMap</a>`);   // v608: 출처는 한 줄 최소 표기(OSM 저작권 페이지 링크는 그대로)
 L.control.zoom({position:'bottomright'}).addTo(map);
-map.fitBounds(CAMP.fit);
+// v657: 🔄 이어 보기 — 폰이 메모리를 비우려고 탭을 껐다 켜도 보던 화면을 되살려요. 이 탭 안(sessionStorage)에만 잠깐 두고 서버로 보내지 않아요
+const RST0=(()=>{try{const s=JSON.parse(sessionStorage.getItem('ym_resume')||'null');if(!s||s.v!==1||Date.now()-s.t>3*36e5)return null;
+ if(RSH0||GO0||TT_HASH||window.GA_HASH||AUTH_RET||LOGIN_HASH)return null;                       // 공유 링크·바로가기로 연 화면이 먼저
+ const nt=(performance.getEntriesByType('navigation')[0]||{}).type;if(nt==='navigate'&&!document.wasDiscarded&&!(history.state&&history.state.yr))return null;   // 주소를 새로 쳐서 들어오면 처음 화면
+ const k=+sessionStorage.getItem('ym_resume_try')||0;if(k>=2){sessionStorage.removeItem('ym_resume');sessionStorage.removeItem('ym_resume_try');return null}sessionStorage.setItem('ym_resume_try',k+1);   // 되살리다 두 번 연속 꺼지면 처음 화면으로
+ return s}catch(e){return null}})();
+if(RST0&&RST0.m)map.setView([RST0.m[0],RST0.m[1]],RST0.m[2],{animate:false});else map.fitBounds(CAMP.fit);
 {const ttl=document.querySelector('.top .ttl');if(ttl)ttl.textContent=tr(BRAND)}
 function campAt(ll){let best=null,bd=1e9;for(const c of Object.values(CAMPS)){const b=L.latLngBounds(c.fit),d=ll.distanceTo(b.getCenter());if(d<bd){bd=d;best=c}}return best}
 function setCamp(c){CAMP=c;document.title=tr(BRAND)+' · '+tr('연대맵')+' '+campName(c);const tg=document.querySelector('.top .tag');if(tg)tg.textContent=campName(c)+' · '+tr('비공식 프로토타입 · OSM 데이터');
@@ -2993,7 +3013,7 @@ function gateMap(){GATE=new Map();DOORN=new Map();for(const f of data.features){
  if(!(p.opening_hours||p.wheelchair||p.access||p.locked||p.foot))continue;const k=f.geometry.coordinates[0]+','+f.geometry.coordinates[1];if(G.has(k))GATE.set(k,p)}}
 function gateInfo(p,now){const o=ohOpen(p.opening_hours,now);const perm=['permit','private','customers','no'].includes(p.access)||p.locked==='yes'||p.foot==='no'||p.foot==='private';
  return{o,perm,wc:p.wheelchair}}
-function setEnd(w,v){R[w]=v;if(w==='v'){$('#rvrow').hidden=false;$('#rvadd').hidden=true}$('#route').hidden=false;document.body.classList.add('routing');$('#r'+w).value=v.name;{const s=$('#sheet');s.style.display='none';s.dataset.k=''}if(hl)hl.remove();   // v61: 숨긴 시트의 종류도 비워 칩이 '열림'으로 착각하지 않게
+function setEnd(w,v){R[w]=v;if(window.__rtStage)window.__rtStage(1);if(w==='v'){$('#rvrow').hidden=false;$('#rvadd').hidden=true}$('#route').hidden=false;document.body.classList.add('routing');$('#r'+w).value=v.name;{const s=$('#sheet');s.style.display='none';s.dataset.k=''}if(hl)hl.remove();   // v61: 숨긴 시트의 종류도 비워 칩이 '열림'으로 착각하지 않게
  if(!(R.a&&R.b)){(w==='a'||w==='v'?$('#rb'):$('#ra')).focus();clearRoute();routeLine();return}
  routeLine();findRoute(true);if(small())setMin(true)}
 const small=()=>matchMedia('(max-width:640px)').matches;
@@ -3021,7 +3041,7 @@ function ntfShow(title,body){try{if(navigator.serviceWorker&&navigator.serviceWo
 function ntfArm(leave,label){NTF.t.forEach(clearTimeout);NTF.t=[];const now=Date.now(),p2=n=>String(n).padStart(2,'0'),c=d=>p2(d.getHours())+':'+p2(d.getMinutes());NTF.o={leave,label};
  try{localStorage.setItem('ym_ntf',JSON.stringify({leave,label,a:R.a&&R.a.name,b:R.b&&R.b.name}))}catch(e){}
  [[leave-10*6e4,tr('10분 뒤 출발해야 해요')],[leave,tr('지금 출발하세요!')]].forEach(([t,msg])=>{if(t>now)NTF.t.push(setTimeout(()=>ntfShow('🔔 '+msg,`${label} · ${c(new Date(leave))} ${tr('출발')}`),t-now))});
- clearInterval(NTF.iv);NTF.iv=setInterval(()=>{if(!NTF.o||Date.now()>NTF.o.leave){clearInterval(NTF.iv);NTF.o=null;return}if(R.a&&R.b&&!R.v)findRoute(false)},3*6e4);
+ clearInterval(NTF.iv);NTF.iv=setInterval(()=>{if(!NTF.o||Date.now()>NTF.o.leave){clearInterval(NTF.iv);NTF.o=null;return}if(R.a&&R.b&&!R.v)(window.__rtKeep||(f=>f()))(()=>findRoute(false))},3*6e4);
  toast(tr('{t}에 출발 알림을 맞췄어요 (두루맵이 열려 있어야 울려요)',{t:c(new Date(leave))}))}
 function ntfUpd(){if(!NTF.o)return;const bx=$('#rsum'),c0=bx&&(bx.querySelector('.odcard[aria-pressed="true"][data-leave]')||bx.querySelector('.odcard[data-leave]:not(.odtaxi)'));if(!c0)return;const nl=+c0.dataset.leave;if(nl&&Math.abs(nl-NTF.o.leave)>=60e3&&nl>Date.now()){const p2=n=>String(n).padStart(2,'0'),d=new Date(nl);ntfArm(nl,NTF.o.label);toast(tr('실시간으로 다시 계산했어요: {t} 출발',{t:p2(d.getHours())+':'+p2(d.getMinutes())}))}}
 function ntfDeco(){const bx=$('#rsum');if(!bx)return;bx.querySelectorAll('.odcard[data-leave]:not(.odtaxi)').forEach(c=>{if(c.querySelector('.ntfb'))return;const l=+c.dataset.leave;if(!(l>Date.now()+60e3))return;c.insertAdjacentHTML('beforeend',`<span class="ntfb" role="button" tabindex="0">🔔 ${esc(tr('출발 알림'))}</span>`)})}
@@ -3358,6 +3378,8 @@ async function b3Block(){if(window.ENG==='od'||R.when||!R.a||!R.b)return;const c
   B.forEach((b,k)=>{const L0=BL[k];if(!L0)return;const sl=L0.sl;b.term=b.term||L0.hw||0;X.forEach(({A,i})=>{const p=A.sl[i],pi=sl.findIndex(x=>(p.id&&x.id===p.id)||(p.ars&&x.ars===p.ars));if(pi<0)return;Cu.forEach(Z=>{if(Z.c.rid===b.rid)return;let best=null;
    for(let m=pi+1;m<=pi+45&&m<sl.length;m++){const q=sl[m];if(!(q.y>30))continue;for(const j of zNear(Z,q)){const z=Z.sl[j];if(!((q.ars&&q.ars===z.ars)||near(q,z)))continue;const r1=rideOf(A.sl,A.bi,i),r2=rideOf(sl,pi,m),r3=rideOf(Z.sl,j,Z.ki),xw=km(q,z)*1000/WSPD/60,h=A.f.wK+A.f.wait+r1+(b.term?b.term/2:8)+r2+xw+(Z.c.term?Z.c.term/2:8)+r3+wB(Z);
     if(!best||h<best.h)best={h,legs:[{L:A,i0:A.bi,i1:i,r:r1},{L:{c:b,sl},i0:pi,i1:m,r:r2,xw:0},{L:Z,i0:j,i1:Z.ki,r:r3,xw}]}}}if(best)cand.push(best)})})})}
+ // v655: 마지막 버스를 출발지 근처에서 바로 탈 수 있는데 다른 버스를 먼저 타라고 하던 안(예: 한 정거장 타고 되돌아와 환승)은 빼요
+ {const near0=c=>{const Z=c.legs[c.legs.length-1],pre=c.h-Z.r-wB(Z.L)-(Z.L.c.term?Z.L.c.term/2:8);for(let i=0;i<=Z.i0;i++){const q=Z.L.sl[i];if(!(q&&q.y>30))continue;const w=km({y:R.a.ll.lat,x:R.a.ll.lng},q)*1300/WSPD/60;if(w<=12&&w+rideOf(Z.L.sl,i,Z.i0)<=pre+3)return true}return false};for(let i=cand.length-1;i>=0;i--)try{if(near0(cand[i]))cand.splice(i,1)}catch(e){}}
  cand.sort((p,q)=>p.h-q.h);const seen=new Set(),top=[];for(const c of cand){const k=c.legs.map(g=>(g.L.f||g.L.c).no).join('>');if(seen.has(k))continue;seen.add(k);top.push(c);if(top.length>=6)break}if(!top.length)return;
  const opts=[];await Promise.all(top.map(async c=>{const f=c.legs[0].L.f;let t=m0+f.wK+f.wait+c.legs[0].r,vv=Math.pow(.3+.15*f.wait,2)+Math.pow(.7+.15*c.legs[0].r,2),pr=1,miss=0;/* v541: 도착 시각 흔들림(분산)을 쌓아 환승 성공 확률·도착 범위 */const legs=[{no:f.no,type:f.type,on:c.legs[0].L.sl[c.legs[0].i0],off:c.legs[0].L.sl[c.legs[0].i1],ride:c.legs[0].r,wait:f.wait,src:'live',n:c.legs[0].i1-c.legs[0].i0,sl:c.legs[0].L.sl.slice(c.legs[0].i0,c.legs[0].i1+1)}];
   for(let g=1;g<c.legs.length;g++){const G=c.legs[g],R0=G.L.c,on=G.L.sl[G.i0];t+=(G.xw||0)+1;let w=null;const KQ=KG||kbRegOf(on);if(KQ){const E=kbEta(await kbGet(KQ[0]),R0.no,G.L.sl,G.i0,rideOf),aR=t-m0,ix=E.findIndex(x=>x.e>=aR-1.5);if(ix>=0&&E[ix].e-aR<=40){const x=E[ix],sdK=.6+.1*x.e,p1=nCdf((x.e-aR)/Math.sqrt(vv+sdK*sdK)),nx=E[ix+1];pr*=p1;if(p1<.95){const g2=nx?nx.e-x.e:(R0.term||null);if(g2)miss=Math.max(miss,g2)}w={w:Math.max(0,x.e-aR),src:'kb',k:x.k,city:KQ[1]};vv=sdK*sdK}}
@@ -4872,7 +4894,7 @@ function rjMetroFare(h){if(!h)return 0;let km=0,cap=false,loc=false;(h.legs||[])
  const set=h=>{rt.style.setProperty('--rh',Math.round(h)+'px')},setW=w=>{rt.style.setProperty('--rw',Math.round(w)+'px')};
  const save=()=>{try{localStorage.setItem(K(),JSON.stringify({h:rt.style.getPropertyValue('--rh'),w:rt.style.getPropertyValue('--rw')}))}catch(_){}};
  const load=()=>{rt.style.removeProperty('--rh');rt.style.removeProperty('--rw');try{const o=JSON.parse(localStorage.getItem(K())||'null');if(o){if(o.h)rt.style.setProperty('--rh',o.h);if(o.w&&innerWidth>700)rt.style.setProperty('--rw',o.w)}}catch(_){}};
- load();let lastPC=innerWidth>700;addEventListener('resize',()=>{const pc=innerWidth>700;if(pc!==lastPC){lastPC=pc;load()}});
+ if(innerWidth>700)load();let lastPC=innerWidth>700;addEventListener('resize',()=>{const pc=innerWidth>700;if(pc!==lastPC){lastPC=pc;load()}});
  g.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&innerWidth<=700)return;on=true;dk=innerWidth>700;y0=e.clientY;x0=e.clientX;const r=rt.getBoundingClientRect();h0=r.height;w0=r.width;rt.classList.add('drag');try{g.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
  g.addEventListener('pointermove',e=>{if(!on)return;set(Math.max(dk?160:110,Math.min(P()-(dk?30:8),h0+(y0-e.clientY))));if(dk)setW(Math.max(300,Math.min(PW()-90,w0+(e.clientX-x0))))});
  const end=e=>{if(!on)return;on=false;rt.classList.remove('drag');const H=P(),h=rt.getBoundingClientRect().height,moved=Math.abs(e.clientY-y0)>6||Math.abs(e.clientX-x0)>6;
@@ -4882,12 +4904,44 @@ function rjMetroFare(h){if(!h)return 0;let km=0,cap=false,loc=false;(h.legs||[])
   if(!moved)t=h<H*.7?S[2]:S[1];   // 손잡이를 톡 누르면 펼치기/절반 전환
   set(t);save()};
  g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);
- window.__rtDrag=()=>window.sheetDrag(rt,{on:()=>innerWidth<=700,skip:()=>rt.classList.contains('min'),listScroll:t=>!!(t.closest&&t.closest('#rsum,#rex,#reng,#rwarr')),snaps:()=>[.28,.5,.92].map(f=>Math.round(f*P())),getH:()=>rt.getBoundingClientRect().height,setH:(h,anim)=>{rt.classList.toggle('drag',!anim);set(h);if(anim)save()},start:()=>rt.classList.add('drag'),end:()=>rt.classList.remove('drag'),close:()=>{rt.classList.remove('drag');setMin(true)}})   // v627: 가장 낮은 단에서 한 번 더 내리면 한 줄로 접혀요(지도를 꾹 눌러 위치 찍기 쉽게)
- ;g.addEventListener('click',()=>{if(rt.classList.contains('min'))setMin(false)});
- {let ty=null;g.addEventListener('touchstart',e=>{if(e.touches.length===1)ty=e.touches[0].clientY},{passive:true});g.addEventListener('touchend',e=>{if(ty==null)return;const t=e.changedTouches[0],dy=t?t.clientY-ty:0;ty=null;const mn=rt.classList.contains('min');if(mn&&dy<-20)setMin(false);else if(!mn&&dy>40&&!($('#rsum')||{}).childElementCount)setMin(true)})}   // 결과가 없을 땐(출발·도착 고르는 중) 창 높이가 내용만큼이라, 아래로 밀면 바로 한 줄로 접어요
+ // v655: 📱 길찾기 창 3단 — ① 요약(소요 시간+막대, 지도가 넓게) ② 중간 ③ 전체. 결과가 나온 뒤엔 어느 상태에서든 손잡이로 옮겨 다녀요
+ //   전에는 결과 화면(.min)에서 끌기가 꺼져 있었고, 내용을 넘겨 보면 손잡이를 끌어도 창이 안 움직였어요
+ const mob=()=>innerWidth<=700,has=()=>{const b=$('#rsum');return !!(b&&b.childElementCount)},PK=$('#rpeek');let pick=null,ft=0;
+ const HD=()=>{const e=document.querySelector('header');return e?e.getBoundingClientRect().height:0};
+ const BT=()=>parseFloat(getComputedStyle(rt).bottom)||20,SN=()=>[118,Math.round(P()*.5),Math.round(P()+HD()-BT()-6)];
+ const selCard=()=>{const b=$('#rsum');if(!b)return null;if(pick&&b.contains(pick))return pick;return b.querySelector('.odcard[aria-pressed=true],.odopts [aria-pressed=true],.ropt [aria-pressed=true]')||b.querySelector('.odcard:not(.odtaxi)')};
+ const peekDraw=()=>{if(!PK)return;const c=selCard(),q=s=>c&&c.querySelector(s),b=q('.odt b')||q('b')||document.querySelector('#rsum .rbig b'),sp=q('.odt span')||q('span.arr')||document.querySelector('#rsum .rbig span'),bar=q('.odbar');
+  PK.innerHTML=`<div class="pkt">${b?`<b>${b.innerHTML}</b>`:`<b class="pkw">${esc(tr('길찾기'))}</b>`}<span>${sp?esc(sp.textContent.trim()):''}</span></div>`;
+  if(bar)PK.appendChild(bar.cloneNode(true));else{const d=document.createElement('div');d.className='pkl';d.textContent=$('#rline').textContent;PK.appendChild(d)}};
+ // v656: 내용을 내려도 고른 경로의 시간과 ✕가 위에 남아 있어요
+ const PN=$('#rpin');const pinDraw=()=>{if(!PN)return;const on=mob()&&has()&&!rt.classList.contains('peek')&&rt.scrollTop>44;if(on){const c=selCard(),b=c&&c.querySelector('.odt b,b')||document.querySelector('#rsum .rbig b'),s=c&&c.querySelector('.odt span,span.arr')||document.querySelector('#rsum .rbig span');PN.querySelector('b').innerHTML=b?b.innerHTML:esc(tr('길찾기'));PN.querySelector('span').textContent=s?s.textContent.trim():''}PN.hidden=!on};
+ const cls=h=>{const pk=h<SN()[0]+22;if(pk&&!rt.classList.contains('peek')){routeLine();peekDraw()}rt.classList.toggle('peek',pk);if(pk&&PN)PN.hidden=true;else pinDraw();document.body.classList.toggle('rfull',h>P()-24)};
+ // 지금 그려진 경로를 창에 가리지 않는 자리에 맞춰요(요약·중간 단에서만)
+ const refit=()=>{if(!routeL||!mob())return;const B=L.latLngBounds([]);const go=l=>{if(l.getLayers)l.getLayers().forEach(go);else if(l.getBounds){const b=l.getBounds();if(b.isValid())B.extend(b)}else if(l.getLatLng)B.extend(l.getLatLng())};go(routeL);if(B.isValid())try{map.fitBounds(B,{padding:[36,36]})}catch(_){}};
+ let st=1;window.__rtStage=(n,fit)=>{if(!mob())return;st=n;const h=SN()[n];rt.classList.remove('drag');set(h);cls(h);if(n<2&&fit){clearTimeout(ft);ft=setTimeout(refit,230)}};
+ window.__rtPad=()=>mob()&&document.body.classList.contains('routing')&&!rt.hidden&&has()?(st===0?SN()[0]:SN()[1]):0;
+ const near=h=>SN().reduce((a,x,i,S)=>Math.abs(x-h)<Math.abs(S[a]-h)?i:a,0);
+ window.__rtDrag=()=>window.sheetDrag(rt,{on:mob,skip:()=>!has(),grip:t=>!!(t.closest&&t.closest('#rgrip,#rpeek')),listScroll:()=>rt.scrollHeight>rt.clientHeight+6,snaps:SN,getH:()=>rt.getBoundingClientRect().height,setH:(h,anim)=>{if(anim){const o=st;window.__rtStage(near(h),true);if(o===2&&st!==2)rt.scrollTop=Math.min(rt.scrollTop,1e6);return}rt.classList.add('drag');set(h);cls(h)},start:()=>rt.classList.add('drag'),end:()=>rt.classList.remove('drag'),close:()=>window.__rtStage(0,true)});
+ // 손잡이를 톡 누르면 요약 → 중간 → 전체 → 중간
+ g.addEventListener('click',()=>{if(mob()&&has()){window.__rtStage(st===1?2:1,true);return}if(rt.classList.contains('min'))setMin(false)});
+ if(PK){PK.addEventListener('click',()=>window.__rtStage(1,true));PK.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();window.__rtStage(1,true)}})}
+ $('#rsum').addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('.odcard,.odopts button,.ropt button');if(c)pick=c},true);
+ rt.addEventListener('scroll',()=>{if(!PN)return;const on=rt.scrollTop>44;if(on===PN.hidden)pinDraw()},{passive:true});
+ if(PN)PN.querySelector('button').addEventListener('click',e=>{e.stopPropagation();$('#rx').click()});
+ // 경로 카드를 누르면 그 카드가 창 맨 위로 오고, 전체 단이었으면 중간 단으로 내려 지도와 같이 보여요
+ const toCard=c=>{if(!c||!c.isConnected||!mob())return;if(st===2)window.__rtStage(1,true);setTimeout(()=>{if(!c.isConnected)return;rt.scrollTo({top:Math.max(0,rt.scrollTop+c.getBoundingClientRect().top-rt.getBoundingClientRect().top-78),behavior:'smooth'});pinDraw()},st===2?0:210)};
+ $('#rsum').addEventListener('click',e=>{const t=e.target;if(!e.isTrusted||!t.closest||t.closest('a,.ntfb,u,input,select'))return;const c=t.closest('.odcard,.odopts button');if(c)toCard(c);else if(t.closest('.unic'))setTimeout(()=>{const q=$('#rsum').querySelector('.odcard[aria-pressed=true],.odopts [aria-pressed=true]');if(q){pick=pick&&pick.isConnected&&pick.matches('[aria-pressed=true]')?pick:q;toCard(pick)}},60)});
+ // 자동으로 다시 계산해도 보던 자리를 지켜요
+ window.__rtKeep=f=>{const y=rt.scrollTop;f();if(y<60||!mob())return;let n=0,stop=false;const off=()=>{stop=true};rt.addEventListener('touchstart',off,{once:true,passive:true});const iv=setInterval(()=>{if(stop||++n>40){clearInterval(iv);return}if(rt.scrollHeight-rt.clientHeight>=y){rt.scrollTop=y;clearInterval(iv)}},100)};
+ {let t=0;new MutationObserver(()=>{if(!rt.classList.contains('peek')){clearTimeout(t);t=setTimeout(pinDraw,150);return}clearTimeout(t);t=setTimeout(()=>{routeLine();peekDraw()},150)}).observe($('#rsum'),{childList:true,subtree:true,attributes:true,attributeFilter:['aria-pressed']})}
+ addEventListener('resize',()=>{if(!mob()){rt.classList.remove('peek');document.body.classList.remove('rfull')}else if(has())window.__rtStage(st,false)});
+ // 경로를 그릴 때 지도를 창에 가리지 않는 위쪽에 맞춰요
+ {const f0=map.fitBounds.bind(map);map.fitBounds=(b,o)=>{const p=window.__rtPad?window.__rtPad():0;if(!p||(o&&(o.paddingBottomRight||o.paddingTopLeft)))return f0(b,o);const q=o&&o.padding||[30,30],x=Math.min(q[0],40),y=Math.min(q[1],44);const m=Object.assign({},o);delete m.padding;m.paddingTopLeft=[x,y+14];m.paddingBottomRight=[x,p+54];return f0(b,m)}}
+ 
+ {let ty=null;g.addEventListener('touchstart',e=>{if(e.touches.length===1)ty=e.touches[0].clientY},{passive:true});g.addEventListener('touchend',e=>{if(ty==null)return;const t=e.changedTouches[0],dy=t?t.clientY-ty:0;ty=null;if(($('#rsum')||{}).childElementCount)return;const mn=rt.classList.contains('min');if(mn&&dy<-20)setMin(false);else if(!mn&&dy>40&&!($('#rsum')||{}).childElementCount)setMin(true)})}   // 결과가 없을 땐(출발·도착 고르는 중) 창 높이가 내용만큼이라, 아래로 밀면 바로 한 줄로 접어요
 })();
 
-$('#rsum').addEventListener('click',()=>{if($('#route').classList.contains('min'))setMin(false)});
+$('#rsum').addEventListener('click',()=>{if(innerWidth>700&&$('#route').classList.contains('min'))setMin(false)});
 $('#rline').addEventListener('click',()=>setMin(false));
 $('#rback').addEventListener('click',()=>{if(window.__rminBack&&window.__rminBack())return;setMin(false);try{$('#route').scrollTop=0}catch(e){}});
 // 지도를 꾹 누르거나(모바일) 우클릭(PC)하면 그 위치를 출발/도착으로
@@ -5239,7 +5293,7 @@ function stnFind(q,n){const q0=(q||'').toLowerCase().replace(/\s/g,'').replace(/
   const x=idx[+b.dataset.i],f=x.f;setEnd(w,{name:x.n,ll:f.geometry.type==='Point'?L.latLng(f.geometry.coordinates[1],f.geometry.coordinates[0]):center(f),f})});
 });
 document.addEventListener('click',e=>{if(!e.target.closest('.rin'))document.querySelectorAll('.rres').forEach(b=>b.style.display='none')});
-$('#rx').onclick=()=>{R.a=R.b=R.v=null;R.typeUser=false;{const rr=$('#rvrow');if(rr){rr.hidden=true;$('#rv').value='';$('#rvadd').hidden=false}}clearRoute();$('#route').hidden=true;document.body.classList.remove('routing');$('#ra').value=$('#rb').value=''};
+$('#rx').onclick=()=>{if(window.__rtStage)window.__rtStage(1);R.a=R.b=R.v=null;R.typeUser=false;{const rr=$('#rvrow');if(rr){rr.hidden=true;$('#rv').value='';$('#rvadd').hidden=false}}clearRoute();$('#route').hidden=true;document.body.classList.remove('routing');$('#ra').value=$('#rb').value=''};
 viaUI();
 {const bx=$('#rsum');if(bx){new MutationObserver(()=>{try{taxiCard();ntfDeco();ntfUpd();congDeco()}catch(e){}}).observe(bx,{childList:true,subtree:true});
  bx.addEventListener('click',e=>{const nb=e.target.closest('.nbgo');if(nb){e.stopPropagation();e.preventDefault();nightBus();return}const b=e.target.closest('.ntfb');if(!b)return;e.stopPropagation();e.preventDefault();const c=b.closest('.odcard'),l=+c.dataset.leave;
@@ -8846,10 +8900,10 @@ function showNtcSheet(){const s=$('#sheet');s.dataset.k='ntc';
  //   손을 떼면 가까운 단(접힘·중간·전체)에 붙고, 빠르게 튕기면 그 방향 다음 단으로. 끌고 난 뒤엔 버튼이 눌리지 않아요. 가로로 미는 칩 줄은 그대로 가로 스크롤
  function sheetDrag(el,o){let T=null,kill=0;
   const hScroll=t=>{for(let n=t;n&&n!==el;n=n.parentElement){if(n.scrollWidth>n.clientWidth+4){const st=getComputedStyle(n).overflowX;if(st==='auto'||st==='scroll')return true}if(n.matches&&n.matches('input,textarea,select,[contenteditable],.leaflet-container,canvas'))return true}return false};
-  el.addEventListener('touchstart',e=>{if(!o.on()||e.touches.length!==1||(o.skip&&o.skip()))return;const t=e.touches[0];T={y0:t.clientY,x0:t.clientX,h0:o.getH(),m:null,hs:hScroll(e.target),ls:!!(o.listScroll&&o.listScroll(e.target)),v:[[t.clientY,performance.now()]]}},{passive:true});
+  el.addEventListener('touchstart',e=>{if(!o.on()||e.touches.length!==1||(o.skip&&o.skip()))return;const t=e.touches[0];T={y0:t.clientY,x0:t.clientX,h0:o.getH(),m:null,hs:hScroll(e.target),ls:!!(o.listScroll&&o.listScroll(e.target)),g:!!(o.grip&&o.grip(e.target)),v:[[t.clientY,performance.now()]]}},{passive:true});
   el.addEventListener('touchmove',e=>{if(!T)return;const t=e.touches[0],dy=t.clientY-T.y0,dx=t.clientX-T.x0;
    if(T.m==null){if(Math.abs(dy)<7&&Math.abs(dx)<7)return;const S=o.snaps(),full=T.h0>=S[S.length-1]-4;
-    if(Math.abs(dx)>Math.abs(dy)||T.hs&&Math.abs(dx)>=Math.abs(dy)*.8)T.m='x';else if(dy<0)T.m=full||(T.ls&&T.h0>=S[0]+40)?'s':'d';else T.m=(el.scrollTop<=0)?'d':'s';if(T.m==='d'){T.y0=t.clientY;T.h0=o.getH();if(o.start)o.start()}}
+    if(Math.abs(dx)>Math.abs(dy)||T.hs&&Math.abs(dx)>=Math.abs(dy)*.8)T.m='x';else if(T.g)T.m='d';else if(dy<0)T.m=full||(T.ls&&T.h0>=S[0]+40)?'s':'d';else T.m=(el.scrollTop<=0)?'d':'s';if(T.g&&T.m==='x')T.m='d';if(T.m==='d'){T.y0=t.clientY;T.h0=o.getH();if(o.start)o.start()}}
    if(T.m!=='d')return;e.preventDefault();const S=o.snaps(),h=Math.max(Math.min(80,S[0]),Math.min(S[S.length-1],T.h0-(t.clientY-T.y0)));T.ph=h;if(!T.raf)T.raf=requestAnimationFrame(()=>{if(T){T.raf=0;o.setH(T.ph,false)}});T.v.push([t.clientY,performance.now()]);if(T.v.length>6)T.v.shift()},{passive:false});   // v603: 프레임마다 한 번만 높이 바꿈
   const end=()=>{if(!T)return;const D=T;T=null;if(D.raf){cancelAnimationFrame(D.raf);o.setH(D.ph,false)}if(D.m!=='d')return;kill=Date.now();const S=o.snaps(),h=o.getH(),a=D.v[0],b=D.v[D.v.length-1],vel=b&&a&&b[1]>a[1]?(b[0]-a[0])/(b[1]-a[1]):0;
    if(h<Math.min(80,S[0])+6&&vel>=0){if(o.end)o.end();if(D.h0>S[0]+12){o.setH(S[0],true);return}kill=0;o.close();kill=Date.now();return}   // 중간·전체에서 끝까지 내리면 먼저 접힘, 접힘에서 한 번 더 내리면 닫기
@@ -8998,8 +9052,55 @@ function appBanner(){try{if(isApp()||document.getElementById('appban')||localSto
  document.body.appendChild(b);b.querySelector('.go').onclick=()=>{b.remove();appInstall()};b.querySelector('.no').onclick=()=>{b.remove();try{localStorage.setItem('ym_appban','x')}catch(e){}}}
 setTimeout(appBanner,8000);
 // 앱 바로가기(길게 누르기 메뉴): ?go=route|meal|shuttle
+// v657: 🔄 이어 보기 — 저장(화면을 벗어날 때)과 되살리기
+{let LS=null,busy=!!RST0;const slim=o=>{if(!o)return null;const q={};['name','lat','lon','ars','gsid','tc','tn'].forEach(k=>{if(o[k]!=null&&typeof o[k]!=='object')q[k]=o[k]});return q};
+ // 마지막으로 연 정보창을 기억해요
+ {const f=bsSheet;bsSheet=function(o,re){if(!re)LS={k:'bs',o:slim(o),h:o&&o.name};return f.apply(this,arguments)}}
+ {const f=stnSheet;stnSheet=function(s,li,tab){if(s)LS={k:'stn',ri:s.ri,li:li||0,tab:tab||'rt',h:s.n};return f.apply(this,arguments)}}
+ {const f=lineSheet;lineSheet=function(q,re){if(q&&!re){const o={};['rid','no','type','name','ars','gg','tago','city','tn'].forEach(k=>{if(q[k]!=null&&typeof q[k]!=='object')o[k]=q[k]});if(q.from)o.from=slim(q.from);LS={k:'ln',o,h:q.no}}return f.apply(this,arguments)}}
+ const BTN={menu:'mealbtn',tt:'ttbtn',dorm:'dormbtn',lib:'libbtn',clb:'clubb',chg:'chgbtn',ntc:'ntcbtn',fav:'favbtn',set:'setbtn',acc:'accbtn',now:'nowbtn'};
+ const end=v=>v&&v.ll?{n:v.name,y:+v.ll.lat,x:+v.ll.lng}:null;
+ const save=()=>{if(busy)return;try{const c=map.getCenter(),s={v:1,t:Date.now(),m:[+c.lat.toFixed(6),+c.lng.toFixed(6),+map.getZoom().toFixed(2)]},sh=$('#sheet'),rt=$('#route');
+  if(document.body.classList.contains('routing')&&!rt.hidden&&(R.a||R.b))s.r={a:end(R.a),b:end(R.b),v:end(R.v),st:($('#rvstay')||{}).value||'',type:R.type,tu:!!R.typeUser,mode:R.mode,w:R.when?+new Date(R.when):0,wm:window.RWM||'dep',eng:window.ENG||'',min:rt.classList.contains('min'),sg:rt.classList.contains('peek')?0:document.body.classList.contains('rfull')?2:1,y:rt.scrollTop};
+  if(sh.style.display!=='none'&&sh.style.display!==''){const k=sh.dataset.k||'',hd=(sh.querySelector('h2')||sh).textContent||'',tb=document.querySelector('#tabbar [aria-current=page]');
+   if(k==='pl'&&PS&&PS.f&&PS.f.properties.id!=null)s.s={k:'pl',id:PS.f.properties.id,l:PS.l,c:PS.f.properties._club?1:0};
+   else if(k==='sh'&&LS&&LS.h&&hd.includes(String(LS.h)))s.s=LS;
+   else if(BTN[k])s.s={k:'btn',id:BTN[k]};
+   else if(k==='life'||k==='sh')s.s={k:'tab',id:k==='life'?'life':tb&&/^(bus|shuttle)$/.test(tb.dataset.tab)?tb.dataset.tab:'shuttle'};
+   if(s.s)s.s.y=sh.scrollTop}
+  if(watch!=null)s.g=follow?2:1;
+  sessionStorage.setItem('ym_resume',JSON.stringify(s));if(!(history.state&&history.state.yr))history.replaceState(Object.assign({},history.state,{yr:1}),'')}catch(e){}};
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});addEventListener('pagehide',save);document.addEventListener('freeze',save);
+ const wait=(f,ms)=>new Promise(ok=>{const t0=Date.now(),go=()=>{let v=false;try{v=f()}catch(e){}if(v||Date.now()-t0>ms)ok(!!v);else setTimeout(go,120)};go()});
+ const scr=(el,y)=>{if(!(y>4))return;let off=false;const x=()=>{off=true};el.addEventListener('touchstart',x,{once:true,passive:true});wait(()=>off||el.scrollHeight-el.clientHeight>=y,9000).then(()=>{if(!off)el.scrollTop=y})};
+ if(RST0)(async()=>{const S=RST0;let hit=false;const un=()=>{hit=true};['touchstart','mousedown','keydown'].forEach(e=>addEventListener(e,un,{capture:true,once:true,passive:true}));
+  try{await wait(()=>typeof data!=='undefined'&&data&&!$('#load'),25000);if(hit&&!S.r&&!S.s)return;
+   const LL=q=>({name:q.n,ll:L.latLng(q.y,q.x)});
+   if(S.r&&!(R.a||R.b)){const q=S.r;if(!document.body.classList.contains('routing'))$('#rbtn').click();
+    R.type=q.type||'walk';R.typeUser=!!q.tu;document.querySelectorAll('#rtype button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.t===R.type)));
+    if(q.mode){R.mode=q.mode;document.querySelectorAll('#rmode button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.m===R.mode)))}if(q.eng)window.ENG=q.eng;
+    if(q.w>Date.now()){window.RWM=q.wm;RWP=new Date(q.w);setWhenMode(true)}
+    if(q.v){$('#rvrow').hidden=false;$('#rvadd').hidden=true;const e=$('#rvstay');if(e&&q.st)e.value=q.st;R.v=LL(q.v);$('#rv').value=R.v.name}
+    if(q.a&&q.b){R.a=LL(q.a);$('#ra').value=R.a.name;setEnd('b',LL(q.b));if(!q.min)setMin(false);await wait(()=>$('#rsum').childElementCount,9000);if(!hit){if(window.__rtStage)window.__rtStage(q.sg,false);scr($('#route'),q.y)}}
+    else if(q.a||q.b)setEnd(q.a?'a':'b',LL(q.a||q.b));
+    try{document.activeElement.blur()}catch(e){}}
+   else if(S.s&&$('#sheet').style.display!=='block'){const q=S.s;
+    if(q.k==='bs')bsSheet(q.o);else if(q.k==='ln')lineSheet(q.o);
+    else if(q.k==='stn'){await wait(()=>ST.list&&ST.list.some(x=>x.ri===q.ri),15000);const s=ST.list.find(x=>x.ri===q.ri&&x.n===q.h);if(s)stnSheet(s,q.li,q.tab)}
+    else if(q.k==='pl'){const f=!q.c&&data.features.find(x=>x.properties.id===q.id&&!x.properties._cen);if(f)show(f,q.l)}
+    else if(q.k==='btn'){const b=$('#'+q.id);if(b)b.click()}
+    else if(q.k==='tab'){const b=document.querySelector(`#tabbar [data-tab=${q.id}]`);if(b)b.click()}
+    scr($('#sheet'),q.y)}
+   const mv=()=>{if(!hit&&S.m)map.setView([S.m[0],S.m[1]],S.m[2],{animate:false})};mv();setTimeout(mv,900);
+   if(S.g&&watch==null&&navigator.permissions)navigator.permissions.query({name:'geolocation'}).then(p=>{if(p.state!=='granted'||watch!=null)return;$('#gps').click();firstFix=false;follow=S.g===2&&!S.r&&!S.s}).catch(()=>{});
+   if(S.r||S.s)toast(tr('보던 화면을 이어서 열었어요'))}
+  catch(e){}finally{setTimeout(()=>{busy=false;if(document.hidden)save()},1200);setTimeout(()=>{try{sessionStorage.removeItem('ym_resume_try')}catch(e){}},8000)}})()}
 setTimeout(()=>{const g=GO0;if(g==='route'){const rb0=$('#rbtn');if(rb0&&!document.body.classList.contains('routing'))rb0.click();return}const t={meal:'meal',shuttle:'shuttle',tt:'tt'}[g];const b=t&&document.querySelector(`#tabbar [data-tab=${t}]`);if(b)b.click()},4000);
-const APP_V='v654',CHLOG=[
+const APP_V='v657',CHLOG=[
+ ['v657','🔄 다른 앱을 쓰다 돌아왔을 때 화면이 처음으로 돌아가던 불편을 줄였어요. 폰이 메모리를 비우려고 페이지를 껐다 켜도 보던 지도 위치·길찾기 경로·정류장·역·노선 화면을 이어서 열어요. 이 기록은 폰의 이 탭 안에만 있고 서버로 보내지 않아요.'],
+ ['v656','📱 길찾기 창을 중간 크기로 둔 채 내용만 위아래로 넘겨 볼 수 있어요. 넘겨도 고른 경로의 시간과 닫기 버튼은 위에 남아 있고, 경로 카드를 누르면 그 경로 안내가 맨 위로 와요. 창 크기는 손잡이로 바꿔요.'],
+ ['v655','📱 길찾기 창을 손잡이로 끌어 3단으로 바꿀 수 있어요. 요약(소요 시간·막대만, 지도 넓게) → 중간 → 전체 화면이에요. 결과를 넘겨 보는 중에도 손잡이가 바로 움직이고, 지도는 창에 가리지 않는 자리에 경로를 맞춰요.'],
+ ['v655','🚌 「버스로만 가기」에서 바로 탈 수 있는 버스인데 다른 버스를 한 정거장 타고 갈아타라고 하던 안내를 뺐어요. 카드 모양이 깨져 보이던 것도 고쳤어요.'],
  ['v654','🚧 연세로 통제 안내창에서 서울시 공지가 중간에 잘리던 것을 고치고, 행사 시간·장소·통제 구간을 줄마다 나눠 보여줘요. 예정된 통제 시간도 시작~종료로 나와요. 지도의 통제 표시는 신촌오거리까지 이어 그려요.'],
  ['v653','🚧 연세로 통제 표시(⛔)가 버스 정류장 아이콘에 가려지던 것을 고쳤어요. 정류장과 겹치면 막힌 구간 안의 빈 자리로 옮겨서, 언제든 눌러 볼 수 있어요.'],
  ['v652','🚌 경기 버스 14개를 더 기록해요. 포천 62·72, 안양 8-2·60, 화성 708, 부천 6·8, 군포 6, 남양주 10-5, 수원 9·34, 안성 380, 파주 80, 양주 77이에요.'],
