@@ -264,7 +264,7 @@ h1{font-size:22px;line-height:1.1;margin:0;font-weight:700}
 <header>
 <div class="top"><h1><span class="logo" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%"><rect width="100%" height="100%" rx="112" fill="#003876"/><g transform="translate(256 256) scale(1.0) translate(-256 -222)"><ellipse cx="256" cy="321" rx="168" ry="60" fill="none" stroke="#ffc928" stroke-width="23"/><path d="M256 353 L175.78 175.19 A88 88 0 1 1 336.22 175.19 Z" fill="#fff"/><circle cx="256" cy="182" r="35" fill="#003876"/><path d="M88 321 A168 60 0 0 0 424 321" fill="none" stroke="#ffc928" stroke-width="23" stroke-linecap="butt"/><circle cx="107" cy="349" r="21" fill="#fff" stroke="#ffc928" stroke-width="9"/></g></svg></span><span class="ttl">두루맵</span><span class="subttl" data-i18n="연대맵">연대맵</span></h1><span class="tag">비공식 프로토타입 · OSM 데이터</span></div>
 <div class="srow"><div class="sbox"><input id="q" type="search" placeholder="건물·강의실·편의시설 검색" data-i18n-ph="건물·강의실·편의시설 검색" autocomplete="off"><div id="res"></div></div><button id="rbtn" type="button" aria-label="길찾기" data-i18n-aria="길찾기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 9-9 9-9-9z"/><path d="M9.5 13.5V11a1 1 0 0 1 1-1H15"/><path d="M13 8l2 2-2 2"/></svg><span data-i18n="길찾기">길찾기</span></button><div class="lngw"><button id="lngbtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="언어" title="언어">KO</button><div id="lngmenu" role="menu" hidden><button type="button" data-l="ko" role="menuitem" lang="ko">한국어</button><button type="button" data-l="en" role="menuitem" lang="en">English</button><button type="button" data-l="ja" role="menuitem" lang="ja">日本語</button><button type="button" data-l="zh" role="menuitem" lang="zh">中文</button></div></div></div>
-<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기"><small class="ver17" data-i18n="개발자의 데이터 기여 SINCE 2017">개발자의 데이터 기여 SINCE 2017</small>SINCE 2026.12.14 · <b>v643</b></button>
+<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기"><small class="ver17" data-i18n="개발자의 데이터 기여 SINCE 2017">개발자의 데이터 기여 SINCE 2017</small>SINCE 2026.12.14 · <b>v650</b></button>
 </header>
 <style>
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg);scrollbar-width:none}
@@ -4983,7 +4983,7 @@ function evtDraw(e){if(EVT.lay){EVT.lay.remove();EVT.lay=null}const L1=[];(e.ite
   else if(it.t==='closed'&&it.coords&&it.coords.length>1)L1.push(L.polyline(it.coords,{color:'#dc2626',weight:5,dashArray:'6 8'}).bindPopup(`<b>⛔ ${nm||esc(tr('통제 구간'))}</b>${nt}`))});
  EVT.lay=L.layerGroup(L1).addTo(map)}
 function evtBanner(e){let b=$('#evtbar');if(!b){b=document.createElement('div');b.id='evtbar';document.body.appendChild(b)}
- b.innerHTML=`<button type="button" class="evtgo"><b>${esc(e.icon||'🎪')} ${esc(e.title||tr('행사'))}</b><small>${esc(evtWhen(e))}${e.banner?' · '+esc(e.banner):''}</small></button>${e.link?`<a href="${esc(e.link)}" target="_blank" rel="noopener">${esc(tr('공지'))}</a>`:''}<button type="button" class="evtx" aria-label="${esc(tr('닫기'))}">✕</button>`;
+ b.innerHTML=`<button type="button" class="evtgo"><b>${esc(e.icon||'🎪')} ${esc(e.title||tr('행사'))}</b><small>${esc([evtWhen(e),e.banner].filter(Boolean).join(' · '))}</small></button>${e.link?`<a href="${esc(e.link)}" target="_blank" rel="noopener">${esc(tr('공지'))}</a>`:''}<button type="button" class="evtx" aria-label="${esc(tr('닫기'))}">✕</button>`;
  b.querySelector('.evtgo').onclick=()=>{try{const g=EVT.lay&&EVT.lay.getLayers().length?L.featureGroup(EVT.lay.getLayers()).getBounds():null;if(g&&g.isValid())map.fitBounds(g,{padding:[50,50],maxZoom:18})}catch(_){}};
  b.querySelector('.evtx').onclick=()=>{b.remove();try{localStorage.setItem('ym_evtx',e.id||e.title||'')}catch(_){}}}
 async function evtLoad(){try{const j=await fetch('events.json',{cache:'no-store'}).then(r=>r.ok?r.json():null);const L0=(j&&j.events)||[],now=new Date(),cur=CAMP&&CAMP.key;
@@ -5051,8 +5051,10 @@ let YRON=null;function yroDetN(){if(YRON)return YRON;let k=0,bd=1e18;YRO_DET.for
 function yroNS(){const N=yroDetN(),at=(y,x)=>{let bi=0,bd=1e18;N.forEach((q,i)=>{const d=(q[0]-y)**2+(q[1]-x)**2;if(d<bd){bd=d;bi=i}});return N[bi]};const a=at(37.5576,126.9427),b=at(37.5598,126.9376);return [{n:'신촌기차역 쪽',code:'13-211',y:a[0],x:a[1]},{n:'세브란스병원 중앙',code:'13-015',y:b[0],x:b[1]}]}
 function yroStopHtml(o){if(!yroOn()||!(YRO_ARS.has(String((BS.d&&BS.d.ars)||(o&&o.ars)||''))||YRO_RE.test(String(o&&o.name||''))))return '';return `<p class="bsyro">🚧 <b>${esc(yroMsg())}</b><small>${esc(tr('이 정류장에 버스가 안 설 수 있어요 · 신촌오거리·연세대앞 정류장을 이용하세요'))}</small></p>`}
 function yroLegHtml(l){if(!yroOn())return '';const hit=[l.a&&l.a.n,l.b&&l.b.n].some(n=>YRO_RE.test(String(n||'')));return hit?`<div class="yrow">🚧 ${esc(yroMsg())} — ${esc(tr('연세로 정류장에 안 설 수 있어요'))}</div>`:''}
+// v650: 알림에 시작 시각과, 서울시 공지가 있으면 예상 종료 시각도 같이
+function yroWhen(s){const d=s&&s.since?new Date(+s.since||s.since):null,p=n=>String(n).padStart(2,'0'),a=d&&!isNaN(d)?tr('{t}부터',{t:p(d.getHours())+':'+p(d.getMinutes())}):'',en=String((s&&s.nt&&s.nt.en)||'').replace(/\D/g,''),z=en.length>=12?tr('예상 종료 {t}',{t:en.slice(8,10)+':'+en.slice(10,12)}):'';return [a,z].filter(Boolean).join(' · ')}
 async function yroLoad(){try{if(document.hidden)return;const j=await apiGet('/yro').catch(()=>null)||{ok:true,st:'unknown'};if(!j||!j.ok)return;const was=yroOn();YRO.s=j;YRO.t=Date.now();
- if(yroOn()){let x='';try{x=localStorage.getItem('ym_evtx')||''}catch(_){}const id=yroSrv()?'yro'+(j.since||''):'yrosun'+new Date().toDateString();if(!was&&x!==id)evtBanner(yroSrv()?{id,icon:'🚧',title:YRO.s.st==='closed'?tr('연세로 통제 중'):tr('연세로 통제 의심'),banner:tr('버스 우회 · 두루맵 자동 감지 · 참고용')}:{id,icon:'🚧',title:tr('연세로 차 없는 거리'),banner:tr('일요일 09~22시 · 버스 우회')});const b=$('#evtbar');if(b)b.classList.add('yro')}
+ if(yroOn()){let x='';try{x=localStorage.getItem('ym_evtx')||''}catch(_){}const id=yroSrv()?'yro'+(j.since||''):'yrosun'+new Date().toDateString();if(!was&&x!==id)evtBanner(yroSrv()?{id,icon:'🚧',title:YRO.s.st==='closed'?tr('연세로 통제 중'):tr('연세로 통제 의심'),banner:[yroWhen(j),tr('버스 우회 · 두루맵 자동 감지 · 참고용')].filter(Boolean).join(' · ')}:{id,icon:'🚧',title:tr('연세로 차 없는 거리'),banner:tr('일요일 09~22시 · 버스 우회')});const b=$('#evtbar');if(b)b.classList.add('yro')}
  else{const b=$('#evtbar');if(b&&b.classList.contains('yro'))b.remove()}yroMapDraw()}catch(_){}}
 // v603: 🚧 통제 중이면 본 지도에도 연세로 막힌 구간(연세대 앞 ~ 현대유플렉스·신촌로터리 앞)을 빨간 점선 + ⛔로 그려요. 알림을 누르면 그 구간으로 가요
 const YRO_ROAD=[[37.55985,126.93690],[37.558942,126.936919],[37.55725,126.936906],[37.55625,126.93689]];
@@ -8986,7 +8988,14 @@ function appBanner(){try{if(isApp()||document.getElementById('appban')||localSto
 setTimeout(appBanner,8000);
 // 앱 바로가기(길게 누르기 메뉴): ?go=route|meal|shuttle
 setTimeout(()=>{const g=GO0;if(g==='route'){const rb0=$('#rbtn');if(rb0&&!document.body.classList.contains('routing'))rb0.click();return}const t={meal:'meal',shuttle:'shuttle',tt:'tt'}[g];const b=t&&document.querySelector(`#tabbar [data-tab=${t}]`);if(b)b.click()},4000);
-const APP_V='v643',CHLOG=[
+const APP_V='v650',CHLOG=[
+ ['v650','🚧 연세로 통제 알림에 언제부터 막혔는지 나와요. 서울시 공지가 있으면 예상 종료 시각도 같이 보여요. 알림 글 맨 앞에 점이 찍혀 나오던 것도 고쳤어요.'],
+ ['v649','🚌 경기 동네 버스 50개를 더 기록해요. 고양 99·999, 의정부 5·8, 시흥 27·33, 수원 1·5·42, 하남 35, 구리 5·6-1, 양주 118 등이에요. 자리를 만들려고 30분 넘게 기다리는 노선은 4분 대신 6분마다 확인하고, 차가 없던 노선은 첫차를 놓치지 않게 10분마다 다시 봐요.'],
+ ['v648','🚌 용인 24번(단국대~죽전역)도 기록해요. 용인에는 24번이 둘이라, 이용객이 많고 7~8분마다 다니는 단국대~죽전역 노선으로 골랐어요.'],
+ ['v647','🚌 경기 동네 버스 15개를 더 기록해요. 안양 5·6·9, 화성 27·5-2처럼 같은 번호가 둘이라 못 넣던 노선과, 기록이 적던 파주 90, 포천 72-3, 오산 9, 하남 31, 이천 111, 과천 7, 안성 5-5 등이에요. 같은 번호의 다른 버스와 헷갈리지 않게 노선을 더 정확히 구분해요.'],
+ ['v646','🚌 경기도 동네 버스 100개를 새로 기록해요. 경기도교통정보센터의 2025년 노선별 이용객수로 전체 순위를 내고, 버스를 많이 타는데 기록이 적던 성남·부천·안양·수원·군포를 먼저 채웠어요. 성남 50·55·330, 부천 19·23·52, 안양 5-1·11-2, 수원 92·301, 군포 10·30·31, 고양 88A·88B 등이에요.'],
+ ['v645','🚇 지하철 도착 시간이 실제보다 늦게 나올 수 있던 문제를 고쳤어요. 도착 정보가 늦게 전해진 만큼 남은 시간에서 빼요. 직접 타 보고 찾은 문제예요.'],
+ ['v644','🛠 전국 버스 약 400개 노선이 낮에 거의 기록되지 않던 문제를 고쳤어요. 첫차·막차 시각을 받지 못한 노선을 자정에만 다니는 버스로 잘못 알고 있었어요. 이제 하루 종일 기록해요. 잠시 뺐던 광역버스 5개(남양주 M2341·1006, 수원 M5115·M5443, 용인 1101)도 다시 넣었어요.'],
  ['v643','🚌 경기 생활권 버스 기록을 다시 다듬었어요. 최근 이용객 수를 여러 자료로 견줘 안양 8·8-1·10·11-3·11-5·88, 수원 3·13·13-4·19·35·300, 부천 5·12-1, 광명 2·27, 의정부 7·1-1, 고양 95, 오산 8, 화성 11을 새로 넣었어요. 이용객이 적고 같은 도로를 다른 버스로 잴 수 있는 노선 몇 개는 뺐어요.'],
  ['v642','🚉 지하철·전철·경전철·기차역을 크게 확대하면 승강장 모양이 노선 색으로 나오고, 출구 번호와 지하 통로, 엘리베이터 위치도 보여요. 출구를 누르면 그 역 창이 열려요. 전국 역 창의 출구 목록도 채워져요. OpenStreetMap에 그려진 역부터 보이고 매주 새로 받아요.'],
  ['v641','🚌 경기 시내버스 가운데 이용객이 많은 생활권 노선 29개를 새로 기록해요. 성남 51·220, 광명 12, 안산 52·62·77, 안양 3, 부천 10·70-2, 수원 62-1·301 등이에요. 지금까지는 도로를 넓게 덮는 노선 위주로 골라서 동네에서 많이 타는 노선이 적었어요. 교통 탭 「기록하는 노선」에서 볼 수 있어요.'],
