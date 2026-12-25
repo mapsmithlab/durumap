@@ -8,7 +8,7 @@
 
 사용법: python scripts/bus_archive.py [--api URL] [--route 서대문03] [--offline]
 """
-import argparse, datetime as dt, gzip, hashlib, json, os, statistics, sys, urllib.parse, urllib.request
+import argparse, datetime as dt, gzip, hashlib, json, os, statistics, sys, time, urllib.parse, urllib.request
 
 API = "https://yonseimap-bus.mapsmithlab.workers.dev"
 START = dt.date(2026, 12, 13)
@@ -920,8 +920,16 @@ def main():
     ap.add_argument("--offline", action="store_true", help="백업 없이 통계만 다시 계산")
     a = ap.parse_args()
     routes = a.route or server_routes(a.api) or ["서대문03", "서대문04", "M6724", *SE_START, *GG_ROUTES]
-    bad = 0
+    if not a.route:
+        # v662: 노선이 1,800개로 늘어 20분 제한에 걸려 매일 통째로 실패했어요 → 처음부터 기록한 노선만 파일로 만들고, 나머지는 앱이 서버(/rectt)에서 바로 받아요
+        core = set(GG_ROUTES) | {k for k, v in SE_START.items() if v <= dt.date(2026, 12, 20)} | {"서대문03", "서대문04", "M6724"}
+        routes = [x for x in routes if x in core]
+        print("대상 노선", len(routes))
+    bad, t0 = 0, time.monotonic()
     for route in routes:
+        if not a.route and not a.offline and time.monotonic() - t0 > 13 * 60:   # 남은 노선은 내일 이어서 — 여기까지 만든 것은 꼭 올려요
+            print("시간이 다 돼서 여기까지:", route, "부터 내일")
+            break
         print("=====", route)
         try:
             hdir, sdir = os.path.join("history", route), os.path.join("stats", route)
