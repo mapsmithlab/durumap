@@ -264,7 +264,7 @@ h1{font-size:22px;line-height:1.1;margin:0;font-weight:700}
 <header>
 <div class="top"><h1><span class="logo" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%"><rect width="100%" height="100%" rx="112" fill="#003876"/><g transform="translate(256 256) scale(1.0) translate(-256 -222)"><ellipse cx="256" cy="321" rx="168" ry="60" fill="none" stroke="#ffc928" stroke-width="23"/><path d="M256 353 L175.78 175.19 A88 88 0 1 1 336.22 175.19 Z" fill="#fff"/><circle cx="256" cy="182" r="35" fill="#003876"/><path d="M88 321 A168 60 0 0 0 424 321" fill="none" stroke="#ffc928" stroke-width="23" stroke-linecap="butt"/><circle cx="107" cy="349" r="21" fill="#fff" stroke="#ffc928" stroke-width="9"/></g></svg></span><span class="ttl">두루맵</span><span class="subttl" data-i18n="연대맵">연대맵</span></h1><span class="tag">비공식 프로토타입 · OSM 데이터</span></div>
 <div class="srow"><div class="sbox"><input id="q" type="search" placeholder="건물·강의실·편의시설 검색" data-i18n-ph="건물·강의실·편의시설 검색" autocomplete="off"><div id="res"></div></div><button id="rbtn" type="button" aria-label="길찾기" data-i18n-aria="길찾기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 9-9 9-9-9z"/><path d="M9.5 13.5V11a1 1 0 0 1 1-1H15"/><path d="M13 8l2 2-2 2"/></svg><span data-i18n="길찾기">길찾기</span></button><div class="lngw"><button id="lngbtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="언어" title="언어">KO</button><div id="lngmenu" role="menu" hidden><button type="button" data-l="ko" role="menuitem" lang="ko">한국어</button><button type="button" data-l="en" role="menuitem" lang="en">English</button><button type="button" data-l="ja" role="menuitem" lang="ja">日本語</button><button type="button" data-l="zh" role="menuitem" lang="zh">中文</button></div></div></div>
-<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기"><small class="ver17" data-i18n="개발자의 데이터 기여 SINCE 2017">개발자의 데이터 기여 SINCE 2017</small>SINCE 2026.12.14 · <b>v650</b></button>
+<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기"><small class="ver17" data-i18n="개발자의 데이터 기여 SINCE 2017">개발자의 데이터 기여 SINCE 2017</small>SINCE 2026.12.14 · <b>v653</b></button>
 </header>
 <style>
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg);scrollbar-width:none}
@@ -5058,11 +5058,19 @@ async function yroLoad(){try{if(document.hidden)return;const j=await apiGet('/yr
  else{const b=$('#evtbar');if(b&&b.classList.contains('yro'))b.remove()}yroMapDraw()}catch(_){}}
 // v603: 🚧 통제 중이면 본 지도에도 연세로 막힌 구간(연세대 앞 ~ 현대유플렉스·신촌로터리 앞)을 빨간 점선 + ⛔로 그려요. 알림을 누르면 그 구간으로 가요
 const YRO_ROAD=[[37.55985,126.93690],[37.558942,126.936919],[37.55725,126.936906],[37.55625,126.93689]];
-function yroMapDraw(){const on=yroOn();if(!on){if(YRO.lay){YRO.lay.remove();YRO.lay=null}return}if(YRO.lay)return;
+// v653: ⛔가 정류장·역 아이콘에 가려지지 않게 — 정류장보다 위에 그리고, 겹치면 막힌 구간 안에서 아이콘과 가장 먼 자리로 옮겨요
+function yroMkPos(){const mk=YRO.mk;if(!mk||!YRO.lay||!map.hasLayer(mk))return;const R=map.getContainer().getBoundingClientRect(),P=[];
+ ['cstop','shstop','rstop','stn','stne'].forEach(n=>{const p=map.getPane(n);if(p)p.querySelectorAll('.leaflet-marker-icon').forEach(e=>{const b=e.getBoundingClientRect();if(b.width)P.push([b.left+b.width/2-R.left,b.top+b.height/2-R.top])})});
+ const dist=ll=>{const q=map.latLngToContainerPoint(ll);return P.reduce((m,s)=>Math.min(m,Math.hypot(s[0]-q.x,s[1]-q.y)),999)};if(dist(mk.getLatLng())>=36)return;
+ const z=YRO_ROAD,c=[];for(let i=1;i<z.length;i++)for(let k=1;k<10;k++)c.push([z[i-1][0]+(z[i][0]-z[i-1][0])*k/10,z[i-1][1]+(z[i][1]-z[i-1][1])*k/10]);
+ let b=null,bd=-1;c.forEach(q=>{const d=Math.min(60,dist(q));if(d>bd+.5){bd=d;b=q}});if(b)mk.setLatLng(b)}
+map.on('moveend',()=>{if(YRO.lay){clearTimeout(YRO.pt);YRO.pt=setTimeout(yroMkPos,450)}});
+function yroMapDraw(){const on=yroOn();if(!on){if(YRO.lay){YRO.lay.remove();YRO.lay=null;YRO.mk=null}return}if(YRO.lay)return;
  const pop=()=>{const sc=YRO.s&&YRO.s.since?new Date(+YRO.s.since||YRO.s.since):null,tm=sc&&!isNaN(sc)?String(sc.getHours()).padStart(2,'0')+':'+String(sc.getMinutes()).padStart(2,'0'):'',nt=YRO.s&&YRO.s.nt,en=nt&&String(nt.en||'').replace(/\D/g,''),et=en&&en.length>=12?en.slice(8,10)+':'+en.slice(10,12):'';
  return `<div class="yropop"><b>🚧 ${esc(yroMsg())}</b><small>${esc(yroSrv()?tr('두루맵 자동 감지 · 버스가 연세로를 지나지 않아요'):tr('일요일 09~22시 차 없는 거리'))}${tm?' · '+esc(tr('{t}부터',{t:tm})):''}</small>${nt&&nt.msg?`<small class="yront">📢 ${esc(tr('서울시 돌발 공지'))}: ${esc(nt.msg)}${et?' · '+esc(tr('예상 종료 {t}',{t:et})):''}</small>`:''}<small>${esc(tr('버스는 우회해요 · 신촌오거리·연세대앞 정류장을 이용하세요 · 참고용'))}</small></div>`};
- const z=YRO_ROAD,mk=L.marker(z[z.length-1],{icon:L.divIcon({className:'yrom',html:'<b>⛔</b>',iconSize:[26,26],iconAnchor:[13,13]})}).bindPopup(pop,{maxWidth:260});
- YRO.lay=L.layerGroup([L.polyline(z,{color:'#fff',weight:9,opacity:.9,interactive:false}),L.polyline(z,{color:'#dc2626',weight:5,dashArray:'8 7',lineCap:'butt'}).bindPopup(pop,{maxWidth:260}),mk]).addTo(map);
+ if(!map.getPane('yro'))map.createPane('yro').style.zIndex=668;
+ const z=YRO_ROAD,mk=YRO.mk=L.marker(z[2],{pane:'yro',icon:L.divIcon({className:'yrom',html:'<b>⛔</b>',iconSize:[26,26],iconAnchor:[13,13]})}).bindPopup(pop,{maxWidth:260});
+ YRO.lay=L.layerGroup([L.polyline(z,{color:'#fff',weight:9,opacity:.9,interactive:false}),L.polyline(z,{color:'#dc2626',weight:5,dashArray:'8 7',lineCap:'butt'}).bindPopup(pop,{maxWidth:260}),mk]).addTo(map);setTimeout(yroMkPos,700);
  const b=$('#evtbar');if(b&&b.classList.contains('yro')){const g=b.querySelector('.evtgo');if(g)g.onclick=()=>{try{map.fitBounds(L.latLngBounds(z),{padding:[60,60],maxZoom:17});setTimeout(()=>mk.openPopup(),400)}catch(_){}}}}
 document.head.insertAdjacentHTML('beforeend','<style>.yrom{background:none;border:0}.yrom b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 0 0 6px #dc262633,0 2px 6px #0004;font-size:17px;line-height:1}.yropop b{display:block;font-size:14px;color:#b91c1c}.yropop small{display:block;font-size:12px;color:#475569;margin-top:2px}.yropop .yront{color:#7f1d1d;background:#fef2f2;border-radius:6px;padding:3px 6px;margin-top:4px}</style>');
 setTimeout(yroLoad,2600);setInterval(yroLoad,120e3);
@@ -8988,7 +8996,10 @@ function appBanner(){try{if(isApp()||document.getElementById('appban')||localSto
 setTimeout(appBanner,8000);
 // 앱 바로가기(길게 누르기 메뉴): ?go=route|meal|shuttle
 setTimeout(()=>{const g=GO0;if(g==='route'){const rb0=$('#rbtn');if(rb0&&!document.body.classList.contains('routing'))rb0.click();return}const t={meal:'meal',shuttle:'shuttle',tt:'tt'}[g];const b=t&&document.querySelector(`#tabbar [data-tab=${t}]`);if(b)b.click()},4000);
-const APP_V='v650',CHLOG=[
+const APP_V='v653',CHLOG=[
+ ['v653','🚧 연세로 통제 표시(⛔)가 버스 정류장 아이콘에 가려지던 것을 고쳤어요. 정류장과 겹치면 막힌 구간 안의 빈 자리로 옮겨서, 언제든 눌러 볼 수 있어요.'],
+ ['v652','🚌 경기 버스 14개를 더 기록해요. 포천 62·72, 안양 8-2·60, 화성 708, 부천 6·8, 군포 6, 남양주 10-5, 수원 9·34, 안성 380, 파주 80, 양주 77이에요.'],
+ ['v651','🚌 지하철이 먼 동네를 잇는 경기 버스 22개를 더 기록해요. 의왕 06·10·12, 의정부 1-8·133·203·360, 경기광주 13-2·31-3·431, 하남 1·30-5, 화성 15-1·116-3, 양주 3-2·37, 파주 10·567·900, 광명 102, 수원 99, 구리 93이에요.'],
  ['v650','🚧 연세로 통제 알림에 언제부터 막혔는지 나와요. 서울시 공지가 있으면 예상 종료 시각도 같이 보여요. 알림 글 맨 앞에 점이 찍혀 나오던 것도 고쳤어요.'],
  ['v649','🚌 경기 동네 버스 50개를 더 기록해요. 고양 99·999, 의정부 5·8, 시흥 27·33, 수원 1·5·42, 하남 35, 구리 5·6-1, 양주 118 등이에요. 자리를 만들려고 30분 넘게 기다리는 노선은 4분 대신 6분마다 확인하고, 차가 없던 노선은 첫차를 놓치지 않게 10분마다 다시 봐요.'],
  ['v648','🚌 용인 24번(단국대~죽전역)도 기록해요. 용인에는 24번이 둘이라, 이용객이 많고 7~8분마다 다니는 단국대~죽전역 노선으로 골랐어요.'],
