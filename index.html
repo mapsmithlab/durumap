@@ -278,7 +278,7 @@ h1{font-size:22px;line-height:1.1;margin:0;font-weight:700}
 <header>
 <div class="top"><h1><span class="logo" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%"><rect width="100%" height="100%" rx="112" fill="#003876"/><g transform="translate(256 256) scale(1.0) translate(-256 -222)"><ellipse cx="256" cy="321" rx="168" ry="60" fill="none" stroke="#ffc928" stroke-width="23"/><path d="M256 353 L175.78 175.19 A88 88 0 1 1 336.22 175.19 Z" fill="#fff"/><circle cx="256" cy="182" r="35" fill="#003876"/><path d="M88 321 A168 60 0 0 0 424 321" fill="none" stroke="#ffc928" stroke-width="23" stroke-linecap="butt"/><circle cx="107" cy="349" r="21" fill="#fff" stroke="#ffc928" stroke-width="9"/></g></svg></span><span class="ttl">두루맵</span><span class="subttl" data-i18n="연대맵">연대맵</span></h1><span class="tag">비공식 프로토타입 · OSM 데이터</span></div>
 <div class="srow"><div class="sbox"><input id="q" type="search" placeholder="건물·강의실·편의시설 검색" data-i18n-ph="건물·강의실·편의시설 검색" autocomplete="off"><div id="res"></div></div><button id="rbtn" type="button" aria-label="길찾기" data-i18n-aria="길찾기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 9-9 9-9-9z"/><path d="M9.5 13.5V11a1 1 0 0 1 1-1H15"/><path d="M13 8l2 2-2 2"/></svg><span data-i18n="길찾기">길찾기</span></button><div class="lngw"><button id="lngbtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="언어" title="언어">KO</button><div id="lngmenu" role="menu" hidden><button type="button" data-l="ko" role="menuitem" lang="ko">한국어</button><button type="button" data-l="en" role="menuitem" lang="en">English</button><button type="button" data-l="ja" role="menuitem" lang="ja">日本語</button><button type="button" data-l="zh" role="menuitem" lang="zh">中文</button></div></div></div>
-<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기"><small class="ver17" data-i18n="개발자의 데이터 기여 SINCE 2017">개발자의 데이터 기여 SINCE 2017</small>SINCE 2026.12.14 · <b>v658</b></button>
+<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기"><small class="ver17" data-i18n="개발자의 데이터 기여 SINCE 2017">개발자의 데이터 기여 SINCE 2017</small>SINCE 2026.12.14 · <b>v661</b></button>
 </header>
 <style>
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg);scrollbar-width:none}
@@ -1030,7 +1030,7 @@ const I18N={'📱 앱 버전 위치 보호: 원스토어 앱에서는 내 위치
 '새 노선 목록을 못 받았어요':['Could not load the latest routes','最新の路線一覧を取得できませんでした','未能获取最新线路列表'],
 '다시 받기':['Retry','再取得','重试'],
 '경기 버스':['Gyeonggi bus','京畿バス','京畿公交'],
-'{n}번 출구':['Exit {n}','{n}番出口','{n}号出口'],'예정 시간 {t}':['Planned {t}','予定時間 {t}','预定时间 {t}'],'보던 화면을 이어서 열었어요':['Picked up where you left off','続きから開きました','已恢复到刚才的页面'],'운행종료':['Service ended','運行終了','运营结束'],
+'{n}번 출구':['Exit {n}','{n}番出口','{n}号出口'],'예정 시간 {t}':['Planned {t}','予定時間 {t}','预定时间 {t}'],'보던 화면을 이어서 열었어요':['Picked up where you left off','続きから開きました','已恢复到刚才的页面'],'겨울 계절학기':['Winter session','冬季講座','冬季学期'],'여름 계절학기':['Summer session','夏季講座','夏季学期'],'지금은 {s}예요 · 바꾸기':['It is now {s} · Switch','今は{s}です · 切り替え','现在是{s} · 切换'],'강의실·방':['Room','教室・部屋','教室·房间'],'강의실 앞 복도가 아직 지도에 이어져 있지 않아 건물까지만 안내해요':['The corridor to this room is not connected on the map yet, so this route goes to the building only','教室前の廊下がまだ地図でつながっていないため、建物まで案内します','教室前的走廊在地图上尚未连通，因此只导航到建筑'],'운행종료':['Service ended','運行終了','运营结束'],
 '출발대기':['Waiting to depart','出発待ち','等待发车'],
 '지하철 실시간 도착':['Live subway arrivals','地下鉄リアルタイム到着','地铁实时到站'],
 'M6724 (송도 국제캠 ↔ 신촌)':['M6724 (Songdo Int\'l Campus ↔ Sinchon)','M6724（松島国際キャンパス↔新村）','M6724（松岛国际校区↔新村）'],
@@ -2064,8 +2064,10 @@ function lvName(l){return +l<0?'B'+(-l):tr('{n}층',{n:l})}
 function updFloor(){
  if(!floorLbl)floorLbl=L.layerGroup().addTo(map);
  floorLbl.clearLayers();if(!data||(lvl==='all'&&!sel.size&&!BF.id))return;
- const z=map.getZoom();if(z<17)return;const b=map.getBounds();let n=0;
+ const z=map.getZoom();if(z<17)return;const b=map.getBounds();let n=0;const IP=[];
  const BM=!!(BF.id&&lvl==='all'&&!sel.size),BR=[];const bmFit=(ll,t,mw)=>{const q=map.latLngToContainerPoint(ll),w=Math.min(mw,String(t).length*11+6),h=String(t).length*11>mw?28:16,r=[q.x-w/2,q.y-h/2,q.x+w/2,q.y+h/2];if(BR.some(o=>r[0]<o[2]&&r[2]>o[0]&&r[1]<o[3]&&r[3]>o[1]))return false;BR.push(r);return true};
+ // v661: 층 지도에서 먼저 그려진 편의시설 아이콘 자리를 잡아 둬서, 글자·아이콘이 그 위에 겹치지 않게
+ if(BM)for(const f of data.features){const p=f.properties;if(f.geometry.type!=='Point'||!bfIn(p)||!bfOn(p))continue;const c=catOf(p);if(!c||!BF_IC[c.k])continue;const q=map.latLngToContainerPoint([f.geometry.coordinates[1],f.geometry.coordinates[0]]);BR.push([q.x-11,q.y-11,q.x+11,q.y+11]);IP.push({k:c.k,x:q.x,y:q.y})}
  for(const f of data.features){if(n>220)break;const p=f.properties;if(f.geometry.type!=='Point'||!nm(p))continue;
   if(sel.size){const c=catOf(p);if(!c||!sel.has(c.k)||(scope==='in'?!p._in:p._in))continue}
   const ls=levels(p);if(lvl!=='all'&&(!ls||!ls.includes(lvl)))continue;
@@ -2080,8 +2082,9 @@ function updFloor(){
   if(lvl!=='all'){const ls=levels(p);if(!ls||!ls.includes(lvl))continue}else if(!(BF.id&&bfIn(p)&&bfOn(p)))continue;
   const kind=p.amenity==='toilets'?tr(p.male==='yes'?'남자화장실':p.female==='yes'?'여자화장실':'화장실'):'';const t=nm(p)||kind;if(!t||PN.has(esc(t)))continue;
   const c=center(f);if(!c||!b.contains(c))continue;
-  if(BM){const bb=L.geoJSON(f).getBounds(),w=Math.abs(map.latLngToContainerPoint(bb.getNorthEast()).x-map.latLngToContainerPoint(bb.getSouthWest()).x);{const cc=catOf(p),ic=cc&&BF_IC[cc.k];if(ic){if(bmFit(c,'ab',26))floorLbl.addLayer(L.marker(c,{interactive:false,keyboard:false,icon:L.divIcon({className:'bfic',html:ic,iconSize:[22,22]})}));continue}}if(w<26)continue;const tt=bfStrip(t);if(tt.length*10.5>w*2.1)continue;if(!bmFit(c,tt,Math.min(w,120)))continue;k++;
-   floorLbl.addLayer(L.marker(c,{interactive:false,keyboard:false,icon:L.divIcon({className:'rlbl bf',html:`<span style="max-width:${Math.round(Math.min(w,120))}px">${esc(tt)}</span>`,iconSize:null})}));continue}k++;
+  if(BM){const bb=L.geoJSON(f).getBounds(),w=Math.abs(map.latLngToContainerPoint(bb.getNorthEast()).x-map.latLngToContainerPoint(bb.getSouthWest()).x);{const cc=catOf(p)||(/화장실$/.test(nmko(p))?{k:'wc'}:null),ic=cc&&BF_IC[cc.k];if(ic){const q=map.latLngToContainerPoint(c);if(!IP.some(o=>o.k===cc.k&&Math.hypot(o.x-q.x,o.y-q.y)<34)&&bmFit(c,'ab',26))floorLbl.addLayer(L.marker(c,{interactive:false,keyboard:false,icon:L.divIcon({className:'bfic',html:ic,iconSize:[22,22]})}));continue}}if(w<26&&!p._rm)continue;const tt=bfStrip(t),tw=Math.min(Math.max(w,p._rm?40:0),120);if(tt.length*10.5>w*2.1&&!p._rm)continue;
+   const hh=Math.abs(map.latLngToContainerPoint(bb.getNorthEast()).y-map.latLngToContainerPoint(bb.getSouthWest()).y),q0=map.latLngToContainerPoint(c);let cl=null;for(const dy of [0,20,-20,34,-34]){if(dy&&Math.abs(dy)>hh/2-4)continue;const z1=map.containerPointToLatLng([q0.x,q0.y+dy]);if(bmFit(z1,tt,tw)){cl=z1;break}}if(!cl)continue;k++;
+   floorLbl.addLayer(L.marker(cl,{interactive:false,keyboard:false,icon:L.divIcon({className:'rlbl bf',html:`<span style="max-width:${Math.round(tw)}px">${esc(tt)}</span>`,iconSize:null})}));continue}k++;
   floorLbl.addLayer(L.marker(c,{interactive:false,keyboard:false,icon:L.divIcon({className:'rlbl'+(p.leisure||p.landuse?' g':''),html:esc(t),iconSize:null})}))}
 }
 function center(f){if(f._ctr)return f._ctr;const q=fBox(f);return f._ctr=L.latLng((q[1]+q[3])/2,(q[0]+q[2])/2)}   // v374: 매번 geoJSON 만들지 않고 상자 가운데(캐시)
@@ -2725,7 +2728,7 @@ function show(f,l){
  PS={f,l,tab:'info'};const tabs=showTabsOn(f);const cbtn=$('#clubb');if(cbtn&&!isClub)cbtn.setAttribute('aria-pressed','false');
  const dE=isClub?null:dictForName(nmko(p));
  s.dataset.k='pl';
- s.innerHTML=`<button class="x" aria-label="${tr('닫기')}">✕</button><h2>${esc(nm(p)||kind||tr('이름 없음'))}</h2>${p['name:en']&&!isClub?`<p>${esc(p['name:en'])}</p>`:''}<div class="dbrow">${dbBadgeHtml(dbForSheet(p))}</div>${tabs?tabBarHtml():''}<div class="pp" id="pp-info" data-p="info" role="tabpanel" aria-labelledby="pt-info">${isClub?clubCard(p):''}${dE?dictRowHtml(dE):''}${rows.map(r=>`<p>${esc(r)}</p>`).join('')}${bPanel(f)}${libKeyFor(f)?'<div class="libbox"></div>':''}${facPanel(f)}${isClub?'':liveBlock(f)+spotBlock(f)}<div class="rbtn"><button class="a" data-r="a">${tr('여기서 출발')}</button><button class="b" data-r="b">${tr('여기로 도착')}</button></div>${naverHtml(p,l)}<p><a href="https://www.openstreetmap.org/${esc(p.id)}">${tr('OSM에서 보기')}</a></p>${edLinks(f)}</div>${tabs?'<div class="pp" id="pp-tt" data-p="tt" role="tabpanel" aria-labelledby="pt-tt" hidden></div><div class="pp" id="pp-rv" data-p="rv" role="tabpanel" aria-labelledby="pt-rv" hidden></div>':''}`;
+ s.innerHTML=`<button class="x" aria-label="${tr('닫기')}">✕</button><h2>${esc((p._rm?roomNm(f):nm(p))||kind||tr('이름 없음'))}</h2>${p['name:en']&&!isClub?`<p>${esc(p['name:en'])}</p>`:''}<div class="dbrow">${dbBadgeHtml(dbForSheet(p))}</div>${tabs?tabBarHtml():''}<div class="pp" id="pp-info" data-p="info" role="tabpanel" aria-labelledby="pt-info">${isClub?clubCard(p):''}${dE?dictRowHtml(dE):''}${rows.map(r=>`<p>${esc(r)}</p>`).join('')}${bPanel(f)}${libKeyFor(f)?'<div class="libbox"></div>':''}${facPanel(f)}${isClub?'':liveBlock(f)+spotBlock(f)}<div class="rbtn"><button class="a" data-r="a">${tr('여기서 출발')}</button><button class="b" data-r="b">${tr('여기로 도착')}</button></div>${naverHtml(p,l)}<p><a href="https://www.openstreetmap.org/${esc(p.id)}">${tr('OSM에서 보기')}</a></p>${edLinks(f)}</div>${tabs?'<div class="pp" id="pp-tt" data-p="tt" role="tabpanel" aria-labelledby="pt-tt" hidden></div><div class="pp" id="pp-rv" data-p="rv" role="tabpanel" aria-labelledby="pt-rv" hidden></div>':''}`;
  try{edBind(s)}catch(e){}
  s.querySelectorAll('.rbtn button').forEach(b=>b.onclick=()=>setEnd(b.dataset.r,{name:nm(p)||kind||tr('선택한 곳'),ll:f.geometry.type==='Point'?L.latLng(f.geometry.coordinates[1],f.geometry.coordinates[0]):center(f),f}));
  s.querySelectorAll('.mv').forEach(renderMV);
@@ -2928,6 +2931,19 @@ function nearest(ll,side){let bi=-1,bd=1e18;const x=ll.lng,y=ll.lat,k=Math.cos(y
  for(let i=0;i<GK.length;i++){if(has&&!sideOk(G.get(GK[i]),side))continue;const dx=(GX[i]-x)*k,dy=GY[i]-y,d=dx*dx+dy*dy;if(d<bd){bd=d;bi=i}}
  if(has&&(bi<0||Math.sqrt(bd)*110540>80))return nearest(ll);   // 그 층 길이 너무 멀면 그냥 가장 가까운 길
  return bi<0?null:{k:GK[bi],m:Math.sqrt(bd)*110540}}
+// v660: 🚪 방(강의실)이 출발·도착이면 그 층 복도 선 위의 가장 가까운 자리에 바로 붙여요(점이 드문 긴 복도도 방 앞까지). 복도를 못 찾으면 null
+function roomSnap(ll,side,bid){if(!G)buildGraph();const B=bid&&bid!==1?bldById(bid):null,x=ll.lng,y=ll.lat,kx=Math.cos(y*Math.PI/180)*111320,ky=110540;let best=null,bd=30;
+ for(const[ka,A]of G){if(Math.abs((A.x-x)*kx)>250||Math.abs((A.y-y)*ky)>250)continue;for(const e of A.e){if(e.lv!==side||!e.ind||e.st||e.el||!e.r)continue;const C=G.get(e.t);if(!C)continue;
+   const ax=(A.x-x)*kx,ay=(A.y-y)*ky,vx=(C.x-A.x)*kx,vy=(C.y-A.y)*ky,L2=vx*vx+vy*vy||1e-9,t=Math.max(0,Math.min(1,-(ax*vx+ay*vy)/L2)),dm=Math.hypot(ax+t*vx,ay+t*vy);
+   if(dm>=bd)continue;if(B&&!inBldg(A.x+(C.x-A.x)*t,A.y+(C.y-A.y)*t,B))continue;bd=dm;best={ka,e,t}}}
+ if(!best)return null;const{ka,e,t}=best,A=G.get(ka),C=G.get(e.t);if(e.d*t<.5)return{k:ka,m:bd};if(e.d*(1-t)<.5)return{k:e.t,m:bd};
+ const px=A.x+(C.x-A.x)*t,py=A.y+(C.y-A.y)*t,kp=px+','+py,b=e.r,kb=e.t;if(G.has(kp))return{k:kp,m:bd};
+ const mk=(o,to,d)=>({...o,t:to,d}),a1=mk(e,kp,e.d*t),a2=mk(b,ka,e.d*t),b1=mk(e,kb,e.d*(1-t)),b2=mk(b,kp,e.d*(1-t));a1.r=a2;a2.r=a1;b1.r=b2;b2.r=b1;
+ A.e[A.e.indexOf(e)]=a1;C.e[C.e.indexOf(b)]=b2;G.set(kp,{x:px,y:py,e:[a2,b1],lv:new Set([side])});if(EDC&&EDC.g===G)EDC.comp.set(kp,EDC.comp.get(ka));return{k:kp,m:bd}}
+// 끝점: 방이면 그 층 복도, 없거나 큰길과 안 이어져 있으면 건물까지(R._rmF 에 표시)
+function endNode(v){if(!v.rm)return nearest(v.ll,v.side);const C=edComp(),q=roomSnap(v.ll,v.side,v.rm);if(q&&C.comp.get(q.k)===C.main)return q;
+ R._rmF=1;return nearMain(v.ll)}
+function nearMain(ll){const C=edComp();let bi=-1,bd=1e18;const x=ll.lng,y=ll.lat,k=Math.cos(y*Math.PI/180);for(let i=0;i<GK.length;i++){if(C.comp.get(GK[i])!==C.main)continue;const dx=(GX[i]-x)*k,dy=GY[i]-y,d=dx*dx+dy*dy;if(d<bd){bd=d;bi=i}}return bi<0?nearest(ll):{k:GK[bi],m:Math.sqrt(bd)*110540}}
 // v66: 층 고르기 — 누른 곳(또는 내 위치) 근처 25m 안에 바깥 길과 여러 층의 실내 통로가 겹치면
 //      "어느 층인가요?"로 바깥(지상 길)·지상 n층·지하 n층 중에서 고르게 해요. 각 층에서 가장 가까운 가게·지물 이름을 같이 보여줘요.
 const sideLbl=sd=>sd==='out'?tr('바깥 길'):lvTxt(sd),sideIc=sd=>sd==='out'?'🌳':sd<0?'⬇️':'🏢';
@@ -3013,7 +3029,7 @@ function gateMap(){GATE=new Map();DOORN=new Map();for(const f of data.features){
  if(!(p.opening_hours||p.wheelchair||p.access||p.locked||p.foot))continue;const k=f.geometry.coordinates[0]+','+f.geometry.coordinates[1];if(G.has(k))GATE.set(k,p)}}
 function gateInfo(p,now){const o=ohOpen(p.opening_hours,now);const perm=['permit','private','customers','no'].includes(p.access)||p.locked==='yes'||p.foot==='no'||p.foot==='private';
  return{o,perm,wc:p.wheelchair}}
-function setEnd(w,v){R[w]=v;if(window.__rtStage)window.__rtStage(1);if(w==='v'){$('#rvrow').hidden=false;$('#rvadd').hidden=true}$('#route').hidden=false;document.body.classList.add('routing');$('#r'+w).value=v.name;{const s=$('#sheet');s.style.display='none';s.dataset.k=''}if(hl)hl.remove();   // v61: 숨긴 시트의 종류도 비워 칩이 '열림'으로 착각하지 않게
+function setEnd(w,v){if(v&&v.f&&v.f.properties._rm){const p=v.f.properties;if(p._rlv!=null){v.side=p._rlv;v.rm=p._rb||1}if(v.name===nm(p))v.name=roomNm(v.f)}R[w]=v;if(window.__rtStage)window.__rtStage(1);if(w==='v'){$('#rvrow').hidden=false;$('#rvadd').hidden=true}$('#route').hidden=false;document.body.classList.add('routing');$('#r'+w).value=v.name;{const s=$('#sheet');s.style.display='none';s.dataset.k=''}if(hl)hl.remove();   // v61: 숨긴 시트의 종류도 비워 칩이 '열림'으로 착각하지 않게
  if(!(R.a&&R.b)){(w==='a'||w==='v'?$('#rb'):$('#ra')).focus();clearRoute();routeLine();return}
  routeLine();findRoute(true);if(small())setMin(true)}
 const small=()=>matchMedia('(max-width:640px)').matches;
@@ -3227,13 +3243,14 @@ function findRoute(fit){
  if(R.type==='bus'){busRoute(fit);return}
  if(R.type==='walk'&&!R._sigW&&sigNeed()){R._sigW=1;const go=()=>{R._sigW=0;findRoute(fit)};Promise.race([sigForRoute(),new Promise(r=>setTimeout(r,2000))]).then(go,go);return}   // v597: 🚦 실시간 신호를 먼저 받아요(최대 2초)
  if(!G)buildGraph();
- const s=nearest(R.a.ll,R.a.side),t=nearest(R.b.ll,R.b.side);
+ R._rmF=0;let s=endNode(R.a),t=endNode(R.b);
  if(!s||!t){toast(tr('길 데이터를 찾지 못했어요'));return}
  const now=R.when||new Date(),fut=!!R.when;PEN=new Map();bClosedAt(now);
  for(const[k,p]of GATE){const g=gateInfo(p,now);let pen=0;if(g.o===false)pen+=4000;if(R.mode==='nostairs'&&g.wc==='no')pen+=4000;if(pen&&k!==s.k&&k!==t.k)PEN.set(k,pen)}
  if(R.mode==='shade'||R.mode==='sun'){try{shPrep(now)}catch(e){SHX.ok=false}}
  try{sigRoutePrep(now,fut)}catch(e){}
- const r=dijkstra(s.k,t.k);
+ let r=dijkstra(s.k,t.k);
+ if(!r){const s2=nearMain(R.a.ll),t2=nearMain(R.b.ll);if(s2.m<150&&t2.m<150&&(s2.k!==s.k||t2.k!==t.k)){const r2=dijkstra(s2.k,t2.k);if(r2){r=r2;s=s2;t=t2;if(R.a.rm||R.b.rm)R._rmF=1}}}   // v660: 그리다 만 실내 길(끊긴 조각)에 붙었으면 이어진 길로 다시
  if(!r){if(R.a.ll.distanceTo(R.b.ll)>800){odRoute(fit,tok);return}$('#rsum').innerHTML=`${tr('경로를 찾지 못했어요')}<small>${tr('두 곳을 잇는 길 데이터가 끊겨 있을 수 있어요')}</small>`;return}
  const ll=[R.a.ll,...r.path.map(k=>{const n=G.get(k);return L.latLng(n.y,n.x)}),R.b.ll];
  let len=s.m+t.m,ind=0,st=0;r.edges.forEach(e=>{len+=e.d;if(e.ind)ind+=e.d;if(e.st)st++});document.body.classList.toggle('rin',ind>0);
@@ -3269,7 +3286,7 @@ function findRoute(fit){
      s:[g.o===true?tr(fut?'그때 열림':'지금 열림'):g.o===false?`<em class="no">${tr(fut?'그때 닫힘':'지금 닫힘')}</em>`:'',g.perm?tr('출입 권한 필요'):'',g.wc==='no'?tr('휠체어 불가'):'',p.opening_hours?tr('운영 {v}',{v:esc(ohKo(p.opening_hours))}):''].filter(Boolean).join(' · ')})}}}
   if(t.m>15)steps.push({k:'walk',ic:'🚶',h:tr('도보 {d}',{d:fmtM(t.m)}),s:tr('목적지까지')});
   steps.push({k:'end',c:'#dc2626',h:esc(R.b.name),s:tr('도착'),t:clk(new Date(now.getTime()+min*6e4))});
-  $('#rsum').innerHTML+=tlHtml(steps);steps0=steps}
+  $('#rsum').innerHTML+=tlHtml(steps);steps0=steps;if(R._rmF)$('#rsum').innerHTML+=`<div class="rnote">🚪 ${esc(tr('강의실 앞 복도가 아직 지도에 이어져 있지 않아 건물까지만 안내해요'))}</div>`}
  const gs=r.path.filter(k=>GATE.has(k)).map(k=>{const p=GATE.get(k);if(nm(p))return p;const st=steps0.find(x=>x.k==='gate'&&x.gk===k);return st?{...p,name:st.nm}:p});
  if(gs.length){let warn=false;
   $('#rsum').innerHTML+=`<ul class="gates">${gs.map(p=>{const g=gateInfo(p,now);if(g.o===false)warn=true;
@@ -4482,8 +4499,10 @@ const SDJ={add:0,addB:0,at:0};async function sdJam(){if(Date.now()-SDJ.at<3*60e3
 // v603: 🛰 송도 셔틀 구간별 실시간 — 같은 길을 달리는 버스(6011 = 공항신도시JC~연세대앞, 6777·303·320·330 등 인천대교·영종대교를 지나는 인천 버스, 서버가 다리 위에서 잡힌 노선을 스스로 추가)의
 //   오늘 최근 90분 체크포인트 통과 시각(서버 /cpseg)으로 「지금 ÷ 평소」 비율을 구간마다 구해, 셔틀 예상 시각을 구간별로 늘이고 줄여요
 const SDC={at:0,seg:null,pts:[[37.401209,126.655020],[37.408999,126.625671],[37.470071,126.512919],[37.482215,126.494194],[37.490951,126.492934],[37.510941,126.523299],[37.520985,126.541198],[37.539756,126.566612],[37.553400,126.608811],[37.569830,126.668093],[37.571428,126.746226],[37.583198,126.788173],[37.583916,126.815027],[37.591711,126.836600],[37.582540,126.852361],[37.575104,126.865300],[37.564570,126.883603]]};
-async function sdSeg(){if(Date.now()-SDC.at<3*60e3)return SDC;SDC.at=Date.now();const j=await apiGet('/cpseg?c=songdo').catch(()=>null);if(j&&j.ok&&Array.isArray(j.구간)){const nm=j.체크포인트||[],m={};j.구간.forEach(g=>{const[a,b]=String(g.구간||'').split(' → ').map(x=>nm.indexOf(x));if(a<0||b<0)return;const ok=/^(실측|사이)/.test(g.근거||'')&&g.평소>0&&g.지금>0;m[a+'>'+b]={now:+g.지금,usu:+g.평소,ok,n:+g.지금건수||0}});SDC.seg=m}return SDC}
-function sdLiveAdj(pf,T){if(!pf||!pf.wp||!SDC.seg)return pf;const n=new Date(),tn=n.getHours()*60+n.getMinutes();if(T<tn-150||T>tn+30)return pf;
+async function sdSeg(){if(Date.now()-SDC.at<3*60e3)return SDC;SDC.at=Date.now();const j=await apiGet('/cpseg?c=songdo').catch(()=>null);if(j&&j.ok&&Array.isArray(j.구간)){const nm=j.체크포인트||[],m={};j.구간.forEach(g=>{const[a,b]=String(g.구간||'').split(' → ').map(x=>nm.indexOf(x));if(a<0||b<0)return;const ok=/^(실측|사이)/.test(g.근거||'')&&g.평소>0&&g.지금>0;m[a+'>'+b]={now:+g.지금,usu:+g.평소,ok,n:+g.지금건수||0}});SDC.seg=m;SDC.ok=Date.now()}return SDC}
+// v661: 화면을 켜 둔 동안 3분마다 새로 받아요(전엔 처음 열 때 한 번뿐). 셔틀이 다니는 시간에만, 15분 넘게 못 받으면 옛 값은 안 써요
+setInterval(()=>{try{if(document.hidden||!SH)return;const n=new Date(),d=n.getDay(),t=n.getHours()*60+n.getMinutes();const on=re=>SH.some(r=>!r.kind&&!r.hidden&&re.test(r.ref||'')&&(!r.days||r.days.includes(d))&&rT(r,d).some(T=>T>=t-100&&T<=t+30));if(on(/송도/)){sdSeg();sdJam().catch(()=>{})}if(on(/경복궁/))gbJam().catch(()=>{})}catch(e){}},185e3);
+function sdLiveAdj(pf,T){if(!pf||!pf.wp||!SDC.seg||Date.now()-(SDC.ok||0)>9e5)return pf;const n=new Date(),tn=n.getHours()*60+n.getMinutes();if(T<tn-150||T>tn+30)return pf;
  const mm=(a,b)=>Math.hypot((a[0]-b[0])*110540,(a[1]-b[1])*88000),K=[];
  SDC.pts.forEach((c,j)=>{let bt=null,bd=1500;for(const w of pf.wp){const d=mm(c,[w[1],w[2]]);if(d<bd){bd=d;bt=w[3]}}if(bt!=null)K.push([j,bt])});
  K.sort((a,b)=>a[1]-b[1]);if(K.length<2)return pf;const up=K[K.length-1][0]>K[0][0],Q=[K[0]];for(const k of K.slice(1)){const o=Q[Q.length-1];if(up?k[0]>o[0]:k[0]<o[0])Q.push(k)}
@@ -4499,7 +4518,7 @@ const SDTOD={'국제캠':[[600,960,72],[960,990,75],[990,1140,84]],'백양누리
 function sdTod(r,T){if(!/송도/.test(r&&r.ref||'')||T==null)return null;const a0=(r.stops[0]||{}).name||'',L=/국제캠/.test(a0)?SDTOD['국제캠']:/백양누리/.test(a0)?SDTOD['백양누리']:null;if(!L)return null;const t=((T%1440)+1440)%1440,x=L.find(([a,b])=>t>=a&&t<b);return x?x[2]:null}
 // 탈 구간의 소요 = max(그 출발 시각 실측 소요 × 구간 비율, 막힘 없을 때 66분 × 비율 + 지금 정체) — 둘 다 더하면 정체가 두 번 들어가서 큰 쪽만 써요
 function sdRideX(r,sa,sb,T,ride0){const x=sdX(r,sa&&sa.name),tod=sdTod(r,T);if(tod==null||!sa||!sb)return x;const L=r.len||(r.stops[r.stops.length-1]||{}).pos||1,f=Math.max(0,(sb.pos-sa.pos)/L);return Math.max(tod*f,66*f+x)-ride0}
-async function gbJam(){if(Date.now()-GBJ.at<3*60e3)return GBJ;const j=await apiGet('/gbjam');GBJ.at=Date.now();if(j&&j.ok&&j.add!=null){GBJ.add=+j.add;GBJ.addB=j.addB!=null?+j.addB:+j.add;GBJ.src=j.src||'';GBJ.g=j.g272&&!j.g272.err?j.g272:null;GBJ.rt=(j.같은길||[]).filter(x=>x.갈때&&x.갈때.지금!=null).map(x=>x.노선);GBJ.idx=j.idx||'';GBJ.ev=j.ev||[]}return GBJ}
+async function gbJam(){if(Date.now()-GBJ.at<3*60e3)return GBJ;const j=await apiGet('/gbjam');GBJ.at=Date.now();if(j&&j.ok&&j.add!=null){GBJ.ok=Date.now();GBJ.add=+j.add;GBJ.addB=j.addB!=null?+j.addB:+j.add;GBJ.src=j.src||'';GBJ.g=j.g272&&!j.g272.err?j.g272:null;GBJ.rt=(j.같은길||[]).filter(x=>x.갈때&&x.갈때.지금!=null).map(x=>x.노선);GBJ.idx=j.idx||'';GBJ.ev=j.ev||[]}return GBJ}
 function gbWhy(n){const a=[];const g=GBJ.g&&GBJ.g.to;if(/^272/.test(GBJ.src)&&g)a.push(GBJ.src==='272'&&(GBJ.rt||[]).length?tr('같은 길 버스 {r}번 실측',{r:GBJ.rt.join('·')})+(g.지금!=null?' '+tr('(272: 지금 {a}분 · 평소 {b}분)',{a:Math.round(g.지금),b:Math.round(g.평소!=null?g.평소:g.막힘없을때)}):''):tr('같은 길 버스(272·6011) 같은 시간대 평소 기록'));else if(GBJ.idx)a.push(tr('광화문 일대 {s}',{s:tr(GBJ.idx)}));const k=GBJ.ev.find(e=>/집회/.test(e.ty));if(k)a.push(tr('집회·행사 있음'));else if(GBJ.ev.length)a.push(tr('사고·공사 있음'));return tr('정체 대비 +{n}분',{n})+(a.length?' ('+a.join(' · ')+')':'')}
 function shHubs(ll,side,t0){const out=new Map();if(!SH||!RL.st||(window.EX&&window.EX.sh))return [];const m0=t0.getHours()*60+t0.getMinutes()+t0.getSeconds()/60,dw=t0.getDay();
  const MS=RL.st.filter(S=>(S.L||[]).some(k=>mjCap(RL.d.L[k])));
@@ -5505,7 +5524,7 @@ async function busRoute(fit){if(!R.when)await liveGet();
  let t0=R.when||new Date(),fut=!!R.when,m0=t0.getHours()*60+t0.getMinutes()+t0.getSeconds()/60,day=t0.getDay();
  // v197: 🏁 도착 시간 모드 — 그 시각까지 도착하는 셔틀 중 가장 늦게 출발해도 되는 것(정류장에서 2분 여유)
  const ARR=window.RWM==='arr'&&fut?m0:null,nowM=(()=>{const n=new Date();return n.toDateString()===t0.toDateString()?n.getHours()*60+n.getMinutes():-1e9})();
- const s=nearest(R.a.ll,R.a.side),t=nearest(R.b.ll,R.b.side);if(!s||!t){toast(tr('길 데이터를 찾지 못했어요'));return}
+ const s=endNode(R.a),t=endNode(R.b);if(!s||!t){toast(tr('길 데이터를 찾지 못했어요'));return}
  PEN=new Map();for(const[k,p]of GATE){if(gateInfo(p,t0).o===false&&k!==s.k&&k!==t.k)PEN.set(k,4000)}
  const w=e=>e.d*(e.st?1.4:1)*(e.hf||1)+(PEN.get(e.t)||0),wr=e=>e.d*(e.st?1.4:1)*((e.r&&e.r.hf)||1)+(PEN.get(e.t)||0);
  const O=shortest(G,s.k,null,w),D=shortest(G,t.k,null,wr);
@@ -5813,7 +5832,7 @@ $('#res').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
  if(b.dataset.rt!=null)return;
  if(b.dataset.d!=null){$('#res').style.display='none';$('#q').value=DICT[+b.dataset.d].k;showDict(DICT[+b.dataset.d]);return}
  if(b.dataset.i==null)return;
- const x=idx[+b.dataset.i];recAdd(x);$('#res').style.display='none';$('#q').value=x.n;
+ const x=idx[+b.dataset.i];recAdd(x);$('#res').style.display='none';$('#q').value=x.n;if(x.f.properties._rm){$('#q').blur();roomShow(x.f);return}
  const ls=levels(x.f.properties);if(ls&&lvl!=='all'&&!ls.includes(lvl)){lvl='all';lvBtns();draw()}
  const b2=L.geoJSON(x.f).getBounds();x.f.geometry.type==='Point'?map.setView(b2.getCenter(),19):map.fitBounds(b2,{maxZoom:19,padding:[30,30]});show(x.f)});
 document.addEventListener('click',e=>{if(!e.target.closest('.sbox'))$('#res').style.display='none'});
@@ -6161,13 +6180,13 @@ const SHP=[{re:/경복궁/,a:'백양누리',o:[0,1.4,2.4,3.5,4.8,10.3],wp:[['금
   wp:[['인천대교',37.4300,126.5650,10],['공항신도시JC',37.4932,126.4945,18.5],['검암역',37.5692,126.6737,30],['방화대교',37.5850,126.8110,40],['동문',37.56622,126.94592,67.7]]}];
 // v603: 🛰 경복궁 셔틀 구간 실시간 — 서울 272(이대부고 → 서울경찰청·경복궁역, 반대 방향도)가 동문 근처 ~ 경복궁역 교차로를 셔틀과 같은 길로 달려요.
 //   서버 /gbjam의 272 「지금(최근 실측) ÷ 평소」 비율로 동문 ~ 경복궁역 구간만 늘이고 줄여요(교내 구간은 그대로). 지금 달리거나 곧 출발하는 편에만
-function gbLiveAdj(r,pf,T){const g=GBJ.g;if(!g||!pf||T==null)return pf;const n=new Date(),tn=n.getHours()*60+n.getMinutes();if(T<tn-40||T>tn+20)return pf;
+function gbLiveAdj(r,pf,T){const g=GBJ.g;if(!g||!pf||T==null||Date.now()-(GBJ.ok||0)>9e5)return pf;const n=new Date(),tn=n.getHours()*60+n.getMinutes();if(T<tn-40||T>tn+20)return pf;
  const st=r.stops||[],gi=st.findIndex(x=>/경복궁/.test(x.name||'')),di=st.findIndex(x=>/동문/.test(x.name||''));if(gi<0||di<0||gi===di)return pf;
  const out=gi>di,G=out?g.to:g.from;if(!G||G.지금==null||!(G.평소>0))return pf;const k=Math.max(.6,Math.min(3,G.지금/G.평소)),a=Math.min(gi,di),b=Math.max(gi,di),t0=pf.o[a],t1=pf.o[b],sh=(t1-t0)*(k-1);if(Math.abs(sh)<.5)return pf;
  const f=t=>t<=t0?t:t>=t1?t+sh:t0+(t-t0)*k;
  return Object.assign({},pf,{o:pf.o.map(v=>Math.round(f(v)*10)/10),wp:pf.wp?pf.wp.map(w=>[w[0],w[1],w[2],Math.round(f(w[3])*10)/10]):pf.wp,live:Math.round(sh),warn:tr('🛰 같은 길 버스 실시간 반영 {d}',{d:(sh>0?'+':'')+Math.round(sh)+tr('분')})+' (272)'})}
 function shProf(r,T,day){if(r.kind)return null;const ref=r.ref||'',a0=lnorm(r.stops[0].name);
- for(const P of SHP)if(P.re.test(ref)&&a0.includes(lnorm(P.a))&&P.o.length===r.stops.length){const tod=sdTod(r,T),oL=P.o[P.o.length-1]||1;if(tod==null){const pf0={o:P.o,jam:0,warn:P.warn||'',wp:P.trk?trkWp(P,1):P.wp||null,k:1};return /경복궁/.test(ref)?gbLiveAdj(r,pf0,T):pf0}const k=tod/oL,pk=tod>=80;   // v572: 출발 시각별 실측 소요로 늘리거나 줄여요
+ for(const P of SHP)if(P.re.test(ref)&&a0.includes(lnorm(P.a))&&P.o.length===r.stops.length){const tod=sdTod(r,T),oL=P.o[P.o.length-1]||1;if(tod==null){const pf0={o:P.o,jam:0,warn:P.warn||'',wp:P.trk?trkWp(P,1):P.wp||null,k:1};if(/경복궁/.test(ref))return gbLiveAdj(r,pf0,T);if(/송도/.test(ref)){const pf=sdLiveAdj(pf0,T);if(pf.live)pf.warn=tr('🛰 같은 길 버스 실시간 반영 {d}',{d:(pf.live>0?'+':'')+pf.live+tr('분')});return pf}return pf0}const k=tod/oL,pk=tod>=80;   // v572: 출발 시각별 실측 소요로 늘리거나 줄여요
   const pf0={o:P.o.map(v=>Math.round(v*k*10)/10),jam:pk?2:0,warn:pk?'16:30~19시 출발은 퇴근길이라 실측 5회 79~91분(보통 84분)이에요':(P.warn||''),wp:P.trk?trkWp(P,k):P.wp?P.wp.map(w=>[w[0],w[1],w[2],Math.round(w[3]*k*10)/10]):null,k};
   if(/송도/.test(ref)){const pf=sdLiveAdj(pf0,T);if(pf.live)pf.warn=tr('🛰 같은 길 버스 실시간 반영 {d}',{d:(pf.live>0?'+':'')+pf.live+tr('분')});return pf}return pf0}
  const t=((T%1440)+1440)%1440,wk=day>=1&&day<=5;
@@ -9079,7 +9098,7 @@ setTimeout(appBanner,8000);
  {const f=stnSheet;stnSheet=function(s,li,tab){if(s)LS={k:'stn',ri:s.ri,li:li||0,tab:tab||'rt',h:s.n};return f.apply(this,arguments)}}
  {const f=lineSheet;lineSheet=function(q,re){if(q&&!re){const o={};['rid','no','type','name','ars','gg','tago','city','tn'].forEach(k=>{if(q[k]!=null&&typeof q[k]!=='object')o[k]=q[k]});if(q.from)o.from=slim(q.from);LS={k:'ln',o,h:q.no}}return f.apply(this,arguments)}}
  const BTN={menu:'mealbtn',tt:'ttbtn',dorm:'dormbtn',lib:'libbtn',clb:'clubb',chg:'chgbtn',ntc:'ntcbtn',fav:'favbtn',set:'setbtn',acc:'accbtn',now:'nowbtn'};
- const end=v=>v&&v.ll?{n:v.name,y:+v.ll.lat,x:+v.ll.lng}:null;
+ const end=v=>v&&v.ll?{n:v.name,y:+v.ll.lat,x:+v.ll.lng,...(v.side!=null?{sd:v.side}:{}),...(v.rm?{rm:v.rm}:{})}:null;
  const save=()=>{if(busy)return;try{const c=map.getCenter(),s={v:1,t:Date.now(),m:[+c.lat.toFixed(6),+c.lng.toFixed(6),+map.getZoom().toFixed(2)]},sh=$('#sheet'),rt=$('#route');
   if(document.body.classList.contains('routing')&&!rt.hidden&&(R.a||R.b))s.r={a:end(R.a),b:end(R.b),v:end(R.v),st:($('#rvstay')||{}).value||'',type:R.type,tu:!!R.typeUser,mode:R.mode,w:R.when?+new Date(R.when):0,wm:window.RWM||'dep',eng:window.ENG||'',min:rt.classList.contains('min'),sg:rt.classList.contains('peek')?0:document.body.classList.contains('rfull')?2:1,y:rt.scrollTop};
   if(sh.style.display!=='none'&&sh.style.display!==''){const k=sh.dataset.k||'',hd=(sh.querySelector('h2')||sh).textContent||'',tb=document.querySelector('#tabbar [aria-current=page]');
@@ -9095,7 +9114,7 @@ setTimeout(appBanner,8000);
  const scr=(el,y)=>{if(!(y>4))return;let off=false;const x=()=>{off=true};el.addEventListener('touchstart',x,{once:true,passive:true});wait(()=>off||el.scrollHeight-el.clientHeight>=y,9000).then(()=>{if(!off)el.scrollTop=y})};
  if(RST0)(async()=>{const S=RST0;let hit=false;const un=()=>{hit=true};['touchstart','mousedown','keydown'].forEach(e=>addEventListener(e,un,{capture:true,once:true,passive:true}));
   try{await wait(()=>typeof data!=='undefined'&&data&&!$('#load'),25000);if(hit&&!S.r&&!S.s)return;
-   const LL=q=>({name:q.n,ll:L.latLng(q.y,q.x)});
+   const LL=q=>({name:q.n,ll:L.latLng(q.y,q.x),...(q.sd!=null?{side:q.sd}:{}),...(q.rm?{rm:q.rm}:{})});
    if(S.r&&!(R.a||R.b)){const q=S.r;if(!document.body.classList.contains('routing'))$('#rbtn').click();
     R.type=q.type||'walk';R.typeUser=!!q.tu;document.querySelectorAll('#rtype button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.t===R.type)));
     if(q.mode){R.mode=q.mode;document.querySelectorAll('#rmode button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.m===R.mode)))}if(q.eng)window.ENG=q.eng;
@@ -9116,7 +9135,11 @@ setTimeout(appBanner,8000);
    if(S.r||S.s)toast(tr('보던 화면을 이어서 열었어요'))}
   catch(e){}finally{setTimeout(()=>{busy=false;if(document.hidden)save()},1200);setTimeout(()=>{try{sessionStorage.removeItem('ym_resume_try')}catch(e){}},8000)}})()}
 setTimeout(()=>{const g=GO0;if(g==='route'){const rb0=$('#rbtn');if(rb0&&!document.body.classList.contains('routing'))rb0.click();return}const t={meal:'meal',shuttle:'shuttle',tt:'tt'}[g];const b=t&&document.querySelector(`#tabbar [data-tab=${t}]`);if(b)b.click()},4000);
-const APP_V='v658',CHLOG=[
+const APP_V='v661',CHLOG=[
+ ['v661','📅 시간표 맨 위의 학기를 크게 바꾸고, 누르면 바로 다른 학기로 갈 수 있어요. 계절학기 기간에는 시간표와 과목 찾기가 「겨울 계절학기」로 먼저 열리고, 학기를 바꾸면 과목 목록도 같이 바뀌어요. 🏢 층 지도에서 방 이름이 화장실·프린터·사물함 아이콘에 가려지거나 잘리던 것과, 같은 화장실 아이콘이 여러 개 겹치던 것을 고쳤어요.'],
+ ['v661','🚐 송도 셔틀의 「같은 길 버스 실시간 반영」이 아침·저녁 편에는 안 먹던 것을 고쳤어요. 송도·경복궁 셔틀 모두 화면을 켜 두면 3분마다 새 교통 상황으로 다시 계산해요.'],
+ ['v660','🚪 강의실 호수로 찾기: 지도에 그려진 방의 호수를 읽어서 「B103」「상본B103」「대우관 B103」 어느 쪽으로 검색해도 그 방이 나오고, 누르면 그 층 지도로 바로 열려요. 📅 시간표에서 수업의 길찾기·위치를 누르면 건물이 아니라 강의실 앞 복도까지 안내해요(방이 아직 안 그려진 곳은 예전처럼 건물까지). 🐞 그리다 만 실내 통로가 있는 건물에서 길찾기가 실패하던 것도 이어진 길로 다시 찾아요.'],
+ ['v659','📅 시간표에서 수업이 겹칠 때 강의실 이름이 양옆으로 잘리던 것을 고쳤어요. 좁은 칸에서는 「경영 / 101」처럼 줄을 바꿔 다 보여줘요. 과목 찾기에서는 이미 담은 수업 글자가 까맣게 묻히지 않고, 겹치는 자리는 빨간 빗금으로 표시돼요. 위쪽 시간표 이름이 잘리던 것도 고쳤어요.'],
  ['v658','🚌 대중교통 길찾기에서 버스 구간을 정류장끼리 직선으로 잇지 않고 실제 도로를 따라 그려요. 도로 모양을 못 구한 구간만 직선으로 남아요.'],
  ['v658','🚶 바로 앞 정류장인데 걷는 길이 옆 길로 빙 돌아가게 그려지던 것과, 「실시간 · 시간표」 버튼이 글자를 가리던 것을 고쳤어요.'],
  ['v657','🔄 다른 앱을 쓰다 돌아왔을 때 화면이 처음으로 돌아가던 불편을 줄였어요. 폰이 메모리를 비우려고 페이지를 껐다 켜도 보던 지도 위치·길찾기 경로·정류장·역·노선 화면을 이어서 열어요. 이 기록은 폰의 이 탭 안에만 있고 서버로 보내지 않아요.'],
@@ -9807,7 +9830,8 @@ Promise.all([fetch('data.json',{cache:'no-cache'}).then(r=>{DLM=r.headers.get('l
  }
  const s=new Set();d.features.forEach(f=>{const p=f.properties;if(!(p.indoor||['corridor','elevator','steps'].includes(p.highway)||(f.geometry.type==='Point'&&nm(p)&&p._in)))return;(levels(p)||[]).forEach(l=>{if(/^-?\d+$/.test(l)&&+l>=-5&&+l<=13)s.add(l)})});
  LV=[...s].sort((a,b)=>b-a);lvBtns();
- idx=d.features.filter(f=>nm(f.properties)&&!f.properties._cen).map(f=>{const p=f.properties;const k=KO[p.amenity]||KO[p.shop]||KO[p.highway]||(p.building?tr('건물'):p.indoor?tr('실내'):'');const al=aliasToks(nm(p));const ss=Object.keys(p).filter(x=>x==='name'||x.indexOf('name:')===0).map(x=>p[x]).concat(k).filter(Boolean).join(' ').toLowerCase()+' '+al.join(' ').toLowerCase();return{f,n:nm(p),k,a:al.slice(0,3).join('·'),s:ss,sn:msq(ss)}}).sort((a,b)=>{const q=x=>/^[\d\-\s]+$/.test(x.n)?0:x.k==='건물'?2:1;return q(b)-q(a)});
+ try{roomPrep(d)}catch(e){}
+ idx=d.features.filter(f=>nm(f.properties)&&!f.properties._cen).map(f=>{const p=f.properties;const k=KO[p.amenity]||KO[p.shop]||KO[p.highway]||(p.building?tr('건물'):p.indoor?tr('실내'):'');const al=aliasToks(nm(p));const ss=Object.keys(p).filter(x=>x==='name'||x.indexOf('name:')===0).map(x=>p[x]).concat(k).filter(Boolean).join(' ').toLowerCase()+' '+al.join(' ').toLowerCase()+(p._rs?' '+p._rs:'');return{f,n:p._rm?roomNm(f):nm(p),k:p._rm&&p._rlv!=null?tr('강의실·방')+' · '+lvTxt(p._rlv):k,a:al.slice(0,3).join('·'),s:ss,sn:msq(ss)}}).sort((a,b)=>{const q=x=>/^[\d\-\s]+$/.test(x.n)?0:x.k==='건물'?2:1;return q(b)-q(a)});
  poiOn=map.getZoom()>=17;LOD=map.getZoom()>=16.5?1:0;draw();makeLabels();clubIdx();$('#load').remove();try{stnDraw()}catch(e){}railLoad();
  map.on('zoomend',()=>{const on=map.getZoom()>=17,ld=map.getZoom()>=16.5?1:0;   /* v374: 실내·주변 동네 상세는 16.5부터(16에선 1만6천 개를 그려서 버벅였어요) */if(on!==poiOn||ld!==LOD){poiOn=on;LOD=ld;draw()}});
  map.on('moveend',idleMv(()=>{const f=bfUnder();if(BF.off&&f&&f.properties.id===BF.off)return;if(!f)BF.off=null;bfUpdate()}));bfUpdate();
@@ -9987,9 +10011,10 @@ function ttResolve(room){const r=String(room||'').replace(/\s+/g,'').toUpperCase
 // 수업·일정 {id,kind:'class'|'event',name,prof,cr(학점),code,cat(이수구분),color,slots:[{d,a,b(분),room,bk,bn,on(동영상·원격)}]}
 const TTMAX=3;
 // ── 학기: 'YYYY-1' 1학기 · 'YYYY-S' 여름학기 · 'YYYY-2' 2학기 · 'YYYY-W' 겨울학기
-function ttSemCur(d){d=d||new Date();const y=d.getFullYear(),m=d.getMonth()+1;return m<=2?`${y}-1`:m<=6?`${y}-1`:m<=8?`${y}-2`:`${y}-2`}
+function ttSemCur(d){d=d||new Date();const y=d.getFullYear(),m=d.getMonth()+1,md=m*100+d.getDate();if(md>=1222)return `${y}-W`;if(md<=119)return `${y-1}-W`;if(md>=622&&md<=725)return `${y}-S`;   // v661: 계절학기 기간이면 계절학기가 「지금 학기」
+ return m<=2?`${y}-1`:m<=6?`${y}-1`:m<=8?`${y}-2`:`${y}-2`}
 const ttSemName=ttSemCur;
-function semLabel(id){const m=String(id||'').match(/^(\d{4})-(\w)/);if(!m)return id||'';const k={'1':'1학기','2':'2학기','S':'여름학기','W':'겨울학기'}[m[2]]||m[2];return tr('{y}년 {k}',{y:m[1],k:tr(k)})}
+function semLabel(id){const m=String(id||'').match(/^(\d{4})-(\w)/);if(!m)return id||'';const k={'1':'1학기','2':'2학기','S':'여름 계절학기','W':'겨울 계절학기'}[m[2]]||m[2];return tr('{y}년 {k}',{y:m[1],k:tr(k)})}
 function semOrd(id){const m=String(id||'').match(/^(\d{4})-(\w)/);return m?(+m[1])*10+({'1':1,'S':2,'2':3,'W':4}[m[2]]||0):0}
 function semAround(){const c=ttSemCur(),y=+c.slice(0,4),out=[];for(let yy=y-1;yy<=y+1;yy++)['1','S','2','W'].forEach(k=>out.push(`${yy}-${k}`));const o=semOrd(c);return out.filter(x=>Math.abs(semOrd(x)-o)<=12).sort((a,b)=>semOrd(b)-semOrd(a))}
 // ── 테마(색 묶음)
@@ -10013,7 +10038,13 @@ function ttStore(){let o=lsGet(TTK,null),dirty=false;
  if(!o.list.length){const t=ttNew(tr('시간표 1'));o.list=[t];o.cur=t.id;dirty=true}
  if(!o.list.some(t=>t.id===o.cur)){const s=ttSemCur();const d=o.def[s];o.cur=(o.list.find(t=>t.id===d)||o.list.find(t=>t.sem===s)||o.list[0]).id}
  o.list.forEach(t=>{if(!o.def[t.sem]||!o.list.some(x=>x.id===o.def[t.sem]))o.def[t.sem]=o.list.find(x=>x.sem===t.sem).id});
+ if(!o.semSel&&o.list.length===1&&!o.list[0].c.length&&o.list[0].sem!==ttSemCur()&&semOrd(o.list[0].sem)<semOrd(ttSemCur())){const t=o.list[0];t.sem=ttSemCur();o.def={[t.sem]:t.id};dirty=true}   // v661: 비어 있는 첫 시간표는 지금 학기를 따라가요
  if(dirty)lsSet(TTK,o);return o}
+// v661: 학기 바로 바꾸기 — 그 학기 시간표가 있으면 열고, 없으면 만들어요(비어 있던 첫 시간표는 학기만 옮겨요)
+function ttPickSem(sem){if(!/^\d{4}-\w$/.test(sem||''))return;const S=ttStore(),c=S.list.find(x=>x.id===S.cur);if(c.sem===sem)return;let t=S.list.find(x=>x.id===S.def[sem])||S.list.find(x=>x.sem===sem);
+ if(!t){if(!c.c.length&&S.list.filter(x=>x.sem===c.sem).length===1){delete S.def[c.sem];c.sem=sem;t=c}else{t=ttNew(tr('시간표 {n}',{n:1}),sem);S.list.push(t)}S.def[sem]=t.id}
+ if(t!==c&&!c.c.length&&c.name===tr('시간표 {n}',{n:1})&&S.list.filter(x=>x.sem===c.sem).length===1){S.list=S.list.filter(x=>x!==c);delete S.def[c.sem]}
+ S.cur=t.id;S.semSel=1;lsSet(TTK,S)}
 function ttLoad(){const S=ttStore();const t=S.list.find(t=>t.id===S.cur);return t}
 function ttSave(t){t.upd=Date.now();const S=ttStore();const i=S.list.findIndex(x=>x.id===t.id);if(i>=0)S.list[i]=t;else S.list.push(t);lsSet(TTK,S)}
 function ttCr(t){return t.c.filter(c=>c.kind!=='event').reduce((s,c)=>s+(+c.cr||0),0)}
@@ -10060,15 +10091,38 @@ function ttParse(text){const res=[];
   const onlineAll=ONW.test(all)&&!rooms.some(isRoomTok);
   res.push({kind:'class',name,prof,cr:crm?+crm[1]:'',code:cm?cm[0]:'',cat,slots:ttPair(tf,rooms[0]||'',onlineAll)})}
  return res}
+// ===== v660: 🚪 강의실(호수) — OSM indoor=room 의 ref(없으면 name 속 번호)를 읽어 검색·시간표·길찾기에서 방까지 이어요 =====
+const rnN=s=>String(s||'').toUpperCase().replace(/[\s호]/g,'').replace(/^[-·]+/,'');
+function roomPrep(d){const BL=d.features.filter(f=>f.properties.building&&/Polygon/.test(f.geometry.type)&&nm(f.properties)),by=new Map(BL.map(f=>[f.properties.id,f]));let BX=null;
+ for(const f of d.features){const p=f.properties;if(p.indoor!=='room'||p._cen)continue;
+  const nr=String(nmko(p)||'').match(/(?:^|\s)([A-Za-z]?\d{2,4}(?:-\d)?)\s*호?(?=$|[\s(])/),raw=p.ref||(nr&&!/층/.test(nmko(p))?nr[1]:'');if(!raw)continue;
+  const rs=String(raw).split(/[;,]/).map(rnN).filter(Boolean);if(!rs.length)continue;
+  const [x,y]=fPt(f);let b=by.get(p._bid);
+  if(!b){if(!BX)BX=BL.map(q=>({q,b:fBox(q)}));const hit=BX.filter(o=>x>=o.b[0]&&x<=o.b[2]&&y>=o.b[1]&&y<=o.b[3]&&inBldg(x,y,o.q)).sort((u,v)=>(u.b[2]-u.b[0])*(u.b[3]-u.b[1])-(v.b[2]-v.b[0])*(v.b[3]-v.b[1]))[0];b=hit&&hit.q}
+  const l=(levels(p)||[]).find(v=>/^-?\d+$/.test(v));
+  p._rm=rs;p._rb=b?b.properties.id:'';p._rlv=l==null?null:+l;if(!nmko(p))p.name=String(raw).trim();
+  const bn=b?nN(nmko(b.properties)):'',ab=bn?TTABBR.filter(t=>nN(t[1])===bn).map(t=>t[0]):[];
+  p._rs=rs.flatMap(z=>[z,z+'호',...ab.flatMap(a=>[a+z,...(/[A-Z]$/.test(a)&&z[0]===a.slice(-1)?[a+z.slice(1)]:[])]),...(b?[bShort(nmko(b.properties))+' '+z]:[])]).join(' ').toLowerCase()}}
+function inBldg(x,y,f){const g=f.geometry;return (g.type==='Polygon'?[g.coordinates]:g.coordinates).some(q=>inRing(x,y,q[0]))}
+function bldById(id){return id?data.features.find(f=>f.properties.id===id&&f.properties.building):null}
+function roomNm(f){const p=f.properties,b=(data?bldById(p._rb):null),n=nm(p),bn=b?bShort(nm(b.properties)):'';return bn&&!n.includes(bn)?bn+' '+n:n}
+// 시간표의 강의실 글자(예: 상본B103, 공D406, 백S204) → 지도에 그려진 방. 건물 이름과 호수가 둘 다 맞을 때만
+function roomFind(room,bk){if(!room||!data)return null;for(const one of String(room).split(/[,\/]+/)){const full=rnN(one);if(!full)continue;const q=ttResolve(one),k=bk||(q&&q.k);if(!k)continue;
+  const B=bldById(k),bn=B?nN(nmko(B.properties)):'',c=new Set([full]);if(q&&q.rest){const z=rnN(q.rest);c.add(z);const L1=/([A-Z])$/.exec(String(q.ab||'').toUpperCase());if(L1)c.add(L1[1]+z)}
+  const hit=data.features.find(f=>{const p=f.properties;if(!p._rm||p._cen||!p._rm.some(z=>c.has(z)))return false;if(p._rb===k)return true;const b=bldById(p._rb);return !!(b&&bn&&nN(nmko(b.properties))===bn)});if(hit)return hit}
+ return null}
+function roomShow(f){const p=f.properties,b=p._rb;if(lvl!=='all'){lvl='all';lvBtns()}if(b&&p._rlv!=null){BF.pick[b]=String(p._rlv);if(BF.off===b)BF.off=null}
+ const c=center(f);map.setView(c,19,{animate:false});if(BF.id===b&&p._rlv!=null&&BF.lv!==String(p._rlv))bfSet(String(p._rlv));else draw();show(f)}
 function ttBuildingFeat(s){if(!s.bk)return null;const j=idxOf(s.bk);return j<0?null:idx[j].f}
 function ttToday(t,now){const d=now.getDay(),m=now.getHours()*60+now.getMinutes();
  const L2=[];t.c.forEach((c,ci)=>c.slots.forEach((s,si)=>{if(s.d===d)L2.push({c,ci,s,si,a:s.a,b:s.b})}));L2.sort((x,y)=>x.a-y.a);
  const live=L2.filter(x=>!x.s.on);return {L:L2,m,cur:live.find(x=>x.a<=m&&m<x.b)||L2.find(x=>x.a<=m&&m<x.b),next:live.find(x=>x.a>m)||L2.find(x=>x.a>m)}}
 function ttWalk(s1,s2){const f1=ttBuildingFeat(s1),f2=ttBuildingFeat(s2);if(!f1||!f2||s1.bk===s2.bk)return null;const p=fPt(f1),q=fPt(f2);return Math.max(1,Math.round(mDist(p[0],p[1],q[0],q[1])*1.3/WSPD/60))}
-function ttGo(s){const f=ttBuildingFeat(s);if(!f){toast(tr('강의실 건물을 아직 못 정했어요 · 수업을 눌러 건물을 골라주세요'));return}
+function ttGo(s){const rf=roomFind(s.room,s.bk);if(rf){setEnd('b',{name:roomNm(rf)+(rf.properties._rlv!=null?' · '+lvTxt(rf.properties._rlv):''),ll:center(rf),f:rf});if(typeof me!=='undefined'&&me&&!R.a)$('#rme').click();return}
+ const f=ttBuildingFeat(s);if(!f){toast(tr('강의실 건물을 아직 못 정했어요 · 수업을 눌러 건물을 골라주세요'));return}
  setEnd('b',{name:(s.bn||nm(f.properties))+(s.room?' · '+s.room:''),ll:center(f),f});
  if(typeof me!=='undefined'&&me&&!R.a)$('#rme').click()}
-function ttShowB(s){const f=ttBuildingFeat(s);if(!f)return;map.fitBounds(L.geoJSON(f).getBounds(),{maxZoom:19,padding:[30,30]});show(f)}
+function ttShowB(s){const rf=roomFind(s.room,s.bk);if(rf){roomShow(rf);return}const f=ttBuildingFeat(s);if(!f)return;map.fitBounds(L.geoJSON(f).getBounds(),{maxZoom:19,padding:[30,30]});show(f)}
 const hh12=h=>{h=h%24;return h>12?h-12:h===0?12:h};
 // 주간 표: 겹치는 칸은 옆으로 나란히(최대 3줄) · 테마·글씨 크기·보여줄 정보·시작 시간 반영
 function ttLayout(t,ex){ex=ex||[];const all=t.c.flatMap((c,ci)=>c.slots.map((s,si)=>({c,ci,s,si})));const ss=all.map(x=>x.s).concat(ex);
@@ -10079,12 +10133,14 @@ function ttLayout(t,ex){ex=ex||[];const all=t.c.flatMap((c,ci)=>c.slots.map((s,s
   const flush=()=>{const lanes=[];grp.forEach(x=>{let k=lanes.findIndex(e=>e<=x.s.a);if(k<0){k=lanes.length;lanes.push(0)}lanes[k]=x.s.b;x.lane=k});grp.forEach(x=>x.nl=lanes.length);grp=[]};
   it.forEach(x=>{if(x.s.a>=end&&grp.length)flush();grp.push(x);end=Math.max(end,x.s.b)});if(grp.length)flush()});
  return {all,days,h0,h1}}
+// v659: 겹쳐서 좁아진 칸(nar)은 글자를 자르지 않고 줄을 바꿔요 — 강의실은 「경영 / 101」처럼 건물과 호수 사이에서. 칸이 짧으면 교수명보다 강의실을 먼저 보여줘요
+const ttRoomHtml=r=>esc(r).replace(/([가-힣])(?=[A-Za-z\d])/g,'$1<wbr>');
 function ttGridHtml(t,now,opt){opt=opt||{};const pv=opt.prev||[];const {all,days,h0,h1}=ttLayout(t,pv);if(!all.length&&!opt.empty)return '';
  const H=Math.round(40+(t.fs||12)*1.2),TOP=24,fs=t.fs||12,sh=t.show||{p:true,r:true};let blocks='';
  all.forEach(x=>{const col=days.indexOf(x.s.d);if(col<0)return;const W=`((100% - 30px) / ${days.length})`;const top=TOP+(x.s.a-h0*60)/60*H,ht=Math.max(18,(x.s.b-x.s.a)/60*H-2);
   const dim=pv.some(p=>p.d===x.s.d&&p.a<x.s.b&&x.s.a<p.b);
-  blocks+=`<button type="button" class="ttb${x.c.kind==='event'?' ev':''}${x.s.on?' on':''}${dim?' dim':''}" data-tsb="${x.ci}:${x.si}" style="--c:${x.c.color};color:${ttInk(x.c.color)};font-size:${fs-1}px;left:calc(30px + ${W} * ${col} + ${W} / ${x.nl} * ${x.lane});width:calc(${W} / ${x.nl} - 2px);top:${top}px;height:${ht}px"><b style="font-size:${fs}px">${esc(x.c.name)}</b>${sh.p&&x.c.prof?`<small>${esc(x.c.prof)}</small>`:''}${sh.r?(x.s.on?`<small>🎥 ${esc(tr('동영상'))}</small>`:x.s.room?`<small>${esc(x.s.room)}</small>`:''):''}</button>`});
- pv.forEach(p=>{const col=days.indexOf(p.d);if(col<0)return;const W=`((100% - 30px) / ${days.length})`;blocks+=`<i class="ttpvb${p.on?' on':''}" data-pvtop="${TOP+(p.a-h0*60)/60*H}" style="left:calc(30px + ${W} * ${col});width:calc(${W} - 2px);top:${TOP+(p.a-h0*60)/60*H}px;height:${Math.max(18,(p.b-p.a)/60*H-2)}px">${p.on?'🎥':''}</i>`});
+  const nar=x.nl>1,fz=nar?Math.max(9,fs-(x.nl>2?3:1)):fs;blocks+=`<button type="button" class="ttb${nar?' nar':''}${x.c.kind==='event'?' ev':''}${x.s.on?' on':''}${dim?' dim':''}" data-tsb="${x.ci}:${x.si}" style="--c:${x.c.color};color:${ttInk(x.c.color)};font-size:${fz-1}px;left:calc(30px + ${W} * ${col} + ${W} / ${x.nl} * ${x.lane});width:calc(${W} / ${x.nl} - 2px);top:${top}px;height:${ht}px"><b${nar&&sh.r&&x.s.room?` class="cl${ht<(fz>10?58:52)?' c1':''}"`:''} style="font-size:${fz}px${nar&&sh.r&&x.s.room?`;-webkit-line-clamp:${Math.max(1,Math.floor((ht-6-fz*2.36*(ht<70?1:1.5))/(fz*1.18)))}`:''}">${esc(x.c.name)}</b>${sh.p&&x.c.prof&&!(nar&&ht<96)?`<small>${esc(x.c.prof)}</small>`:''}${sh.r?(x.s.on?`<small>🎥 ${esc(tr('동영상'))}</small>`:x.s.room?`<small class="rm">${ttRoomHtml(x.s.room)}</small>`:''):''}</button>`});
+ pv.forEach(p=>{const col=days.indexOf(p.d);if(col<0)return;const W=`((100% - 30px) / ${days.length})`;const hit=all.some(x=>x.s.d===p.d&&p.a<x.s.b&&x.s.a<p.b);blocks+=`<i class="ttpvb${p.on?' on':''}${hit?' hit':''}" data-pvtop="${TOP+(p.a-h0*60)/60*H}" style="left:calc(30px + ${W} * ${col});width:calc(${W} - 2px);top:${TOP+(p.a-h0*60)/60*H}px;height:${Math.max(18,(p.b-p.a)/60*H-2)}px">${p.on?'🎥':''}</i>`});
  return `<div class="ttg${opt.cls?' '+opt.cls:''}" style="--n:${days.length};height:${TOP+(h1-h0)*H+4}px"><div class="ttgh" style="left:0;width:30px"></div>${days.map((d,i)=>`<div class="ttgh${now&&d===now.getDay()?' on':''}" style="left:calc(30px + (100% - 30px) / ${days.length} * ${i});width:calc((100% - 30px) / ${days.length})">${esc(tr(TDAY[d]))}</div>`).join('')}
   ${Array.from({length:h1-h0},(_,i)=>`<div class="ttgp" style="top:${TOP+i*H}px;height:${H}px">${hh12(h0+i)}</div>`).join('')}${blocks}</div>`}
 // v445: 📅 시간표 탭 맨 위 — 로그인 안 했으면 「시간표를 안전하게 저장하려면 로그인을 추천해요」(이 기기 브라우저에만 저장돼서 기록 삭제·기기 변경 때 사라질 수 있어서). ✕ 누르면 7일 동안 숨겨요
@@ -10099,7 +10155,7 @@ function showTT(){const s=$('#sheet');s.dataset.k='tt';const S=ttStore(),t=S.lis
  else if(isCur)top=`<div class="ttnext"><b>${esc(tr('오늘 남은 수업이 없어요'))}</b></div>`;
  const mine=S.list.filter(x=>x.sem===t.sem);
  const tabs=`<div class="tttabs">${mine.map(x=>`<button type="button" data-tsel="${x.id}" aria-pressed="${x.id===S.cur}">${S.def[x.sem]===x.id?'★ ':''}${esc(x.name)}</button>`).join('')}<button type="button" data-tnew="1" aria-label="${esc(tr('새 시간표'))}">＋</button></div>`;
- const head=`<div class="tttop"><button type="button" class="ttsem" data-tsems="1"><small>${esc(semLabel(t.sem))} ▾</small><b>${esc(t.name)}</b></button><span class="ttcr">${esc(tr('{n}학점',{n:ttCr(t)}))}</span><button type="button" class="tti" data-tana="1" aria-label="${esc(tr('시간표 분석'))}">📊</button><button type="button" class="tti" data-tcal="1" aria-label="${esc(tr('캘린더'))}">📆</button><button type="button" class="tti" data-tmenu="1" aria-label="${esc(tr('시간표 설정'))}">⚙️</button></div>`;
+ const head=`<div class="ttsemr"><label class="ttsemp"><span aria-hidden="true">🎓</span><select data-tsemp aria-label="${esc(tr('학기'))}">${[...new Set([...semAround(),...S.list.map(x=>x.sem)])].sort((a,b)=>semOrd(b)-semOrd(a)).map(x=>{const n=S.list.filter(z=>z.sem===x&&z.c.length).length;return `<option value="${esc(x)}"${x===t.sem?' selected':''}>${esc(semLabel(x))}${n?' ✓':''}</option>`}).join('')}</select><i aria-hidden="true">▾</i></label></div>${t.sem!==ttSemCur()?`<button type="button" class="ttsnow" data-tsnow="1">${esc(tr('지금은 {s}예요 · 바꾸기',{s:semLabel(ttSemCur())}))}</button>`:''}<div class="tttop"><button type="button" class="ttsem" data-tsems="1"><b>${esc(t.name)}</b></button><span class="ttcr">${esc(tr('{n}학점',{n:ttCr(t)}))}</span><button type="button" class="tti" data-tana="1" aria-label="${esc(tr('시간표 분석'))}">📊</button><button type="button" class="tti" data-tcal="1" aria-label="${esc(tr('캘린더'))}">📆</button><button type="button" class="tti" data-tmenu="1" aria-label="${esc(tr('시간표 설정'))}">⚙️</button></div>`;
  const ov=ttMaxOverlap(t.c);
  const today=isCur&&T.L.length?`<h3 class="fvh">${esc(tr('오늘'))} (${esc(tr(TDAY[now.getDay()]))})</h3>`+T.L.map((x,i)=>{const nx=T.L.slice(i+1).find(y=>!y.s.on&&y.a>=x.b);let mv='';
   if(nx&&!x.s.on){const w=ttWalk(x.s,nx.s),gap=nx.a-x.b;if(w!=null)mv=`<div class="ttmv${w>gap?' warn':''}">🚶 ${esc(tr('다음 강의실까지 도보 약 {n}분',{n:w}))} · ${esc(tr('쉬는 시간 {g}분',{g:gap}))}${w>gap?' ⚠️':''}</div>`}
@@ -10119,7 +10175,7 @@ function showTT(){const s=$('#sheet');s.dataset.k='tt';const S=ttStore(),t=S.lis
  s.querySelectorAll('[data-ted]').forEach(b=>b.onclick=()=>ttEdit(+b.dataset.ted));
  s.querySelector('[data-tfind]').onclick=showCS;{const eb=s.querySelector('[data-tempty]');if(eb)eb.onclick=()=>showER()}s.querySelector('[data-tpaste]').onclick=ttPaste;s.querySelectorAll('[data-tadd]').forEach(b=>b.onclick=()=>ttEdit(-1,b.dataset.tadd));
  s.querySelectorAll('[data-tsel]').forEach(b=>b.onclick=()=>{const S2=ttStore();S2.cur=b.dataset.tsel;lsSet(TTK,S2);showTT()});
- s.querySelector('[data-tnew]').onclick=()=>ttNewSheet(t.sem);s.querySelector('[data-tsems]').onclick=ttSemSheet;
+ s.querySelector('[data-tnew]').onclick=()=>ttNewSheet(t.sem);s.querySelector('[data-tsems]').onclick=ttSemSheet;s.querySelector('[data-tsemp]').onchange=e=>{ttPickSem(e.target.value);showTT()};{const b=s.querySelector('[data-tsnow]');if(b)b.onclick=()=>{ttPickSem(ttSemCur());showTT()}}
  s.querySelector('[data-tmenu]').onclick=ttMenu;s.querySelector('[data-tana]').onclick=ttAnalysis;s.querySelector('[data-tcal]').onclick=()=>showCal();
  setTimeout(()=>map.invalidateSize(),0)}
 // 시간표 목록(학기별)
@@ -10345,7 +10401,7 @@ async function showER(){const s=$('#sheet');s.dataset.k='tt';s.innerHTML=`<butto
   const unk=tr('건물 미확인'),gs=[...G.entries()].sort((a,b)=>(a[0]===unk)-(b[0]===unk)||b[1].length-a[1].length);const late=m<8*60||m>=22*60;
   s.querySelector('.erres').innerHTML=`<p class="setnote">${tr('{d}요일 {t} 기준 · 수업 없는 강의실 {n}곳 / 수강편람에 나온 강의실 {all}곳',{d:TDAY[d],t:hm(m),n:free.length,all:M.size})}${late?' · '+tr('수업 시간 밖이라 건물이 잠겨 있을 수 있어요'):''}</p>`+
    gs.map(([g,fs])=>`<details class="erg"${gs.length<=4?' open':''}><summary><b>${esc(g)}</b> <small>${fs.length}${tr('곳')}</small></summary><div class="erl">${fs.map(f=>`<button type="button" class="erb${f.left>=90?' long':''}" data-erk="${esc(f.o.r)}"><b>${esc(f.o.r)}</b><small>${f.until>=1440?tr('오늘 수업 끝'):tr('{t}까지 · {d}',{t:hm(f.until),d:dur(f.left)})}</small></button>`).join('')}</div></details>`).join('')||`<p>${esc(tr('조건에 맞는 빈 강의실이 없어요'))}</p>`;
-  s.querySelectorAll('[data-erk]').forEach(b=>b.onclick=()=>{const o=M.get(String(b.dataset.erk).replace(/\s+/g,''));if(o&&o.bk)ttShowB({bk:o.bk});else toast(tr('이 강의실의 건물 위치를 아직 몰라요'))})};
+  s.querySelectorAll('[data-erk]').forEach(b=>b.onclick=()=>{const o=M.get(String(b.dataset.erk).replace(/\s+/g,''));if(o&&o.bk)ttShowB({bk:o.bk,room:o.r});else toast(tr('이 강의실의 건물 위치를 아직 몰라요'))})};
  s.innerHTML=`<button class="x" aria-label="${tr('닫기')}">✕</button><h2>🚪 ${esc(tr('빈 강의실'))} <small>${esc(sem.id)} · ${esc(cp)}</small></h2>
   <div class="erctl"><select id="erd">${[1,2,3,4,5,6].map(i=>`<option value="${i}"${i===ER.d?' selected':''}>${TDAY[i]}${tr('요일')}</option>`).join('')}<option value="0"${ER.d===0?' selected':''}>${TDAY[0]}${tr('요일')}</option></select><input id="ert" type="time" step="600" value="${hm(ER.m)}"><button type="button" id="ernow">${tr('지금')}</button></div>
   <input id="erq" type="search" placeholder="${esc(tr('건물·강의실 검색 (예: 공학원, 새천)'))}" value="${esc(ER.q)}">
@@ -10358,7 +10414,7 @@ async function showCS(){const s=$('#sheet');s.dataset.k='tt';
  s.innerHTML=`<button class="x" aria-label="${tr('닫기')}">✕</button><h2>🔍 ${esc(tr('과목 찾기'))}</h2><p>${esc(tr('불러오는 중…'))}</p>`;s.style.display='block';
  s.querySelector('.x').onclick=()=>{s.style.display='none';s.dataset.k=''};
  const sems=await csIndex();if(!sems.length){csEmpty();return}
- {const tt=ttLoad();if(!CS.semSet&&sems.some(x=>x.id===tt.sem)){CS.sem=tt.sem}CS.semSet=1}
+ {const tt=ttLoad();if((!CS.semSet||CS.sem!=='local')&&sems.some(x=>x.id===tt.sem)){CS.sem=tt.sem}CS.semSet=1}
  const L2=await csData(CS.sem);CS.cnt=await cartCounts(csSemOf(CS.sem));csRender(L2)}
 function csEmpty(){const s=$('#sheet');
  s.innerHTML=`<button class="x" aria-label="${tr('닫기')}">✕</button><h2>🔍 ${esc(tr('과목 찾기'))}</h2>
@@ -10399,7 +10455,7 @@ function csRender(L2){const s=$('#sheet'),t=ttLoad(),f=CS.f;const cnt=CS.cnt||{}
    <small class="cs2">${[c.t||tr('시간 없음'),[c.hy&&c.hy!=='0'&&(LANG==='ko'?c.hy+tr('학년'):tr('학년')+' '+c.hy),c.k,c.cr!=null&&tr('{n}학점',{n:c.cr})].filter(Boolean).join(' '),c.c].filter(Boolean).map(x=>`<span class="csu">${esc(x)}</span>`).join('<i>·</i>')}</small>
    ${ft.hit&&!got?`<small class="csw">${esc(ft.n>TTMAX?tr('⛔ 같은 시간 {m}개 초과',{m:TTMAX}):tr('⚠️ 시간 겹침 (넣을 수는 있어요)'))}</small>`:''}</button>
    ${on?`<p class="csnote">${esc(tr('비고'))}: ${esc([...tags,c.nt].filter(Boolean).join(', '))}</p><p class="setnote">${esc(c.d||'')}</p><div class="ttbtns">${got?`<button type="button" data-rmc="${i}">${esc(tr('시간표에서 빼기'))}</button>`:`<button type="button" class="pri red" data-add="${i}" ${ft.n>TTMAX?'disabled':''}>${esc(tr('시간표에 추가'))}</button>`}</div>`:''}</div>`};
- const semSel=CS.idx.length>1||CS.sem==='local'?`<select data-sem>${CS.idx.map(x=>`<option value="${esc(x.id)}"${x.id===CS.sem?' selected':''}>${esc(x.local?tr('이 기기에 불러온 목록'):semLabel(x.id))} (${x.n})</option>`).join('')}</select>`:`<span class="cssem">${esc(semLabel(CS.sem))}</span>`;
+ const semSel=CS.idx.length>1||CS.sem==='local'?`<select data-sem>${CS.idx.map(x=>`<option value="${esc(x.id)}"${x.id===CS.sem?' selected':''}>${esc(x.local?tr('이 기기에 불러온 목록'):semLabel(x.id))}</option>`).join('')}</select>`:`<span class="cssem">${esc(semLabel(CS.sem))}</span>`;
  const grid=ttGridHtml(t,null,{empty:1,prev:op?op._sl:[],cls:'csgrid'});
  s.innerHTML=`<div class="cstop"><button class="x" aria-label="${tr('닫기')}">✕</button><div class="tthead"><b>${esc(t.name)}</b><span class="ttcr">${esc(tr('{n}학점',{n:ttCr(t)}))}</span>${semSel}</div><div class="csgw">${grid}</div></div>
  <div class="csqt">${[['all','전체'],['n','과목명'],['p','교수명'],['c','과목코드'],['r','장소']].map(([k,n])=>`<label><input type="radio" name="csqt" value="${k}"${CS.qt===k?' checked':''}><span>${esc(tr(n))}</span></label>`).join('')}</div>
@@ -10429,7 +10485,7 @@ function csRender(L2){const s=$('#sheet'),t=ttLoad(),f=CS.f;const cnt=CS.cnt||{}
  s.querySelectorAll('.csf select').forEach(x=>x.onchange=()=>{f[x.dataset.f]=x.value;CS.lim=40;CS.open=-1;csRender(L2)});
  s.querySelectorAll('.csf button[data-t]').forEach(x=>x.onclick=()=>{f[x.dataset.t]=!f[x.dataset.t];CS.lim=40;CS.open=-1;csRender(L2)});
  s.querySelector('[data-sort]').onclick=()=>{CS.sort=CS.sort==='cnt'?'':'cnt';CS.open=-1;csRender(L2)};
- const ss=s.querySelector('[data-sem]');if(ss)ss.onchange=async()=>{CS.sem=ss.value;CS.open=-1;const L3=await csData(CS.sem);CS.cnt=await cartCounts(csSemOf(CS.sem));csRender(L3)};
+ const ss=s.querySelector('[data-sem]');if(ss)ss.onchange=async()=>{CS.sem=ss.value;ttPickSem(CS.sem);CS.open=-1;const L3=await csData(CS.sem);CS.cnt=await cartCounts(csSemOf(CS.sem));csRender(L3)};
  const mo=s.querySelector('[data-more]');if(mo)mo.onclick=()=>{const y=s.scrollTop;CS.lim+=40;csRender(L2);s.scrollTop=y};
  s.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{const y=s.scrollTop;const i=+b.dataset.open;CS.open=CS.open===i?-1:i;csRender(L2);s.scrollTop=y});
  s.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const c=R2[+b.dataset.add],t2=ttLoad();const r=ttAddAll(t2,[csItem(c)]);
@@ -11739,7 +11795,10 @@ header button:active,#lv button:active,.lfab:active,.mapbtn:active,#mehere:activ
 #sheet .ttb.on{opacity:.88;outline:2px dashed rgba(255,255,255,.8);outline-offset:-3px}
 #sheet .tttop{display:flex;align-items:center;gap:6px;margin:6px 0 2px}
 #sheet .ttsem{border:0;background:none;text-align:left;padding:0;color:var(--ink);flex:1;min-width:0}
-#sheet .ttsem small{display:block;color:var(--sub);font-size:12px}#sheet .ttsem b{font-size:19px}
+#sheet .ttsem b{font-size:19px}
+#sheet .ttsemr{margin:8px 0 6px}#sheet .ttsemp{position:relative;display:flex;align-items:center;gap:8px;min-height:46px;border:1.5px solid #003876;border-radius:12px;background:var(--surface);padding:0 14px;color:var(--ink)}
+#sheet .ttsemp select{flex:1;min-width:0;appearance:none;-webkit-appearance:none;border:0;background:none;color:inherit;font:inherit;font-size:17px;font-weight:800;padding:10px 0;margin:0;width:100%}#sheet .ttsemp i{font-style:normal;font-size:16px;font-weight:800;pointer-events:none}#sheet .ttsemp:focus-within{outline:2px solid #1558c0;outline-offset:2px}
+#sheet .ttsnow{display:block;width:100%;text-align:left;border:0;border-radius:10px;background:#fff7e0;color:#7a4b00;font-size:14px;font-weight:700;padding:10px 14px;margin:0 0 6px}
 #sheet .tttop .ttcr{background:#fff1e6;color:#c2410c;border-radius:8px;padding:2px 8px;font-size:12.5px;font-weight:800}
 #sheet .tti{width:38px;height:38px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-size:18px}
 #sheet .ttdef{background:#fee2e2;color:#dc2626;border-radius:999px;padding:1px 7px;font-size:11px;font-weight:800}
@@ -11770,7 +11829,11 @@ header button:active,#lv button:active,.lfab:active,.mapbtn:active,#mehere:activ
 #sheet .cstop{position:sticky;top:-12px;z-index:3;background:var(--bg);padding-top:4px;margin:0 -4px;padding:4px 4px 6px;box-shadow:0 6px 10px -8px rgba(0,0,0,.25)}
 #sheet .csgw{max-height:min(32vh,260px);overflow:auto;border-radius:12px}
 #sheet .csgw .ttg{margin:0}
-#sheet .ttb.dim{filter:brightness(.45) saturate(.6)}
+#sheet .ttb.dim{background:color-mix(in srgb,var(--c) 42%,#fff);color:#1f2937!important}#sheet .ttb.nar b.cl{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;flex:none}#sheet .ttb.nar b.c1{display:block;white-space:nowrap}
+#sheet .ttpvb.hit{border-color:#dc2626;background:repeating-linear-gradient(135deg,rgba(220,38,38,.13) 0 6px,transparent 6px 13px)}
+#sheet .ttb{justify-content:flex-start;align-items:stretch}#sheet .ttb small{text-align:left}
+#sheet .ttb.nar{padding:3px 2px 3px 3px;letter-spacing:-.04em}#sheet .ttb.nar b{line-height:1.18}#sheet .ttb.nar small{white-space:normal;word-break:keep-all;overflow-wrap:anywhere;text-overflow:clip;font-size:inherit;line-height:1.18;flex:none}
+#sheet .cstop .tthead>b{flex:1 1 0;min-width:0;font-size:14px}@media(max-width:480px){#sheet .cstop .tthead>b{display:none}}#sheet .cstop .tthead select{order:-1;flex:0 0 auto;max-width:72%;font-size:15px;font-weight:800;border:1.5px solid #003876;appearance:none;-webkit-appearance:none;padding:5px 22px 5px 9px;text-overflow:ellipsis;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23667085' stroke-width='1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center}
 #sheet .ttpvb{position:absolute;margin-left:1px;border:3px solid #f97316;border-radius:7px;background:rgba(249,115,22,.12);z-index:2;pointer-events:none;font-style:normal;display:flex;align-items:center;justify-content:center}
 #sheet .csh{display:grid!important;grid-template-columns:1fr auto;column-gap:8px}
 #sheet .csh>small{grid-column:1/3}#sheet .csn{min-width:0}
