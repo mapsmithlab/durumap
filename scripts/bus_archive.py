@@ -716,6 +716,10 @@ def build_stats(hdir, sdir, route):
         if j.get("nveh"):
             nvday[d] = j["nveh"]
         for k, t, st, ob, si, co, ci, lo, tid in plist:
+            if st == 0 and co == 1:   # v672: 좌석을 안 세는 일반버스는 0석으로 와요 → 「여유」인데 0석이면 모름
+                st = None
+            if si == 0 and ci == 1:
+                si = None
             # 0~3시 통과는 전날 운행(막차)으로 셈
             sd, tt = (d - dt.timedelta(days=1), t + 1440) if t < 180 else (d, t)
             days.setdefault(sd, []).append((k, tt, st, ob, si, co, ci, lo, tid))
