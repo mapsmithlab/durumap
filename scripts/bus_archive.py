@@ -703,8 +703,9 @@ def build_stats(hdir, sdir, route):
     stations = {}
     raw = {f.split(".")[0]: load_hist(os.path.join(hdir, f)) for f in files}
     for ds, j in raw.items():
-        for o, ars, nm in j.get("stations") or []:
-            stations[o] = [o, ars, nm]
+        for x in j.get("stations") or []:   # v668: 경기·인천 노선은 12/20부터 값이 4개 이상이에요(정류장 ID 등) → 앞 3개만 써요
+            if len(x) >= 3:
+                stations[x[0]] = [x[0], x[1], x[2]]
         d = dt.date.fromisoformat(ds)
         if "pass" in j:   # v333: 통과 기록 형식 (v406부터 직접관측 여부가 4번째 값)
             g = lambda p, i: p[i] if len(p) > i else None
