@@ -278,7 +278,7 @@ h1{font-size:22px;line-height:1.1;margin:0;font-weight:700}
 <header>
 <div class="top"><h1><span class="logo" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%"><rect width="100%" height="100%" rx="112" fill="#003876"/><g transform="translate(256 256) scale(1.0) translate(-256 -222)"><ellipse cx="256" cy="321" rx="168" ry="60" fill="none" stroke="#ffc928" stroke-width="23"/><path d="M256 353 L175.78 175.19 A88 88 0 1 1 336.22 175.19 Z" fill="#fff"/><circle cx="256" cy="182" r="35" fill="#003876"/><path d="M88 321 A168 60 0 0 0 424 321" fill="none" stroke="#ffc928" stroke-width="23" stroke-linecap="butt"/><circle cx="107" cy="349" r="21" fill="#fff" stroke="#ffc928" stroke-width="9"/></g></svg></span><span class="ttl">두루맵</span><span class="subttl" data-i18n="연대맵">연대맵</span></h1><span class="tag">비공식 프로토타입 · OSM 데이터</span></div>
 <div class="srow"><div class="sbox"><input id="q" type="search" placeholder="건물·강의실·편의시설 검색" data-i18n-ph="건물·강의실·편의시설 검색" autocomplete="off"><div id="res"></div></div><button id="rbtn" type="button" aria-label="길찾기" data-i18n-aria="길찾기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 9-9 9-9-9z"/><path d="M9.5 13.5V11a1 1 0 0 1 1-1H15"/><path d="M13 8l2 2-2 2"/></svg><span data-i18n="길찾기">길찾기</span></button><div class="lngw"><button id="lngbtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="언어" title="언어">KO</button><div id="lngmenu" role="menu" hidden><button type="button" data-l="ko" role="menuitem" lang="ko">한국어</button><button type="button" data-l="en" role="menuitem" lang="en">English</button><button type="button" data-l="ja" role="menuitem" lang="ja">日本語</button><button type="button" data-l="zh" role="menuitem" lang="zh">中文</button></div></div></div>
-<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기"><small class="ver17" data-i18n="개발자의 데이터 기여 SINCE 2017">개발자의 데이터 기여 SINCE 2017</small>SINCE 2026.12.14 · <b>v683</b></button>
+<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기"><small class="ver17" data-i18n="개발자의 데이터 기여 SINCE 2017">개발자의 데이터 기여 SINCE 2017</small>SINCE 2026.12.14 · <b>v688</b></button>
 </header>
 <style>
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg);scrollbar-width:none}
@@ -1916,10 +1916,30 @@ const NAT_OK=['wood','scrub','grassland','heath','water','wetland','bare_rock','
 let BFB=[];const BF={id:null,lv:null,pick:{}};
 function bfLevels(id){return [...(bLv.get(id)||[])].filter(l=>/^-?\d+$/.test(l)).sort((a,b)=>b-a)}
 function bfDefault(id){const L2=bfLevels(id);if(BF.pick[id]&&L2.includes(BF.pick[id]))return BF.pick[id];return L2.includes('1')?'1':L2.filter(l=>+l>0).pop()||L2[L2.length-1]}
+// ===== v686: 지하층이 땅 위 건물보다 넓은 건물(대우관 등) — 외곽선 밖에 있는 지하 방·복도도 그 건물로 이어요 =====
+// 1) 같은 층의 indoor=level 외곽선 안이면 그 외곽선이 덮는 건물  2) 외곽선이 없으면 캠퍼스 안에서 25m 이내 가장 가까운 건물. 지하층(level<0)만 봐요
+function ugLink(d,BB){const mid=g=>{let c=g.coordinates;if(g.type==='Point')return c;if(g.type==='LineString')return c[Math.floor(c.length/2)];while(Array.isArray(c[0][0]))c=c[0];let x=0,y=0;c.forEach(q=>{x+=q[0];y+=q[1]});return[x/c.length,y/c.length]};
+ const ring=g=>{let r=g.coordinates;while(Array.isArray(r[0][0]))r=r[0];return r},NB=BB.filter(B=>/[가-힣A-Za-z]{2}/.test(nm(B.f.properties)||'')&&inCampus((B.a+B.c)/2,(B.b+B.e)/2)),kx=88200,ky=111000;
+ const under=p=>{const l=levels(p);return l&&l.length&&l.every(v=>+v<0)?l:null};
+ const own=(B,p,ls,r)=>{const id=B.f.properties.id;if(!bLv.has(id))bLv.set(id,new Set());ls.forEach(l=>bLv.get(id).add(l));p._bid=p._ug=id;if(r)(B.xt||(B.xt=[])).push(r)};
+ const LV=[],mv=[];for(const f of d.features){const p=f.properties;if(p.indoor!=='level'||!/Polygon/.test(f.geometry.type))continue;const ls=under(p);if(!ls)continue;const r=ring(f.geometry);let best=null,bs=0;
+  for(const B of NB){const o=rBB(r);if(B.c<o[0]||B.a>o[2]||B.e<o[1]||B.b>o[3])continue;const q=B.polys[0][0],n=q.filter(v=>inRing(v[0],v[1],r)).length/q.length,a=(B.c-B.a)*(B.e-B.b);if(n>=.5&&a>bs){bs=a;best=B}}
+  if(best){own(best,p,ls,r);LV.push({B:best,ls,r})}}
+ for(const f of d.features){const p=f.properties,g=f.geometry;if(p.building||p.indoor==='level')continue;if(!(p.indoor&&p.indoor!=='no'||['corridor','steps','elevator'].includes(p.highway)))continue;const ls=under(p);if(!ls)continue;
+  const [x,y]=mid(g),hs=LV.filter(o=>o.ls.some(l=>ls.includes(l))&&inRing(x,y,o.r)),h=hs.find(o=>o.B.f.properties.id===p._bid)||hs[0];
+  if(h&&p._bid&&h.B.f.properties.id!==p._bid)mv.push([p._bid,ls]);   // v688: 옆 건물 바로 밑까지 뻗은 지하층이면 그 층 외곽선을 믿어요
+  if(h){own(h.B,p,ls);continue}
+  if(p._bid){if(g.type==='LineString')p._ug=p._bid;continue}
+  if(!/Polygon/.test(g.type)||!inCampus(x,y))continue;let best=null,bd=25;
+  for(const B of NB){if(x<B.a-.0004||x>B.c+.0004||y<B.b-.0004||y>B.e+.0004)continue;for(const P of B.polys){const q=P[0];for(let i=1;i<q.length;i++){const ax=(q[i-1][0]-x)*kx,ay=(q[i-1][1]-y)*ky,bx=(q[i][0]-x)*kx,by=(q[i][1]-y)*ky,dx=bx-ax,dy=by-ay,t=Math.max(0,Math.min(1,-(ax*dx+ay*dy)/(dx*dx+dy*dy||1))),D=Math.hypot(ax+t*dx,ay+t*dy);if(D<bd){bd=D;best=B}}}}
+  if(best)own(best,p,ls,ring(g))}
+ for(const [id,ls] of mv)for(const l of ls)if(!d.features.some(f=>f.properties._bid===id&&(levels(f.properties)||[]).includes(l))&&bLv.has(id))bLv.get(id).delete(l)}
 function bfUnder(){if(WS.on)return WS.bf;if(lvl!=='all'||map.getZoom()<18||R.a&&R.b&&$('#route')&&$('#route').style.display!=='none'&&routeL)return null;const c=map.getCenter(),x=c.lng,y=c.lat;
- for(const B of BFB){if(x<B.a||x>B.c||y<B.b||y>B.e)continue;if(B.polys.some(q=>inRing(x,y,q[0])))return B.f}return null}
+ for(const B of BFB){if(x<B.a||x>B.c||y<B.b||y>B.e)continue;if(B.polys.some(q=>inRing(x,y,q[0])))return B.f}
+ for(const B of BFB)if(B.xt&&B.xt.some(r=>inRing(x,y,r)))return B.f;
+ return null}
 function bfMembers(bf){const S=new WeakSet();if(!bf)return S;const polys=bf.geometry.type==='Polygon'?[bf.geometry.coordinates]:bf.geometry.coordinates;
- for(const f of data.features){const p=f.properties;if(p.building||f===bf)continue;if(!(p.indoor||p.level!=null||['corridor','steps','elevator'].includes(p.highway)||f.geometry.type==='Point'))continue;
+ for(const f of data.features){const p=f.properties;if(p.building||f===bf)continue;if(p._ug){if(p._ug===bf.properties.id)S.add(p);if(p._ug!==p._bid||f.geometry.type!=='LineString')continue}if(!(p.indoor||p.level!=null||['corridor','steps','elevator'].includes(p.highway)||f.geometry.type==='Point'))continue;
   let c=f.geometry.coordinates;if(f.geometry.type==='Point'){}else if(f.geometry.type==='LineString'){c=c[Math.floor(c.length/2)]}else{let r=c;while(Array.isArray(r[0][0]))r=r[0];let x=0,y=0;r.forEach(q=>{x+=q[0];y+=q[1]});c=[x/r.length,y/r.length]}
   if(polys.some(q=>inRing(c[0],c[1],q[0])))S.add(p)}return S}
 function bfUpdate(force){const f=bfUnder(),id=f?f.properties.id:null;if(id===BF.id&&!force){bfPanel();return}BF.id=id;BF.lv=id?bfDefault(id):null;BF.mem=bfMembers(f);if(data)draw();bfPanel();if(labels&&labels.upd)labels.upd()}
@@ -9361,7 +9381,12 @@ setTimeout(appBanner,8000);
    if(S.r||S.s)toast(tr('보던 화면을 이어서 열었어요'))}
   catch(e){}finally{setTimeout(()=>{busy=false;if(document.hidden)save()},1200);setTimeout(()=>{try{sessionStorage.removeItem('ym_resume_try')}catch(e){}},8000)}})()}
 setTimeout(()=>{const g=GO0;if(g==='route'){const rb0=$('#rbtn');if(rb0&&!document.body.classList.contains('routing'))rb0.click();return}const t={meal:'meal',shuttle:'shuttle',tt:'tt'}[g];const b=t&&document.querySelector(`#tabbar [data-tab=${t}]`);if(b)b.click()},4000);
-const APP_V='v683',CHLOG=[
+const APP_V='v688',CHLOG=[
+  ['v688','지하층이 옆 건물 바로 밑까지 뻗어 있어도 지하 강의실을 원래 건물의 방으로 알아봐요.'],
+  ['v687','건물 밖 땅 아래에 있는 지하 강의실이 학교 밖 건물로 잘못 이어지지 않게 했어요.'],
+  ['v686','대우관처럼 지하층이 땅 위 건물보다 넓은 곳도 지하 강의실을 그 건물의 방으로 알아봐요. 건물 밖 땅 아래에 있는 방도 층별 지도와 시간표에서 열려요.'],
+  ['v685','시간표의 대우관 별관(대별)과 한국어학당(KLI) 강의실도 건물을 찾아요.'],
+  ['v684','시간표에 「백N613」처럼 백양관 북쪽(백N) 강의실이 있어도 위치를 찾아요.'],
   ['v683','도착 정보가 새로고침될 때 화면이 맨 위로 튀던 문제를 고쳤어요. 정류장, 노선, 길찾기 화면이 보던 자리를 지키고, 직접 옮겨 둔 지도도 저절로 움직이지 않아요. 노선 화면의 정류장 사이 속도 단위도 km/h로 바로잡았어요.'],
   ['v682','광주의 길찾기 요금을 실제 요금표에 맞췄어요. 도시철도와 시내버스는 갈아타도 1,250원 하나만 계산하고, 나주·담양·화순·함평·장성 버스로 갈아탈 때는 반값 환승 요금을 더해요.'],
   ['v681','대구, 대전, 광주 버스 색도 도시마다 쓰는 버스 종류 색에 맞췄어요. 같은 간선버스라도 대구는 하늘색, 대전은 파랑, 광주는 노랑으로 보여요.'],
@@ -10108,6 +10133,7 @@ Promise.all([fetch('data.json',{cache:'no-cache'}).then(r=>{DLM=r.headers.get('l
     let pts=f.geometry.type==='Point'?[f.geometry.coordinates]:f.geometry.type==='LineString'?[f.geometry.coordinates[0],f.geometry.coordinates[f.geometry.coordinates.length-1]]:[];
     if(!pts.length&&(f.geometry.type==='Polygon'||f.geometry.type==='MultiPolygon')&&!p.building){let r=f.geometry.coordinates;while(Array.isArray(r[0][0]))r=r[0];let x=0,y=0;r.forEach(q=>{x+=q[0];y+=q[1]});pts=[[x/r.length,y/r.length]]}
     for(const[x,y]of pts)for(const B of (BG.get(Math.floor(x/GC)+'_'+Math.floor(y/GC))||[])){if(x<B.a||x>B.c||y<B.b||y>B.e)continue;if(B.polys.some(q=>inRing(x,y,q[0]))){const id=B.f.properties.id;if(ls){if(!bLv.has(id))bLv.set(id,new Set());ls.forEach(l=>bLv.get(id).add(l))}if(!p._bid)p._bid=id}}});
+   ugLink(d,BB);
    BFB=BB.filter(B=>bLv.has(B.f.properties.id)&&[...bLv.get(B.f.properties.id)].length>1);
  }
  const s=new Set();d.features.forEach(f=>{const p=f.properties;if(!(p.indoor||['corridor','elevator','steps'].includes(p.highway)||(f.geometry.type==='Point'&&nm(p)&&p._in)))return;(levels(p)||[]).forEach(l=>{if(/^-?\d+$/.test(l)&&+l>=-5&&+l<=13)s.add(l)})});
@@ -10267,11 +10293,11 @@ const TTK='ym_tt',TDAY=['일','월','화','수','목','금','토'];
 const TTC=['#2563eb','#16a34a','#dc2626','#9333ea','#ea580c','#0891b2','#ca8a04','#db2777','#4f46e5','#059669'];
 // 강의실 약어 → 건물 이름(OSM). 학교 공식 '강의동 안내' 표 기준(2026-12-14 형이 준 자료). 긴 약어부터 맞춰봐요.
 // [약어, OSM 건물 이름, 공식 건물번호, 공식 건물명]
-const TTABBR=[['상본','대우관','512','대우관(본관)'],['상별','대우관 별관','514','대우관(별관)'],['경영','경영관','212','경영관'],['과S','과학원','323','과학원'],['과','과학관','322','과학관'],
+const TTABBR=[['상본','대우관','512','대우관(본관)'],['상별','대우관 별관','514','대우관(별관)'],['대별','대우관 별관','514','대우관(별관)'],['KLI','한국어학당','','한국어학당'],['경영','경영관','212','경영관'],['과S','과학원','323','과학원'],['과','과학관','322','과학관'],
  ['공A','제1공학관','121','제1공학관'],['공B','제2공학관','122','제2공학관'],['공C','제3공학관','123','제3공학관'],['공D','제4공학관','124','제4공학관'],['석','GS칼텍스 산학협력관','115','GS칼텍스산학협력관'],
  ['외','외솔관','525','외솔관'],['위','위당관','527','위당관'],['신','신학관','523','원두우신학관'],['연','연희관','511','연희관'],['광','광복관','308','광복관'],
  ['음(A)','음악관A','213','음악관 A'],['음(B)','음악관B','213','음악관 B'],['음A','음악관A','213','음악관 A'],['음B','음악관B','213','음악관 B'],['삼','삼성관','325','삼성관'],
- ['교','교육과학관','526','교육과학관'],['체','체육교육관','306','체육교육관'],['스포츠','스포츠과학관','305','스포츠과학관'],['백S','백양관','310','백양관'],['아','아펜젤러관','503','아펜젤러관'],
+ ['교','교육과학관','526','교육과학관'],['체','체육교육관','306','체육교육관'],['스포츠','스포츠과학관','305','스포츠과학관'],['백S','백양관','310','백양관'],['백N','백양관','310','백양관'],['아','아펜젤러관','503','아펜젤러관'],
  ['빌','빌링슬리관','512','빌링슬리관'],['루','루스채플','208','루스채플'],['원','루스채플','208','원일한홀(루스채플 내)'],['새천','새천년관','606','새천년관'],
  ['I자A','자유관 A','302','자유관A'],['I자B','자유관 B','301','자유관B'],['I진A','진리관 A','401','진리관A'],['I진B','진리관 B','402','진리관B'],['I진C','진리관 C','403','진리관C'],['I진D','진리관 D','404','진리관D'],['I종','종합관','501','종합관']]
  .sort((a,b)=>b[0].length-a[0].length);
