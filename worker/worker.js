@@ -1732,10 +1732,11 @@ const kmClean = (s) => String(s == null ? "" : s).trim();
 // 하루 편성: [출항 HHMM, 배, 출항지, 도착지, 면허항로코드, 운항항로코드, 방향(1 정·2 역), 안 뜨는 사유, 상태, 항로 이름]
 async function komsaDay(env, d, day) {
   const today = kstDay(kstNow()).replace(/\D/g, "");
-  return rtCached(d, `komsa:${day}`, day === today ? 10 * 60e3 : 3 * 3600e3, async () => ({ L: (await dgAll(env, "B554035/oprt-schd-info-v2/get-oprt-schd-info-v2", `dataType=JSON&rlvtYmd=${day}`)).map((x) => {
+  return rtCached(d, `komsa2:${day}`, day === today ? 10 * 60e3 : 3 * 3600e3, async () => ({ L: (await dgAll(env, "B554035/oprt-schd-info-v2/get-oprt-schd-info-v2", `dataType=JSON&rlvtYmd=${day}`)).map((x) => {
     const st = kmClean(x.nvg_stts_nm), se = kmClean(x.nvg_se_nm), bad = /통제|결항|비운항|미운항|취소|휴항/;
     const why = kmClean(x.nnavi_rsn_nm) || kmClean(x.cntrl_rsn_nm) || kmClean(x.cnls_etc_rsn) || (bad.test(st) ? st : bad.test(se) ? se : "");
-    return [kmClean(x.sail_tm).padStart(4, "0"), kmClean(x.psnshp_nm), kmClean(x.oport_nm), kmClean(x.dest_nm), kmClean(x.lcns_seawy_cd), kmClean(x.nvg_seawy_cd), kmClean(x.nvg_drc_cd), why, st, kmClean(x.nvg_seawy_nm)]; }).filter((x) => /^([01]\d|2[0-3])[0-5]\d$/.test(x[0])) }));
+    const ran = /운항중|완료|도착/.test(st) ? "" : why;   // v474
+    return [kmClean(x.sail_tm).padStart(4, "0"), kmClean(x.psnshp_nm), kmClean(x.oport_nm), kmClean(x.dest_nm), kmClean(x.lcns_seawy_cd), kmClean(x.nvg_seawy_cd), kmClean(x.nvg_drc_cd), ran, st, kmClean(x.nvg_seawy_nm), se, why]; }).filter((x) => /^([01]\d|2[0-3])[0-5]\d$/.test(x[0])) }));
 }
 async function komsaLines(env, d) {   // {면허|운항: [[순번, 기항지, 정방향 정박, 역방향 정박], ...]}
   return rtCached(d, "komsaline", 7 * 86400e3, async () => { const m = {}; (await dgAll(env, "B554035/oprt-line-info-v2/get-oprt-line-info-v2", "dataType=JSON")).forEach((x) => { const k = kmClean(x.lcns_seawy_cd) + "|" + kmClean(x.nvg_seawy_cd); (m[k] = m[k] || []).push([+x.portcl_sn || 0, kmClean(x.portcl_nm), x.fwd_stp_yn === "N" ? 0 : 1, x.rev_stp_yn === "N" ? 0 : 1]); }); Object.values(m).forEach((L) => L.sort((p, q) => p[0] - q[0])); return { m }; });
@@ -4102,8 +4103,28 @@ async function trnTick(env) {
   } catch (e) { s.bad[ymd] = (s.bad[ymd] || 0) + 1; s.err = ymd + " " + String(e && e.message || e).split(env.BUS_KEY).join("***").slice(0, 80); }
   await save();
 }
+// v474: GET /trnlate?q=1@부산,3@동대구 → 그 역에 평소 몇 시 몇 분에 닿는지 [날수, 중앙값, 90%값] (운행일 0시부터 분). 최근 60일 중 지금과 시각표가 같은 날만
+async function trnLateApi(req, env, url) {
+  const d = await db(env); if (!d) return NO_DB();
+  const Q = String(url.searchParams.get("q") || "").split(",").slice(0, 12).map((x) => x.split("@")).map(([n, s]) => [String(n || "").replace(/\D/g, "").replace(/^0+/, "").slice(0, 5), trnNm(s)]).filter((x) => x[0] && x[1]), out = {};
+  const nos = [...new Set(Q.map((x) => x[0]))], rows = {};
+  if (nos.length) (await d.batch(nos.map((n) => d.prepare(`SELECT ymd, v FROM trn_day WHERE no=?1 ORDER BY ymd DESC LIMIT 60`).bind(n)))).forEach((r, i) => { rows[nos[i]] = ((r && r.results) || []).map((x) => JSON.parse(x.v)); });
+  for (const [n, s] of Q) {
+    const L = rows[n] || []; if (!L.length) continue; const now = L[0], A = [];
+    L.forEach((v) => { if (v[0] !== now[0] || v[1] !== now[1]) return; const z = v[4].find((y) => trnNm(y[0]) === s); if (z && z[1] != null) A.push(z[1]); });
+    if (A.length) { A.sort((a, b) => a - b); out[n + "@" + s] = [A.length, trnQ(A, .5), trnQ(A, .9)]; }
+  }
+  return J({ ok: true, L: out }, 200, "public, max-age=3600");
+}
+const trnNm = (s) => clean(String(s || "").replace(/\([^)]*\)|\s|역$/g, ""), 12);
 const trnQ = (a, p) => a.length ? a[Math.min(a.length - 1, Math.floor(a.length * p))] : null;
 // GET /trnstat → 모은 날·전체 지연 분포·자주 늦는 열차 / ?no=1 → 그 열차의 역마다 평소 시각과 늦는 정도
+async function shipDayApi(req, env, url) {   // v474: 오늘 배편의 상태 × 운항구분 × 사유 — 사유 칸 뜻을 확인하는 용도
+  const d = await db(env); if (!d) return NO_DB();
+  const D = await komsaDay(env, d, kstDay(kstNow()).replace(/\D/g, "")); if (!D.L) return J({ ok: false, error: D.err }, 200);
+  const c = {}, ex = {}; D.L.forEach((x) => { const k = [x[8] || "-", x[10] || "-", x[11] || "사유 없음"].join(" / "); c[k] = (c[k] || 0) + 1; if (x[11] && (ex[k] || (ex[k] = [])).length < 2) ex[k].push(`${x[0]} ${x[1]} ${x[2]}>${x[3]}`); });
+  return J({ ok: true, 때: kstNow().toISOString().slice(11, 16), 편: D.L.length, "상태/구분/사유": c, 예: ex }, 200, "no-store");
+}
 async function trnStatApi(req, env, url) {
   const d = await db(env); if (!d) return NO_DB();
   const no = String(url.searchParams.get("no") || "").replace(/\D/g, "").replace(/^0+/, "").slice(0, 5);
@@ -5328,6 +5349,7 @@ async function stopListApi(req, env, url) {
   const mr = (await d.prepare(`SELECT k, v FROM rtcache WHERE k LIKE 'smeta:%'`).all()).results || [], MM = new Map(mr.map((r) => { try { return [r.k.slice(6), JSON.parse(r.v)]; } catch (x) { return [r.k.slice(6), {}]; } }));
   const byNm = new Map();
   for (const x of out) { const m = MM.get(x.ars) || {}, g = byNm.get(x.nm) || { nm: x.nm, ars: [], iv: x.iv, R: {} }; g.ars.push(x.ars); g.iv = Math.min(g.iv, x.iv); for (const [nm, v] of Object.entries(m)) if (!g.R[nm] || g.R[nm] === "서울") g.R[nm] = v[0]; byNm.set(x.nm, g); x.routes = Object.keys(m).length; }
+  for (const g of byNm.values()) for (const nm of Object.keys(g.R)) { const m = /^(.*[\d)])([가-힣]{2,3})$/.exec(nm); if (m && !/^(출근|퇴근|예약|심야)$/.test(m[2]) && g.R[m[1]] && g.R[m[1]] === g.R[nm]) delete g.R[m[1]]; }   // v474
   const summary = [...byNm.values()].map((g) => { const c = { 서울: 0, 경기: 0, 인천: 0, 지방: 0 }, L = { 서울: [], 경기: [], 인천: [], 지방: [] }; for (const [nm, rg] of Object.entries(g.R)) { c[rg] = (c[rg] || 0) + 1; (L[rg] = L[rg] || []).push(nm); } for (const k in L) L[k].sort((a, b) => a.localeCompare(b, "ko", { numeric: true })); return { 정류장: g.nm, 번호: g.ars.join(","), 간격분: g.iv, 합계: Object.keys(g.R).length, ...c, 노선: L }; });
   return J({ ok: true, perDay: out.reduce((a, x) => a + (x.iv === 4 ? 300 : 600), 0), summary, stops: out, err: e ? { at: new Date(e.at + 9 * 3600e3).toISOString().slice(0, 16), ...JSON.parse(e.v) } : null }, 200, "public, max-age=300");
 }
@@ -6970,6 +6992,8 @@ export default {
       if (url.pathname === "/stopseg") return await stopSegApi(req, env, url);
       if (url.pathname === "/stopstat") return await stopStatApi(req, env, url);   // v333: 정류장 통계
       if (url.pathname === "/newapi") return await newApiProbe(req, env, url);   // v472: 새로 신청한 API 점검
+      if (url.pathname === "/trnlate") return await trnLateApi(req, env, url);   // v474
+      if (url.pathname === "/shipday") return await shipDayApi(req, env, url);   // v474
       if (url.pathname === "/trnstat") return await trnStatApi(req, env, url);   // v473: 전국 기차 통계
       if (url.pathname === "/newapi2") return await newApi2(req, env, url);   // v473
       if (url.pathname === "/rsprobe") return await rsProbeApi(req, env, url);   // v334: 경유정류장 점검
@@ -6997,7 +7021,7 @@ export default {
       if (url.pathname === "/kfac") return await kfacApi(req, env, url);
       if (url.pathname === "/stop") return await busStopApi(req, env, url);
       if (url.pathname === "/line") return await busLineApi(req, env, url);
-      return new Response(JSON.stringify({ hello: "두루맵 버스·제보·계정·철도 서버 v473", paths: ["/arr", "/stations", "/history?day=YYYY-MM-DD", "/history?day=&route=고양1000", "/gerr", "/days", "/test?key=(관리자)", "/trigger-menu?key=(관리자)", "/admin/recent|hide|unhide|count?key=(관리자)", "/menu-review?key=", "/menu-soldout", "/shuttle-checkin?route=", "/spot-report?site=sinchon&id=", "/cart?sem=2027-1", "/auth/config", "/auth/google", "/me", "/me/sync", "/live?site=sinchon", "/live/top", "/now", "/stop?ars=13821", "/line?rid=…", "/gnear?lat=&lon=", "/tnear?lat=&lon=", "/addr?q=","/rgeo?lat=&lon=","/corrprobe","/corrprobe?roads=봉담과천로","/corrauto?roads=신촌로,성산로", "/rtpick?nos=143:38955,160:34261", "/cov", "/odsid?n=", "/tsub?st=&ln=&rg=&week=", "/etalog?day=&route=", "/road?t=375_1269", "/event", "/busrep?no=", "/push/key", "/tnear?lat=&lon=", "/stoplist", "/cpseg?c=songdo", "/cpplan?c=songdo&dir=to&at=17:30", "/cpscore?c=m6724&route=인천M6724", "/rscol", "/cproad?c=songdo", "/corr?c=gyeongbu", "/posraw?route=6011", "/xbus", "/xbus?pair=exp:서울경부>부산", "/xtterm?n=동서울", "/xarr?op=GetExpBusTmnList&tmnNm=서울", "/xarr?svc=tsig&itstId=2459", "/sig?q=3665.11130,2459.11130", "/cctv?b=126.90,37.52,126.99,37.58", "/yro", "/qe?stn=서울역", "/odg?a=37.5658,126.9386&b=37.5551,126.9368", "/odq?a=37.5658,126.9386&b=37.5551,126.9368&d=wd", "/odx?a=37.5658,126.9386&b=36.3505,127.4378", "/xbarr?ai=NAEK010&bi=NAEK700", "/xbstat?ai=NAEK010&bi=NAEK700", "/subst?line=경의중앙선&stn=서강대", "/quota", "/opp", "/stoptt?ars=13149&no=7734", "/subrec", "/subrec?line=경의중앙선", "/nowrec", "/flight", "/flight?raw=1", "/flight?flt=KE123", "/etatrend?route=6011&ord=10", "/turn?route=6011", "/wxfc?pt=신촌", "/wxfc?pt=신촌&score=14"] }), { headers: CORS });
+      return new Response(JSON.stringify({ hello: "두루맵 버스·제보·계정·철도 서버 v474", paths: ["/arr", "/stations", "/history?day=YYYY-MM-DD", "/history?day=&route=고양1000", "/gerr", "/days", "/test?key=(관리자)", "/trigger-menu?key=(관리자)", "/admin/recent|hide|unhide|count?key=(관리자)", "/menu-review?key=", "/menu-soldout", "/shuttle-checkin?route=", "/spot-report?site=sinchon&id=", "/cart?sem=2027-1", "/auth/config", "/auth/google", "/me", "/me/sync", "/live?site=sinchon", "/live/top", "/now", "/stop?ars=13821", "/line?rid=…", "/gnear?lat=&lon=", "/tnear?lat=&lon=", "/addr?q=","/rgeo?lat=&lon=","/corrprobe","/corrprobe?roads=봉담과천로","/corrauto?roads=신촌로,성산로", "/rtpick?nos=143:38955,160:34261", "/cov", "/odsid?n=", "/tsub?st=&ln=&rg=&week=", "/etalog?day=&route=", "/road?t=375_1269", "/event", "/busrep?no=", "/push/key", "/tnear?lat=&lon=", "/stoplist", "/cpseg?c=songdo", "/cpplan?c=songdo&dir=to&at=17:30", "/cpscore?c=m6724&route=인천M6724", "/rscol", "/cproad?c=songdo", "/corr?c=gyeongbu", "/posraw?route=6011", "/xbus", "/xbus?pair=exp:서울경부>부산", "/xtterm?n=동서울", "/xarr?op=GetExpBusTmnList&tmnNm=서울", "/xarr?svc=tsig&itstId=2459", "/sig?q=3665.11130,2459.11130", "/cctv?b=126.90,37.52,126.99,37.58", "/yro", "/qe?stn=서울역", "/odg?a=37.5658,126.9386&b=37.5551,126.9368", "/odq?a=37.5658,126.9386&b=37.5551,126.9368&d=wd", "/odx?a=37.5658,126.9386&b=36.3505,127.4378", "/xbarr?ai=NAEK010&bi=NAEK700", "/xbstat?ai=NAEK010&bi=NAEK700", "/subst?line=경의중앙선&stn=서강대", "/quota", "/opp", "/stoptt?ars=13149&no=7734", "/subrec", "/subrec?line=경의중앙선", "/nowrec", "/flight", "/flight?raw=1", "/flight?flt=KE123", "/etatrend?route=6011&ord=10", "/turn?route=6011", "/wxfc?pt=신촌", "/wxfc?pt=신촌&score=14"] }), { headers: CORS });
     } catch (e) {
       return new Response(JSON.stringify({ error: e.message }), { status: 500, headers: CORS });
     }
