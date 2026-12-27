@@ -278,7 +278,7 @@ h1{font-size:22px;line-height:1.1;margin:0;font-weight:700}
 <header>
 <div class="top"><h1><span class="logo" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%"><rect width="100%" height="100%" rx="112" fill="#003876"/><g transform="translate(256 256) scale(1.0) translate(-256 -222)"><ellipse cx="256" cy="321" rx="168" ry="60" fill="none" stroke="#ffc928" stroke-width="23"/><path d="M256 353 L175.78 175.19 A88 88 0 1 1 336.22 175.19 Z" fill="#fff"/><circle cx="256" cy="182" r="35" fill="#003876"/><path d="M88 321 A168 60 0 0 0 424 321" fill="none" stroke="#ffc928" stroke-width="23" stroke-linecap="butt"/><circle cx="107" cy="349" r="21" fill="#fff" stroke="#ffc928" stroke-width="9"/></g></svg></span><span class="ttl">두루맵</span><span class="subttl" data-i18n="연대맵">연대맵</span></h1><span class="tag">비공식 프로토타입 · OSM 데이터</span></div>
 <div class="srow"><div class="sbox"><input id="q" type="search" placeholder="건물·강의실·편의시설 검색" data-i18n-ph="건물·강의실·편의시설 검색" autocomplete="off"><div id="res"></div></div><button id="rbtn" type="button" aria-label="길찾기" data-i18n-aria="길찾기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 9-9 9-9-9z"/><path d="M9.5 13.5V11a1 1 0 0 1 1-1H15"/><path d="M13 8l2 2-2 2"/></svg><span data-i18n="길찾기">길찾기</span></button><div class="lngw"><button id="lngbtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="언어" title="언어">KO</button><div id="lngmenu" role="menu" hidden><button type="button" data-l="ko" role="menuitem" lang="ko">한국어</button><button type="button" data-l="en" role="menuitem" lang="en">English</button><button type="button" data-l="ja" role="menuitem" lang="ja">日本語</button><button type="button" data-l="zh" role="menuitem" lang="zh">中文</button></div></div></div>
-<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기"><small class="ver17" data-i18n="개발자의 데이터 기여 SINCE 2017">개발자의 데이터 기여 SINCE 2017</small>SINCE 2026.12.14 · <b>v740</b></button>
+<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기"><small class="ver17" data-i18n="개발자의 데이터 기여 SINCE 2017">개발자의 데이터 기여 SINCE 2017</small>SINCE 2026.12.14 · <b>v743</b></button>
 </header>
 <style>
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg);scrollbar-width:none}
@@ -1836,6 +1836,11 @@ const I18N={'앱에서는 내 위치를 서버로 보내지 않아요. 지도에
 '서버가 잠깐 바빠서 자료를 다 못 받았어요. 한 번 더 찾고 있어요':['The server was briefly busy, so some data is missing. Searching once more','サーバーが混み合い一部のデータを受け取れませんでした。もう一度探しています','服务器暂时繁忙，部分数据未收到。正在重新查找'],
 '짧게 가고 비슷하게 도착':['Shorter trip, arrives about the same','短い移動でほぼ同じ到着','路程更短，到达时间差不多'],
 '찾은 길 {n}개 중에서 골랐어요 · 환승 3회까지':['Picked from {n} routes · up to 3 transfers','見つけた{n}件から選びました · 乗換3回まで','从{n}条路线中挑选 · 最多换乘3次'],
+'신촌역 방면은 끝났을 수 있어요':['Service toward Sinchon may have ended','新村駅方面は終了したかもしれません','往新村站方向可能已收班'],
+'밤 10시 반 뒤에 들어온 차는 행복하우스까지만 가는 것으로 알려져 있어요':['Buses arriving after 10:30 pm reportedly go only as far as Haengbok House','夜10時半以降に着く車は幸福ハウスまでしか行かないとされています','据了解晚上10点半后到达的车只开到幸福House'],
+'밤 10시 반 뒤에 들어온 차는 여기까지만 오는 것으로 알려져 있어요':['Buses arriving after 10:30 pm reportedly end here','夜10時半以降に着く車はここが終点とされています','据了解晚上10点半后到达的车以此站为终点'],
+'행복하우스에서 보통 {a}~{b}분 쉬었다 가요':['Usually pauses {a}–{b} min at Haengbok House','幸福ハウスで普段{a}~{b}分停車します','通常在幸福House停留{a}~{b}分钟'],
+'앞 차가 종점을 지나 이어서 와요 · 이 시간대 최근 {b}대 중 {a}대':['The inbound bus continues past the terminus here · {a} of {b} recent buses at this hour','到着便がそのまま続けて来ます · この時間帯は最近{b}台中{a}台','进站车辆会接着开来 · 该时段最近{b}辆中有{a}辆'],
 '정한 시각에 맞는 기차가 없어요. 먼 날짜는 시간표가 아직 안 나왔을 수 있어요':['No trains match that time. Timetables for later dates may not be out yet','指定した時刻に合う列車がありません。先の日付は時刻表がまだ出ていない場合があります','没有符合所选时间的列车。较远日期的时刻表可能尚未公布'],
 '정한 시각에 맞는 고속·시외버스가 없어요. 먼 날짜는 시간표가 아직 안 나왔을 수 있어요':['No intercity buses match that time. Timetables for later dates may not be out yet','指定した時刻に合う高速・市外バスがありません。先の日付は時刻表がまだ出ていない場合があります','没有符合所选时间的高速/市外巴士。较远日期的时刻表可能尚未公布'],
 '운항 정보에 없는 항로일 수도 있으니 선사에 확인해 주세요':['This route may be missing from the schedule data, so please check with the ferry operator','運航情報にない航路の可能性もあるので、船会社に確認してください','该航线可能未收录在班次信息中，请向船公司确认'],
@@ -7047,7 +7052,26 @@ function etrTxt(j,a0){const P=(j&&j.pts)||[];if(P.length<3||!a0||a0.sec==null)re
  if(ch>=4)return `📡 ${tr('최근 {s}분 동안 예정 시각이 {n}번 바뀌었어요',{s:span,n:ch})}`;return ''}
 function etrSlope(j){const P=(j&&j.pts)||[];if(P.length<3)return null;const v=P[P.length-1][2];let i=P.length-1;while(i>0&&P[i-1][2]===v)i--;const R=P.slice(i).filter(r=>j.now-r[0]<=20);if(R.length<3||j.now-R[R.length-1][0]>6)return null;const sp=R[R.length-1][0]-R[0][0];if(sp<6)return null;return Math.max(-.3,Math.min(.8,((R[R.length-1][0]*60+R[R.length-1][1])-(R[0][0]*60+R[0][1]))/60/sp))}   // v579: bus_archive.py eta_eval과 같은 계산(최근 20분·같은 차·분/분)
 function bsHw(sg){const D0=sg&&sg.dep&&sg.dep[ttCatOf(new Date())],nm=nowMin();if(!D0||D0.length<3)return null;const gs=[];for(let i=1;i<D0.length;i++)if(Math.abs(D0[i]-nm)<=90)gs.push(D0[i]-D0[i-1]);if(gs.length<2)return null;gs.sort((p,q)=>p-q);return gs[gs.length>>1]}
-function bsExtra(x,o){const out=[],A=x.a||[],a0=A[0],a1=A[1],ref=ttExtraOf(x.no,!!x.gg,x.tago&&o.tc),idx=ref&&TTS.idx[ref],sg=ref&&SEGC[ref];
+// v741: 🔁 서대문04 종점(궁동근린공원입구) 바로 뒤 정류장 — 기록 11일(2026.12.16~26, 들어온 차 838대)을 보니 아침 8시 반~밤 10시 반엔 80~100%가 쉬지 않고 바로(중앙값 1분) 다음 정류장을 지나가고, 쉬는 곳은 행복하우스(6번째)예요
+//   v584는 행복하우스에서 쉬는 것까지 「종점에서 쉬는 차」로 배워서 추정을 안 보여줬고, 같은 정류장의 「출발대기」 줄을 들어오는 차로 잘못 집기도 했어요. 밤 10시 반 뒤엔 23대 중 5대만 다시 나와서 「막차가 지났을 수 있어요」로
+//   L04 = 6시부터 30분마다 [바로 나온 차, 들어온 차] · L04M = 들어온 뒤 n번째 정류장까지 분
+const L04=[[6,10],[13,18],[10,21],[6,17],[12,25],[16,19],[17,21],[19,19],[21,22],[17,19],[21,24],[19,24],[20,24],[29,33],[24,25],[27,30],[29,32],[25,25],[30,32],[25,27],[25,29],[29,32],[28,28],[26,27],[32,33],[25,27],[26,29],[29,31],[23,25],[19,22],[20,22],[18,22],[17,21],[3,12],[2,11]],L04M={13508:0,13519:1,13532:1.7,13938:2.3,13953:3,13557:3.6};
+// v742: 밤 10시 반 뒤 종점에 들어온 차는 단말기를 끄고 행복하우스까지만 간다고 알려져 있어요(형이 찾은 정보). 우리 기록에서 이 시간 차가 사라지던 것과 맞아요 → 「막차」 대신 신촌역 방면이 끝났다고 알려요
+const L04N=m=>'🌙 '+(m<3.5?tr('밤 10시 반 뒤에 들어온 차는 행복하우스까지만 가는 것으로 알려져 있어요'):tr('밤 10시 반 뒤에 들어온 차는 여기까지만 오는 것으로 알려져 있어요'));
+// v743: ☕ 행복하우스(전기버스 충전기가 있는 곳)에서 쉬는 시간 — 기록 828번, 6번째 → 7번째 정류장 사이의 20~80% 범위. 회관에서 타면 여기서 한 번 멈췄다 가요(개발자가 직접 타서 확인: 회관 승차 가능 · 약 5분 정차)
+const L04R={9:[3,13],10:[4,14],11:[2,13],12:[1,9],13:[1,11],15:[1,11],16:[1,9],17:[1,9],18:[1,7],19:[1,10],20:[3,13],21:[7,13]};
+function l04Rest(x,o){const m=L04M[String(o.ars||'')],r=L04R[new Date().getHours()];return m!=null&&r&&!x._lastq&&!x.sk&&String(x.no)==='서대문04'&&!/궁동근린공원$/.test(x.dir||'')?`☕ ${tr('행복하우스에서 보통 {a}~{b}분 쉬었다 가요',{a:r[0],b:r[1]})}`:''}
+function loop04(x,o){const m=L04M[String(o.ars||'')];x._loop=0;if(m==null||String(x.no)!=='서대문04'||x.sk||(x.a||[]).some(a=>a.sec!=null))return null;x._loop=1;
+ const E=String(o.ars)==='13508'?BS.d:bsCache(ENDC,'13508','/stop?ars=13508'),at=String(o.ars)==='13508'?BS.at:(ENDC['13508']||{}).at||Date.now(),el=Math.max(0,(Date.now()-at)/6e4),it=E&&(E.items||[]).find(t=>t.no==='서대문04'&&(t.a||[]).some(a=>a.sec!=null)),out=[];x._thru=null;x._lastq=0;
+ const q=t=>L04[Math.floor(t/30)-12]||null,I=it?it.a.filter(a=>a.sec!=null).slice(0,2).map(a=>a.sec/60-el).filter(v=>v>-1):[],now=nowMin(),k=I.length?q(now+I[0]):q(now);
+ if(!I.length){if(E&&now>=1350){x._lastq=1;out.push(L04N(m))}return out}
+ if(!k||now+I[0]>=1410){if(now>=1350){x._lastq=1;out.push(L04N(m))}return out}
+ if(k[0]/k[1]>=.6){x._thru=I.filter(v=>{const z=q(now+v);return z&&z[0]/z[1]>=.6}).map(v=>Math.max(1,Math.round(v+m)));out.push(`🔁 ${tr('앞 차가 종점을 지나 이어서 와요 · 이 시간대 최근 {b}대 중 {a}대',{a:k[0],b:k[1]})} (${tr('두루맵 추정')})`)}
+ else if(now+I[0]>=1350){x._lastq=1;out.push(L04N(m))}
+ else out.push(`🔁 ${tr('앞 차가 바로 오면 약 {n}분',{n:Math.max(1,Math.round(I[0]+m))})} · ${tr('반반이에요(최근 {a}/{b}번 바로 출발)',{a:k[0],b:k[1]})}`);
+ return out}
+function bsExtra(x,o){const L=loop04(x,o)||bsExtra0(x,o),r=l04Rest(x,o);return r?L.concat(r):L}
+function bsExtra0(x,o){const out=[],A=x.a||[],a0=A[0],a1=A[1],ref=ttExtraOf(x.no,!!x.gg,x.tago&&o.tc),idx=ref&&TTS.idx[ref],sg=ref&&SEGC[ref];
  const p0=bsPred(x,o,a0);
  if(p0&&p0.m>=1.5){const dm=Math.round(p0.mu);out.push(`📈 ${tr('두루맵 예측')} ${p0.src&&Math.abs(p0.mu-p0.m)>=.8?tr('{n}분',{n:dm})+' · ':''}${tr('{a}~{b}분 사이',{a:p0.lo,b:p0.hi})}`)}
  if(p0&&p0.lv&&p0.lv.n>=2&&Math.abs(p0.lv.rr-1)>=.15){const pc=Math.round(Math.abs(p0.lv.rr-1)*100);out.push(`🚦 ${p0.lv.rr>1?tr('지금 이 구간 평소보다 {p}% 느려요',{p:pc}):tr('지금 이 구간 평소보다 {p}% 빨라요',{p:pc})} <small>(${tr('최근 45분 실측 · 다른 노선 포함')})</small>`)}   // v541
@@ -7127,7 +7151,7 @@ function bsRowsHtml(o,d){let rows=bsShRows(o);const api=bsDedupe((d&&d.items)||[
  const dn=new Set(rows.filter(x=>x.dtr).map(x=>x.no));
  if(api.length){const nos=new Set(api.map(x=>x.no));rows=rows.filter(x=>x.dtr||!(x.r.kind==='bus'&&nos.has(x.no)))}
  const ttl=x=>{const el=BS.at?Math.max(0,Math.floor((Date.now()-BS.at)/60000)):0;return (x.tt||[]).map((t,i)=>{const w=(x.ttw?x.ttw[i]:99)-el;return w<0?null:w<=60?tr('{n}분 후',{n:w})+` (${t})`:t}).filter(Boolean)};   // v357: 제주 시간표 다음 출발
- const ar=api.filter(x=>!dn.has(x.no)).map(x=>{if(x.sk)return{api:x,sk:true,no:x.no,type:x.type,color:rtcOf(x.type,x.no,busRg(x,o.tc)),dir:x.dir||'',nx:x.next||'',lines:[tr('지금 우회 중 · 이 정류장 안 서요')],lvA:null,ex:[],live:false,sched:false,nsrc:''};const lvA=x.a.filter(a=>bsMsg(a,BS.at)),lv=lvA.map(a=>bsMsg(a,BS.at)),sc=!lv.length&&x.tt?ttl(x):[];if(x.lp)for(let i=0;i<lv.length;i++)if(/운행종료/.test(lv[i]))lv[i]=tr('막차통과 {t}',{t:x.lp});let ex=[];try{ex=bsExtra(x,o)}catch(e){console.warn(e)}if(x._thru&&x._thru.length&&lv.some(t=>/출발대기/.test(t))){let k=0;for(let i=0;i<lv.length;i++)if(/출발대기/.test(lv[i])&&k<x._thru.length)lv[i]=tr('약 {n}분 (추정)',{n:Math.max(1,x._thru[k++])})}const nb=x._thru&&x._thru.length?null:bsNext(x);if(nb){if(nb.soon)lv.splice(0,lv.length,...nb.t);else lv.splice(1,lv.length,nb.t[0])}   // v584: 🔁 출발대기 → 앞 차 종점 경유 추정
+ const ar=api.filter(x=>!dn.has(x.no)).map(x=>{if(x.sk)return{api:x,sk:true,no:x.no,type:x.type,color:rtcOf(x.type,x.no,busRg(x,o.tc)),dir:x.dir||'',nx:x.next||'',lines:[tr('지금 우회 중 · 이 정류장 안 서요')],lvA:null,ex:[],live:false,sched:false,nsrc:''};const lvA=x.a.filter(a=>bsMsg(a,BS.at)),lv=lvA.map(a=>bsMsg(a,BS.at)),sc=!lv.length&&x.tt?ttl(x):[];if(x.lp)for(let i=0;i<lv.length;i++)if(/운행종료/.test(lv[i]))lv[i]=tr('막차통과 {t}',{t:x.lp});let ex=[];try{ex=bsExtra(x,o)}catch(e){console.warn(e)}if(x._thru&&x._thru.length&&lv.some(t=>/출발대기/.test(t))){let k=0;for(let i=0;i<lv.length;i++)if(/출발대기/.test(lv[i])&&k<x._thru.length)lv[i]=tr('약 {n}분 (추정)',{n:Math.max(1,x._thru[k++])});if(x._loop&&k)lv.length=k}if(x._loop&&x._lastq&&lv.length&&lv.every(t=>/출발대기|운행종료/.test(t)))lv.splice(0,lv.length,tr('신촌역 방면은 끝났을 수 있어요'));const nb=x._loop&&x._lastq?null:x._thru&&x._thru.length?null:bsNext(x);if(nb){if(nb.soon)lv.splice(0,lv.length,...nb.t);else lv.splice(1,lv.length,nb.t[0])}   // v584: 🔁 출발대기 → 앞 차 종점 경유 추정
   return {api:x,no:x.no,type:x.type,color:rtcOf(x.type,x.no,busRg(x,o.tc)),dir:x.dir||'',nx:x.next||'',lines:lv.length?lv:sc,lvA:lv.length?lvA:null,ex,live:!!lv.length,sched:!lv.length&&!!sc.length,nsrc:nb&&nb.soon?(x.ns==='rec'?tr('기록 예상'):tr('첫차 예상')):''}});
  const soonT=x=>x.api&&x.api.ttw&&!x.live?x.api.ttw[0]*60:9e9;
  const soon=x=>{const a=x.api&&x.api.a[0];return a&&a.sec!=null?a.sec:soonT(x)};
@@ -9872,7 +9896,10 @@ setTimeout(appBanner,8000);
    if(S.r||S.s)toast(tr('보던 화면을 이어서 열었어요'))}
   catch(e){}finally{setTimeout(()=>{busy=false;if(document.hidden)save()},1200);setTimeout(()=>{try{sessionStorage.removeItem('ym_resume_try')}catch(e){}},8000)}})()}
 setTimeout(()=>{const g=GO0;if(g==='route'){const rb0=$('#rbtn');if(rb0&&!document.body.classList.contains('routing'))rb0.click();return}const t={meal:'meal',shuttle:'shuttle',tt:'tt'}[g];const b=t&&document.querySelector(`#tabbar [data-tab=${t}]`);if(b)b.click()},4000);
-const APP_V='v740',CHLOG=[
+const APP_V='v743',CHLOG=[
+  ['v743','서대문04를 종점 근처에서 타면 행복하우스에서 보통 몇 분 쉬었다 가는지 시간대별로 알려줘요. 두루맵 기록 828번으로 계산했고, 직접 타서 확인했어요.'],
+  ['v742','서대문04 종점 근처 정류장의 밤 안내를 바꿨어요. 밤 10시 반이 지나면 신촌역 방면이 끝났을 수 있고, 들어온 차는 행복하우스까지만 가는 것으로 알려져 있다고 알려줘요.'],
+  ['v741','서대문04 종점 근처 정류장(궁동근린공원회관 등)에서 「출발대기」만 나오던 것을 고쳤어요. 종점으로 들어오는 앞 차가 이어서 올 시간을 두루맵 기록으로 예상하고, 밤 10시 반이 지나면 막차가 지났을 수 있다고 알려줘요.'],
   ['v740','경기도와 인천 버스가 걸리는 시간을 두루맵이 기록한 실제 운행 시간에 맞춰 시간대별로 계산해요. 밤에는 버스가 더 빨리 다니는데 느리게 계산해서 좋은 길이 뒤로 밀렸어요. 도착이 5분 안쪽으로 비슷하고 1,000원 넘게 싸면서 더 짧은 길은 먼저 보여줘요.'],
   ['v739','인천 버스의 도착 정보와 노선이 서로 다른 번호로 적혀 이어지지 않을 수 있던 것을 고쳤어요. 전국 기록 노선의 시간표와 통계를 노선 고유번호로 찾아요.'],
   ['v738','경기도 일반버스와 마을버스 노선 화면에 시간표와 통계 버튼이 안 나오던 것을 고쳤어요. 번호가 같은 다른 도시 노선의 시간표가 열리지 않게도 했어요. 국토교통부 자료에 없어서 기록이 안 되던 경기 노선 일부는 경기도 자료로 기록을 시작해요.'],
