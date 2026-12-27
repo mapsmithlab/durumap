@@ -219,6 +219,62 @@ def archive_to(menu, adir):
         return None
 
 
+def load_manual(path, monday):
+    """식당에 붙은 식단표를 보고 직접 적은 식단(menu_manual.json)에서 이번 주 것만"""
+    try:
+        w = (json.load(open(path, encoding="utf-8")).get("weeks") or {}).get(monday.isoformat()) or {}
+        return {k: v for k, v in w.items() if any((v.get("days") or {}).values())}
+    except FileNotFoundError:
+        return {}
+    except Exception as e:  # noqa: BLE001 - 직접 적은 파일이 깨져도 자동 수집은 계속
+        log(f"{path} 읽기 실패: {e}")
+        return {}
+
+
+def apply_manual(menu, manual, monday):
+    """학교 페이지에 이번 주 식단이 없거나(빈칸) 지난주 그대로인 식당만 직접 적은 식단으로 채웁니다."""
+    used = []
+    days = [(monday + dt.timedelta(days=i)).isoformat() for i in range(7)]
+    for k, m in manual.items():
+        R = menu["restaurants"].get(k)
+        if R and any(R["days"].values()) and not R.get("stale") and not R.get("manual"):
+            continue   # 학교가 이번 주 것을 올렸으면 학교 것
+        R = menu["restaurants"].setdefault(k, {"name": k, "campus": "sc", "hours": "", "info": ""})
+        R["days"] = {d: list(m["days"].get(d) or []) for d in days}
+        R.pop("stale", None)
+        R["manual"] = m.get("src") or "식당 게시 식단표"
+        used.append(k)
+    if used:
+        menu["source"] = "연세대학교 공식 홈페이지 주간식단 (" + ", ".join(f"{k}: {menu['restaurants'][k]['manual']}" for k in used) + ")"
+        menu["count"] = sum(len(v) for r in menu["restaurants"].values() if r.get("campus", "sc") == "sc" for v in r["days"].values())
+        menu["mh"] = hashlib.sha256(json.dumps([[k, menu["restaurants"][k]["days"]] for k in sorted(used)], ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:16]
+        log("직접 적은 식단을 쓴 식당: " + ", ".join(used))
+    return used
+
+
+def base_from_old(old, now, monday):
+    """학교 페이지에서 못 받았을 때 쓸 바탕: 같은 주면 지금 것 그대로, 새 주면 식당 정보만 남기고 빈칸"""
+    if not old or not old.get("restaurants"):
+        return None
+    new = json.loads(json.dumps(old))
+    if old.get("week_start") != monday.isoformat():
+        new["prev"] = {"week_start": old.get("week_start"), "rh": old.get("rh") or {}}
+        for R in new["restaurants"].values():
+            R["days"] = {(monday + dt.timedelta(days=i)).isoformat(): [] for i in range(7)}
+            R.pop("stale", None); R.pop("manual", None)
+        new.pop("mh", None)
+    new.update(week_start=monday.isoformat(), verified=None, note="", fetched_at=now.astimezone(KST).isoformat(timespec="minutes"))
+    return new
+
+
+def write_out(new, out):
+    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(os.path.abspath(out)) or ".", suffix=".json")
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        json.dump(new, f, ensure_ascii=False, separators=(",", ":"))
+    os.chmod(tmp, 0o644)
+    os.replace(tmp, out)  # 끝까지 다 쓴 뒤에만 교체
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="menu.json")
@@ -226,10 +282,20 @@ def main():
     ap.add_argument("--from-html")
     ap.add_argument("--now", help="테스트용 기준 시각(예: 2026-12-14T06:00)")
     ap.add_argument("--archive-dir", default=ARCHIVE_DIR, help="연도별 아카이브 폴더(기본 menu_archive)")
+    ap.add_argument("--manual", default="menu_manual.json", help="직접 적은 식단 파일")
     ap.add_argument("--no-archive", action="store_true", help="아카이브를 만들지 않음")
     a = ap.parse_args()
     adir = None if a.no_archive else a.archive_dir
     now = dt.datetime.fromisoformat(a.now).replace(tzinfo=KST) if a.now else dt.datetime.now(KST)
+
+    monday = week_monday(now)
+    manual = load_manual(a.manual, monday)
+    old = None
+    if os.path.exists(a.out):
+        try:
+            old = json.load(open(a.out, encoding="utf-8"))
+        except Exception:
+            old = None
 
     try:
         if a.from_json:
@@ -245,15 +311,20 @@ def main():
             week, page_dates = extract_weekdata(page), find_page_dates(page)
         new = build(week, now, page_dates)
     except Exception as e:
+        new = base_from_old(old, now, monday) if manual else None
+        if new and apply_manual(new, manual, monday):
+            if old.get("week_start") == new["week_start"] and old.get("mh") == new.get("mh"):
+                log(f"학교 페이지에서 못 받았고({e}) 직접 적은 식단도 그대로예요 - 파일을 다시 쓰지 않아요")
+                if adir:
+                    archive_to(old, adir)
+                return 0
+            write_out(new, a.out)
+            log(f"학교 페이지에서 못 받아서({e}) 직접 적은 식단만 저장했어요")
+            if adir:
+                archive_to(new, adir)
+            return 0
         log(f"실패 - 기존 {a.out}는 그대로 둡니다: {e}")
         return 1
-
-    old = None
-    if os.path.exists(a.out):
-        try:
-            old = json.load(open(a.out, encoding="utf-8"))
-        except Exception:
-            old = None
 
     h = content_hash(new)
     new["hash"] = h
@@ -273,7 +344,8 @@ def main():
             stale.append(k)
     if stale:
         log("지난주와 메뉴가 같은 식당(갱신 전일 수 있음): " + ", ".join(stale))
-    if old and old.get("hash") == h:
+    used = apply_manual(new, manual, monday)
+    if old and old.get("hash") == h and (not used or (old.get("week_start") == new["week_start"] and old.get("mh") == new.get("mh"))):
         if old.get("week_start") == new["week_start"]:
             # menu.json은 그대로 두지만, 아카이브는 몇 번을 돌려도 같은 결과가 되도록 한 번 더 맞춰 둡니다
             if adir:
@@ -289,11 +361,7 @@ def main():
         new["rh"] = old.get("rh")
         new["fetched_at"] = now.astimezone(KST).isoformat(timespec="minutes")
 
-    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(os.path.abspath(a.out)) or ".", suffix=".json")
-    with os.fdopen(fd, "w", encoding="utf-8") as f:
-        json.dump(new, f, ensure_ascii=False, separators=(",", ":"))
-    os.chmod(tmp, 0o644)
-    os.replace(tmp, a.out)  # 끝까지 다 쓴 뒤에만 교체
+    write_out(new, a.out)
     log(f"저장 완료: {a.out} · 주 시작 {new['week_start']} · 메뉴 {new['count']}개 · 검증 {new['verified']}")
     if adir:
         archive_to(new, adir)  # menu.json을 쓴 다음, 같은 내용을 연도별 영구 아카이브에도 쌓기
