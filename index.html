@@ -287,7 +287,7 @@ h1{font-size:22px;line-height:1.1;margin:0;font-weight:700}
 <header>
 <div class="top"><h1><span class="logo" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%"><rect width="100%" height="100%" rx="112" fill="#003876"/><g transform="translate(256 256) scale(1.0) translate(-256 -222)"><ellipse cx="256" cy="321" rx="168" ry="60" fill="none" stroke="#ffc928" stroke-width="23"/><path d="M256 353 L175.78 175.19 A88 88 0 1 1 336.22 175.19 Z" fill="#fff"/><circle cx="256" cy="182" r="35" fill="#003876"/><path d="M88 321 A168 60 0 0 0 424 321" fill="none" stroke="#ffc928" stroke-width="23" stroke-linecap="butt"/><circle cx="107" cy="349" r="21" fill="#fff" stroke="#ffc928" stroke-width="9"/></g></svg></span><span class="ttl">두루맵</span><span class="subttl" data-i18n="연대맵">연대맵</span></h1><span class="tag">비공식 프로토타입 · OSM 데이터</span></div>
 <div class="srow"><div class="sbox"><input id="q" type="search" placeholder="건물·강의실·편의시설 검색" data-i18n-ph="건물·강의실·편의시설 검색" autocomplete="off"><div id="res"></div></div><button id="rbtn" type="button" aria-label="길찾기" data-i18n-aria="길찾기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 9-9 9-9-9z"/><path d="M9.5 13.5V11a1 1 0 0 1 1-1H15"/><path d="M13 8l2 2-2 2"/></svg><span data-i18n="길찾기">길찾기</span></button><div class="lngw"><button id="lngbtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="언어" title="언어">KO</button><div id="lngmenu" role="menu" hidden><button type="button" data-l="ko" role="menuitem" lang="ko">한국어</button><button type="button" data-l="en" role="menuitem" lang="en">English</button><button type="button" data-l="ja" role="menuitem" lang="ja">日本語</button><button type="button" data-l="zh" role="menuitem" lang="zh">中文</button></div></div></div>
-<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기"><small class="ver17" data-i18n="개발자의 데이터 기여 SINCE 2017">개발자의 데이터 기여 SINCE 2017</small>SINCE 2026.12.14 · <b>v746</b></button>
+<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기"><small class="ver17" data-i18n="개발자의 데이터 기여 SINCE 2017">개발자의 데이터 기여 SINCE 2017</small>SINCE 2026.12.14 · <b>v747</b></button>
 </header>
 <style>
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg);scrollbar-width:none}
@@ -6313,7 +6313,7 @@ function meSet(ll,lv){if(!me){acc=L.circle(ll,{pane:'acc',renderer:accR,radius:6
  MAN.until=Date.now()+10*60e3;MAN.lv=lv;me.setTooltipContent(tr('내 위치 (직접 지정)')+(lv!=null?' · '+lvTxt(lv):''))}
 function mePickTxt(){const lv=meCurLv();$('#mebar p').innerHTML=`${esc(tr('지도를 움직여 📍를 지금 있는 곳에 맞춰 주세요'))}<small>${esc(lv!=null?tr('{f}에 있는 걸로 기억할게요 (층을 바꾸려면 층 버튼을 눌러요)',{f:lvTxt(lv)}):tr('건물 안이면 오른쪽 층 버튼으로 층도 골라 주세요'))}</small>`}
 function mePickStart(cb){if(MP.on){if(cb)MP.cb=cb;return}MP.on=true;MP.cb=cb||null;follow=false;document.body.classList.add('mep');$('#mepin').hidden=false;$('#mebar').hidden=false;mePickTxt();
- if(me)map.setView(me.getLatLng(),Math.max(map.getZoom(),18));else if(map.getZoom()<17)map.setZoom(18);MP.iv=setInterval(mePickTxt,700)}
+ if(me&&!APPNL/* v747: 앱에서는 지도를 내 위치로 옮기지 않아요 */)map.setView(me.getLatLng(),Math.max(map.getZoom(),18));else if(map.getZoom()<17)map.setZoom(18);MP.iv=setInterval(mePickTxt,700)}
 function mePickEnd(){MP.on=false;clearInterval(MP.iv);document.body.classList.remove('mep');$('#mepin').hidden=true;$('#mebar').hidden=true}
 $('#mehere span').textContent=tr('여기 있어요');$('#mebar [data-c]').textContent=tr('취소');$('#mebar [data-ok]').textContent=tr('여기예요');
 $('#mehere').onclick=()=>mePickStart();
@@ -9089,7 +9089,7 @@ async function sigBusFill(l,walks,el,opt){opt=opt||{};const FR=opt.from||(R.a&&R
 // 같은 노선·같은 정류장에서 지금 상황을 한 번에 나눠요. 서버가 준비 안 되었으면 버튼은 밭아지지 않고 안내만 띄워요.
 const SCI={route:'',items:null};
 const scKeyOf=r=>r.ref||r.name||'';
-function scStopOf(r){const ll=me&&me.getLatLng?me.getLatLng():null;let best=r.stops[0]||null,bd=1e9;
+function scStopOf(r){const ll=me&&me.getLatLng&&!APPNL/* v747: 앱에서는 가까운 정류장도 자동으로 고르지 않아요 */?me.getLatLng():null;let best=r.stops[0]||null,bd=1e9;
  if(ll)for(const st of r.stops){const d=ll.distanceTo(L.latLng(st.y,st.x));if(d<bd){bd=d;best=st}}
  return best}
 function scListHtml(items){items=items||[];
@@ -9964,7 +9964,8 @@ setTimeout(appBanner,8000);
    if(S.r||S.s)toast(tr('보던 화면을 이어서 열었어요'))}
   catch(e){}finally{setTimeout(()=>{busy=false;if(document.hidden)save()},1200);setTimeout(()=>{try{sessionStorage.removeItem('ym_resume_try')}catch(e){}},8000)}})()}
 setTimeout(()=>{const g=GO0;if(g==='route'){const rb0=$('#rbtn');if(rb0&&!document.body.classList.contains('routing'))rb0.click();return}const t={meal:'meal',shuttle:'shuttle',tt:'tt'}[g];const b=t&&document.querySelector(`#tabbar [data-tab=${t}]`);if(b)b.click()},4000);
-const APP_V='v746',CHLOG=[
+const APP_V='v747',CHLOG=[
+  ['v747','앱에서 「여기 있어요」와 셔틀 체크인을 쓸 때도 내 위치로 지도를 옮기거나 가까운 정류장을 고르지 않게 했어요. 개인정보처리방침에 위치 정보, 알림, 외부 서비스 설명을 자세히 적었어요.'],
   ['v746','버스를 갈아타는 길에서 두 번째 버스도 환승 정류장의 실시간 도착을 확인해요. 배차가 긴 버스라도 마침 곧 오면 추천해요. 정류장 간격이 넓은 길을 실제보다 10~20% 느리게 계산하던 것을 두루맵 기록에 맞춰 고쳤어요. 버스에서 전철로 갈아타는 길은 환승이 더 적은 길도 함께 보여줘요. 「경로 자세히」에서 타는 곳이나 내리는 곳을 누르면 안내창에 가리지 않는 자리에 크게 확대해서 부드럽게 보여주고, 걷는 구간을 누르면 그 구간 전체를 보여줘요. 성산로 차도 위로 걸어가라고 하던 길 안내를 고쳐서, 큰길에서는 인도와 횡단보도로만 안내해요. 추천을 눌러도 상세가 안 열리는 경우가 있던 것도 고쳤어요.'],
   ['v745','길찾기가 빨라졌어요. 차례로 기다리던 계산을 동시에 하고, 기차 시간표도 처음부터 함께 물어봐요. 몇 개 중 몇 개를 확인했는지 보여주고, 늦어도 10초 안에는 추천을 정하고 찾기를 끝내요. 더 빠른 길이 늦게 나오면 따로 알려줘요.'],
   ['v744','계단이 남아 있는 길을 「계단 피하기도 같은 길」이라고 안내하던 것을 고쳤어요. 닫힌 건물이나 문을 지나는 길이면 맨 위에서 먼저 알려줘요. 걸어가는 게 10분 넘게 빠르면 걷기를 권해요. 검색은 이름이 똑같은 곳과 연세대 건물부터 나오고, 다른 나라에서 열어도 한국 시간으로 계산해요. 공휴일에 학교 셔틀이 다니는 것처럼 나오던 것도 고치고, 무악 셔틀을 생활관 겨울 시간표에 맞췄어요.'],
