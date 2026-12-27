@@ -309,6 +309,7 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS xb_day (day TEXT NOT NULL, kind TEXT NOT NULL, pair TEXT NOT NULL, h TEXT NOT NULL, n INTEGER, PRIMARY KEY (day, kind, pair))`,   // v369: 고속·시외 시간표 — 날짜별로 어떤 시간표였는지(해시)만
   `CREATE TABLE IF NOT EXISTS xb_tt (h TEXT PRIMARY KEY, kind TEXT, pair TEXT, first_day TEXT, v TEXT NOT NULL)`,   // v369: 시간표 내용은 같은 건 한 번만
   `CREATE TABLE IF NOT EXISTS glog (day TEXT NOT NULL, route TEXT NOT NULL, t INTEGER NOT NULL, v TEXT NOT NULL, PRIMARY KEY (day, route, t))`,
+  `CREATE TABLE IF NOT EXISTS trn_day (no TEXT NOT NULL, ymd TEXT NOT NULL, dl INTEGER, v TEXT NOT NULL, PRIMARY KEY (no, ymd))`,   // v473: 🚆 전국 기차 하루 운행 기록(코레일 지난 운행정보). dl = 종착역에 계획보다 몇 분 늦었나
   `CREATE TABLE IF NOT EXISTS rs_job (sgg TEXT PRIMARY KEY, st TEXT NOT NULL, page INTEGER NOT NULL DEFAULT 0, total INTEGER, tries INTEGER NOT NULL DEFAULT 0, at INTEGER)`,   // v362: 전국 노선-경유정류장 수집 작업표
   `CREATE TABLE IF NOT EXISTS rs_stop (rte_id TEXT NOT NULL, seq INTEGER NOT NULL, rte_no TEXT, rte_nm TEXT, sttn_id TEXT, sttn_nm TEXT, sgg TEXT, emd TEXT, mns TEXT, PRIMARY KEY (rte_id, seq))`,
   `CREATE TABLE IF NOT EXISTS reviews (id INTEGER PRIMARY KEY AUTOINCREMENT, mkey TEXT NOT NULL, vote TEXT NOT NULL, text TEXT, at TEXT NOT NULL, who TEXT, hid INTEGER NOT NULL DEFAULT 0)`,
@@ -1713,6 +1714,45 @@ async function airApi(req, env, url) {
 }
 // v184: 🚢 국내 여객선 — TAGO 새 GW(1613000/DmstcShipNvgInfo): GetPortList(항구 이름 → nodeId) + GetShipOpratInfoList(출발 항구·날짜 → 운항편)
 // /ship?a=목포|목포항&b=제주&date=YYYYMMDD — a: 출발 항구 검색어들(|), b: 도착지 이름에 들어갈 낱말들(|). 항구 목록 30일, 운항편 6시간 저장
+// v473: 🚢 한국해양교통안전공단(KOMSA) 연안여객선 — 그날 전국 운항 편(출항 시각·운항 안 하는 사유)과 노선별 기항지. 국토부 운항정보에 없는 섬 항로를 채우고, 안 뜨는 배를 빼는 데 써요
+async function dgAll(env, path, q, max = 12) {   // 공공데이터포털 목록을 끝까지(1000줄씩)
+  let all = [], total = 0;
+  for (let p = 1; p <= max; p++) {
+    const r = await fetch(`https://apis.data.go.kr/${path}?serviceKey=${encodeURIComponent(env.BUS_KEY)}&pageNo=${p}&numOfRows=1000&${q}`, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(20000) });
+    const t = await r.text(); let j; try { j = JSON.parse(t); } catch (e) { throw new Error("json " + r.status); }
+    const F = (o, f) => { const Q = [o]; while (Q.length) { const x = Q.shift(), v = f(x); if (v !== undefined) return v; if (x && typeof x === "object") Object.values(x).forEach((y) => Q.push(y)); } };
+    const it = F(j, (x) => (Array.isArray(x) && x.length && x[0] && typeof x[0] === "object" ? x : undefined)) || [];
+    const n = F(j, (x) => { if (x && typeof x === "object" && !Array.isArray(x)) { const k = Object.keys(x).find((z) => z.toLowerCase() === "totalcount"); if (k) return +x[k] || 0; } });
+    if (n === undefined && !it.length) throw new Error("api " + r.status);
+    total = n || it.length; all = all.concat(it); if (!it.length || all.length >= total) break;
+  }
+  return all;
+}
+const kmClean = (s) => String(s == null ? "" : s).trim();
+// 하루 편성: [출항 HHMM, 배, 출항지, 도착지, 면허항로코드, 운항항로코드, 방향(1 정·2 역), 안 뜨는 사유, 상태, 항로 이름]
+async function komsaDay(env, d, day) {
+  const today = kstDay(kstNow()).replace(/\D/g, "");
+  return rtCached(d, `komsa:${day}`, day === today ? 10 * 60e3 : 3 * 3600e3, async () => ({ L: (await dgAll(env, "B554035/oprt-schd-info-v2/get-oprt-schd-info-v2", `dataType=JSON&rlvtYmd=${day}`)).map((x) => {
+    const st = kmClean(x.nvg_stts_nm), se = kmClean(x.nvg_se_nm), bad = /통제|결항|비운항|미운항|취소|휴항/;
+    const why = kmClean(x.nnavi_rsn_nm) || kmClean(x.cntrl_rsn_nm) || kmClean(x.cnls_etc_rsn) || (bad.test(st) ? st : bad.test(se) ? se : "");
+    return [kmClean(x.sail_tm).padStart(4, "0"), kmClean(x.psnshp_nm), kmClean(x.oport_nm), kmClean(x.dest_nm), kmClean(x.lcns_seawy_cd), kmClean(x.nvg_seawy_cd), kmClean(x.nvg_drc_cd), why, st, kmClean(x.nvg_seawy_nm)]; }).filter((x) => /^([01]\d|2[0-3])[0-5]\d$/.test(x[0])) }));
+}
+async function komsaLines(env, d) {   // {면허|운항: [[순번, 기항지, 정방향 정박, 역방향 정박], ...]}
+  return rtCached(d, "komsaline", 7 * 86400e3, async () => { const m = {}; (await dgAll(env, "B554035/oprt-line-info-v2/get-oprt-line-info-v2", "dataType=JSON")).forEach((x) => { const k = kmClean(x.lcns_seawy_cd) + "|" + kmClean(x.nvg_seawy_cd); (m[k] = m[k] || []).push([+x.portcl_sn || 0, kmClean(x.portcl_nm), x.fwd_stp_yn === "N" ? 0 : 1, x.rev_stp_yn === "N" ? 0 : 1]); }); Object.values(m).forEach((L) => L.sort((p, q) => p[0] - q[0])); return { m }; });
+}
+async function komsaBetween(env, d, As, Bs, day) {
+  const D = await komsaDay(env, d, day); if (!D.L) return null;
+  const hit = (K, n) => K.some((k) => n.includes(k)), N = await komsaLines(env, d).catch(() => ({})), out = [];
+  for (const [t, ship, o, to, lc, nc, dr, why, st, nm] of D.L) {
+    if (!hit(As, o)) continue; let mid = 0, end = to;
+    if (!hit(Bs, to)) {   // 종점이 아니라 중간에 들르는 섬
+      const P = (N.m && N.m[lc + "|" + nc]) || [], Q = dr === "2" ? P.slice().reverse() : P, i = Q.findIndex((x) => hit(As, x[1])), k = Q.findIndex((x, q) => q > i && hit(Bs, x[1]) && x[dr === "2" ? 3 : 2]);
+      if (i < 0 || k < 0) continue; mid = Q.slice(i + 1, k).filter((x) => x[dr === "2" ? 3 : 2]).length; end = Q[k][1];
+    }
+    out.push({ t, ship, a: o, b: end, mid, why, st, nm });
+  }
+  return out;
+}
 async function shipApi(req, env, url) {
   const d = await db(env);
   if (!d) return NO_DB();
@@ -1726,16 +1766,24 @@ async function shipApi(req, env, url) {
       const v = await rtCached(d, `shipport:${a}`, 30 * 86400e3, async () => ({ rows: itemsOf(await tagoGet(env, "DmstcShipNvgInfo/GetPortList", new URLSearchParams({ _type: "json", numOfRows: "50", pageNo: "1", nodeNm: a }))).map((x) => ({ id: String(x.nodeid || ""), n: String(x.nodenm || "") })) }));
       (v.rows || []).filter((x) => x.id && !/도착/.test(x.n) && (x.n === a || x.n.startsWith(a) || x.n.includes(`(${a})`))).slice(0, 3).forEach((x) => { if (!ids.some((y) => y.id === x.id)) ids.push(x); });
     }
-    if (!ids.length) return J({ ok: true, none: "port", list: [] }, 200, "public, max-age=600");
-    const list = [];
+    const list = [], KB = komsaBetween(env, d, As, Bs, day).catch(() => null);
+    let tErr = null;
     await Promise.all(ids.slice(0, 4).map(async (P) => {
       const v = await rtCached(d, `shipop:${P.id}:${day}`, 6 * 3600e3, async () => ({ rows: itemsOf(await tagoGet(env, "DmstcShipNvgInfo/GetShipOpratInfoList", new URLSearchParams({ _type: "json", numOfRows: "300", pageNo: "1", depNodeId: P.id, depPlandTime: day }))) }));
-      if (!v.rows) throw new Error(v.err || "ship");
+      if (!v.rows) { tErr = v.err || "ship"; return; }
       v.rows.forEach((x) => { const b = String(x.arrplacenm || ""); if (!Bs.some((k) => b.includes(k))) return;
         list.push({ no: String(x.vihiclenm || ""), dep: String(x.depplandtime || ""), arr: String(x.arrplandtime || ""), fare: +x.charge || 0, a: String(x.depplacenm || P.n), b }); });
     }));
     const seen = new Set(), out = list.filter((x) => x.dep.length >= 12 && x.arr.length >= 12 && !seen.has(x.no + x.dep) && seen.add(x.no + x.dep)).sort((p, q) => p.dep.localeCompare(q.dep));
-    return J({ ok: true, ports: ids, list: out }, 200, "public, max-age=600");
+    // v473: KOMSA와 맞춰요 — 같은 시각 편은 운항 여부를 붙이고, 국토부 자료에 없는 편은 더해요(도착 시각은 앱이 거리로 어림)
+    const K = await KB, off = [];
+    if (K) K.forEach((x) => { const dep = day + x.t, m = (h) => +h.slice(8, 10) * 60 + +h.slice(10, 12), o = out.find((y) => Math.abs(m(y.dep) - m(dep)) <= 3 && !y.k);
+      if (x.why) { off.push({ dep, no: x.ship, a: x.a, b: x.b, why: x.why.slice(0, 40) }); if (o && (!o.no || !x.ship || o.no.replace(/\s/g, "").includes(x.ship.replace(/\s/g, "")) || x.ship.replace(/\s/g, "").includes(o.no.replace(/\s/g, "")))) o.off = 1; return; }
+      if (o) { o.k = 1; if (x.st) o.st = x.st; return; }
+      out.push({ no: x.ship, dep, arr: "", fare: 0, a: x.a, b: x.b, est: 1, mid: x.mid, st: x.st, k: 1 }); });
+    const fin = out.filter((x) => !x.off).sort((p, q) => p.dep.localeCompare(q.dep));
+    if (!fin.length && !off.length && tErr && !K) throw new Error(tErr);
+    return J({ ok: true, ports: ids, list: fin, off, km: K ? 1 : 0, ...(ids.length || fin.length || off.length ? {} : { none: "port" }) }, 200, "public, max-age=600");
   } catch (e) { return J({ ok: false, error: "ship", why: String(e && e.message || e).slice(0, 120) }, 200, "no-store"); }
 }
 // v182: 🚢 국내선박운항정보(새 GW 주소 1613000/DmstcShipNvgInfo) — 기능 이름이 공개 페이지에 없어서 후보를 차례로 불러 보고 결과를 보여줘요(원인 확인용, 저장 안 함)
@@ -4007,6 +4055,73 @@ async function newApiProbe(req, env, url) {
   const res = { ok: true, 때: kstNow().toISOString().slice(0, 16).replace("T", " "), 요약: Object.fromEntries(L.map(([n]) => [n, out[n].결과])), 자세히: Object.fromEntries(L.map(([n]) => [n, out[n]])) };
   await put("newapi", res);
   return J(res, 200, "no-store");
+}
+// v473: GET /newapi2 → ① 여객선 출항지·도착지 이름 ② 코레일 시각이 실제인지 계획인지(종착역 도착 − 계획 도착) ③ 도시별 정류소 번호가 채워진 비율. 하루 저장
+async function newApi2(req, env, url) {
+  const d = await db(env); if (!d) return NO_DB(); if (!env.BUS_KEY) return J({ ok: false, error: "no_key" }, 200);
+  const day = (n) => kstDay(new Date(kstNow().getTime() + n * 86400e3)).replace(/\D/g, "");
+  const v = await rtCached(d, "newapi2:" + day(0), 86400e3, async () => {
+    const out = {}, safe = async (k, f) => { try { out[k] = await f(); } catch (e) { out[k] = "실패: " + String(e && e.message || e).split(env.BUS_KEY).join("***").slice(0, 80); } };
+    await safe("여객선", async () => { const D = await komsaDay(env, d, day(0)); if (!D.L) throw new Error(D.err || "?"); const c = {}, w = {}; D.L.forEach((x) => { const k = x[2] + ">" + x[3]; c[k] = (c[k] || 0) + 1; if (x[7]) w[x[7]] = (w[x[7]] || 0) + 1; }); return { 편: D.L.length, 안뜸: w, 상태: [...new Set(D.L.map((x) => x[8]))], 구간: Object.entries(c).map(([k, n]) => k + " " + n).join(", ") }; });
+    await safe("코레일", async () => { const y = day(-1), q = `returnType=JSON&${encodeURIComponent("cond[run_ymd::EQ]")}=${y}`, [R, P] = await Promise.all([dgAll(env, "B551457/run/v2/travelerTrainRunInfo2", q, 15), dgAll(env, "B551457/run/v2/travelerTrainRunPlan2", q, 3)]);
+      const T = (s) => { const m = /(\d+)-(\d+)-(\d+) (\d+):(\d+)/.exec(s || ""); return m ? Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5]) / 6e4 : null; }, last = {}; R.forEach((x) => { const o = last[x.trn_no]; if (!o || +x.trn_run_sn > +o.trn_run_sn) last[x.trn_no] = x; });
+      const h = {}, ex = []; let n = 0; P.forEach((p) => { const a = last[p.trn_no], u = a && T(a.trn_arvl_dt), w = T(p.trn_plan_arvl_dt); if (u == null || w == null || a.stn_cd !== p.arvl_stn_cd) return; const g = Math.round(u - w); n++; const b = g < 0 ? "일찍" : g === 0 ? "0분" : g <= 2 ? "1~2" : g <= 5 ? "3~5" : g <= 10 ? "6~10" : g <= 20 ? "11~20" : "21+"; h[b] = (h[b] || 0) + 1; if (g > 10 && ex.length < 6) ex.push(`${+p.trn_no} ${p.dptre_stn_nm}>${p.arvl_stn_nm} +${g}`); });
+      return { 날: y, 정차줄: R.length, 계획: P.length, 맞춘열차: n, 종착지연: h, 예: ex }; });
+    await safe("정류소번호", async () => { const o = {}; await Promise.all([["서울 서대문", "11410"], ["부산진", "26230"], ["대구 중구", "27110"], ["대전 서구", "30170"], ["울산 남구", "31140"], ["수원", "41110"], ["수원 장안", "41111"], ["청주", "43110"], ["천안", "44130"], ["창원", "48120"], ["전주", "52110"], ["목포", "46110"], ["포항", "47110"], ["춘천", "51110"]].map(async ([n, g]) => { try { const L = await dgAll(env, "1613000/BusStop/getBusStop", `dataType=JSON&opr_ymd=20260601&ctpv_cd=${g.slice(0, 2)}&sgg_cd=${g}`, 4), a = L.filter((x) => /\d/.test(x.sttn_ars_no || "")); o[n] = `${a.length}/${L.length}` + (a[0] ? ` 예 ${a[0].sttn_id}=${a[0].sttn_ars_no} ${a[0].sttn_nm}` : ""); } catch (e) { o[n] = "실패"; } })); return o; });
+    return { out };
+  });
+  return J(v.out ? { ok: true, ...v.out } : { ok: false, error: v.err }, 200, "no-store");
+}
+// v473: 🚆 전국 기차 통계 — 코레일 「열차운행정보」(어제까지, 약 3개월 보관)를 하루치씩 모아요. 어제부터 거꾸로 85일, 20분에 하루치(약 12회 호출)
+//   v = [계획 출발, 계획 도착, 시발역, 종착역, [[역, 도착, 출발], ...]] (운행일 0시부터 분). 처음 3일이 모두 계획과 똑같으면(실제 시각이 아니면) 멈춰요
+const TRN_BACK = 85, trnMin = (s, y) => { const m = /(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)/.exec(s || ""); return m ? Math.round((Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5]) - Date.UTC(+y.slice(0, 4), +y.slice(4, 6) - 1, +y.slice(6, 8))) / 6e4) : null; };
+async function trnTick(env) {
+  if (!env.BUS_KEY) return; const d = await db(env); if (!d) return;
+  const now = kstNow(), dayN = (n) => kstDay(new Date(now.getTime() + n * 86400e3)).replace(/\D/g, "");
+  const row = await d.prepare(`SELECT at, v FROM rtcache WHERE k='trnjob'`).first(); let s = {}; try { s = JSON.parse((row && row.v) || "{}"); } catch (e) {}
+  if (s.stop || (row && Date.now() - row.at < 19 * 60e3)) return;
+  const save = () => d.prepare(`INSERT INTO rtcache (k, at, v) VALUES ('trnjob', ?1, ?2) ON CONFLICT(k) DO UPDATE SET at=?1, v=?2`).bind(Date.now(), JSON.stringify(s)).run();
+  s.done = s.done || {}; s.bad = s.bad || {}; const oldest = dayN(-TRN_BACK); for (const o of [s.done, s.bad]) Object.keys(o).forEach((k) => { if (k < oldest) delete o[k]; });
+  let ymd = null; for (let i = 1; i <= TRN_BACK; i++) { const y = dayN(-i); if (s.done[y] || (s.bad[y] || 0) >= (i <= 2 ? 40 : 3)) continue; if (i === 1 && now.getUTCHours() < 4) continue; ymd = y; break; }
+  if (!ymd) return; await save();   // 먼저 시각을 남겨서 겹쳐 돌지 않게
+  try {
+    const q = `returnType=JSON&${encodeURIComponent("cond[run_ymd::EQ]")}=${ymd}`, [R, P] = await Promise.all([dgAll(env, "B551457/run/v2/travelerTrainRunInfo2", q, 20), dgAll(env, "B551457/run/v2/travelerTrainRunPlan2", q, 3)]);
+    if (R.length < 1000) throw new Error("rows " + R.length);
+    const T = new Map(), PL = new Map(P.map((p) => [String(+p.trn_no), p]));
+    R.forEach((x) => { const no = String(+x.trn_no); (T.get(no) || T.set(no, []).get(no)).push(x); });
+    const st = d.prepare(`INSERT OR REPLACE INTO trn_day (no, ymd, dl, v) VALUES (?1, ?2, ?3, ?4)`), B = []; let n = 0, moved = 0;
+    for (const [no, L] of T) {
+      L.sort((p, q) => +p.trn_run_sn - +q.trn_run_sn); const p = PL.get(no), last = L[L.length - 1], pd = p ? trnMin(p.trn_plan_dptre_dt, ymd) : null, pa = p ? trnMin(p.trn_plan_arvl_dt, ymd) : null, aa = trnMin(last.trn_arvl_dt, ymd);
+      const dl = p && pa != null && aa != null && last.stn_cd === p.arvl_stn_cd ? aa - pa : null; if (dl != null) { n++; if (dl) moved++; }
+      const stops = L.filter((x) => x.trn_arvl_dt || x.trn_dptre_dt).map((x) => [String(x.stn_nm || ""), trnMin(x.trn_arvl_dt, ymd), trnMin(x.trn_dptre_dt, ymd)]);
+      B.push(st.bind(no, ymd, dl, JSON.stringify([pd, pa, (p && p.dptre_stn_nm) || L[0].stn_nm, (p && p.arvl_stn_nm) || last.stn_nm, stops])));
+    }
+    for (let i = 0; i < B.length; i += 100) await d.batch(B.slice(i, i + 100));
+    s.done[ymd] = [B.length, n, moved]; s.err = null;
+    const V = Object.values(s.done); if (V.length >= 3 && V.every((x) => x[1] > 100 && x[2] / x[1] < 0.02)) s.stop = "시각이 계획과 똑같아서 멈췄어요";
+  } catch (e) { s.bad[ymd] = (s.bad[ymd] || 0) + 1; s.err = ymd + " " + String(e && e.message || e).split(env.BUS_KEY).join("***").slice(0, 80); }
+  await save();
+}
+const trnQ = (a, p) => a.length ? a[Math.min(a.length - 1, Math.floor(a.length * p))] : null;
+// GET /trnstat → 모은 날·전체 지연 분포·자주 늦는 열차 / ?no=1 → 그 열차의 역마다 평소 시각과 늦는 정도
+async function trnStatApi(req, env, url) {
+  const d = await db(env); if (!d) return NO_DB();
+  const no = String(url.searchParams.get("no") || "").replace(/\D/g, "").replace(/^0+/, "").slice(0, 5);
+  if (no) {
+    const { results } = await d.prepare(`SELECT ymd, dl, v FROM trn_day WHERE no=?1 ORDER BY ymd DESC LIMIT 90`).bind(no).all(); if (!results || !results.length) return J({ ok: true, no, n: 0 }, 200, "public, max-age=600");
+    const V = results.map((x) => ({ y: x.ymd, dl: x.dl, v: JSON.parse(x.v) })), D = V.map((x) => x.dl).filter((x) => x != null).sort((a, b) => a - b), S = new Map();
+    V.forEach((x) => x.v[4].forEach(([s, a, p], i) => { const o = S.get(s) || S.set(s, { i, a: [], p: [] }).get(s); if (a != null) o.a.push(a); if (p != null) o.p.push(p); }));
+    const hm = (m) => m == null ? null : String(Math.floor(m / 60) % 24).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"), Q = (L) => { L.sort((a, b) => a - b); return L.length ? [hm(trnQ(L, .5)), trnQ(L, .9) - trnQ(L, .5), L.length] : null; };
+    return J({ ok: true, no, n: V.length, from: V[0].v[2], to: V[0].v[3], days: [V[V.length - 1].y, V[0].y], late: D.length ? { n: D.length, med: trnQ(D, .5), p90: trnQ(D, .9), in5: Math.round(100 * D.filter((x) => x <= 5).length / D.length), max: D[D.length - 1] } : null, stops: [...S].sort((a, b) => a[1].i - b[1].i).map(([s, o]) => ({ s, arr: Q(o.a), dep: Q(o.p) })) }, 200, "public, max-age=1800");
+  }
+  const job = await d.prepare(`SELECT v FROM rtcache WHERE k='trnjob'`).first(); let s = {}; try { s = JSON.parse((job && job.v) || "{}"); } catch (e) {}
+  const nd = Object.keys(s.done || {}).length, v = await rtCached(d, "trnsum:" + nd, 6 * 3600e3, async () => {
+    const h = await d.prepare(`SELECT COUNT(*) AS n, SUM(dl<=0) AS a, SUM(dl BETWEEN 1 AND 5) AS b, SUM(dl BETWEEN 6 AND 10) AS c, SUM(dl BETWEEN 11 AND 20) AS e, SUM(dl>20) AS f FROM trn_day WHERE dl IS NOT NULL`).first();
+    const { results: w } = await d.prepare(`SELECT no, COUNT(*) AS n, ROUND(AVG(dl),1) AS av, MAX(dl) AS mx, MAX(v) AS v FROM trn_day WHERE dl IS NOT NULL GROUP BY no HAVING COUNT(*)>=?1 ORDER BY av DESC LIMIT 15`).bind(Math.max(1, Math.min(10, Math.floor(nd * .6)))).all();
+    return { 분포: h && { 열차: h.n, "제때(0분 이하)": h.a, "1~5분": h.b, "6~10분": h.c, "11~20분": h.e, "21분 이상": h.f }, 자주늦는열차: (w || []).map((x) => { const q = JSON.parse(x.v); return `${x.no} ${q[2]}→${q[3]} 평균 +${x.av}분 (${x.n}일, 최대 ${x.mx}분)`; }) };
+  });
+  const ds = Object.keys(s.done || {}).sort();
+  return J({ ok: true, 모은날: nd, 목표: TRN_BACK, 기간: ds.length ? [ds[0], ds[ds.length - 1]] : null, 멈춤: s.stop || null, 최근오류: s.err || null, 최근며칠: ds.slice(-3).map((y) => y + " 열차 " + s.done[y][0] + " · 비교 " + s.done[y][1] + " · 계획과 다른 열차 " + s.done[y][2]), 분포: v.분포, 자주늦는열차: v.자주늦는열차 }, 200, "no-store");
 }
 async function rsProbeApi(req, env, url) {
   const d = await db(env);
@@ -6633,7 +6748,7 @@ export default {
   async scheduled(event, env, ctx) {
     if (event.cron === "1-59/2 * * * *" || event.cron === env.TG_CRON) { ctx.waitUntil(collectTG(env, "odd")); return; }   // v217: 홀수 분 트리거 = TAGO 전용
     try { await tautoLoad(env); } catch (e) {}   // v399: 자동 선정 노선도 다른 기록(정류장·채점)에서 보이게
-    ctx.waitUntil(Promise.allSettled([collect(env), collectGG(env), collectTG(env, "even"), collectStops(env), rsCollect(env), cpRoadTick(env), hwTick(env), tautoTick(env), tplTick(env), covTick(env), xbTick(env), xbaTick(env), qFlush(env, true), subRecTick(env), korTtTick(env), tgpScanTick(env), nowRecTick(env), flTick(env), wxTick(env), pruneOld(env), triggerMenuIfDue(env), pushTick(env), evLogTick(env), yroTick(env)]));   // v385: 연세로 통제 감지   // v330: 돌발 기록
+    ctx.waitUntil(Promise.allSettled([collect(env), collectGG(env), collectTG(env, "even"), collectStops(env), rsCollect(env), trnTick(env), cpRoadTick(env), hwTick(env), tautoTick(env), tplTick(env), covTick(env), xbTick(env), xbaTick(env), qFlush(env, true), subRecTick(env), korTtTick(env), tgpScanTick(env), nowRecTick(env), flTick(env), wxTick(env), pruneOld(env), triggerMenuIfDue(env), pushTick(env), evLogTick(env), yroTick(env)]));   // v385: 연세로 통제 감지   // v330: 돌발 기록
   },
   async fetch(req, env, ctx) {
     if (ctx) try { ctx.waitUntil(qFlush(env)); } catch (e) {}
@@ -6855,6 +6970,8 @@ export default {
       if (url.pathname === "/stopseg") return await stopSegApi(req, env, url);
       if (url.pathname === "/stopstat") return await stopStatApi(req, env, url);   // v333: 정류장 통계
       if (url.pathname === "/newapi") return await newApiProbe(req, env, url);   // v472: 새로 신청한 API 점검
+      if (url.pathname === "/trnstat") return await trnStatApi(req, env, url);   // v473: 전국 기차 통계
+      if (url.pathname === "/newapi2") return await newApi2(req, env, url);   // v473
       if (url.pathname === "/rsprobe") return await rsProbeApi(req, env, url);   // v334: 경유정류장 점검
       if (url.pathname === "/shovl") return await shOvlApi(req, env, url);   // v339: 경복궁 셔틀과 겹치는 기록 노선   // v331: 거점 정류장 사이 차량번호 매칭 구간
       if (url.pathname === "/stoproutes") return await stopRoutesApi(req, env, url);   // v284
@@ -6880,7 +6997,7 @@ export default {
       if (url.pathname === "/kfac") return await kfacApi(req, env, url);
       if (url.pathname === "/stop") return await busStopApi(req, env, url);
       if (url.pathname === "/line") return await busLineApi(req, env, url);
-      return new Response(JSON.stringify({ hello: "두루맵 버스·제보·계정·철도 서버 v472", paths: ["/arr", "/stations", "/history?day=YYYY-MM-DD", "/history?day=&route=고양1000", "/gerr", "/days", "/test?key=(관리자)", "/trigger-menu?key=(관리자)", "/admin/recent|hide|unhide|count?key=(관리자)", "/menu-review?key=", "/menu-soldout", "/shuttle-checkin?route=", "/spot-report?site=sinchon&id=", "/cart?sem=2027-1", "/auth/config", "/auth/google", "/me", "/me/sync", "/live?site=sinchon", "/live/top", "/now", "/stop?ars=13821", "/line?rid=…", "/gnear?lat=&lon=", "/tnear?lat=&lon=", "/addr?q=","/rgeo?lat=&lon=","/corrprobe","/corrprobe?roads=봉담과천로","/corrauto?roads=신촌로,성산로", "/rtpick?nos=143:38955,160:34261", "/cov", "/odsid?n=", "/tsub?st=&ln=&rg=&week=", "/etalog?day=&route=", "/road?t=375_1269", "/event", "/busrep?no=", "/push/key", "/tnear?lat=&lon=", "/stoplist", "/cpseg?c=songdo", "/cpplan?c=songdo&dir=to&at=17:30", "/cpscore?c=m6724&route=인천M6724", "/rscol", "/cproad?c=songdo", "/corr?c=gyeongbu", "/posraw?route=6011", "/xbus", "/xbus?pair=exp:서울경부>부산", "/xtterm?n=동서울", "/xarr?op=GetExpBusTmnList&tmnNm=서울", "/xarr?svc=tsig&itstId=2459", "/sig?q=3665.11130,2459.11130", "/cctv?b=126.90,37.52,126.99,37.58", "/yro", "/qe?stn=서울역", "/odg?a=37.5658,126.9386&b=37.5551,126.9368", "/odq?a=37.5658,126.9386&b=37.5551,126.9368&d=wd", "/odx?a=37.5658,126.9386&b=36.3505,127.4378", "/xbarr?ai=NAEK010&bi=NAEK700", "/xbstat?ai=NAEK010&bi=NAEK700", "/subst?line=경의중앙선&stn=서강대", "/quota", "/opp", "/stoptt?ars=13149&no=7734", "/subrec", "/subrec?line=경의중앙선", "/nowrec", "/flight", "/flight?raw=1", "/flight?flt=KE123", "/etatrend?route=6011&ord=10", "/turn?route=6011", "/wxfc?pt=신촌", "/wxfc?pt=신촌&score=14"] }), { headers: CORS });
+      return new Response(JSON.stringify({ hello: "두루맵 버스·제보·계정·철도 서버 v473", paths: ["/arr", "/stations", "/history?day=YYYY-MM-DD", "/history?day=&route=고양1000", "/gerr", "/days", "/test?key=(관리자)", "/trigger-menu?key=(관리자)", "/admin/recent|hide|unhide|count?key=(관리자)", "/menu-review?key=", "/menu-soldout", "/shuttle-checkin?route=", "/spot-report?site=sinchon&id=", "/cart?sem=2027-1", "/auth/config", "/auth/google", "/me", "/me/sync", "/live?site=sinchon", "/live/top", "/now", "/stop?ars=13821", "/line?rid=…", "/gnear?lat=&lon=", "/tnear?lat=&lon=", "/addr?q=","/rgeo?lat=&lon=","/corrprobe","/corrprobe?roads=봉담과천로","/corrauto?roads=신촌로,성산로", "/rtpick?nos=143:38955,160:34261", "/cov", "/odsid?n=", "/tsub?st=&ln=&rg=&week=", "/etalog?day=&route=", "/road?t=375_1269", "/event", "/busrep?no=", "/push/key", "/tnear?lat=&lon=", "/stoplist", "/cpseg?c=songdo", "/cpplan?c=songdo&dir=to&at=17:30", "/cpscore?c=m6724&route=인천M6724", "/rscol", "/cproad?c=songdo", "/corr?c=gyeongbu", "/posraw?route=6011", "/xbus", "/xbus?pair=exp:서울경부>부산", "/xtterm?n=동서울", "/xarr?op=GetExpBusTmnList&tmnNm=서울", "/xarr?svc=tsig&itstId=2459", "/sig?q=3665.11130,2459.11130", "/cctv?b=126.90,37.52,126.99,37.58", "/yro", "/qe?stn=서울역", "/odg?a=37.5658,126.9386&b=37.5551,126.9368", "/odq?a=37.5658,126.9386&b=37.5551,126.9368&d=wd", "/odx?a=37.5658,126.9386&b=36.3505,127.4378", "/xbarr?ai=NAEK010&bi=NAEK700", "/xbstat?ai=NAEK010&bi=NAEK700", "/subst?line=경의중앙선&stn=서강대", "/quota", "/opp", "/stoptt?ars=13149&no=7734", "/subrec", "/subrec?line=경의중앙선", "/nowrec", "/flight", "/flight?raw=1", "/flight?flt=KE123", "/etatrend?route=6011&ord=10", "/turn?route=6011", "/wxfc?pt=신촌", "/wxfc?pt=신촌&score=14"] }), { headers: CORS });
     } catch (e) {
       return new Response(JSON.stringify({ error: e.message }), { status: 500, headers: CORS });
     }
