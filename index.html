@@ -278,7 +278,7 @@ h1{font-size:22px;line-height:1.1;margin:0;font-weight:700}
 <header>
 <div class="top"><h1><span class="logo" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%"><rect width="100%" height="100%" rx="112" fill="#003876"/><g transform="translate(256 256) scale(1.0) translate(-256 -222)"><ellipse cx="256" cy="321" rx="168" ry="60" fill="none" stroke="#ffc928" stroke-width="23"/><path d="M256 353 L175.78 175.19 A88 88 0 1 1 336.22 175.19 Z" fill="#fff"/><circle cx="256" cy="182" r="35" fill="#003876"/><path d="M88 321 A168 60 0 0 0 424 321" fill="none" stroke="#ffc928" stroke-width="23" stroke-linecap="butt"/><circle cx="107" cy="349" r="21" fill="#fff" stroke="#ffc928" stroke-width="9"/></g></svg></span><span class="ttl">두루맵</span><span class="subttl" data-i18n="연대맵">연대맵</span></h1><span class="tag">비공식 프로토타입 · OSM 데이터</span></div>
 <div class="srow"><div class="sbox"><input id="q" type="search" placeholder="건물·강의실·편의시설 검색" data-i18n-ph="건물·강의실·편의시설 검색" autocomplete="off"><div id="res"></div></div><button id="rbtn" type="button" aria-label="길찾기" data-i18n-aria="길찾기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 9-9 9-9-9z"/><path d="M9.5 13.5V11a1 1 0 0 1 1-1H15"/><path d="M13 8l2 2-2 2"/></svg><span data-i18n="길찾기">길찾기</span></button><div class="lngw"><button id="lngbtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="언어" title="언어">KO</button><div id="lngmenu" role="menu" hidden><button type="button" data-l="ko" role="menuitem" lang="ko">한국어</button><button type="button" data-l="en" role="menuitem" lang="en">English</button><button type="button" data-l="ja" role="menuitem" lang="ja">日本語</button><button type="button" data-l="zh" role="menuitem" lang="zh">中文</button></div></div></div>
-<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기"><small class="ver17" data-i18n="개발자의 데이터 기여 SINCE 2017">개발자의 데이터 기여 SINCE 2017</small>SINCE 2026.12.14 · <b>v728</b></button>
+<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기"><small class="ver17" data-i18n="개발자의 데이터 기여 SINCE 2017">개발자의 데이터 기여 SINCE 2017</small>SINCE 2026.12.14 · <b>v729</b></button>
 </header>
 <style>
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg);scrollbar-width:none}
@@ -1832,6 +1832,8 @@ const I18N={'앱에서는 내 위치를 서버로 보내지 않아요. 지도에
 '다시 찾기':['Search again','もう一度検索','重新搜索'],
 '택시 포함':['Includes taxi','タクシー含む','含出租车'],
 '오늘 시간표가 늦게 와서 일부 열차는 최근 같은 요일의 시간표로 보여줘요. 타기 전에 코레일에서 확인해 주세요':['Some trains use a recent timetable for a similar day because today’s was late. Please check with Korail before boarding','本日の時刻表が遅れているため、一部の列車は最近の同じ曜日の時刻表で表示しています。乗車前にKorailでご確認ください','今日时刻表延迟，部分列车按最近同类日期的时刻表显示，乘车前请在Korail确认'],
+'늦게 나서도 비슷하게 도착':['Leave later, arrive about the same','遅く出てもほぼ同じ到着','晚出发也差不多同时到'],
+'서버가 잠깐 바빠서 자료를 다 못 받았어요. 한 번 더 찾고 있어요':['The server was briefly busy, so some data is missing. Searching once more','サーバーが混み合い一部のデータを受け取れませんでした。もう一度探しています','服务器暂时繁忙，部分数据未收到。正在重新查找'],
 '정한 시각에 맞는 기차가 없어요. 먼 날짜는 시간표가 아직 안 나왔을 수 있어요':['No trains match that time. Timetables for later dates may not be out yet','指定した時刻に合う列車がありません。先の日付は時刻表がまだ出ていない場合があります','没有符合所选时间的列车。较远日期的时刻表可能尚未公布'],
 '정한 시각에 맞는 고속·시외버스가 없어요. 먼 날짜는 시간표가 아직 안 나왔을 수 있어요':['No intercity buses match that time. Timetables for later dates may not be out yet','指定した時刻に合う高速・市外バスがありません。先の日付は時刻表がまだ出ていない場合があります','没有符合所选时间的高速/市外巴士。较远日期的时刻表可能尚未公布'],
 '운항 정보에 없는 항로일 수도 있으니 선사에 확인해 주세요':['This route may be missing from the schedule data, so please check with the ferry operator','運航情報にない航路の可能性もあるので、船会社に確認してください','该航线可能未收录在班次信息中，请向船公司确认'],
@@ -2370,7 +2372,7 @@ function mvShow(iso,k){
 // Worker가 아직 v60 주소를 모를 때(HTTP 404)나 KV가 없을 때는 null/{ok:false}를 돌려주고,
 // 화면은 '제보 기능 준비 중'으로 조용히 넘어가요. 실패해도 기존 기능은 하나도 막지 않습니다.
 // v717: 길찾기 한 단계가 늦은 조회 하나를 25초씩 기다리던 것 — 정해 둔 시간까지만 기다리고 온 것부터 계산해요. 늦게 온 답은 버리지 않아요(서버에 저장돼 다음엔 바로)
-const APIW=[[/^\/(stop|gstop|tstop)\?/,7e3],[/^\/(line|gline|tline)\?.*bus=0/,9e3],[/^\/(gnear|tnear)\?/,12e3],[/^\/(stoproutes|stopwait|recstops|corseg)\b/,8e3],[/^\/(ktt|kxfer)\?/,8e3],[/^\/subway\?/,9e3]];
+const APIW=[[/^\/(stop|gstop|tstop)\?/,7e3],[/^\/(line|gline|tline)\?.*bus=0/,9e3],[/^\/(gnear|tnear)\?/,12e3],[/^\/(stoproutes|stopwait|recstops|corseg)\b/,8e3],[/^\/(ktt|kxfer)\?/,8e3],[/^\/subway\?/,9e3],[/^\/air\?/,8e3]];
 // v724: 같은 정류장·노선을 동시에 여러 번 묻던 것 → 오가는 중이면 한 번만(버스로만 가기와 전철로 가기가 같은 정류장을 따로 물었어요)
 const INF=new Map();function apiGet(path){if(!/^\/(stop|gstop|tstop|stops|stoproutes|subway|ktt|kxfer)\?/.test(path)||typeof structuredClone!=='function')return apiGetW(path);let p=INF.get(path);if(!p){p=apiGetW(path);INF.set(path,p);const z=()=>INF.delete(path);p.then(z,z)}return p.then(j=>j&&structuredClone(j))}
 // v726: 💾 며칠 안에 안 바뀌는 자료(정류장 위치·노선 순서·전철 시간표)는 이 기기에 저장해 두고 다음 길찾기부터 바로 써요. 실시간 도착은 저장하지 않아요
@@ -2381,10 +2383,13 @@ function pcPut(path,j){pcOpen().then(c=>c&&c.put(PCU+path,new Response(JSON.stri
 // 덜 온 답(part)·빈 답·배차가 빠진 노선 정보는 저장하지 않아요
 function pcOk(p,j){if(!j||!j.ok||j.part||j.err||j.stale)return false;const n=x=>Array.isArray(x)?x.length>0:x&&Object.keys(x).length>0;if(/^\/stoproutes/.test(p))return n(j.st)||n(j.gg)||n(j.tg);if(/^\/ktt/.test(p))return n(j.trains);if(/^\/kxfer/.test(p))return n(j.xs);if(/^\/subway/.test(p))return !!(j.tt&&(n(j.tt.up)||n(j.tt.down)));if(/^\/gline/.test(p))return n(j.stops)&&!!j.no;if(/^\/tline/.test(p))return n(j.stops)&&!!(j.info||j.hw);return n(j.stops)}
 function apiGetW(path){const h=PCH.find(x=>x[0].test(path));if(!h)return apiGetN(path);return pcGet(path,h[1]).then(v=>v||apiGetN(path).then(j=>{if(pcOk(path,j))pcPut(path,j);return j}))}
-function apiGetN(path){const w=APIW.find(x=>x[0].test(path)),p=apiGet0(path);return w&&document.body.classList.contains('routing')?Promise.race([p,new Promise(q=>setTimeout(()=>q(null),w[1]))]):p}
-function apiGet0(path){
+function apiGetN(path){const w=APIW.find(x=>x[0].test(path)),p=apiGet0(path);return w&&(document.body.classList.contains('routing')||typeof R!=='undefined'&&R.a&&R.b)?Promise.race([p,new Promise(q=>setTimeout(()=>q(null),w[1]))]):p}
+// v729: 🔁 서버가 잠깐 답을 못 주면(502·503·500) 버리지 말고 한 번 더 물어봐요. 한꺼번에 몰리지 않게 조금씩 어긋나게
+const APF={n:0},APR=/^\/(stops|stop|gstop|tstop|line|gline|tline|gnear|tnear|stoproutes|stopwait|subway|ktt|kxfer|expseg|train|xbus|corseg|recstops)\b/,pause=ms=>new Promise(q=>setTimeout(q,ms));
+function apiGet0(path){return apiGet1(path).then(async j=>{if(!j||!j.__bad)return j;if(APR.test(path)&&!(navigator.onLine===false)){if(!j.slow){await pause(500+Math.random()*900);j=await apiGet1(path)}}   /* 오래 기다린 끝에 실패한 건 또 물어봐야 또 기다려요 → 바로 넘어가요 */if(j&&j.__bad){APF.n++;return null}return j})}
+function apiGet1(path){const t1=Date.now();
  const ac=typeof AbortController==='function'?new AbortController():null,tm=ac&&setTimeout(()=>ac.abort(),25000);   // v709: 25초 넘게 답이 없으면 포기 — 한 조회가 멈추면 길찾기 전체가 끝나지 않던 것
- return fetch(BUS_API+path,{cache:'no-store',...(ac?{signal:ac.signal}:{})}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).finally(()=>clearTimeout(tm)).then(j=>{
+ return fetch(BUS_API+path,{cache:'no-store',...(ac?{signal:ac.signal}:{})}).then(r=>{if(r.status>=500)return r.json().catch(()=>({})).then(b=>({__bad:1,slow:Date.now()-t1>2500||/slow|timeout|timed|쉬는/i.test(String(b&&(b.why||b.error)||''))}));if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).finally(()=>clearTimeout(tm)).then(j=>{
   // v133: 국토부 열차 API는 "A→B"를 물어도 B→A로 가는(두 역을 다 지나는) 반대 방향 열차를 섞어 줘요. 도착이 출발보다 늦은 열차만 남겨요
   if(j&&j.pairs&&/^\/train\b/.test(path))j.pairs.forEach(p=>{if(p.trains)p.trains=p.trains.filter(t=>t.dep&&t.arr&&String(t.arr)>String(t.dep)).map(t=>{const n=parseInt(t.no,10);return isNaN(n)?t:{...t,no:String(n).padStart(3,'0')}})});return j}).catch(()=>null)
 }
@@ -4098,7 +4103,7 @@ function rtcOf(t,no,rg){if(t==='셔틀')return '#003876';if(rg==null)rg=busRg({t
 const BUSTC=new Proxy({},{get:(o,k)=>typeof k==='string'?rtcOf(k):undefined});
 const bjInSeoul=ll=>ll.lat>37.42&&ll.lat<37.72&&ll.lng>126.76&&ll.lng<127.19;
 async function bjStops(ll,n,rad){const ci=Math.floor(ll.lat/0.004),cj=Math.floor(ll.lng/0.005),cs=[];for(let di=-1;di<=1;di++)for(let dj=-1;dj<=1;dj++)cs.push(`${ci+di}_${String(cj+dj).padStart(5,'0')}`);
- const res=await Promise.all(cs.map(async c=>{if(!BJ.cell.has(c))BJ.cell.set(c,await apiGet('/stops?cell='+c));return BJ.cell.get(c)}));
+ const res=await Promise.all(cs.map(async c=>{if(!BJ.cell.has(c)){const j=await apiGet('/stops?cell='+c);if(!j||!j.ok)return j;BJ.cell.set(c,j)}return BJ.cell.get(c)/* v729: 못 받은 칸을 「정류장 없음」으로 계속 기억하던 것 */}));
  const seen=new Set(),out=[];res.forEach(j=>((j&&j.stops)||[]).forEach(s=>{if(!/^\d{5}$/.test(s.a||'')||seen.has(s.a))return;const d=ll.distanceTo([s.y,s.x]);if(d<=(rad||500)){seen.add(s.a);out.push({a:s.a,n:s.n,y:s.y,x:s.x,d})}}));
  out.sort((p,q)=>p.d-q.d);const L0=out.slice(0,n||5);try{const f=wkReal(ll);if(f)L0.forEach(s=>{const m=f(s);if(m)s.d=m/WKF})}catch(e){}return L0.sort((p,q)=>p.d-q.d)}
 // v722: 🚶 정류장까지 걷는 거리 — 캠퍼스와 그 둘레는 두루맵 보행로 지도로 실제 길 길이를 재요(직선×1.3은 언덕·쪽문을 도는 길에서 짧게 나왔어요). 밖이면 null → 예전 방식
@@ -4108,7 +4113,7 @@ async function bjPick(ll,want){const st=await bjStops(ll,14,600);if(st.length<=4
  const got=new Map(),pick=[],rest=st.filter(s=>!/가상/.test(s.n||'')&&(M[s.a]||[]).length);while(rest.length&&pick.length<8){let bi=-1,bv=0;rest.forEach((s,i)=>{const v=(M[s.a]||[]).reduce((a,x)=>a+[1,.8,0][Math.min(2,got.get(x[0])||0)]*(want&&want.has(String(x[1]))?6:1),0)/(1+s.d/350);if(v>bv){bv=v;bi=i}});if(bi<0)break;const s=rest.splice(bi,1)[0];(M[s.a]||[]).forEach(x=>got.set(x[0],(got.get(x[0])||0)+1));pick.push(s)}
  return{st:pick.sort((p,q)=>p.d-q.d),rt:M,all:st}}
 async function bjLine(rid){if(!BJ.line.get(rid)){const j=await lineOnce('se'+rid,`/line?rid=${rid}&bus=0&nopath=1`);if(j&&j.ok&&j.stops)BJ.line.set(rid,j);else return null}return BJ.line.get(rid)}
-const LNP=new Map();function lineOnce(k,u){if(!LNP.has(k)){const t9=Date.now(),p=/^\/[gt]line/.test(u)?apiGet(u).then(j=>j||(Date.now()-t9>8800?apiGet(u):null)):apiGet(u);LNP.set(k,p);p.then(()=>setTimeout(()=>LNP.delete(k),20e3))}return LNP.get(k)}   // v717: 같은 노선을 동시에 여러 번 묻지 않고, 실패는 20초 뒤 다시 물어요(예전엔 한 번 실패하면 계속 없는 노선으로 봤어요)
+const LNP=new Map();function lineOnce(k,u){if(!LNP.has(k)){const t9=Date.now(),p=/^\/[gt]line/.test(u)?apiGet(u).then(j=>j||(Date.now()-t9>8800?apiGet(u):null)):apiGet(u);LNP.set(k,p);p.then(j=>setTimeout(()=>LNP.delete(k),j?20e3:3e3))}return LNP.get(k)}   // v717: 같은 노선을 동시에 여러 번 묻지 않고, 실패는 20초 뒤 다시 물어요(예전엔 한 번 실패하면 계속 없는 노선으로 봤어요)
 // v156: opt.H(목표 역 목록)·opt.lim·opt.live를 주면 기차역 말고 아무 역(수도권 전철역)으로도 써요
 // v194: 🚌 경기도 버스로 전철역까지(전철로 가기 앞뒤) — 경기 정류장 근처(약 200m) → 지나는 노선 → 노선 정류장 순서에서 수도권 전철역 350m 안 정류장.
 // v196: 같은 방식을 전국 버스(TAGO)로도 — 인천·부산·대구·대전·광주·울산 등. 서울=서울시 API, 경기=경기도 API, 그 밖=TAGO(실패하면 서로 대신)
@@ -4268,6 +4273,7 @@ function seCore(ll){const kx=88200,ky=111000;let inn=false,md=1e9;for(let i=0,j=
 function srcMix(ll){if(!rjCapLL(ll.lat,ll.lng))return null;if(bjInSeoul(ll))return seCore(ll)?null:['se','gg'];if(bjInIncheon(ll)&&(ll.lng>126.735||ll.lat>37.6||(ll.lat<37.415&&ll.lng>126.7)))return ['gg','tg'];return null}
 // v723: 올빼미버스(N)는 밤에만 — 낮 길찾기에 섞이던 것
 const nOff=(no,ty)=>{if(/콜버스|똑버스|\(예약\)/.test(String(no||'')))return true;   // v724: 부르거나 예약해야 타는 버스는 바로 가는 길에 안 넣어요
+ if(/공항/.test(ty||'')&&R.a&&R.b){const ap=ll=>ll.distanceTo([37.4602,126.4407])<20000||ll.distanceTo([37.5588,126.8027])<7000||!rjCapLL(ll.lat,ll.lng);if(!ap(R.a.ll)&&!ap(R.b.ll))return true}   // v729: 공항버스는 시내에서 시내로 타는 버스가 아니에요(광화문→청량리 쪽 6002가 1순위로 나오던 것)
  if(!/^N\d/.test(String(no||''))&&!/심야/.test(ty||''))return false;const d=R.when?new Date(R.when):new Date(),m=d.getHours()*60+d.getMinutes();return m>=300&&m<1370};
 // v723: 정류장 조회는 한 번만 하고 같이 써요. 처음 가는 동네라 덜 왔으면(part) 한 번 더 — 예전엔 12초를 넘기면 「버스 없음」이 됐어요
 const NEARC=new Map();function nearGet(u){if(!/^\/[gt]near/.test(u))return apiGet(u);const o=NEARC.get(u);if(o&&Date.now()-o.t<36e5)return o.p;const got=j=>j&&j.ok&&(j.stops||[]).some(s=>(s.routes||[]).length),good=j=>got(j)&&!j.part,p=apiGet(u).catch(()=>null).then(j=>got(j)?j:apiGet(u).catch(()=>null).then(k=>k&&k.ok?k:j));NEARC.set(u,{t:Date.now(),p});p.then(j=>{if(!good(j))setTimeout(()=>NEARC.delete(u),got(j)?3e5:2e4)});return p}   // v728: 덜 온 답도 5분은 같이 써요(송도에서 10초짜리 조회를 세 바퀴 돌던 것)
@@ -5120,7 +5126,7 @@ window.gAudit=gAudit;if(window.GA_HASH)setTimeout(gAudit,1500);
 // v709: 🚇 철도 자료를 다 받은 뒤에 찾기 — 공유 링크로 바로 열면 rail.json(전철·기차 노선)보다 검색이 먼저 시작돼서 전철·기차 길이 통째로 빠졌어요(서울역→홍대입구 공항철도 등)
 const RAILP={p:null};function railLoad(){return RAILP.p||(RAILP.p=railLoad0().catch(()=>{}).then(()=>{if(!(RL.d&&RL.st))RAILP.p=null}))}
 function railReady(ms){return RL.d&&RL.st&&RL.st.length?Promise.resolve(true):Promise.race([railLoad(),new Promise(q=>setTimeout(q,ms||20000))]).then(()=>!!RL.d)}
-async function odRoute(fit,tok){
+async function odRoute(fit,tok){const apf0=APF.n,rk0=[R.a.ll.lat,R.a.ll.lng,R.b.ll.lat,R.b.ll.lng].map(v=>v.toFixed(4)).join()+Math.floor(Date.now()/6e5);
  if(window.ENG==='own'){if(routeL){routeL.remove();routeL=null}$('#rsum').innerHTML=`<h3 class="odsec">🧭 ${tr('두루맵 엔진')} <small>${tr('ODsay 없이 두루맵 데이터(철도·열차·고속버스·셔틀 시간표)로 찾아요')}</small></h3><p class="setnote odown">${tr('찾는 중…')}</p><div class="odopts"></div>`;
   $('#rsum').insertAdjacentHTML('afterbegin',`<div class="unisk"><p role="status">${esc(tr('대중교통 경로를 찾고 있어요'))}</p><i aria-hidden="true"></i><i aria-hidden="true"></i></div>`);setTimeout(()=>{const p=document.querySelector('#rsum .unisk p');if(p&&tok===RTOK)p.textContent=tr('버스 환승과 도착 시각까지 확인하고 있어요. 조금만 더 기다려 주세요')},5000);
   await railReady();if(tok!==RTOK)return;
@@ -5128,6 +5134,8 @@ async function odRoute(fit,tok){
   $('#rsum').dataset.busy='1';await Promise.all(P)}if(tok!==RTOK)return;delete $('#rsum').dataset.busy;{const q=$('#rsum .odrj');if(q&&RJ.est&&!q.querySelector('.rjest'))q.insertAdjacentHTML('beforeend',`<p class="setnote rjest">🗂 ${esc(tr('오늘 시간표가 늦게 와서 일부 열차는 최근 같은 요일의 시간표로 보여줘요. 타기 전에 코레일에서 확인해 주세요'))}</p>`)}try{uniRec()}catch(e){}{const s=$('#rsum .unisk');if(s)s.remove()}const bx=$('#rsum'),w=bx.querySelector('.odown');if(w)w.remove();if(bx.querySelector('.odcard:not(.odtaxi)')){const h=bx.querySelector(':scope>h3.odsec');if(h)h.remove()}   // 결과가 있으면 엔진 소개 줄은 빼요
   if(!bx.querySelector('.odmj,.odrj,.odtrn,.odib,.odshb,.odxj,.odb3,.odjj,.odcard:not(.odtaxi)')&&!odNeed()&&R.a.ll.distanceTo(R.b.ll)<5000){busRoute(fit);return}
   {const dW=R.a.ll.distanceTo(R.b.ll);if(dW<3000){let m=0;try{const f=wkReal(R.a.ll,150);m=f?f({y:R.b.ll.lat,x:R.b.ll.lng}):0}catch(e){}const u=bx.querySelector('.oduni')||bx.firstElementChild;if(u)u.insertAdjacentHTML('beforebegin',`<p class="setnote wknote">🚶 ${esc(tr('걸어가면 약 {n}분',{n:Math.round((m||dW*WKF)/WSPD/60)}))}</p>`)}}
+  if(!bx.querySelector('.odcard:not(.odtaxi)')&&APF.n-apf0>=3&&APF.k!==rk0){   // v729: 자료를 못 받아서 빈 결과면 「경로 없음」이라고 하지 않고 한 번 더 찾아요
+   APF.k=rk0;bx.innerHTML=`<div class="unisk"><p role="status">${esc(tr('서버가 잠깐 바빠서 자료를 다 못 받았어요. 한 번 더 찾고 있어요'))}</p><i aria-hidden="true"></i><i aria-hidden="true"></i></div>`;await pause(4000);if(tok!==RTOK)return;NEARC.clear();LNP.clear();RJ.k=RJ.xk=null;return odRoute(fit,tok)}
   if(!bx.querySelector('.odmj,.odrj,.odtrn,.odib,.odshb,.odxj,.odb3,.odjj,.odcard')){bx.insertAdjacentHTML('beforeend',`<p class="setnote">${tr('두루맵 엔진으로 찾은 경로가 없어요. 전철로 가기는 출발·도착 근처(걸어서 1.8km 또는 버스 1번)에 전철역이 있을 때, 철도로 잇기는 30km 넘는 길, 고속·시외버스는 20km 넘는 다른 도시, 셔틀은 연세대 셔틀 노선 근처에서만 돼요. 시내버스는 출발·도착 500m 안에 정류장이 있고, 지금(또는 정한 시각부터 3시간 안에) 오는 버스가 있을 때 찾아요.')}</p><button type="button" class="odall odtry">🌐 ${tr('외부 엔진(ODsay)으로도 찾아보기')}</button>`);
   if(RJ.fail)bx.insertAdjacentHTML('afterbegin',`<p class="setnote rjfail"><b>${esc(tr('열차 시간표를 제때 받지 못했어요. 다시 찾으면 나올 수 있어요'))}</b> <button type="button" class="odall" onclick="document.querySelector('#rsum .rjfail').remove();window.__rtAgain&&window.__rtAgain()">${esc(tr('다시 찾기'))}</button></p>`);window.__rtAgain=()=>findRoute(true)}
   else if(!bx.querySelector('.rjdt')){const f=bx.querySelector('[data-mj]')||bx.querySelector('[data-rj]');if(f)f.click()}   // v726: 기다리는 동안 이미 연 카드가 있으면 그대로 둬요
@@ -5900,12 +5908,14 @@ function uniRec(){const bx=$('#rsum');if(!bx||R.type!=='bus')return;const now=Da
  {const G=uniq.filter(y=>!uniq.some(x=>worse(y,x)));uniq.length=0;uniq.push(...G)}
  {const p=uniq.findIndex(x=>!x.tx);if(p>0&&uniq[p].fin<=uniq[0].fin+60*6e4){const [z]=uniq.splice(p,1);uniq.unshift(z)}}   // v728: 택시가 섞인 길은, 대중교통만으로 1시간 안쪽 차이면 맨 앞에 안 둬요
  const F=uniq[0],mn=x=>(x.fin-now)/6e4,pick=[];const add=(x,b)=>{if(x&&!pick.some(p=>p.x===x)&&pick.length<3)pick.push({x,b})};
- {const z=uniq.filter(x=>x.nx<F.nx&&x.fin<=F.fin+3*6e4&&x.walk<=F.walk+8).sort((p,q)=>p.nx-q.nx||p.fin-q.fin)[0];if(z)add(z,'👍 '+tr('덜 갈아타고 비슷하게 도착'))}   // v712
+ const OK=x=>F.tx||!x.tx;   // v729: 맨 앞이 대중교통 길이면, 택시가 섞인 길은 「환승 적게」 같은 이유로 그 앞에 끼어들지 못해요(남이섬)
+ {const z=uniq.filter(x=>OK(x)&&x.nx<F.nx&&x.fin<=F.fin+3*6e4&&x.walk<=F.walk+8&&(x.fin-x.leave)<=(F.fin-F.leave)+5*6e4).sort((p,q)=>p.nx-q.nx||p.fin-q.fin)[0];if(z)add(z,'👍 '+tr('덜 갈아타고 비슷하게 도착'))}   // v712
  add(F,'⚡ '+tr('가장 빨리 도착'));
- add(uniq.filter(x=>x.nx<F.nx&&mn(x)<=mn(F)+15).sort((p,q)=>p.nx-q.nx||p.fin-q.fin)[0],'🔁 '+tr('환승 적게'));
- if(F.risk>.2)add(uniq.filter(x=>(!x.nx||(x.pr!=null&&x.pr>=.9))&&mn(x)<=mn(F)+15)[0],'🎯 '+tr('놓칠 걱정 적게'));
- add(uniq.filter(x=>x.walk<=F.walk-5&&mn(x)<=mn(F)+12).sort((p,q)=>p.walk-q.walk||p.fin-q.fin)[0],'🚶 '+tr('걷기 적게'));
- uniq.map(x=>({x,s:mn(x)+4*x.nx+.3*x.walk+x.risk*15})).filter(o=>mn(o.x)<=mn(F)+Math.max(15,mn(F)*.3)).sort((p,q)=>p.s-q.s).forEach(o=>add(o.x,'👍 '+tr('추천')));
+ {const du=x=>(x.fin-x.leave)/6e4,z=uniq.filter(x=>OK(x)&&x!==F&&x.fin<=F.fin+12*6e4&&x.leave>=F.leave+20*6e4&&du(x)<=du(F)-20).sort((p,q)=>du(p)-du(q))[0];if(z)add(z,'🕐 '+tr('늦게 나서도 비슷하게 도착'))}   // v729: 47분 늦게 나서도 8분 차이로 닿는 길이 셋째로 밀리던 것(을왕리)
+ add(uniq.filter(x=>OK(x)&&x.nx<F.nx&&mn(x)<=mn(F)+15).sort((p,q)=>p.nx-q.nx||p.fin-q.fin)[0],'🔁 '+tr('환승 적게'));
+ if(F.risk>.2)add(uniq.filter(x=>OK(x)&&(!x.nx||(x.pr!=null&&x.pr>=.9))&&mn(x)<=mn(F)+15)[0],'🎯 '+tr('놓칠 걱정 적게'));
+ add(uniq.filter(x=>OK(x)&&x.walk<=F.walk-5&&mn(x)<=mn(F)+12).sort((p,q)=>p.walk-q.walk||p.fin-q.fin)[0],'🚶 '+tr('걷기 적게'));
+ uniq.map(x=>({x,s:mn(x)+4*x.nx+.3*x.walk+x.risk*15})).filter(o=>mn(o.x)<=mn(F)+Math.max(15,mn(F)*.3)).sort((p,q)=>(OK(q.x)-OK(p.x))||p.s-q.s).forEach(o=>add(o.x,'👍 '+tr('추천')));
  const p2=n=>String(n).padStart(2,'0'),clk=t=>{const d=new Date(t);return p2(d.getHours())+':'+p2(d.getMinutes())},hm2=m=>(m=Math.round(m))>=60?tr('{h}시간 {m}분',{h:Math.floor(m/60),m:m%60}):tr('{n}분',{n:m});
  const w=document.createElement('div');w.className='oduni';
  w.innerHTML=`<h3 class="odsec"><em class="engtag du">🧭 ${tr('두루맵 엔진')}</em>🏆 ${tr('통합 추천')} <small>${tr('모든 길 {n}개를 한 줄로 세워서 · 환승 3회까지',{n:uniq.length})}</small></h3><p class="unbz" role="status"><i aria-hidden="true"></i>${esc(tr('먼저 찾은 길이에요. 버스와 실시간을 더 확인하는 중이라 바뀔 수 있어요'))}</p>`+pick.map(({x,b},i)=>`<button type="button" class="unic" data-u="${i}" data-k="${esc(x.key)}"${x.key===pkk?' aria-pressed="true"':''}><span class="unib">${x.c.dataset.nd?esc(tr('내일'))+' · ':''}${x.tx?'🚕 '+esc(tr('택시 포함'))+' · ':''}${esc(b)}</span>${(()=>{const T=(x.fin-x.leave)/6e4,mv=x.walk+x.legs.reduce((a,l)=>a+l.m,0),g=T-mv,big=g>=25&&mv>5;return `<div class="unit"><b>${hm2(T)}</b><em class="odk">${esc([x.nx?tr('환승 {n}회',{n:x.nx}):tr('환승 없음'),odFare(x.c)].filter(Boolean).join(' · '))}</em><span>${clk(x.leave)} → ${clk(x.fin)} ${tr('도착')}</span></div>${big?`<div class="unig">${esc(tr('이 중 {g}은 첫차·환승을 기다리는 시간이에요 (이동 {t})',{g:hm2(g),t:hm2(mv)}))}</div>`:''}`})()}
@@ -9786,7 +9796,8 @@ setTimeout(appBanner,8000);
    if(S.r||S.s)toast(tr('보던 화면을 이어서 열었어요'))}
   catch(e){}finally{setTimeout(()=>{busy=false;if(document.hidden)save()},1200);setTimeout(()=>{try{sessionStorage.removeItem('ym_resume_try')}catch(e){}},8000)}})()}
 setTimeout(()=>{const g=GO0;if(g==='route'){const rb0=$('#rbtn');if(rb0&&!document.body.classList.contains('routing'))rb0.click();return}const t={meal:'meal',shuttle:'shuttle',tt:'tt'}[g];const b=t&&document.querySelector(`#tabbar [data-tab=${t}]`);if(b)b.click()},4000);
-const APP_V='v728',CHLOG=[
+const APP_V='v729',CHLOG=[
+  ['v729','서버가 잠깐 바쁠 때 길이 「없음」으로 잘못 나오던 것을 줄였어요. 택시가 섞인 길이 대중교통 길보다 앞에 나오던 것도 고치고, 한참 늦게 나서도 비슷하게 도착하는 길을 바로 보여줘요.'],
   ['v728','길찾기가 끝나는 시간이 크게 줄었어요. 먼 지역은 기차 길을 먼저 보여주고, 대중교통만으로 갈 수 있으면 택시가 섞인 길을 맨 앞에 두지 않아요.'],
   ['v727','먼 지역으로 가는 길에서 기차와 고속버스가 안 나오던 것을 고쳤어요. 시간표가 늦게 오면 저장해 둔 가까운 날의 시간표로 먼저 찾아요.'],
   ['v726','길찾기가 빨라졌어요. 먼저 찾은 길을 바로 보여주고, 정류장과 시간표처럼 잘 안 바뀌는 자료는 기기에 저장해서 다음부터 바로 써요.'],
