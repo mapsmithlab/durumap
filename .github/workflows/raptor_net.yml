@@ -7,8 +7,8 @@ on:
   workflow_dispatch:
     inputs:
       stops_url:
-        description: "전국 버스정류장 위치정보 파일 주소 (GitHub Release의 csv 또는 zip)"
-        required: true
+        description: "비워 두면 Release에 올려 둔 정류장 파일을 알아서 찾아요"
+        required: false
 
 permissions:
   contents: write
@@ -28,8 +28,16 @@ jobs:
           python-version: "3.12"
       - name: 노선망 만들기
         env:
-          STOPS_URL: ${{ github.event.inputs.stops_url }}
-        run: python scripts/raptor_net.py
+          IN_URL: ${{ github.event.inputs.stops_url }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          STOPS_URL="$IN_URL"
+          if [ -z "$STOPS_URL" ]; then
+            STOPS_URL=$(gh api "repos/${GITHUB_REPOSITORY}/releases" --paginate --jq '.[].assets[] | select(.name | test("\\.(csv|zip)$"; "i")) | .browser_download_url' | head -10)
+          fi
+          echo "정류장 파일 후보:"; echo "$STOPS_URL"
+          export STOPS_URL
+          python scripts/raptor_net.py
       - name: 바뀌었으면 커밋
         run: |
           git add -A net
