@@ -278,7 +278,7 @@ h1{font-size:22px;line-height:1.1;margin:0;font-weight:700}
 <header>
 <div class="top"><h1><span class="logo" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%"><rect width="100%" height="100%" rx="112" fill="#003876"/><g transform="translate(256 256) scale(1.0) translate(-256 -222)"><ellipse cx="256" cy="321" rx="168" ry="60" fill="none" stroke="#ffc928" stroke-width="23"/><path d="M256 353 L175.78 175.19 A88 88 0 1 1 336.22 175.19 Z" fill="#fff"/><circle cx="256" cy="182" r="35" fill="#003876"/><path d="M88 321 A168 60 0 0 0 424 321" fill="none" stroke="#ffc928" stroke-width="23" stroke-linecap="butt"/><circle cx="107" cy="349" r="21" fill="#fff" stroke="#ffc928" stroke-width="9"/></g></svg></span><span class="ttl">두루맵</span><span class="subttl" data-i18n="연대맵">연대맵</span></h1><span class="tag">비공식 프로토타입 · OSM 데이터</span></div>
 <div class="srow"><div class="sbox"><input id="q" type="search" placeholder="건물·강의실·편의시설 검색" data-i18n-ph="건물·강의실·편의시설 검색" autocomplete="off"><div id="res"></div></div><button id="rbtn" type="button" aria-label="길찾기" data-i18n-aria="길찾기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 9-9 9-9-9z"/><path d="M9.5 13.5V11a1 1 0 0 1 1-1H15"/><path d="M13 8l2 2-2 2"/></svg><span data-i18n="길찾기">길찾기</span></button><div class="lngw"><button id="lngbtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="언어" title="언어">KO</button><div id="lngmenu" role="menu" hidden><button type="button" data-l="ko" role="menuitem" lang="ko">한국어</button><button type="button" data-l="en" role="menuitem" lang="en">English</button><button type="button" data-l="ja" role="menuitem" lang="ja">日本語</button><button type="button" data-l="zh" role="menuitem" lang="zh">中文</button></div></div></div>
-<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기"><small class="ver17" data-i18n="개발자의 데이터 기여 SINCE 2017">개발자의 데이터 기여 SINCE 2017</small>SINCE 2026.12.14 · <b>v703</b></button>
+<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기"><small class="ver17" data-i18n="개발자의 데이터 기여 SINCE 2017">개발자의 데이터 기여 SINCE 2017</small>SINCE 2026.12.14 · <b>v704</b></button>
 </header>
 <style>
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg);scrollbar-width:none}
@@ -1792,6 +1792,11 @@ const I18N={'앱에서는 내 위치를 서버로 보내지 않아요. 지도에
 '대중교통 경로를 찾고 있어요':['Finding public transport routes','公共交通のルートを探しています','正在查找公共交通路线'],
 '버스 환승과 도착 시각까지 확인하고 있어요. 조금만 더 기다려 주세요':['Checking bus transfers and arrival times. This will take a little longer','バスの乗り換えと到着時刻まで確認しています。もう少しお待ちください','正在确认公交换乘和到达时间，请再稍等一下'],
 '{l}도 같은 길이에요':['{l}: same route','{l}も同じ道です','{l}也是同一条路'],
+'여객선 · 국토부·해양교통안전공단 운항 정보':['Ferries · MOLIT and KOMSA schedules','旅客船・国土部と海洋交通安全公団の運航情報','客轮·国土部与海洋交通安全公团航运信息'],
+'{t} {a} → {b} {n} 운항 안 함 ({w})':['{t} {a} → {b} {n} not running ({w})','{t} {a} → {b} {n} 運航なし（{w}）','{t} {a} → {b} {n} 停航（{w}）'],
+'그 밖에 {n}편도 운항하지 않아요':['{n} more sailings are not running','ほかに{n}便も運航しません','另有{n}班停航'],
+'약 {t} 도착 예상':['arrives around {t}','{t}ごろ到着予想','预计约{t}到达'],
+'이 배는 도착 시각 자료가 없어서 거리로 어림했어요. 타기 전에 선사에 확인해 주세요':['No arrival time is published for this ferry, so it is estimated from distance. Please check with the operator before boarding','この船は到着時刻のデータがないため、距離から推定しました。乗船前に船会社に確認してください','该船没有到达时间数据，此为按距离估算。乘船前请向船公司确认'],
 '정한 시각에 맞는 기차가 없어요. 먼 날짜는 시간표가 아직 안 나왔을 수 있어요':['No trains match that time. Timetables for later dates may not be out yet','指定した時刻に合う列車がありません。先の日付は時刻表がまだ出ていない場合があります','没有符合所选时间的列车。较远日期的时刻表可能尚未公布'],
 '정한 시각에 맞는 고속·시외버스가 없어요. 먼 날짜는 시간표가 아직 안 나왔을 수 있어요':['No intercity buses match that time. Timetables for later dates may not be out yet','指定した時刻に合う高速・市外バスがありません。先の日付は時刻表がまだ出ていない場合があります','没有符合所选时间的高速/市外巴士。较远日期的时刻表可能尚未公布'],
 '운항 정보에 없는 항로일 수도 있으니 선사에 확인해 주세요':['This route may be missing from the schedule data, so please check with the ferry operator','運航情報にない航路の可能性もあるので、船会社に確認してください','该航线可能未收录在班次信息中，请向船公司确认'],
@@ -4227,6 +4232,8 @@ function hxBind(box,kind,opts,mk){box.querySelectorAll(`[data-hx="${kind}"]`).fo
 // v356: 새벽(00:30~05:20)에 전철·버스로 공항·항구에 가야 하는 경로는 첫차 전이라 택시로 바꿔 계산해요
 function hxEarly(H,ll,P,dep,buf){if(!H||H.car||H.walk||H.direct)return H;const lv=new Date(dep.getTime()-(H.t+buf)*6e4),m=lv.getHours()*60+lv.getMinutes();if(m<30||m>=320)return H;const dd=ll.distanceTo(P);return {t:Math.max(15,dd/1000*1.3/32*60+8),legs:[],car:true,dd,early:true}}
 // v699: 🏝 다리가 없는 섬(항구에서 이 거리 안) — 한쪽만 섬이면 가까워도 배를 찾아요. 섬 쪽은 그 섬 항구만, 육지 쪽은 육지 항구만
+// v704: 도착 시각이 없는 편(해양교통안전공단 자료)은 바닷길 거리로 어림해요 — 가까운 섬은 차도선(약 20km/h), 먼 섬은 쾌속선이 많아 빠르게
+const shipSpd=km=>km<12?20:km<30?26:km<70?38:50;
 const SHISL={'울릉':12,'우도':2.5,'마라도':1.5,'가파도':1.5,'백령도':12,'연평도':5,'흑산도':8,'홍도':5,'청산도':5.5,'거문도':6,'덕적도':6};
 const shipIsl=ll=>{const a=SHIPP.find(a=>SHISL[a[0]]&&ll.distanceTo([a[1],a[2]])<SHISL[a[0]]*1000);return a?a[0]:''},shipNeed=()=>!!(R&&R.a&&R.b)&&shipIsl(R.a.ll)!==shipIsl(R.b.ll);
 async function shipBlock(){if(window.ENG==='od'||(window.EX&&window.EX.ship)||!R.a||!R.b||!RL.st)return;const D=R.a.ll.distanceTo(R.b.ll);if(D<8000&&!shipNeed())return;const tok=RTOK;
@@ -4241,23 +4248,24 @@ async function shipBlock(){if(window.ENG==='od'||(window.EX&&window.EX.ship)||!R
    if(!r)r={t:Math.max(10,dd/1000*1.3/28*60+8),legs:[],car:true,dd};{const bb=BA.get(ck);if(bb&&!r.walk&&(r.car||r.taxi2||bb.t<r.t-3))r=bb}acc.set(ck,r);return r};
  const q=a=>(a[4]||[a[0]]).join('|');
  const getDay=dd=>Promise.all(pairs.map(([a,b])=>apiGet(`/ship?a=${encodeURIComponent(q(a.a))}&b=${encodeURIComponent(q(b.a))}&date=${dd}`).then(j=>({a,b,j})).catch(()=>null)));
- const opts=[];const fill=res=>res.forEach(x=>{if(!x||!x.j||!x.j.ok)return;const A=access(R.a.ll,x.a.a),B=access(R.b.ll,x.b.a);const sea=L.latLng(x.a.a[1],x.a.a[2]).distanceTo([x.b.a[1],x.b.a[2]])/1000;(x.j.list||[]).forEach(f=>{const dep=T(f.dep),arr=T(f.arr);if(!(arr>dep))return;if((arr-dep)/36e5<sea/70)return;   // v309: 항구 사이 거리를 시속 70km보다 빨리 가는 운항편(시각 오류)은 빼요
+ const opts=[];const fill=res=>res.forEach(x=>{if(!x||!x.j||!x.j.ok)return;const A=access(R.a.ll,x.a.a),B=access(R.b.ll,x.b.a);const sea=L.latLng(x.a.a[1],x.a.a[2]).distanceTo([x.b.a[1],x.b.a[2]])/1000;(x.j.list||[]).forEach(f=>{const dep=T(f.dep),arr=f.est?new Date(dep.getTime()+Math.max(8,sea*1.15/shipSpd(sea)*60+5+(f.mid||0)*8)*6e4):T(f.arr);if(!(arr>dep))return;if(!f.est&&(arr-dep)/36e5<sea/70)return;   // v309: 항구 사이 거리를 시속 70km보다 빨리 가는 운항편(시각 오류)은 빼요
  const A2=hxEarly(A,R.a.ll,L.latLng(x.a.a[1],x.a.a[2]),dep,30);const leave=new Date(dep.getTime()-(A2.t+30)*6e4);if(leave<t0)return;const fin=new Date(arr.getTime()+(10+B.t)*6e4);if(AB&&fin>AB)return;opts.push({f,a:x.a.a,b:x.b.a,A:A2,B,dep,arr,leave,fin,tot:(fin-leave)/6e4})})});
  let res=await getDay(ymd(t0));if(tok!==RTOK)return;fill(res);let nextDay=false;
  if(!opts.length&&!AB&&!R.when){const r2=await getDay(ymd(new Date(t0.getTime()+864e5)));if(tok!==RTOK)return;fill(r2);if(opts.length)nextDay=true;res=res.concat(r2)}
  const box=$('#rsum');if(!box)return;const old=box.querySelector('.odship');if(old)old.remove();
+ const offL=[];res.forEach(x=>x&&x.j&&(x.j.off||[]).forEach(f=>{const t=T(f.dep);if(t>=t0&&!offL.some(y=>y.dep===f.dep&&y.no===f.no))offL.push(f)}));offL.sort((p,q)=>p.dep<q.dep?-1:1);const offTx=offL.length?`<p class="setnote" style="color:#b45309">⚠️ ${offL.slice(0,3).map(f=>esc(tr('{t} {a} → {b} {n} 운항 안 함 ({w})',{t:clk(T(f.dep)),a:f.a,b:f.b,n:f.no,w:f.why}))).join('<br>')}${offL.length>3?'<br>'+esc(tr('그 밖에 {n}편도 운항하지 않아요',{n:offL.length-3})):''}</p>`:'';
  if(!opts.length){if(!((typeof seaX==='function'&&seaX())||shipNeed()))return;const bad=res.filter(x=>!x||!x.j||!x.j.ok),why=bad.length===res.length?((bad.find(x=>x&&x.j)||{}).j||{}):null;
-  box.insertAdjacentHTML('beforeend',`<div class="odship"><h3 class="odsec"><em class="engtag du">${tr('두루맵 엔진')}</em>${tr('배로 잇기')} <small>${esc(As[0].a[0])} → ${esc(Bs[0].a[0])}</small></h3><p class="setnote">${why?esc(tr('여객선 운항 정보를 받아오지 못했어요. 잠시 뒤 다시 해 보세요')+(why.why?' ('+String(why.why).slice(0,60)+')':'')):esc(tr('오늘·내일 이 항구 사이에 탈 수 있는 여객선이 없어요')+(shipNeed()?'. '+tr('운항 정보에 없는 항로일 수도 있으니 선사에 확인해 주세요'):''))}</p></div>`);return}
+  box.insertAdjacentHTML('beforeend',`<div class="odship"><h3 class="odsec"><em class="engtag du">${tr('두루맵 엔진')}</em>${tr('배로 잇기')} <small>${esc(As[0].a[0])} → ${esc(Bs[0].a[0])}</small></h3><p class="setnote">${why?esc(tr('여객선 운항 정보를 받아오지 못했어요. 잠시 뒤 다시 해 보세요')+(why.why?' ('+String(why.why).slice(0,60)+')':'')):esc(tr('오늘·내일 이 항구 사이에 탈 수 있는 여객선이 없어요')+(shipNeed()?'. '+tr('운항 정보에 없는 항로일 수도 있으니 선사에 확인해 주세요'):''))}</p>${offTx}</div>`);return}
  opts.sort((p,q)=>AB?q.leave-p.leave:p.fin-q.fin);const L3=[],seen=new Set();for(const o of opts){const k=o.f.no+o.f.dep;if(seen.has(k))continue;seen.add(k);L3.push(o);if(L3.length>=3)break}
  const lnm=L0=>rjLnNm(L0),legsTxt=(H,rev)=>(rev&&!H.fw?H.legs.slice().reverse().map(g=>({...g,ids:g.ids.slice().reverse()})):H.legs||[]).map(g=>`<div><b style="color:${esc(g.line.c||'#475569')}">🚇 ${esc(lnm(g.line))}</b><span>${esc(RL.st[g.ids[0]].n)} → ${esc(RL.st[g.ids[g.ids.length-1]].n)} · ${tr('약 {n}',{n:hm2(g.ride)})}</span></div>`).join(''),
   carTxt=(H,nm,to)=>H.busr?busRow(H,to):H.car?`<div><b class="odoff">🚕</b><span>${to?tr('{a}항까지 버스·택시 약 {n}',{a:nm,n:hm2(H.t)}):tr('{a}항에서 버스·택시 약 {n}',{a:nm,n:hm2(H.t)})}</span></div>`:H.walk?`<div><b class="odoff">🚶</b><span>${tr('도보 약 {n}',{n:hm2(H.t)})}</span></div>`:H.taxi2?`<div><b class="odoff">🚕</b><span>${to?tr('역에서 {a}항까지 버스·택시',{a:nm}):tr('{a}항에서 역까지 버스·택시',{a:nm})}</span></div>`:'';
- const html=`<div class="odship"><h3 class="odsec"><em class="engtag du">🧭 ${tr('두루맵 엔진')}</em>🚢 ${tr('배로 잇기')} <small>${tr('여객선 · 국토부 운항 정보')}</small></h3>${L3.map(o=>{const ft=(o.arr-o.dep)/6e4;
+ const html=`<div class="odship"><h3 class="odsec"><em class="engtag du">🧭 ${tr('두루맵 엔진')}</em>🚢 ${tr('배로 잇기')} <small>${tr('여객선 · 국토부·해양교통안전공단 운항 정보')}</small></h3>${L3.map(o=>{const ft=(o.arr-o.dep)/6e4;
   return `<div class="odcard" role="button" tabindex="0" data-hx="ship" data-hi="${L3.indexOf(o)}" data-fin="${o.fin.getTime()}" data-leave="${o.leave.getTime()}"><em class="odtag">🚢 ${tr('여객선')}${nextDay?' · '+tr('내일'):''}</em><div class="odt"><b>${hm2(o.tot)}</b><span>${clk(o.leave)} ${tr('출발')} → ${clk(o.fin)} ${tr('도착')}</span>${o.f.fare>0?`<span>${tr('배삯 {n}원',{n:o.f.fare.toLocaleString()})}</span>`:''}</div>
    <div class="odbar"><span class="w" style="flex-grow:${Math.max(o.A.t+30,3)}"><em>${Math.round(o.A.t+30)}${tr('분')}</em></span><span class="r" style="flex-grow:${Math.max(ft,5)};--c:#0e7490"><i class="bl">🚢</i><em>${Math.round(ft)}${tr('분')}</em></span><span class="w" style="flex-grow:${Math.max(o.B.t+10,3)}"><em>${Math.round(o.B.t+10)}${tr('분')}</em></span></div>
    <div class="odrows">${o.leave-t0>10*6e4?`<div><b class="odoff">🕒 ${tr('출발')}</b><span>${tr('늦어도 {t}에 출발하면 돼요',{t:clk(o.leave)})}</span></div>`:''}${legsTxt(o.A)}${carTxt(o.A,o.a[0],1)}
-    <div><b style="color:#0e7490">🚢 ${esc(o.f.no||tr('여객선'))}</b><span>${esc(o.f.a)} ${clk(o.dep)} → ${esc(o.f.b)} ${clk(o.arr)}</span></div>
+    <div><b style="color:#0e7490">🚢 ${esc(o.f.no||tr('여객선'))}</b><span>${esc(o.f.a)} ${clk(o.dep)} → ${esc(o.f.b)} ${o.f.est?tr('약 {t} 도착 예상',{t:clk(o.arr)}):clk(o.arr)}</span></div>${o.f.est?`<div><b class="odoff">ⓘ</b><span>${tr('이 배는 도착 시각 자료가 없어서 거리로 어림했어요. 타기 전에 선사에 확인해 주세요')}</span></div>`:''}
     ${carTxt(o.B,o.b[0],0)}${legsTxt(o.B,1)}</div></div>`}).join('')}
-  <p class="setnote">${tr('승선 수속 30분, 내려서 10분을 넣었어요. 날씨에 따라 결항이 잦아요. 예매·운항 확인은 가보고싶은섬·선사에서 해요.')}</p></div>`;
+  <p class="setnote">${tr('승선 수속 30분, 내려서 10분을 넣었어요. 날씨에 따라 결항이 잦아요. 예매·운항 확인은 가보고싶은섬·선사에서 해요.')}</p>${offTx}</div>`;
  const an=box.querySelector('.odair')||box.querySelector('.odxj')||box.querySelector('.odib');if(an)an.insertAdjacentHTML('beforebegin',html);else{const a2=box.querySelector('.odopts');if(a2)a2.insertAdjacentHTML('beforebegin',html);else box.insertAdjacentHTML('beforeend',html)}
  HX.ship=L3;hxBind(box,'ship',L3,o=>({ic:'🚢',c:'#0e7490',nm:tr('여객선'),no:o.f.no||'',A0:{n:o.f.a||o.a[0]+tr('항'),y:o.a[1],x:o.a[2]},B0:{n:o.f.b||o.b[0]+tr('항'),y:o.b[1],x:o.b[2]},bufA:30,bufB:10,bufAtxt:tr('승선 수속 여유 30분'),bufBtxt:tr('내려서 나오기 약 10분'),extra:o.f.fare>0?tr('배삯 {n}원',{n:o.f.fare.toLocaleString()}):''}));
  if(window.wayApply)wayApply()}
@@ -9483,7 +9491,8 @@ setTimeout(appBanner,8000);
    if(S.r||S.s)toast(tr('보던 화면을 이어서 열었어요'))}
   catch(e){}finally{setTimeout(()=>{busy=false;if(document.hidden)save()},1200);setTimeout(()=>{try{sessionStorage.removeItem('ym_resume_try')}catch(e){}},8000)}})()}
 setTimeout(()=>{const g=GO0;if(g==='route'){const rb0=$('#rbtn');if(rb0&&!document.body.classList.contains('routing'))rb0.click();return}const t={meal:'meal',shuttle:'shuttle',tt:'tt'}[g];const b=t&&document.querySelector(`#tabbar [data-tab=${t}]`);if(b)b.click()},4000);
-const APP_V='v703',CHLOG=[
+const APP_V='v704',CHLOG=[
+  ['v704','섬으로 가는 배편을 더 많이 찾아요. 한국해양교통안전공단의 그날 운항 정보를 함께 써서, 전에는 안 나오던 섬 항로가 나와요. 통제나 선박 검사로 운항하지 않는 배는 길찾기에서 빼고 이유를 알려줘요.'],
   ['v703','「한 단계씩 보기」에서 뒤로 가면 안내만 끝나고 찾은 길은 그대로 남아요. 뒤로 가기로 길찾기를 닫았다면 30분 안에 다시 열 때 출발지와 도착지를 되살려요. 도보 옵션이 모두 같은 길이면 카드 하나로 묶어요.'],
   ['v703','대중교통을 찾는 동안 택시 카드가 먼저 나오지 않고, 다 찾은 뒤 맨 아래에 나와요. 더 늦고 더 갈아타고 더 걷기만 하는 길은 통합 추천에서 빼서, 추천할 길이 하나면 하나만 보여줘요.'],
   ['v702','대중교통 길찾기 카드의 첫 줄에 걸리는 시간, 환승 횟수, 요금을 함께 보여줘요. 자세한 단계는 고른 카드에서만 펼쳐져서 여러 길을 비교하기 쉬워요. 찾는 동안 추천 자리를 미리 잡아 두고 제자리에서 바꿔서 화면이 덜 들썩여요.'],
