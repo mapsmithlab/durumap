@@ -278,7 +278,7 @@ h1{font-size:22px;line-height:1.1;margin:0;font-weight:700}
 <header>
 <div class="top"><h1><span class="logo" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%"><rect width="100%" height="100%" rx="112" fill="#003876"/><g transform="translate(256 256) scale(1.0) translate(-256 -222)"><ellipse cx="256" cy="321" rx="168" ry="60" fill="none" stroke="#ffc928" stroke-width="23"/><path d="M256 353 L175.78 175.19 A88 88 0 1 1 336.22 175.19 Z" fill="#fff"/><circle cx="256" cy="182" r="35" fill="#003876"/><path d="M88 321 A168 60 0 0 0 424 321" fill="none" stroke="#ffc928" stroke-width="23" stroke-linecap="butt"/><circle cx="107" cy="349" r="21" fill="#fff" stroke="#ffc928" stroke-width="9"/></g></svg></span><span class="ttl">두루맵</span><span class="subttl" data-i18n="연대맵">연대맵</span></h1><span class="tag">비공식 프로토타입 · OSM 데이터</span></div>
 <div class="srow"><div class="sbox"><input id="q" type="search" placeholder="건물·강의실·편의시설 검색" data-i18n-ph="건물·강의실·편의시설 검색" autocomplete="off"><div id="res"></div></div><button id="rbtn" type="button" aria-label="길찾기" data-i18n-aria="길찾기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 9-9 9-9-9z"/><path d="M9.5 13.5V11a1 1 0 0 1 1-1H15"/><path d="M13 8l2 2-2 2"/></svg><span data-i18n="길찾기">길찾기</span></button><div class="lngw"><button id="lngbtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="언어" title="언어">KO</button><div id="lngmenu" role="menu" hidden><button type="button" data-l="ko" role="menuitem" lang="ko">한국어</button><button type="button" data-l="en" role="menuitem" lang="en">English</button><button type="button" data-l="ja" role="menuitem" lang="ja">日本語</button><button type="button" data-l="zh" role="menuitem" lang="zh">中文</button></div></div></div>
-<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기"><small class="ver17" data-i18n="개발자의 데이터 기여 SINCE 2017">개발자의 데이터 기여 SINCE 2017</small>SINCE 2026.12.14 · <b>v723</b></button>
+<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기"><small class="ver17" data-i18n="개발자의 데이터 기여 SINCE 2017">개발자의 데이터 기여 SINCE 2017</small>SINCE 2026.12.14 · <b>v725</b></button>
 </header>
 <style>
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg);scrollbar-width:none}
@@ -2366,7 +2366,9 @@ function mvShow(iso,k){
 // 화면은 '제보 기능 준비 중'으로 조용히 넘어가요. 실패해도 기존 기능은 하나도 막지 않습니다.
 // v717: 길찾기 한 단계가 늦은 조회 하나를 25초씩 기다리던 것 — 정해 둔 시간까지만 기다리고 온 것부터 계산해요. 늦게 온 답은 버리지 않아요(서버에 저장돼 다음엔 바로)
 const APIW=[[/^\/(stop|gstop|tstop)\?/,7e3],[/^\/(line|gline|tline)\?.*bus=0/,9e3],[/^\/(gnear|tnear)\?/,12e3],[/^\/(stoproutes|stopwait|recstops|corseg)\b/,8e3],[/^\/(ktt|kxfer)\?/,8e3],[/^\/subway\?/,9e3]];
-function apiGet(path){const w=APIW.find(x=>x[0].test(path)),p=apiGet0(path);return w&&document.body.classList.contains('routing')?Promise.race([p,new Promise(q=>setTimeout(()=>q(null),w[1]))]):p}
+// v724: 같은 정류장·노선을 동시에 여러 번 묻던 것 → 오가는 중이면 한 번만(버스로만 가기와 전철로 가기가 같은 정류장을 따로 물었어요)
+const INF=new Map();function apiGet(path){if(!/^\/(stop|gstop|tstop|stops|stoproutes)\?/.test(path)||typeof structuredClone!=='function')return apiGetW(path);let p=INF.get(path);if(!p){p=apiGetW(path);INF.set(path,p);const z=()=>INF.delete(path);p.then(z,z)}return p.then(j=>j&&structuredClone(j))}
+function apiGetW(path){const w=APIW.find(x=>x[0].test(path)),p=apiGet0(path);return w&&document.body.classList.contains('routing')?Promise.race([p,new Promise(q=>setTimeout(()=>q(null),w[1]))]):p}
 function apiGet0(path){
  const ac=typeof AbortController==='function'?new AbortController():null,tm=ac&&setTimeout(()=>ac.abort(),25000);   // v709: 25초 넘게 답이 없으면 포기 — 한 조회가 멈추면 길찾기 전체가 끝나지 않던 것
  return fetch(BUS_API+path,{cache:'no-store',...(ac?{signal:ac.signal}:{})}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).finally(()=>clearTimeout(tm)).then(j=>{
@@ -4091,7 +4093,7 @@ async function bjPick(ll,want){const st=await bjStops(ll,14,600);if(st.length<=4
  const got=new Map(),pick=[],rest=st.filter(s=>!/가상/.test(s.n||'')&&(M[s.a]||[]).length);while(rest.length&&pick.length<8){let bi=-1,bv=0;rest.forEach((s,i)=>{const v=(M[s.a]||[]).reduce((a,x)=>a+[1,.8,0][Math.min(2,got.get(x[0])||0)]*(want&&want.has(String(x[1]))?6:1),0)/(1+s.d/350);if(v>bv){bv=v;bi=i}});if(bi<0)break;const s=rest.splice(bi,1)[0];(M[s.a]||[]).forEach(x=>got.set(x[0],(got.get(x[0])||0)+1));pick.push(s)}
  return{st:pick.sort((p,q)=>p.d-q.d),rt:M,all:st}}
 async function bjLine(rid){if(!BJ.line.get(rid)){const j=await lineOnce('se'+rid,`/line?rid=${rid}&bus=0&nopath=1`);if(j&&j.ok&&j.stops)BJ.line.set(rid,j);else return null}return BJ.line.get(rid)}
-const LNP=new Map();function lineOnce(k,u){if(!LNP.has(k)){const p=apiGet(u);LNP.set(k,p);p.then(()=>setTimeout(()=>LNP.delete(k),20e3))}return LNP.get(k)}   // v717: 같은 노선을 동시에 여러 번 묻지 않고, 실패는 20초 뒤 다시 물어요(예전엔 한 번 실패하면 계속 없는 노선으로 봤어요)
+const LNP=new Map();function lineOnce(k,u){if(!LNP.has(k)){const p=/^\/[gt]line/.test(u)?apiGet(u).then(j=>j||apiGet(u)):apiGet(u);LNP.set(k,p);p.then(()=>setTimeout(()=>LNP.delete(k),20e3))}return LNP.get(k)}   // v717: 같은 노선을 동시에 여러 번 묻지 않고, 실패는 20초 뒤 다시 물어요(예전엔 한 번 실패하면 계속 없는 노선으로 봤어요)
 // v156: opt.H(목표 역 목록)·opt.lim·opt.live를 주면 기차역 말고 아무 역(수도권 전철역)으로도 써요
 // v194: 🚌 경기도 버스로 전철역까지(전철로 가기 앞뒤) — 경기 정류장 근처(약 200m) → 지나는 노선 → 노선 정류장 순서에서 수도권 전철역 350m 안 정류장.
 // v196: 같은 방식을 전국 버스(TAGO)로도 — 인천·부산·대구·대전·광주·울산 등. 서울=서울시 API, 경기=경기도 API, 그 밖=TAGO(실패하면 서로 대신)
@@ -4250,9 +4252,10 @@ const SEO=[[37.579,126.765],[37.605,126.8],[37.59,126.832],[37.573,126.87],[37.5
 function seCore(ll){const kx=88200,ky=111000;let inn=false,md=1e9;for(let i=0,j=SEO.length-1;i<SEO.length;j=i++){const A=SEO[j],B=SEO[i];if((A[0]>ll.lat)!==(B[0]>ll.lat)&&ll.lng<(B[1]-A[1])*(ll.lat-A[0])/(B[0]-A[0])+A[1])inn=!inn;const ax=(A[1]-ll.lng)*kx,ay=(A[0]-ll.lat)*ky,dx=(B[1]-A[1])*kx,dy=(B[0]-A[0])*ky,t=Math.max(0,Math.min(1,-(ax*dx+ay*dy)/(dx*dx+dy*dy||1)));md=Math.min(md,Math.hypot(ax+dx*t,ay+dy*t))}return inn&&md>600}
 function srcMix(ll){if(!rjCapLL(ll.lat,ll.lng))return null;if(bjInSeoul(ll))return seCore(ll)?null:['se','gg'];if(bjInIncheon(ll)&&(ll.lng>126.735||ll.lat>37.6||(ll.lat<37.415&&ll.lng>126.7)))return ['gg','tg'];return null}
 // v723: 올빼미버스(N)는 밤에만 — 낮 길찾기에 섞이던 것
-const nOff=(no,ty)=>{if(!/^N\d/.test(String(no||''))&&!/심야/.test(ty||''))return false;const d=R.when?new Date(R.when):new Date(),m=d.getHours()*60+d.getMinutes();return m>=300&&m<1370};
+const nOff=(no,ty)=>{if(/콜버스|똑버스|\(예약\)/.test(String(no||'')))return true;   // v724: 부르거나 예약해야 타는 버스는 바로 가는 길에 안 넣어요
+ if(!/^N\d/.test(String(no||''))&&!/심야/.test(ty||''))return false;const d=R.when?new Date(R.when):new Date(),m=d.getHours()*60+d.getMinutes();return m>=300&&m<1370};
 // v723: 정류장 조회는 한 번만 하고 같이 써요. 처음 가는 동네라 덜 왔으면(part) 한 번 더 — 예전엔 12초를 넘기면 「버스 없음」이 됐어요
-const NEARC=new Map();function nearGet(u){if(!/^\/gnear/.test(u))return apiGet(u);const o=NEARC.get(u);if(o&&Date.now()-o.t<36e5)return o.p;const good=j=>j&&j.ok&&(j.stops||[]).length&&!j.part,p=apiGet(u).catch(()=>null).then(j=>good(j)?j:apiGet(u).catch(()=>null).then(k=>k&&k.ok?k:j));NEARC.set(u,{t:Date.now(),p});p.then(j=>{if(!good(j))setTimeout(()=>NEARC.delete(u),3e3)});return p}
+const NEARC=new Map();function nearGet(u){if(!/^\/[gt]near/.test(u))return apiGet(u);const o=NEARC.get(u);if(o&&Date.now()-o.t<36e5)return o.p;const good=j=>j&&j.ok&&(j.stops||[]).length&&!j.part,p=apiGet(u).catch(()=>null).then(j=>good(j)?j:apiGet(u).catch(()=>null).then(k=>k&&k.ok?k:j));NEARC.set(u,{t:Date.now(),p});p.then(j=>{if(!good(j))setTimeout(()=>NEARC.delete(u),3e3)});return p}
 async function bjHubs(ll,major,side,opt){const MX=srcMix(ll);let r;if(MX){const X=(await Promise.all(MX.map(s=>bjHubs0(ll,major,side,{...(opt||{}),src:s}).catch(()=>[])))).flat().sort((p,q)=>p.t-q.t),sn=new Set();r=X.filter(o=>{const k=opt&&opt.H?o.to.i:o.n;if(sn.has(k))return false;sn.add(k);return true});if(!(opt&&opt.H))r=r.slice(0,(opt&&opt.lim)||3)}else r=await bjHubs0(ll,major,side,opt);return r.filter(o=>!(o.bus&&((window.EX.bus&&!/광역|시외|셔틀|공항/.test(o.bus.type||''))||(window.EX.gw&&o.bus.type==='광역')||(window.EX.xb&&o.bus.type==='시외'))))}   // v251: 고속·시외 제외면 경기 시외버스(8131·8143 등)도 빼요   // v223: 광역버스 제외
 async function bjHubs0(ll,major,side,opt){if(!RL.st)return [];
  const fs=opt&&opt.src;if(fs?fs!=='se':!bjInSeoul(ll)){const H=opt&&opt.H?opt.H.filter(S=>ll.distanceTo([S.y,S.x])<90000):RL.st.filter(S=>rjTrainIdx(major).has(S.i)&&ll.distanceTo([S.y,S.x])<25000);if(!H.length)return [];
@@ -9761,7 +9764,9 @@ setTimeout(appBanner,8000);
    if(S.r||S.s)toast(tr('보던 화면을 이어서 열었어요'))}
   catch(e){}finally{setTimeout(()=>{busy=false;if(document.hidden)save()},1200);setTimeout(()=>{try{sessionStorage.removeItem('ym_resume_try')}catch(e){}},8000)}})()}
 setTimeout(()=>{const g=GO0;if(g==='route'){const rb0=$('#rbtn');if(rb0&&!document.body.classList.contains('routing'))rb0.click();return}const t={meal:'meal',shuttle:'shuttle',tt:'tt'}[g];const b=t&&document.querySelector(`#tabbar [data-tab=${t}]`);if(b)b.click()},4000);
-const APP_V='v723',CHLOG=[
+const APP_V='v725',CHLOG=[
+  ['v725','송도·인천과 지방 도시에서 정류장 정보가 늦게 와도 버스 길찾기가 비지 않게 했어요.'],
+  ['v724','경기도에서 출발하거나 도착할 때 광역버스가 빠지거나 결과가 비던 것을 고쳤어요. 늦게 오는 노선 정보는 한 번 더 물어보고, 서버도 저장해 둔 노선을 먼저 보내서 더 빨라요.'],
   ['v723','교내 셔틀 길찾기가 멈추던 오류를 고쳤어요. 합정·아현·연희동처럼 가까운 곳도 전철과 시내버스를 모두 비교해요. 서울과 맞닿은 고양·시흥·부천 등에서 그 지역 버스를 함께 찾고, 처음 가는 동네에서 버스가 하나도 안 나오던 것도 고쳤어요.'],
   ['v722','캠퍼스와 무악학사 근처에서 정류장까지 걷는 시간을 실제 길 길이로 계산해요. 마을버스로 갈아탈 때 환승 할인이 빠지던 요금과, 몇 시간 뒤에 떠나는 카드가 끼던 것도 고쳤어요.'],
   ['v721','시청·경복궁·홍대처럼 버스가 많이 서는 곳으로 갈 때, 환승 버스를 더 많이 비교해서 빠른 길을 찾아요.'],
