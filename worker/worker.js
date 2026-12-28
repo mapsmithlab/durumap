@@ -7220,7 +7220,9 @@ async function collectTG(env, mode) {
   if (!d || !env.BUS_KEY) return { skipped: "no_db" };
   await tautoLoad(env, d, true).catch(() => {});
   const day = kstDay(now), tmin = h * 60 + now.getUTCMinutes(), errors = [];
-  const rows = (await d.prepare(`SELECT k, at, v FROM rtcache WHERE k='tgodd' OR k='tgh' OR k=?1 OR (k>='tpl:' AND k<'tpl;') OR (k>='trt:' AND k<'trt;') OR (k>='gidle:' AND k<'gidle;') OR (k>='grtfail:' AND k<'grtfail;')`).bind("tgc:" + day).all()).results || [];
+  const rows = (await d.prepare(`SELECT k, at, v FROM rtcache WHERE k='tgodd' OR k='tgh' OR k=?1 OR (k>='tpl:' AND k<'tpl;') OR k='tgat' OR k='tgrun' OR (k>='gidle:' AND k<'gidle;') OR (k>='grtfail:' AND k<'grtfail;')`).bind("tgc:" + day).all()).results || [];
+  // s518: 노선 정보는 정류장 목록(노선당 수 KB × 1,800개)을 통째로 읽지 않고 필요한 값만 — 메모리 한도(128MB) 보호
+  const TI = new Map(((await d.prepare(`SELECT k, at, json_extract(v,'$.rid') AS rid, json_extract(v,'$.city') AS city, json_extract(v,'$.v') AS v, json_array_length(v,'$.st') AS sn FROM rtcache WHERE k>='trt:' AND k<'trt;' AND json_valid(v)`).all()).results || []).map((r) => [r.k.slice(4), r]));
   const S = new Map(rows.map((r) => [r.k, r]));
   if (mode === "odd") await d.prepare(`INSERT INTO rtcache (k, at, v) VALUES ('tgodd', ?1, '{}') ON CONFLICT(k) DO UPDATE SET at=?1`).bind(Date.now()).run();
   else { const hb = S.get("tgodd"); if (hb && Date.now() - hb.at < 10 * 60e3) return { skipped: "odd" }; }
@@ -7228,6 +7230,9 @@ async function collectTG(env, mode) {
   const used = +((S.get("tgc:" + day) || {}).v || 0) || 0, LIMIT = +env.TG_DAILY || 470000, CAP = Math.min(2000, +env.TG_RUN || 1100);
   const minLeft = tmin >= 300 ? 24 * 60 - tmin + 60 : Math.max(2, 60 - tmin), allow = Math.max(0, Math.min(CAP, Math.floor((LIMIT - used) / Math.max(1, minLeft / 2))));
   const slot = Math.floor(tmin / 2), due = [];
+  // s518: 🕳 기록이 목록 뒤쪽일수록 빠지던 문제 — 다 부른 뒤 한꺼번에 저장해서 도중에 끊기면 뒤쪽이 날아갔고, 바깥 서비스 차단기(s485)에 걸리면 남은 노선이 한꺼번에 실패로 넘어갔어요
+  //   ① 쉬는 중이면 실패로 치지 않고 맨 뒤로 돌려 다시 ② 노선마다 마지막으로 물어본 때(tgat)를 적어 두고 오래 밀린 노선부터 ③ 40개마다 바로 저장 ④ 110초 안에 끝내고 남으면 다음 차례 ⑤ 적는 시각은 시작한 때가 아니라 실제로 받은 때
+  const T00 = Date.now(), DEAD = T00 + (+env.TG_SEC || 110) * 1000, nowAbs = Math.floor((T00 + 9 * 3600e3) / 60e3); let AT = {}; try { AT = JSON.parse((S.get("tgat") || {}).v || "{}"); } catch (e) {}
   // v476: 💺 인천 노선 — TAGO 위치에는 혼잡도·좌석·저상이 없어서, 인천시 버스위치를 차량번호로 맞춰 함께 적어요. 캠퍼스 노선(목록 앞 31개)은 4분마다, 나머지는 한도(QCAP)가 6만 이상일 때만
   let icStop = await qOver(env, d, ICQ).catch(() => true); const icAll = +qCap(env)[ICQ] >= 60000;
   const icCore = new Set(troutesOf(env).filter((R) => String(R.city) === "23").slice(0, 31).map((R) => R.name));
@@ -7239,19 +7244,30 @@ async function collectTG(env, mode) {
     const ofc = P ? tplIv(P, now) : 0, hw = ofc > 0 ? ofc : TGN[R.name], low = hw == null ? !!R.auto : hw > TG_HW;   // v401: 공식 배차(TAGO) 먼저, 없으면 추정 배차 · 5분 이내 → 2분, 6분 이상 → 4분
     const slow = tgSlow(R.name, ofc, TGN[R.name]), k = Math.max(1, Math.round(offIv(env, R.name, slow ? 6 : low ? Math.max(4, R.iv) : R.iv) / 2)), off = tgHash(R.name);   // v456: 배차 30분 이상은 6분마다
     const idle = S.has("gidle:" + R.name);
-    if ((slot + off) % (idle ? 5 : k) !== 0) continue;   // v456: 차가 없던 노선은 간격과 상관없이 꼭 10분마다(예전엔 두 조건이 겹쳐 20분마다라 첫차를 놓칠 수 있었어요)
-    due.push({ R, idle });
+    const step = (idle ? 5 : k) * 2, age = nowAbs - (AT[R.name] || 0);
+    if ((slot + off) % (idle ? 5 : k) !== 0 && age < step + 2) continue;   // s518: 제 차례를 놓쳤으면 다음 바퀴에 바로   // v456: 차가 없던 노선은 간격과 상관없이 꼭 10분마다(예전엔 두 조건이 겹쳐 20분마다라 첫차를 놓칠 수 있었어요)
+    due.push({ R, idle, w: icCore.has(R.name) ? 1e9 : Math.min(99, age / step) + (off % 97) / 1e4, n: 0 });
   }
   // v439: 이번에 다 못 부르면 늘 목록 뒤쪽(경기·자동 선정)만 빠지던 것 → 시작 자리를 돌려가며 모두 고르게 쉬어요
-  const todo = tgTurn(due, allow, slot), W = [], NEWN = {}, DROP = {};
-  let calls = 0, look = 0, pf = 0, i = 0;
+  due.sort((a, b) => b.w - a.w);   // s518: 캠퍼스 노선 → 오래 밀린 노선 차례(예전 tgTurn 대신)
+  const todo = due.slice(), W = [], G = [], NEWN = {}, DROP = {};
+  let calls = 0, look = 0, pf = 0, i = 0, okN = 0, carN = 0, saved = 0, again = 0;
+  // 바퀴 기록(최근 20번) — [시작(분), 차례 노선, 답 받음, 저장, 초, 끝까지 돌았나, 다시 물음, 미룸]. 저장할 때마다 고쳐 써서, 도중에 끊긴 바퀴는 「끝까지 돌았나」가 0으로 남아요 → /tgrec
+  let RUN = []; try { RUN = JSON.parse((S.get("tgrun") || {}).v || "[]"); } catch (e) {} const me = [nowAbs, due.length, 0, 0, 0, 0, 0, 0]; RUN = RUN.slice(-19).concat([me]);
+  const mark = async (end) => { me[2] = okN; me[3] = saved; me[4] = Math.round((Date.now() - T00) / 1000); me[5] = end ? 1 : 0; me[6] = again; me[7] = Math.max(0, todo.length - i);
+    await d.batch([["tgat", AT], ["tgrun", RUN]].map(([k, v]) => d.prepare(`INSERT INTO rtcache (k, at, v) VALUES (?1, ?2, ?3) ON CONFLICT(k) DO UPDATE SET at=?2, v=?3`).bind(k, Date.now(), JSON.stringify(v)))).catch(() => {}); };
+  await mark(0); let mk = 0;
+  const saveG = async (min) => { while (G.length > min) { const L = G.splice(0, 40); for (let k = 0; k < 3; k++) { try {   // 한 번의 질의로 40개를 함께 저장
+    await d.prepare(`INSERT OR IGNORE INTO glog (day, route, t, v) SELECT json_extract(value,'$[0]'), json_extract(value,'$[1]'), json_extract(value,'$[2]'), json_extract(value,'$[3]') FROM json_each(?1)`).bind(JSON.stringify(L)).run(); saved += L.length; break; } catch (e) { if (k === 2) errors.push("save: " + String(e.message || e).slice(0, 80)); else await new Promise((r) => setTimeout(r, 400 * (k + 1))); } } } };
   const one = async ({ R, idle }) => {
-    let info = null; const c = S.get("trt:" + R.name);
-    if (c && Date.now() - c.at < 7 * 86400e3) { try { info = JSON.parse(c.v); } catch (e) {} }
+    let info = null; const c = TI.get(R.name);
+    if (c && Date.now() - c.at < 7 * 86400e3) info = { rid: c.rid || "", city: c.city || "", v: c.v, sn: c.sn || 0, err: c.rid ? "" : "노선 못 찾음(저장)" };
     if (info && info.rid && info.v !== 2) { if (look >= 40) return; await d.prepare(`DELETE FROM rtcache WHERE k=?1`).bind("trt:" + R.name).run(); info = null; }   // v239: 정류장 ID 없는 옛 저장 → 새로
     if (!info || !info.rid) { if (look >= 40) return; look++; info = await tRoute(env, d, R); calls += 3; }   // 처음 보는 노선은 한 번에 40개까지(나머지는 다음 차례)
     if (!info.rid) { W.push(d.prepare(`INSERT INTO rtcache (k, at, v) VALUES (?1, ?2, '{}') ON CONFLICT(k) DO UPDATE SET at=?2`).bind("grtfail:" + R.name, Date.now())); throw new Error(info.err || "route"); }
-    const list = await tago(env, "BusLcInfoInqireService/getRouteAcctoBusLcList", { cityCode: info.city || String(R.city).split("|")[0], routeId: info.rid }); calls++;
+    const list = await tago(env, "BusLcInfoInqireService/getRouteAcctoBusLcList", { cityCode: info.city || String(R.city).split("|")[0], routeId: info.rid }); calls++; okN++;
+    const kn = new Date(Date.now() + 9 * 3600e3), gDay = kstDay(kn), gT = kn.getUTCHours() * 60 + kn.getUTCMinutes(); AT[R.name] = Math.floor(kn.getTime() / 60e3);
+    if (!info.st && list.some((x) => !(+x.nodeord > 0))) { const f = await d.prepare(`SELECT v FROM rtcache WHERE k=?1`).bind("trt:" + R.name).first().catch(() => null); try { info.st = JSON.parse(f.v).st; } catch (e) {} }
     const idOrd = new Map(); for (const q of info.st || []) if (q[3] && !idOrd.has(q[3])) idOrd.set(q[3], q[0]);   // s509: 정류장 순번(nodeord)이 비어 오는 지역은 정류장 ID로 순번을 찾아요
     const ordOf = (x) => +x.nodeord > 0 ? +x.nodeord : idOrd.get(String(x.nodeid || "")) || 0;
     const pos = list.map((x) => { const a = [String(x.vehicleno || ""), ordOf(x), 0]; if ((GPS_LOG.has(R.name) || cpZone(+x.gpslati, +x.gpslong)) && +x.gpslati > 30) a.push(-1, 0, null, +(+x.gpslati).toFixed(5), +(+x.gpslong).toFixed(5)); return a; }).filter((x) => x[0] && x[1] > 0);   // v346: 쌍둥이 노선은 7·8번째에 위도·경도
@@ -7262,25 +7278,31 @@ async function collectTG(env, mode) {
         icMerge(pos, xmlItems(t, "itemList"), icSeated(R.no));
       } catch (e) {}
     }
-    if (pos.length) NEWN[R.name] = Math.round(((info.st || []).length || 40) * TG_SPS / pos.length * 10) / 10;   // 추정 배차(분) — 차 없을 땐 지난 값 유지
+    if (pos.length) NEWN[R.name] = Math.round(((info.st || []).length || info.sn || 40) * TG_SPS / pos.length * 10) / 10;   // 추정 배차(분) — 차 없을 땐 지난 값 유지
     if (list.length && !pos.length) DROP[R.name] = [list.length, list[0].vehicleno ? 1 : 0, list[0].nodeord ? 1 : 0, list[0].nodeid ? 1 : 0, tmin]; else if (pos.length) DROP[R.name] = 0;   // s509: 차는 왔는데 적지 못한 노선(까닭 확인용)
     if (pos.length && idle) W.push(d.prepare(`DELETE FROM rtcache WHERE k=?1`).bind("gidle:" + R.name));
     if (!pos.length && !idle) W.push(d.prepare(`INSERT INTO rtcache (k, at, v) VALUES (?1, ?2, '{}') ON CONFLICT(k) DO UPDATE SET at=?2`).bind("gidle:" + R.name, Date.now()));
-    if (pos.length) W.push(d.prepare(`INSERT OR IGNORE INTO glog (day, route, t, v) VALUES (?1, ?2, ?3, ?4)`).bind(day, R.name, tmin, JSON.stringify(pos)));
+    if (pos.length) { carN++; G.push([gDay, R.name, gT, JSON.stringify(pos)]); if (G.length >= 40) await saveG(39); }
+    if (okN - mk >= 100) { mk = okN; await mark(0); }
     if (pos.length && !GPS_LOG.has(R.name) && pos.some((a) => a.length > 6)) await cpAutoNote(d, R.name, pos);   // v390: 다리 위에서 잡힌 노선 → 송도 셔틀 쌍둥이 자동 등록
   };
-  const run = async () => { while (i < todo.length && calls < allow) { const x = todo[i++]; try { await one(x); } catch (e) { errors.push(`${x.R.name}: ${String(e.message || e).slice(0, 120)}`); if (!/노선 못 찾음/.test(String(e.message)) && pf++ < 30) await pfail(d, day, x.R.name, tmin).catch(() => {}); } } };
-  await Promise.all(Array.from({ length: Math.min(8, todo.length || 1) }, run));
+  const run = async () => { while (i < todo.length && calls < allow && Date.now() < DEAD) { const x = todo[i++]; try { await one(x); } catch (e) {
+    if (/쉬는 중/.test(String(e.message))) { again++; if (x.n++ < 6) todo.push(x); await new Promise((r) => setTimeout(r, 1500)); continue; }   // 차단기가 풀릴 때까지 기다렸다가 다시
+    if (/timeout|abort/i.test(String(e && (e.name + e.message))) && x.n++ < 1) { calls++; todo.push(x); continue; }   // 한 번 늦은 노선은 뒤에 한 번 더
+    AT[x.R.name] = Math.floor((Date.now() + 9 * 3600e3) / 60e3); errors.push(`${x.R.name}: ${String(e.message || e).slice(0, 120)}`); if (!/노선 못 찾음/.test(String(e.message)) && pf++ < 30) await pfail(d, day, x.R.name, tmin).catch(() => {}); } } };
+  await Promise.all(Array.from({ length: Math.min(6, todo.length || 1) }, run));   // s518: 8 → 6. 동시에 기다릴 수 있는 연결이 6개라, 줄 서 있는 동안 시간 초과로 세던 것
+  await saveG(0); const tgMs = Date.now() - T00, late = todo.length - i;
   for (let j = 0; j < W.length; j += 50) { try { await d.batch(W.slice(j, j + 50)); } catch (e) { errors.push("batch: " + String(e.message || e).slice(0, 80)); } }
-  try { const left = Math.min(60, allow - calls); /* v240: 채점 정류장 한 번에 60곳까지 */ if (left > 0) { await etaStations(env, d, "tg", left, day, tmin); calls += left; } } catch (e) { errors.push("eta: " + String(e.message || e).slice(0, 80)); }   // v239: 공식 도착정보 채점용(정류장 단위)
+  try { const left = Date.now() > DEAD ? 0 : Math.min(60, allow - calls); /* v240: 채점 정류장 한 번에 60곳까지 */ if (left > 0) { await etaStations(env, d, "tg", left, day, tmin); calls += left; } } catch (e) { errors.push("eta: " + String(e.message || e).slice(0, 80)); }   // v239: 공식 도착정보 채점용(정류장 단위)
   if (Object.keys(DROP).length) try { const o = await d.prepare(`SELECT v FROM rtcache WHERE k='tgdrop'`).first(), m = o ? JSON.parse(o.v) : {}; let ch = 0; for (const [k, v] of Object.entries(DROP)) { if (v) { if (!m[k]) ch = 1; m[k] = v; } else if (m[k]) { delete m[k]; ch = 1; } } if (ch) await d.prepare(`INSERT INTO rtcache (k, at, v) VALUES ('tgdrop', ?1, ?2) ON CONFLICT(k) DO UPDATE SET at=?1, v=?2`).bind(Date.now(), JSON.stringify(m)).run(); } catch (e) {}
-  const live = new Set(troutesOf(env).map((r) => r.name)); for (const k of Object.keys(TGN)) if (!live.has(k)) delete TGN[k]; Object.assign(TGN, NEWN);
+  const live = new Set(troutesOf(env).map((r) => r.name)); for (const k of Object.keys(TGN)) if (!live.has(k)) delete TGN[k]; for (const k of Object.keys(AT)) if (!live.has(k)) delete AT[k]; Object.assign(TGN, NEWN);
   await d.batch([
     d.prepare(`INSERT INTO rtcache (k, at, v) VALUES ('tgh', ?1, ?2) ON CONFLICT(k) DO UPDATE SET at=?1, v=?2`).bind(Date.now(), JSON.stringify(TGN)),
     d.prepare(`INSERT INTO rtcache (k, at, v) VALUES (?1, ?2, ?3) ON CONFLICT(k) DO UPDATE SET at=?2, v=CAST(CAST(v AS INTEGER) + ?3 AS TEXT)`).bind("tgc:" + day, Date.now(), String(calls)),
-    d.prepare(`INSERT INTO rtcache (k, at, v) VALUES ('terr', ?1, ?2) ON CONFLICT(k) DO UPDATE SET at=?1, v=?2`).bind(Date.now(), JSON.stringify({ errors: errors.slice(0, 80), mode: mode || "even", at: tmin, due: due.length, done: Math.min(i, todo.length), allow, calls, used })),
+    d.prepare(`INSERT INTO rtcache (k, at, v) VALUES ('terr', ?1, ?2) ON CONFLICT(k) DO UPDATE SET at=?1, v=?2`).bind(Date.now(), JSON.stringify({ errors: errors.slice(0, 80), mode: mode || "even", at: tmin, due: due.length, done: okN, allow, calls, used, car: carN, saved, again, late, sec: Math.round(tgMs / 1000) })),
   ]).catch(() => {});
-  return { ok: !errors.length, errors: errors.length, due: due.length, calls };
+  await mark(1);
+  return { ok: !errors.length, errors: errors.length, due: due.length, calls, okN, saved, again, late };
 }
 // ===== v401: 📊 TAGO 기록 노선 계획(/tgplan) — 노선마다 공식 배차(평일·토·일)·첫차·막차·정류장 수·노선 길이(정류장 좌표로)를 14일 저장(tpl:이름)하고,
 //   ① 호출 간격(배차 5분 이내 2분, 그 외 4분) ② 운행 시간 밖은 호출 안 함 ③ 그걸로 하루 호출을 계산해 「한도 안에서 몇 개까지」(tgcap)를 정해요
@@ -7341,15 +7363,16 @@ async function tgRecApi(env, url) {
   const day = kstDay(), r = await rtCached(d, "tgrec:" + day, 10 * 60e3, async () => {
     const G = (await d.prepare(`SELECT route, COUNT(*) AS n, MAX(t) AS t FROM glog WHERE day=?1 GROUP BY route`).bind(day).all()).results || [];
     const K = (await d.prepare(`SELECT k, at FROM rtcache WHERE (k>='gidle:' AND k<'gidle;') OR (k>='grtfail:' AND k<'grtfail;') OR (k>='trt:' AND k<'trt;')`).all()).results || [];
-    const e = await d.prepare(`SELECT at, v FROM rtcache WHERE k='terr'`).first();
-    return { g: G.map((x) => [x.route, x.n, x.t]), k: K.filter((x) => !x.k.startsWith("grtfail:") || Date.now() - x.at < 6 * 3600e3).map((x) => x.k), e: e ? (({ at, ...o }) => ({ ...o, at_min: at }))(JSON.parse(e.v)) : null };   // v451: 6시간 지난 「못 찾음」 표시는 옛것이라 빼요
+    const e = await d.prepare(`SELECT at, v FROM rtcache WHERE k='terr'`).first(), ru = await d.prepare(`SELECT v FROM rtcache WHERE k='tgrun'`).first();
+    return { ru: ru ? JSON.parse(ru.v) : [], g: G.map((x) => [x.route, x.n, x.t]), k: K.filter((x) => !x.k.startsWith("grtfail:") || Date.now() - x.at < 6 * 3600e3).map((x) => x.k), e: e ? (({ at, ...o }) => ({ ...o, at_min: at }))(JSON.parse(e.v)) : null };   // v451: 6시간 지난 「못 찾음」 표시는 옛것이라 빼요
   });
   if (r.err) return J({ ok: false, error: r.err }, 200);
   const M = new Map(r.g.map((x) => [x[0], x])), K = new Set(r.k), A = new Map(), gg = (R) => /^31/.test(String(R.city)) || GG_CITY.has(String(R.city).split("|")[0]);
   const all = troutesOf(env).map((R) => ({ R, x: M.get(R.name), z: gg(R) ? "경기" : /^23$/.test(String(R.city)) ? "인천" : "그 외" }));
   for (const o of all) { const a = A.get(o.z) || A.set(o.z, { n: 0, ok: 0, no: [] }).get(o.z); a.n++; if (o.x) a.ok++; else a.no.push(o.R.name + (K.has("grtfail:" + o.R.name) ? "(노선 못 찾음)" : !K.has("trt:" + o.R.name) ? "(찾는 중)" : K.has("gidle:" + o.R.name) ? "" : "(아직 못 받음)")); }
   const hm = (m) => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"), out = [`[오늘 기록이 쌓인 노선] ${day} · 저장 ${r.age || 0}초 전`, "표시가 없는 노선은 불러 봤지만 아직 다니는 차가 안 잡힌 거예요. 「아직 못 받음」은 아직 부르지 않았거나 부를 때 오류가 난 거예요.", ""];
-  if (r.e) { const T = {}; for (const x of r.e.errors || []) { const w = String(x).replace(/^[^:]*:\s*/, "").slice(0, 60); T[w] = (T[w] || 0) + 1; } out.push(`마지막 받기: ${kstNow().toISOString().slice(0, 10)} ${hm(r.e.at_min || 0)}`, `  부를 차례 ${r.e.due ?? "?"}개 · 실제로 부른 노선 ${r.e.done ?? "?"}개 · 이번에 쓸 수 있는 호출 ${r.e.allow ?? "?"}회 · 쓴 호출 ${r.e.calls ?? "?"}회 · 오늘 누적 ${Number(r.e.used || 0).toLocaleString()}회`, `  오류: ${Object.entries(T).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => `${k} ${v}건`).join(" / ") || "없음"}`, ""); }
+  if (r.e) { const T = {}; for (const x of r.e.errors || []) { const w = String(x).replace(/^[^:]*:\s*/, "").slice(0, 60); T[w] = (T[w] || 0) + 1; } out.push(`마지막 받기: ${kstNow().toISOString().slice(0, 10)} ${hm(r.e.at_min || 0)}`, `  부를 차례 ${r.e.due ?? "?"}개 · 실제로 부른 노선 ${r.e.done ?? "?"}개 · 이번에 쓸 수 있는 호출 ${r.e.allow ?? "?"}회 · 쓴 호출 ${r.e.calls ?? "?"}회 · 오늘 누적 ${Number(r.e.used || 0).toLocaleString()}회`, `  차가 있던 노선 ${r.e.car ?? "?"}개 · 저장 ${r.e.saved ?? "?"}개 · 쉬었다 다시 물은 횟수 ${r.e.again ?? "?"} · 다음으로 미룬 노선 ${r.e.late ?? "?"}개 · 걸린 시간 ${r.e.sec ?? "?"}초`, `  오류: ${Object.entries(T).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => `${k} ${v}건`).join(" / ") || "없음"}`, ""); }
+  if ((r.ru || []).length) out.push("■ 최근 바퀴(시작 · 차례 → 답 받음 → 저장 · 걸린 시간)", ...r.ru.map((x) => `  ${hm(x[0] % 1440)} · ${x[1]} → ${x[2]} → ${x[3]} · ${x[4]}초${x[5] ? "" : " · 도중에 끊김(또는 도는 중)"}${x[6] ? ` · 쉬었다 다시 ${x[6]}` : ""}${x[7] ? ` · 미룸 ${x[7]}` : ""}`), "");
   { const o = await d.prepare(`SELECT v FROM rtcache WHERE k='tgdrop'`).first().catch(() => null), m = o ? JSON.parse(o.v) : {}, L = Object.entries(m); out.push(`■ 차는 왔는데 자리를 몰라 못 적은 노선: ${L.length}개`, `  ${L.map(([k, v]) => `${k}(차 ${v[0]}대·번호 ${v[1] ? "있음" : "없음"}·순번 ${v[2] ? "있음" : "없음"}·정류장ID ${v[3] ? "있음" : "없음"})`).join(", ") || "-"}`, ""); }
   for (const [z, a] of A) out.push(`■ ${z}: ${a.n}개 중 ${a.ok}개 기록 있음`, `  아직 없음(${a.no.length}): ${a.no.join(", ") || "-"}`, "");
   const q = String(url.searchParams.get("no") || "").split(",").map((v) => v.trim()).filter(Boolean); for (const n of q) { const x = M.get(n); out.push(`${n}: ${x ? `오늘 ${x[1]}번 · 마지막 ${hm(x[2])}` : "오늘 기록 없음"}`); }
@@ -7381,7 +7404,7 @@ async function recAuditApi(req, env, url) {
   const dup = [...byRid.entries()].filter(([, a]) => a.length > 1);
   if (url.searchParams.get("json")) return J({ ok: true, days: D, at: tmin, routes: out, dup }, 200, "public, max-age=300");
   const by = (k) => out.filter((x) => x.s === k), N = (L, f) => L.map((x) => x.name + (f ? f(x) : "")).join(", ") || "없음", nn = (x) => `(${x.n.join("/")}${x.iv ? "·배차" + x.iv : ""})`;
-  const T = [`[기록 노선 전수조사] ${D[3]} ${String(tmin / 60 | 0).padStart(2, "0")}:${String(tmin % 60).padStart(2, "0")} · 서버 s491`, `전체 ${out.length}개 = 정상 ${by("ok").length} · 문제 ${out.length - by("ok").length}`, `괄호 안 숫자: 적힌 횟수 ${D.map((x) => x.slice(5)).join(" / ")}(오늘은 진행 중)`, "",
+  const T = [`[기록 노선 전수조사] ${D[3]} ${String(tmin / 60 | 0).padStart(2, "0")}:${String(tmin % 60).padStart(2, "0")} `, `전체 ${out.length}개 = 정상 ${by("ok").length} · 문제 ${out.length - by("ok").length}`, `괄호 안 숫자: 적힌 횟수 ${D.map((x) => x.slice(5)).join(" / ")}(오늘은 진행 중)`, "",
     `1. 노선을 못 찾음 ${by("nofind").length}: ${N(by("nofind"))}`, "", `2. 경기도에만 있음 · 지금 기록 중 ${by("gg_on").length}: ${N(by("gg_on"), nn)}`, "", `3. 경기도에만 있음 · 기록 안 함 ${by("gg_off").length}: ${N(by("gg_off"))}`, "",
     `4. 노선은 찾았는데 4일 동안 0번 ${by("none").length}: ${N(by("none"), (x) => x.iv ? "(배차" + x.iv + ")" : "")}`, "", `5. 어제 끊김 ${by("stop").length}: ${N(by("stop"), nn)}`, "", `6. 거의 안 적힘(하루 최대 6번 미만) ${by("few").length}: ${N(by("few"), nn)}`, "",
     `7. 예상의 30% 미만 ${by("low").length}: ${N(by("low"), nn)}`, "", `8. 오늘 처음 적힘 ${by("new").length}: ${N(by("new"), nn)}`, "", `9. 이름은 다른데 같은 노선 ${dup.length}: ${dup.map(([, a]) => a.join("=")).join(", ") || "없음"}`, "", `전체 표: /recaudit?json=1`];
@@ -7931,7 +7954,7 @@ async function mainFetch(req, env, ctx) {
       if (url.pathname === "/kfac") return await kfacApi(req, env, url);
       if (url.pathname === "/stop") return await busStopApi(req, env, url);
       if (url.pathname === "/line") return await busLineApi(req, env, url);
-      return new Response(JSON.stringify({ hello: "두루맵 버스·제보·계정·철도 서버 v517", paths: ["/arr", "/stations", "/history?day=YYYY-MM-DD", "/history?day=&route=고양1000", "/gerr", "/days", "/test?key=(관리자)", "/trigger-menu?key=(관리자)", "/admin/recent|hide|unhide|count?key=(관리자)", "/menu-review?key=", "/menu-soldout", "/shuttle-checkin?route=", "/spot-report?site=sinchon&id=", "/cart?sem=2027-1", "/auth/config", "/auth/google", "/me", "/me/sync", "/live?site=sinchon", "/live/top", "/now", "/stop?ars=13821", "/line?rid=…", "/gnear?lat=&lon=", "/tnear?lat=&lon=", "/addr?q=","/rgeo?lat=&lon=","/corrprobe","/corrprobe?roads=봉담과천로","/corrauto?roads=신촌로,성산로", "/rtpick?nos=143:38955,160:34261", "/cov", "/odsid?n=", "/tsub?st=&ln=&rg=&week=", "/etalog?day=&route=", "/road?t=375_1269", "/event", "/busrep?no=", "/push/key", "/tnear?lat=&lon=", "/stoplist", "/cpseg?c=songdo", "/cpplan?c=songdo&dir=to&at=17:30", "/cpscore?c=m6724&route=인천M6724", "/rscol", "/cproad?c=songdo", "/corr?c=gyeongbu", "/posraw?route=6011", "/xbus", "/xbus?pair=exp:서울경부>부산", "/xtterm?n=동서울", "/xarr?op=GetExpBusTmnList&tmnNm=서울", "/xarr?svc=tsig&itstId=2459", "/sig?q=3665.11130,2459.11130", "/cctv?b=126.90,37.52,126.99,37.58", "/yro", "/qe?stn=서울역", "/odg?a=37.5658,126.9386&b=37.5551,126.9368", "/odq?a=37.5658,126.9386&b=37.5551,126.9368&d=wd", "/odx?a=37.5658,126.9386&b=36.3505,127.4378", "/xbarr?ai=NAEK010&bi=NAEK700", "/xbstat?ai=NAEK010&bi=NAEK700", "/subst?line=경의중앙선&stn=서강대", "/quota", "/opp", "/stoptt?ars=13149&no=7734", "/subrec", "/subrec?line=경의중앙선", "/nowrec", "/flight", "/flight?raw=1", "/flight?flt=KE123", "/etatrend?route=6011&ord=10", "/turn?route=6011", "/wxfc?pt=신촌", "/wxfc?pt=신촌&score=14"] }), { headers: CORS });
+      return new Response(JSON.stringify({ hello: "두루맵 버스·제보·계정·철도 서버 v518", paths: ["/arr", "/stations", "/history?day=YYYY-MM-DD", "/history?day=&route=고양1000", "/gerr", "/days", "/test?key=(관리자)", "/trigger-menu?key=(관리자)", "/admin/recent|hide|unhide|count?key=(관리자)", "/menu-review?key=", "/menu-soldout", "/shuttle-checkin?route=", "/spot-report?site=sinchon&id=", "/cart?sem=2027-1", "/auth/config", "/auth/google", "/me", "/me/sync", "/live?site=sinchon", "/live/top", "/now", "/stop?ars=13821", "/line?rid=…", "/gnear?lat=&lon=", "/tnear?lat=&lon=", "/addr?q=","/rgeo?lat=&lon=","/corrprobe","/corrprobe?roads=봉담과천로","/corrauto?roads=신촌로,성산로", "/rtpick?nos=143:38955,160:34261", "/cov", "/odsid?n=", "/tsub?st=&ln=&rg=&week=", "/etalog?day=&route=", "/road?t=375_1269", "/event", "/busrep?no=", "/push/key", "/tnear?lat=&lon=", "/stoplist", "/cpseg?c=songdo", "/cpplan?c=songdo&dir=to&at=17:30", "/cpscore?c=m6724&route=인천M6724", "/rscol", "/cproad?c=songdo", "/corr?c=gyeongbu", "/posraw?route=6011", "/xbus", "/xbus?pair=exp:서울경부>부산", "/xtterm?n=동서울", "/xarr?op=GetExpBusTmnList&tmnNm=서울", "/xarr?svc=tsig&itstId=2459", "/sig?q=3665.11130,2459.11130", "/cctv?b=126.90,37.52,126.99,37.58", "/yro", "/qe?stn=서울역", "/odg?a=37.5658,126.9386&b=37.5551,126.9368", "/odq?a=37.5658,126.9386&b=37.5551,126.9368&d=wd", "/odx?a=37.5658,126.9386&b=36.3505,127.4378", "/xbarr?ai=NAEK010&bi=NAEK700", "/xbstat?ai=NAEK010&bi=NAEK700", "/subst?line=경의중앙선&stn=서강대", "/quota", "/opp", "/stoptt?ars=13149&no=7734", "/subrec", "/subrec?line=경의중앙선", "/nowrec", "/flight", "/flight?raw=1", "/flight?flt=KE123", "/etatrend?route=6011&ord=10", "/turn?route=6011", "/wxfc?pt=신촌", "/wxfc?pt=신촌&score=14"] }), { headers: CORS });
     } catch (e) {
       return new Response(JSON.stringify({ error: e.message }), { status: 500, headers: CORS });
     }
