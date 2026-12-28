@@ -319,6 +319,7 @@ const SCHEMA = [
   `CREATE INDEX IF NOT EXISTS fl_ev_k ON fl_ev(day, flt)`,
   `CREATE TABLE IF NOT EXISTS xb_day (day TEXT NOT NULL, kind TEXT NOT NULL, pair TEXT NOT NULL, h TEXT NOT NULL, n INTEGER, PRIMARY KEY (day, kind, pair))`,   // v369: 고속·시외 시간표 — 날짜별로 어떤 시간표였는지(해시)만
   `CREATE TABLE IF NOT EXISTS xb_tt (h TEXT PRIMARY KEY, kind TEXT, pair TEXT, first_day TEXT, v TEXT NOT NULL)`,   // v369: 시간표 내용은 같은 건 한 번만
+  `CREATE TABLE IF NOT EXISTS visits (day TEXT NOT NULL, k TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, k))`,   // s511: 👥 접속 수(숫자만)
   `CREATE TABLE IF NOT EXISTS glog (day TEXT NOT NULL, route TEXT NOT NULL, t INTEGER NOT NULL, v TEXT NOT NULL, PRIMARY KEY (day, route, t))`,
   `CREATE TABLE IF NOT EXISTS arc (route TEXT NOT NULL, day TEXT NOT NULL, n INTEGER, b INTEGER NOT NULL DEFAULT 0, tr INTEGER NOT NULL DEFAULT 0, gone INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (route, day))`,   // s494: 📦 하루치 위치 기록을 R2에 보관했는지. n = 보관한 줄 수(NULL이면 아직) · b = 압축 크기 · tr = 실패 횟수 · gone = D1 원본을 지웠나
   `CREATE INDEX IF NOT EXISTS arc_day ON arc(day)`,
@@ -1438,7 +1439,27 @@ async function preTick(env, force) {
 // s510: 🚍 터미널 위치 예비표(OpenStreetMap 기준) — [도시, 고속·시외 구분(e 고속·s 시외·빈칸 둘 다), 위도, 경도]
 const XBP = [["서산", "", 36.78159, 126.45852], ["속초", "s", 38.21101, 128.59093], ["속초", "e", 38.19051, 128.59873], ["홍천", "", 37.68897, 127.87879], ["담양", "", 35.31508, 126.98410], ["공주", "", 36.46870, 127.13444], ["통영", "", 34.88460, 128.41683],
   ["천안", "s", 36.81949, 127.15598], ["천안", "e", 36.81920, 127.15441], ["청주", "e", 36.62693, 127.43049], ["청주", "s", 36.62531, 127.43170], ["청주북부", "", 36.71181, 127.42732], ["아산", "", 36.78476, 127.01597], ["순천", "", 34.94760, 127.49136], ["포항", "s", 36.01344, 129.34965], ["울산", "e", 35.53737, 129.33936], ["마산", "s", 35.23897, 128.58372], ["합덕", "", 36.81023, 126.77553], ["장승포", "", 34.87532, 128.73116], ["유성", "", 36.35551, 127.32953], ["내서", "", 35.25576, 128.51322], ["서대구", "e", 35.89020, 128.56144]];
-const xbBase = (name) => String(name || "").split("·")[0].replace(/\(.*?\)|\s/g, "").replace(/(종합|시외|고속|공용|공영|여객|자동차|버스|터미널|정류장|정류소)+$/g, "");
+const xbBase = (name) => String(name || "").split("·")[0].replace(/\(.*?\)|\s/g, "").replace(/(종합|시외|시내|고속|공용|공영|공동|여객|자동차|버스|터미널|정류장|정류소)+$/g, "");
+// s512: 🚍 전국 터미널 위치(OpenStreetMap, 사이트의 rail.json에 있는 약 700곳) — 도시 이름 대신 「가까운 터미널」로 골라요. 금왕읍은 무극, 병천면은 천안처럼
+const XBO = { p: null, at: 0 }, XB_ALIAS = { "무극": "금왕", "금왕": "무극", "고현": "거제", "거제": "고현", "동송": "철원", "횡계": "대관령" };
+function xbOsm() {
+  if (!XBO.p || Date.now() - XBO.at > 86400e3) {
+    XBO.at = Date.now();
+    XBO.p = fetch("https://durumap.com/rail.json", { cf: { cacheTtl: 86400, cacheEverything: true }, signal: AbortSignal.timeout(6000) }).then((r) => { if (!r.ok) throw new Error("rail " + r.status); return r.json(); })
+      .then((j) => (j.T || []).map((t) => [xbBase(String(t[0]).replace(/폐쇄|\(구\)/g, "")), t[3] === "고속" ? "e" : t[3] === "시외" ? "s" : "", +t[1], +t[2]]).filter((t) => /^[가-힣]{2,}/.test(t[0]) && t[2] > 33)).catch((e) => { XBO.p = null; throw e; });
+  }
+  return XBO.p;
+}
+async function xbNear(la, lo, km) {   // 이름 → 가장 가까운 거리(km)
+  let L = XBP; try { L = (await xbOsm()).concat(XBP); } catch (e) {}
+  const M = new Map(); for (const t of L) { const g = Math.hypot((t[2] - la) * 111, (t[3] - lo) * 88.5); if (g > km) continue; for (const n of [t[0], XB_ALIAS[t[0]]]) if (n && !(M.get(n) <= g)) M.set(n, g); } return M;
+}
+function xbPick2(list, city, near) {   // 가까운 터미널 셋, 다만 그 도시의 큰 터미널이 빠지면 셋째 자리에
+  if (city === "서울") return xbPick(list, city, 5);
+  const seen = new Set(), L = list.map((t) => { const b = xbBase(t.n), g = near.get(b); return { t, b, g: g != null ? g : city && (b === city || stemOf(t.c) === city) ? 25 : null }; }).filter((x) => x.g != null && !seen.has(x.t.id) && seen.add(x.t.id)).sort((a, b) => a.g - b.g);
+  const o = L.slice(0, 3), m = L.find((x) => x.b === city); if (m && !o.includes(m)) o[Math.min(2, o.length)] = m;
+  return o.length ? o.map((x) => x.t) : xbPick(list, city, 3);
+}
 async function xbCity(env, d, la, lo) {
   if (inSeoulPoly(la, lo)) return "서울";
   const c = await xbCity0(env, d, la, lo); if (c) return c;
@@ -1483,6 +1504,7 @@ async function xbttGet(env, d, kd, a, b, ymd) {
 async function xbPos(env, d, name, kd, pts) {
   const base = xbBase(name); if (!base) return null;
   const near = (y, x) => Math.min(...pts.map((p) => Math.hypot((p[0] - y) * 111, (p[1] - x) * 88.5)));
+  try { const pf = kd === "exp" ? "e" : "s", al = XB_ALIAS[base], o = (await xbOsm()).filter((x) => (x[0] === base || x[0] === al) && near(x[2], x[3]) < 45).sort((a, b) => ((b[0] === base) - (a[0] === base)) || ((b[1] === pf) - (a[1] === pf)) || near(a[2], a[3]) - near(b[2], b[3]))[0]; if (o) return [+o[2].toFixed(5), +o[3].toFixed(5)]; } catch (e) {}   // s512
   const fx = XBP.filter((x) => x[0] === base && near(x[2], x[3]) < 45).sort((a, b) => (b[1] === (kd === "exp" ? "e" : "s")) - (a[1] === (kd === "exp" ? "e" : "s")))[0]; if (fx) return [fx[2], fx[3]];
   if (!env.VWORLD_KEY) return null;
   const v = await rtCached(d, `xbpos2:${kd}:${base}:${pts[0][0].toFixed(0)}`, 90 * 86400e3, async () => {
@@ -1510,14 +1532,16 @@ async function interBusApi(req, env, url, ctx) {
   const qd = url.searchParams.get("d") || "", qt = url.searchParams.get("t") || "", far = new Date(k.getTime() + 14 * 86400e3), mx = `${far.getUTCFullYear()}${p2(far.getUTCMonth() + 1)}${p2(far.getUTCDate())}`;
   if ((qd && (!/^20\d{6}$/.test(qd) || qd < td || qd > mx)) || (qt && !/^([01]\d|2[0-3])[0-5]\d$/.test(qt))) return J({ ok: false, error: "d,t" }, 400);
   const ymd = qd || td, nowS = ymd + (ymd === td ? (qt > nowHm ? qt : nowHm) : qt || "0000");
-  const [ca, cb] = await Promise.all([xbCity(env, d, ...A), xbCity(env, d, ...B)]);
+  const cty = async (P) => { const c = await cap(xbCity(env, d, ...P), 3000); return typeof c === "string" ? c : ""; };   // s512: 도시 이름이 늦거나 없어도 가까운 터미널로 찾아요
+  let [ca, cb, na, nb] = await Promise.all([cty(A), cty(B), xbNear(...A, 28), xbNear(...B, 28)]);
+  const nn = (M) => ([...M].sort((x, y) => x[1] - y[1])[0] || [""])[0]; ca = ca || nn(na); cb = cb || nn(nb);
   if (!ca || !cb || (ca === cb && url.searchParams.get("local") !== "1")) return J({ ok: true, ca, cb, list: [], why: !ca || !cb ? "city" : "same" });   // v385: 지방(local=1)은 같은 시·군 안 터미널끼리(읍·면 시외버스)도
   const dbg = url.searchParams.get("dbg") === "1", info = { ca, cb }, list = [];
   let part = false, est = false;
   await Promise.all(["exp", "sub"].map(async (kd) => {   // s483: 고속·시외를 동시에, 터미널 쌍마다 시간제한
     const T = await xbTerms(env, d, kd);
     if (!T.t) { info[kd] = "목록 실패: " + (T.err || ""); part = true; return; }
-    const ta = xbPick(T.t, ca, ca === "서울" ? 5 : 3), tb = xbPick(T.t, cb, cb === "서울" ? 5 : 3);
+    const ta = xbPick2(T.t, ca, na), tb = xbPick2(T.t, cb, nb);
     info[kd] = { n: T.t.length, a: ta.map((x) => x.n + "/" + x.id), b: tb.map((x) => x.n + "/" + x.id) };
     const pairs = ta.flatMap((a) => tb.filter((b) => b.id !== a.id).map((b) => [a, b])).slice(0, 15);
     const res = await Promise.all(pairs.map(async ([a, b]) => { const pr = `xbtt:${kd}:${a.id}:${b.id}:`, h0 = await d.prepare(`SELECT 1 FROM rtcache WHERE k=?1`).bind(pr + ymd).first().catch(() => null), o0 = h0 ? null : await oldTT(d, pr, ymd, (w) => w.r); const v = await cap(preBus(env, d, kd, a, b, ymd), o0 ? 1500 : 9000); if (v.r) return v; if (o0) { est = true; return { r: o0.rows, est: o0.est }; } part = true;   // s492: 최근 같은 요일 시간표가 있으면 1.5초만 기다리고, 오늘 것은 뒤에서 받아 다음부터 써요
@@ -6327,6 +6351,50 @@ function isAdmin(req, url, env) {
   for (let i = 0; i < given.length; i++) diff |= given.charCodeAt(i) ^ env.ADMIN_KEY.charCodeAt(i);
   return diff === 0;
 }
+// ---- s511: 👥 하루 접속 수 ----
+// 누구인지 알 수 있는 것은 받지도 저장하지도 않아요(번호·IP·쿠키 없음). 기기가 「오늘·이번 주·이번 달에 처음 열었는지」를 스스로 판단해서 알려 주면 숫자만 더해요
+//   POST /v {d,w,m,n,a} · GET /visits 관리자 화면(ADMIN_KEY는 주소가 아니라 화면에서 넣어요) · GET /visits?json=1 (X-Admin-Key)
+const VHIT = { t: 0, m: new Map() };
+const weekOf = (day) => { const x = new Date(day + "T00:00:00Z"); x.setUTCDate(x.getUTCDate() - (x.getUTCDay() + 6) % 7); return x.toISOString().slice(0, 10); };
+async function visitApi(req, env) {
+  if (req.method !== "POST" || !/^https:\/\/(www\.)?durumap\.com$/.test(req.headers.get("Origin") || "")) return J({ ok: false }, 403);
+  if (/bot|crawl|spider|headless|lighthouse/i.test(req.headers.get("User-Agent") || "")) return J({ ok: true, skip: 1 });
+  const ip = req.headers.get("CF-Connecting-IP") || "", now = Date.now(); if (now - VHIT.t > 60e3) { VHIT.t = now; VHIT.m.clear(); }   // 한 주소에서 1분에 200번까지만(학교 와이파이는 여럿이 한 주소를 써서 넉넉히). 메모리에만 1분 두고 저장하지 않아요
+  const c = (VHIT.m.get(ip) || 0) + 1; VHIT.m.set(ip, c); if (c > 200) return J({ ok: false }, 429);
+  let b = {}; try { b = JSON.parse((await req.text()).slice(0, 200)) || {}; } catch (e) { return J({ ok: false }, 400); }
+  const d = await db(env); if (!d) return NO_DB();
+  const k = kstNow(), day = kstDay(k), L = [[day, "open"]];
+  if (b.d) L.push([day, "d"], [day, "h" + String(k.getUTCHours()).padStart(2, "0")], [day, "a:" + (["app", "home"].includes(b.a) ? b.a : "web")]);
+  if (b.d && b.n) L.push([day, "new"]);
+  if (b.w) L.push([weekOf(day), "w"]);
+  if (b.m) L.push([day.slice(0, 7), "m"]);
+  await d.batch(L.map(([x, y]) => d.prepare(`INSERT INTO visits (day, k, n) VALUES (?1, ?2, 1) ON CONFLICT(day, k) DO UPDATE SET n = n + 1`).bind(x, y)));
+  return J({ ok: true });
+}
+async function visitsApi(req, env, url) {
+  if (url.searchParams.get("json") !== "1") return new Response(VISITS_HTML, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex", "Referrer-Policy": "no-referrer", "X-Frame-Options": "DENY" } });
+  const h = req.headers.get("X-Admin-Key") || "", u = new URL("https://x/"); if (!h || !isAdmin(req, u, env)) return J({ ok: false, error: "auth" }, 403);
+  const d = await db(env); if (!d) return NO_DB();
+  const k = kstNow(), day = kstDay(k), from = kstDay(new Date(k.getTime() - 89 * 86400e3));
+  const { results } = await d.prepare(`SELECT day, k, n FROM visits WHERE day >= ?1 OR length(day) = 7`).bind(from.slice(0, 7)).all(), D = {};
+  for (const r of results || []) (D[r.day] = D[r.day] || {})[r.k] = r.n;
+  return J({ ok: true, today: day, week: weekOf(day), D });
+}
+const VISITS_HTML = `<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>두루맵 접속 수</title><style>
+:root{color-scheme:light dark;--bg:#f4f6fa;--c:#fff;--t:#172033;--s:#5b6576;--l:#e2e8f0;--p:#2857c2}@media(prefers-color-scheme:dark){:root{--bg:#0f1520;--c:#182131;--t:#e8edf6;--s:#9aa6ba;--l:#2a3650;--p:#7ea6ff}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:15px/1.5 system-ui,-apple-system,"Noto Sans KR",sans-serif}main{max-width:560px;margin:auto;padding:20px 16px 50px}h1{font-size:19px;margin:0 0 12px}h2{font-size:15px;margin:22px 0 8px}
+.k{background:var(--c);border:1px solid var(--l);border-radius:16px;padding:16px}.big{font-size:46px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}.s{color:var(--s);font-size:13px}.g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.g .k{padding:11px 12px}.g b{display:block;font-size:21px;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td{padding:5px 0;border-bottom:1px solid var(--l);font-size:14px}td:first-child{width:82px;color:var(--s)}td:last-child{width:46px;text-align:right;font-weight:700}i{display:block;height:12px;min-width:2px;border-radius:0 4px 4px 0;background:var(--p)}.t td:first-child{color:var(--t);font-weight:700}
+.h{display:flex;align-items:flex-end;gap:2px;height:70px}.h span{flex:1;height:100%;display:flex;align-items:flex-end}.h i{width:100%;height:auto;min-height:2px;border-radius:3px 3px 0 0}.hx{display:flex;justify-content:space-between}input,button{font:inherit;padding:11px 13px;border-radius:11px;border:1px solid var(--l);background:var(--c);color:var(--t)}button{background:var(--p);border:0;color:#fff;font-weight:700}@media(prefers-color-scheme:dark){button{color:#0f1520}}form{display:grid;gap:9px}a{color:var(--p)}#e{color:#dc2626}
+</style><main><h1>두루맵 접속 수</h1><div id="r"></div></main><script>
+const r=document.getElementById('r'),K='dv_k',W=['일','월','화','수','목','금','토'],f=n=>(n||0).toLocaleString();let key='';try{key=localStorage.getItem(K)||''}catch(e){}
+function ask(m){r.innerHTML='<form class="k"><label for="k">관리자 비밀번호(ADMIN_KEY)</label><input id="k" type="password" autocomplete="current-password" required><button>보기</button><span id="e" role="alert"></span><span class="s">이 기기에만 기억해요. 내 휴대폰에서만 넣어 주세요.</span></form>';document.getElementById('e').textContent=m||'';r.querySelector('form').onsubmit=e=>{e.preventDefault();key=document.getElementById('k').value.trim();load()}}
+async function load(){if(!key)return ask();r.innerHTML='<p class="s">불러오는 중…</p>';let j,st=0;try{const q=await fetch('/visits?json=1',{headers:{'X-Admin-Key':key}});st=q.status;j=await q.json()}catch(e){}
+if(st===403){key='';try{localStorage.removeItem(K)}catch(e){}return ask('비밀번호가 맞지 않아요')}if(!j||!j.ok){r.innerHTML='<p>지금은 불러오지 못했어요.</p><button onclick="load()">다시</button>';return}try{localStorage.setItem(K,key)}catch(e){}
+const D=j.D,g=(d,k)=>(D[d]||{})[k]||0,at=n=>{const x=new Date(j.today+'T00:00:00Z');x.setUTCDate(x.getUTCDate()-n);return x.toISOString().slice(0,10)},t=j.today,y=at(1),all=Object.keys(D).filter(d=>d.length===10&&g(d,'open')).sort(),n=Math.min(30,all.length?Math.round((new Date(t)-new Date(all[0]))/864e5)+1:1),L=Array.from({length:n},(_,i)=>at(i)),mx=Math.max(1,...L.map(d=>g(d,'d'))),full=L.slice(1),av=full.length?Math.round(full.slice(0,7).reduce((a,d)=>a+g(d,'d'),0)/Math.min(7,full.length)):null,H=Array.from({length:24},(_,i)=>g(t,'h'+String(i).padStart(2,'0'))),hm=Math.max(1,...H);
+r.innerHTML='<div class="k"><span class="s">오늘 접속한 기기</span><div class="big">'+f(g(t,'d'))+'명</div><span class="s">처음 온 기기 '+f(g(t,'new'))+' · 연 횟수 '+f(g(t,'open'))+'번</span></div><div class="g"><div class="k"><span class="s">어제</span><b>'+(L.length>1?f(g(y,'d')):'-')+'</b></div><div class="k"><span class="s">이번 주</span><b>'+f(g(j.week,'w'))+'</b></div><div class="k"><span class="s">이번 달</span><b>'+f(g(t.slice(0,7),'m'))+'</b></div></div><p class="s">오늘 연 곳: 웹 '+f(g(t,'a:web'))+' · 앱 '+f(g(t,'a:app'))+' · 홈 화면 '+f(g(t,'a:home'))+(av!=null?' · 최근 '+Math.min(7,full.length)+'일 평균 '+f(av)+'명':'')+'</p><h2>날짜별</h2><table>'+L.map((d,i)=>'<tr'+(i?'':' class="t"')+'><td>'+(+d.slice(5,7))+'/'+(+d.slice(8))+' ('+W[new Date(d+'T00:00:00Z').getUTCDay()]+')</td><td><i style="width:'+(g(d,'d')/mx*100)+'%"></i></td><td>'+f(g(d,'d'))+'</td></tr>').join('')+'</table><h2>오늘 처음 연 시각</h2><div class="k"><div class="h">'+H.map((v,i)=>'<span title="'+i+'시 '+v+'명"><i style="height:'+(v/hm*100)+'%"></i></span>').join('')+'</div><div class="hx s"><span>0시</span><span>6시</span><span>12시</span><span>18시</span><span>24시</span></div></div><p style="margin-top:18px"><button onclick="load()">새로고침</button></p><p class="s">기기·브라우저 하나를 1명으로 세요. 같은 사람이 폰과 노트북으로 오면 2명이고, 브라우저 기록을 지우면 새로 온 것으로 세요. 자동 프로그램은 빼요.</p><p class="s"><a href="https://durumap.com/?nocount=1">이 브라우저는 세지 않기</a> · <a href="https://durumap.com/?nocount=0">다시 세기</a></p>'}
+load();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&key)load()});
+</script></html>`;
 const ADMIN_TABLES = { reviews: 1, soldout: 1, checkins: 1, spots: 1, carts: 1, live: 1 };
 
 // ---- v71: 시간표 담은 수 ----
@@ -7658,6 +7726,8 @@ export default {
       }
       if (url.pathname === "/icinfo") return await icInfoApi(env, ctx);
       if (url.pathname === "/gnear") return await ggNearApi(req, env, url, ctx);
+      if (url.pathname === "/v") return await visitApi(req, env);
+      if (url.pathname === "/visits") return await visitsApi(req, env, url);
       if (url.pathname === "/tnear") return await tNearApi(req, env, url, ctx);
       if (url.pathname === "/addr") return await addrApi(req, env, url);
       if (url.pathname === "/rgeo") return await rgeoApi(req, env, url);
@@ -7813,7 +7883,7 @@ export default {
       if (url.pathname === "/kfac") return await kfacApi(req, env, url);
       if (url.pathname === "/stop") return await busStopApi(req, env, url);
       if (url.pathname === "/line") return await busLineApi(req, env, url);
-      return new Response(JSON.stringify({ hello: "두루맵 버스·제보·계정·철도 서버 v510", paths: ["/arr", "/stations", "/history?day=YYYY-MM-DD", "/history?day=&route=고양1000", "/gerr", "/days", "/test?key=(관리자)", "/trigger-menu?key=(관리자)", "/admin/recent|hide|unhide|count?key=(관리자)", "/menu-review?key=", "/menu-soldout", "/shuttle-checkin?route=", "/spot-report?site=sinchon&id=", "/cart?sem=2027-1", "/auth/config", "/auth/google", "/me", "/me/sync", "/live?site=sinchon", "/live/top", "/now", "/stop?ars=13821", "/line?rid=…", "/gnear?lat=&lon=", "/tnear?lat=&lon=", "/addr?q=","/rgeo?lat=&lon=","/corrprobe","/corrprobe?roads=봉담과천로","/corrauto?roads=신촌로,성산로", "/rtpick?nos=143:38955,160:34261", "/cov", "/odsid?n=", "/tsub?st=&ln=&rg=&week=", "/etalog?day=&route=", "/road?t=375_1269", "/event", "/busrep?no=", "/push/key", "/tnear?lat=&lon=", "/stoplist", "/cpseg?c=songdo", "/cpplan?c=songdo&dir=to&at=17:30", "/cpscore?c=m6724&route=인천M6724", "/rscol", "/cproad?c=songdo", "/corr?c=gyeongbu", "/posraw?route=6011", "/xbus", "/xbus?pair=exp:서울경부>부산", "/xtterm?n=동서울", "/xarr?op=GetExpBusTmnList&tmnNm=서울", "/xarr?svc=tsig&itstId=2459", "/sig?q=3665.11130,2459.11130", "/cctv?b=126.90,37.52,126.99,37.58", "/yro", "/qe?stn=서울역", "/odg?a=37.5658,126.9386&b=37.5551,126.9368", "/odq?a=37.5658,126.9386&b=37.5551,126.9368&d=wd", "/odx?a=37.5658,126.9386&b=36.3505,127.4378", "/xbarr?ai=NAEK010&bi=NAEK700", "/xbstat?ai=NAEK010&bi=NAEK700", "/subst?line=경의중앙선&stn=서강대", "/quota", "/opp", "/stoptt?ars=13149&no=7734", "/subrec", "/subrec?line=경의중앙선", "/nowrec", "/flight", "/flight?raw=1", "/flight?flt=KE123", "/etatrend?route=6011&ord=10", "/turn?route=6011", "/wxfc?pt=신촌", "/wxfc?pt=신촌&score=14"] }), { headers: CORS });
+      return new Response(JSON.stringify({ hello: "두루맵 버스·제보·계정·철도 서버 v512", paths: ["/arr", "/stations", "/history?day=YYYY-MM-DD", "/history?day=&route=고양1000", "/gerr", "/days", "/test?key=(관리자)", "/trigger-menu?key=(관리자)", "/admin/recent|hide|unhide|count?key=(관리자)", "/menu-review?key=", "/menu-soldout", "/shuttle-checkin?route=", "/spot-report?site=sinchon&id=", "/cart?sem=2027-1", "/auth/config", "/auth/google", "/me", "/me/sync", "/live?site=sinchon", "/live/top", "/now", "/stop?ars=13821", "/line?rid=…", "/gnear?lat=&lon=", "/tnear?lat=&lon=", "/addr?q=","/rgeo?lat=&lon=","/corrprobe","/corrprobe?roads=봉담과천로","/corrauto?roads=신촌로,성산로", "/rtpick?nos=143:38955,160:34261", "/cov", "/odsid?n=", "/tsub?st=&ln=&rg=&week=", "/etalog?day=&route=", "/road?t=375_1269", "/event", "/busrep?no=", "/push/key", "/tnear?lat=&lon=", "/stoplist", "/cpseg?c=songdo", "/cpplan?c=songdo&dir=to&at=17:30", "/cpscore?c=m6724&route=인천M6724", "/rscol", "/cproad?c=songdo", "/corr?c=gyeongbu", "/posraw?route=6011", "/xbus", "/xbus?pair=exp:서울경부>부산", "/xtterm?n=동서울", "/xarr?op=GetExpBusTmnList&tmnNm=서울", "/xarr?svc=tsig&itstId=2459", "/sig?q=3665.11130,2459.11130", "/cctv?b=126.90,37.52,126.99,37.58", "/yro", "/qe?stn=서울역", "/odg?a=37.5658,126.9386&b=37.5551,126.9368", "/odq?a=37.5658,126.9386&b=37.5551,126.9368&d=wd", "/odx?a=37.5658,126.9386&b=36.3505,127.4378", "/xbarr?ai=NAEK010&bi=NAEK700", "/xbstat?ai=NAEK010&bi=NAEK700", "/subst?line=경의중앙선&stn=서강대", "/quota", "/opp", "/stoptt?ars=13149&no=7734", "/subrec", "/subrec?line=경의중앙선", "/nowrec", "/flight", "/flight?raw=1", "/flight?flt=KE123", "/etatrend?route=6011&ord=10", "/turn?route=6011", "/wxfc?pt=신촌", "/wxfc?pt=신촌&score=14"] }), { headers: CORS });
     } catch (e) {
       return new Response(JSON.stringify({ error: e.message }), { status: 500, headers: CORS });
     }
