@@ -822,12 +822,32 @@ async function nowPpltn(env) {
 }
 // v452: 서울시 도착 정보는 「만든 시각(recptnDt)」 기준 남은 초예요. 받을 때 이미 지난 만큼 빼요(예전엔 안 빼서 실제보다 늦게 나왔어요). 5분 넘게 차이 나면 시계가 안 맞는 것으로 보고 안 빼요
 const subLag = (t) => { const m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2}):(\d{2})/.exec(String(t || "")); if (!m) return 0; const d = Math.round((Date.now() + 9 * 3600e3 - Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6])) / 1000); return d > 0 && d <= 300 ? d : 0; };
+// s514: 서울시 실시간 지하철은 하루 1,000번까지예요. 한도를 넘으면 오류가 { status, code, message }로 바깥쪽에 와서(errorMessage 안이 아님) 예전엔 「열차 없음」으로 잘못 읽었어요
+//   한도 초과가 오면 15분 쉬었다가 한 번만 다시 물어봐요(모든 화면·기록이 같이). 상태는 rtcache "swq"
+let SWQ = { at: 0, until: 0, msg: "" };
+const swStale = (r, max) => !!(r && r.err && (r.age == null || r.age > max));   // 못 받아서 옛 답을 돌려줄 때, 너무 오래됐으면 열차를 숨겨요
+async function swRest(env) {
+  if (Date.now() < SWQ.until) return SWQ.msg;
+  if (Date.now() - SWQ.at < 30e3) return "";
+  SWQ.at = Date.now();
+  try { const d = await db(env), r = d && await d.prepare(`SELECT v FROM rtcache WHERE k='swq'`).first(), o = r && JSON.parse(r.v); if (o && o.until > Date.now()) { SWQ.until = o.until; SWQ.msg = o.msg; return o.msg; } } catch (e) {}
+  return "";
+}
+async function swJson(env, path) {
+  const key = env.SUBWAY_KEY || env.SEOUL_KEY; if (!key) throw new Error("no_key");
+  const rest = await swRest(env); if (rest) throw new Error(rest);
+  const j = await getJson(`http://swopenapi.seoul.go.kr/api/subway/${key}/json/${path}`, 9000);
+  const m = (j && j.errorMessage) || j || {}, code = String(m.code || ""), msg = String(m.message || "");
+  if (!code || code === "INFO-000" || code === "INFO-200") return j;   // INFO-200 = 해당하는 자료 없음(정말 열차가 없는 때)
+  const full = code === "ERROR-337" || /하루|일일|트래픽/.test(msg), e = (full ? "quota " : "") + code + " " + msg.slice(0, 80);
+  if (full) { SWQ = { at: Date.now(), until: Date.now() + 15 * 60e3, msg: e }; try { const d = await db(env); if (d) await rtPut(d, "swq", Date.now(), { until: SWQ.until, msg: e }); } catch (x) {} }
+  throw new Error(e);
+}
 async function nowSubway(env, st) {
   const key = env.SUBWAY_KEY || env.SEOUL_KEY;
   if (!key) throw new Error("no_key");
-  const j = await getJson(`http://swopenapi.seoul.go.kr/api/subway/${key}/json/realtimeStationArrival/0/40/${encodeURIComponent(st)}`);
+  const j = await swJson(env, `realtimeStationArrival/0/40/${encodeURIComponent(st)}`);
   const rows = findRows(j, "subwayId") || [];
-  if (!rows.length && j && j.errorMessage && j.errorMessage.code && j.errorMessage.code !== "INFO-000") throw new Error(j.errorMessage.code + " " + (j.errorMessage.message || ""));
   return {
     st,
     trains: rows.filter((x) => !x.statnNm || x.statnNm === st).map((x) => ({
@@ -4836,6 +4856,8 @@ async function korTtTick(env) {
 //   s503: 출퇴근(06~10시·17~21시)은 늘 2분, 그 밖은 4분이 기본(모두 420번)이고, 남는 횟수(SUBREC_BUDGET 기본 530번까지)를 그날 기차 시간표(kortt2)에서 용산~양평에 기차가 많은 2분 칸부터 나눠 줘요
 //   → 하루 총횟수가 새벽에 정해져서 저녁에 한도가 바닥나지 않아요. 시간표가 없는 날은 예전 방식(출퇴근 2분·그 밖 4분)
 //   기차마다 이 선로에 있는 때를 어림: 청량리·상봉 기준은 양평까지 35분, 용산·서울 기준은 청량리까지 20분
+// s516: 역 실시간 도착과 하루 1,000번을 나눠 쓰니까, 한도가 늘 때까지 하루 종일 4분 간격(약 300번)으로 줄였어요. 한도가 늘면 Cloudflare 변수 SUBREC_FULL = "1" 로 예전(출퇴근 2분 + 기차 많은 때, 530번)으로 돌아가요
+const subFull = (env) => String(env.SUBREC_FULL || "") === "1";
 let SUBPL = { day: "", s: null };
 function subPlan(tt, budget) {
   const c = new Array(1440).fill(0); for (const [, , t, dir, st] of tt) { const w = st === "용산" || st === "서울" ? 20 : 35, a = dir === 0 ? t : t - w; for (let m = Math.max(0, a); m <= Math.min(1439, a + w); m++) c[m]++; }
@@ -4843,6 +4865,7 @@ function subPlan(tt, budget) {
   return new Set([...base, ...ex.filter((x) => x[1] >= 1).sort((a, b) => b[1] - a[1] || a[0] - b[0]).slice(0, Math.max(0, budget - base.length)).map((x) => x[0])]);
 }
 async function subPlanOf(env, day) {
+  if (!subFull(env)) return null;
   if (SUBPL.day === day) return SUBPL.s;
   try { const d = await db(env), r = d && await d.prepare(`SELECT v FROM rtcache WHERE k=?1`).bind("kortt2:" + day).first(), tt = r ? JSON.parse(r.v) : null; if (!Array.isArray(tt) || tt.length < 20) return null; SUBPL = { day, s: subPlan(tt, +env.SUBREC_BUDGET || 530) }; return SUBPL.s; } catch (e) { return null; }
 }
@@ -4851,10 +4874,11 @@ async function subRecTick(env) {
   const now = kstNow(), h = now.getUTCHours(), tmin = h * 60 + now.getUTCMinutes();
   if (h >= 1 && h < 5) return { skipped: true };
   // v388: 출퇴근 시간(06~10시·17~21시)은 2분, 그 밖엔 4분 — 대피(2분 넘게 정차)를 더 잘 잡으려고. 하루 약 420회
-  const peak = (h >= 6 && h < 10) || (h >= 17 && h < 21), iv = Math.max(2, peak ? (+env.SUBREC_IV_PEAK || 2) : (+env.SUBREC_IV || 4)); if (tmin % 2) return { skipped: "iv" };
+  const peak = (h >= 6 && h < 10) || (h >= 17 && h < 21), iv = Math.max(2, peak && subFull(env) ? (+env.SUBREC_IV_PEAK || 2) : (+env.SUBREC_IV || 4)); if (tmin % 2) return { skipped: "iv" };
   const pl = await subPlanOf(env, kstDay(now)); if (pl ? !pl.has(tmin) : tmin % iv !== 0) return { skipped: "iv" };
   const d = await db(env); if (!d) return { skipped: "no_db" };
-  const day = kstDay(now), cap = +env.SUBREC_DAILY || 560, ck = "subrec:" + day;
+  if (await swRest(env)) return { skipped: "quota" };   // s514: 한도가 찬 동안은 횟수도 안 세고 쉬어요
+  const day = kstDay(now), cap = (subFull(env) ? +env.SUBREC_DAILY || 560 : 320), ck = "subrec:" + day;
   const c = await d.prepare(`SELECT v FROM rtcache WHERE k=?1`).bind(ck).first();
   const st = c ? JSON.parse(c.v) : { n: 0, err: 0 };
   const out = [];
@@ -4863,7 +4887,7 @@ async function subRecTick(env) {
     st.n++;
     try {
       const nm = SUB_LINE[sid];
-      const j = await getJson(`http://swopenapi.seoul.go.kr/api/subway/${key}/json/realtimePosition/0/300/${encodeURIComponent(nm)}`);
+      const j = await swJson(env, `realtimePosition/0/300/${encodeURIComponent(nm)}`);
       const rows = findRows(j, "trainNo") || [];
       if (!rows.length && j && j.errorMessage && j.errorMessage.code && j.errorMessage.code !== "INFO-000") throw new Error(j.errorMessage.code + " " + (j.errorMessage.message || ""));
       const v = rows.map((x) => [String(x.trainNo || ""), String(x.statnNm || ""), numOr(x.trainSttus), numOr(x.updnLine), String(x.statnTnm || ""), numOr(x.directAt) || 0, x.lstcarAt === "1" ? 1 : 0, daySec(x.recptnDt)]).filter((x) => x[0] && x[1]);
@@ -4890,7 +4914,7 @@ async function sbRecTick(env, now) {
   if (o.n >= (+env.SBREC_DAILY || 40)) return { skipped: "cap" };
   const [k, c] = job, x = o[k][c] || (o[k][c] = [0, 0, 0]); o.n++; x[0]++; x[1] = tmin + 3;
   try {
-    const j = await getJson(`http://swopenapi.seoul.go.kr/api/subway/${key}/json/realtimePosition/0/300/${encodeURIComponent("수인분당선")}`), rows = (findRows(j, "trainNo") || []).filter((q) => q.trainNo);
+    const j = await swJson(env, `realtimePosition/0/300/${encodeURIComponent("수인분당선")}`), rows = (findRows(j, "trainNo") || []).filter((q) => q.trainNo);
     const here = rows.find((q) => subNm(q.statnNm) === "청량리" && numOr(q.trainSttus) !== 3), v = [], put = (q, to) => v.push([String(q.trainNo), subNm(q.statnNm), numOr(q.trainSttus), numOr(q.updnLine), to, numOr(q.directAt) || 0, q.lstcarAt === "1" ? 1 : 0, daySec(q.recptnDt)]);
     o.rows = rows.length;
     if (k === "a") { if (here) { put(here, "청량리"); x[2] = 1; } else for (const q of rows) if (subNm(q.statnTnm) === "청량리" && subNm(q.statnNm) === "왕십리") put(q, "청량리"); }
@@ -4916,7 +4940,7 @@ async function subRecApi(req, env, url) {
   if (!line) {
     const c = await d.prepare(`SELECT v FROM rtcache WHERE k=?1`).bind("subrec:" + day).first();
     const n = await d.prepare(`SELECT route, COUNT(*) AS n FROM glog WHERE day=?1 AND (route>='지하철:' AND route<'지하철;') GROUP BY route`).bind(day).all();
-    return J({ ok: true, day, calls: c ? JSON.parse(c.v) : { n: 0 }, cap: +env.SUBREC_DAILY || 560, sb: JSON.parse(((await d.prepare(`SELECT v FROM rtcache WHERE k=?1`).bind("sbrec:" + day).first()) || {}).v || "null"), lines: String(env.SUBREC_LINES || "1063").split(",").map((x) => SUB_LINE[x.trim()] || x), snaps: n.results || [] });
+    return J({ ok: true, day, calls: c ? JSON.parse(c.v) : { n: 0 }, cap: (subFull(env) ? +env.SUBREC_DAILY || 560 : 320), sb: JSON.parse(((await d.prepare(`SELECT v FROM rtcache WHERE k=?1`).bind("sbrec:" + day).first()) || {}).v || "null"), lines: String(env.SUBREC_LINES || "1063").split(",").map((x) => SUB_LINE[x.trim()] || x), snaps: n.results || [] });
   }
   const { results } = await d.prepare(`SELECT t, v FROM glog WHERE day=?1 AND route=?2 ORDER BY t`).bind(day, "지하철:" + line).all();
   const T = new Map();
@@ -5966,7 +5990,7 @@ async function subwayPos(env, sid) {
   const key = env.SUBWAY_KEY || env.SEOUL_KEY, nm = SUB_LINE[sid];
   if (!key) throw new Error("no_key");
   if (!nm) throw new Error("line");
-  const j = await getJson(`http://swopenapi.seoul.go.kr/api/subway/${key}/json/realtimePosition/0/300/${encodeURIComponent(nm)}`);
+  const j = await swJson(env, `realtimePosition/0/300/${encodeURIComponent(nm)}`);
   const rows = findRows(j, "trainNo") || [];
   return { trains: rows.map((x) => ({ no: String(x.trainNo || ""), st: x.statnNm || "", sts: String(x.trainSttus ?? ""), ud: String(x.updnLine ?? ""), to: x.statnTnm || "", ex: x.directAt === "1" || x.directAt === "7", last: x.lstcarAt === "1", t: x.recptnDt || "" })) };
 }
@@ -6017,12 +6041,15 @@ async function subwayApi0(req, env, url) {
   const d = await db(env);
   if (!d) return NO_DB();
   const pos = (url.searchParams.get("pos") || "").replace(/\D/g, "");
-  if (pos) { const r = await rtCached(d, "spos:" + pos, 20e3, () => subwayPos(env, pos)); return J({ ok: !r.err, sid: pos, trains: r.trains || [], err: r.err || null, age: r.age || 0 }, 200, "public, max-age=10"); }
+  if (pos) { const r = await rtCached(d, "spos:" + pos, 20e3, () => subwayPos(env, pos)); return J({ ok: !r.err, sid: pos, trains: swStale(r, 120) ? [] : r.trains || [], err: r.err || null, age: r.age || 0 }, 200, "public, max-age=10"); }
   const st = clean(url.searchParams.get("st"), 20), line = (url.searchParams.get("line") || "").replace(/\D/g, "");
   if (!st) return J({ ok: false, error: "st" }, 400);
   const out = { ok: true, st, line };
-  const rt = await rtCached(d, "subway:" + st, 60e3, () => nowSubway(env, st));
-  out.trains = (rt.trains || []).filter((t) => !line || t.line === (SUB_LINE[line] || line));
+  // s515: 시간표(tt=1)를 물을 때는 실시간을 새로 안 불러요(저장해 둔 60초 안의 답만 붙여요). 예전엔 시간표 조회마다 실시간도 1번씩 써서 하루 1,000번이 바닥났어요
+  const ttOnly = url.searchParams.get("tt") === "1" && !!line;
+  const rt = await rtCached(d, "subway:" + st, 60e3, () => (ttOnly ? Promise.reject(new Error("tt_only")) : nowSubway(env, st)));
+  if (ttOnly && rt.err === "tt_only") { rt.err = null; if (rt.stale) rt.trains = []; }
+  out.trains = (swStale(rt, 150) ? [] : rt.trains || []).filter((t) => !line || t.line === (SUB_LINE[line] || line));
   out.rtErr = rt.err || null; out.age = rt.age || 0;
   if (url.searchParams.get("tt") === "1" && line) {
     const k = kstNow(), dow = k.getUTCDay(), week = url.searchParams.get("week") || (dow === 0 ? "3" : dow === 6 ? "2" : "1");
@@ -6080,7 +6107,7 @@ async function nowApi(req, env, url) {
   const out = { ok: true, at: Date.now() };
   const jobs = [];
   if (want.includes("ppltn")) jobs.push(rtCached(d, "ppltn", 5 * 60e3, () => nowPpltn(env)).then((v) => (out.ppltn = v)));
-  if (want.includes("subway")) jobs.push(Promise.all(NOW_CFG.stations.map((st) => rtCached(d, "subway:" + st, 60e3, () => nowSubway(env, st)).then((v) => ({ ...v, st })))).then((v) => (out.subway = { stations: v })));
+  if (want.includes("subway")) jobs.push(Promise.all(NOW_CFG.stations.map((st) => rtCached(d, "subway:" + st, 60e3, () => nowSubway(env, st)).then((v) => ({ ...v, trains: swStale(v, 150) ? undefined : v.trains, st })))).then((v) => (out.subway = { stations: v })));
   if (want.includes("bike")) jobs.push(rtCached(d, "bike", 3 * 60e3, () => nowBike(env)).then((v) => (out.bike = v)));
   if (want.includes("road")) jobs.push(rtCached(d, "road", 10 * 60e3, () => nowRoad(env)).then((v) => (out.road = v)));
   if (want.includes("mbus")) jobs.push(nowMbus(env, d).then((v) => (out.mbus = v)).catch((e) => (out.mbus = { err: String(e.message || e).slice(0, 120) })));
@@ -7619,7 +7646,7 @@ export default {
   async scheduled(event, env, ctx) {
     if (event.cron === "1-59/2 * * * *" || event.cron === env.TG_CRON) { ctx.waitUntil(collectTG(env, "odd")); return; }   // v217: 홀수 분 트리거 = TAGO 전용
     try { await tautoLoad(env); } catch (e) {}   // v399: 자동 선정 노선도 다른 기록(정류장·채점)에서 보이게
-    ctx.waitUntil(Promise.allSettled([collect(env), collectGG(env), collectTG(env, "even"), collectStops(env), rsCollect(env), trnTick(env), expTick(env), cpRoadTick(env), hwTick(env), tautoTick(env), tplTick(env), covTick(env), xbTick(env), xbaTick(env), preTick(env), qFlush(env, true), subRecTick(env), sbRecTick(env, kstNow()), korTtTick(env), tgpScanTick(env), nowRecTick(env), flTick(env), wxTick(env), arcTick(env), pruneOld(env), triggerMenuIfDue(env), pushTick(env), evLogTick(env), yroTick(env)]));   // v385: 연세로 통제 감지   // v330: 돌발 기록
+    ctx.waitUntil(Promise.allSettled([collect(env), collectGG(env), collectTG(env, "even"), collectStops(env), rsCollect(env), trnTick(env), expTick(env), cpRoadTick(env), hwTick(env), tautoTick(env), tplTick(env), covTick(env), xbTick(env), xbaTick(env), preTick(env), qFlush(env, true), subRecTick(env), sbRecTick(env, kstNow()), korTtTick(env), tgpScanTick(env), nowRecTick(env), flTick(env), wxTick(env), arcTick(env), pruneOld(env), triggerMenuIfDue(env), pushTick(env), evLogTick(env), yroTick(env)]).then(() => qFlush(env, true)));   // v385: 연세로 통제 감지   // v330: 돌발 기록
   },
   async fetch(req, env, ctx) {
     if (ctx) try { ctx.waitUntil(qFlush(env)); } catch (e) {}
@@ -7889,7 +7916,7 @@ export default {
       if (url.pathname === "/kfac") return await kfacApi(req, env, url);
       if (url.pathname === "/stop") return await busStopApi(req, env, url);
       if (url.pathname === "/line") return await busLineApi(req, env, url);
-      return new Response(JSON.stringify({ hello: "두루맵 버스·제보·계정·철도 서버 v513", paths: ["/arr", "/stations", "/history?day=YYYY-MM-DD", "/history?day=&route=고양1000", "/gerr", "/days", "/test?key=(관리자)", "/trigger-menu?key=(관리자)", "/admin/recent|hide|unhide|count?key=(관리자)", "/menu-review?key=", "/menu-soldout", "/shuttle-checkin?route=", "/spot-report?site=sinchon&id=", "/cart?sem=2027-1", "/auth/config", "/auth/google", "/me", "/me/sync", "/live?site=sinchon", "/live/top", "/now", "/stop?ars=13821", "/line?rid=…", "/gnear?lat=&lon=", "/tnear?lat=&lon=", "/addr?q=","/rgeo?lat=&lon=","/corrprobe","/corrprobe?roads=봉담과천로","/corrauto?roads=신촌로,성산로", "/rtpick?nos=143:38955,160:34261", "/cov", "/odsid?n=", "/tsub?st=&ln=&rg=&week=", "/etalog?day=&route=", "/road?t=375_1269", "/event", "/busrep?no=", "/push/key", "/tnear?lat=&lon=", "/stoplist", "/cpseg?c=songdo", "/cpplan?c=songdo&dir=to&at=17:30", "/cpscore?c=m6724&route=인천M6724", "/rscol", "/cproad?c=songdo", "/corr?c=gyeongbu", "/posraw?route=6011", "/xbus", "/xbus?pair=exp:서울경부>부산", "/xtterm?n=동서울", "/xarr?op=GetExpBusTmnList&tmnNm=서울", "/xarr?svc=tsig&itstId=2459", "/sig?q=3665.11130,2459.11130", "/cctv?b=126.90,37.52,126.99,37.58", "/yro", "/qe?stn=서울역", "/odg?a=37.5658,126.9386&b=37.5551,126.9368", "/odq?a=37.5658,126.9386&b=37.5551,126.9368&d=wd", "/odx?a=37.5658,126.9386&b=36.3505,127.4378", "/xbarr?ai=NAEK010&bi=NAEK700", "/xbstat?ai=NAEK010&bi=NAEK700", "/subst?line=경의중앙선&stn=서강대", "/quota", "/opp", "/stoptt?ars=13149&no=7734", "/subrec", "/subrec?line=경의중앙선", "/nowrec", "/flight", "/flight?raw=1", "/flight?flt=KE123", "/etatrend?route=6011&ord=10", "/turn?route=6011", "/wxfc?pt=신촌", "/wxfc?pt=신촌&score=14"] }), { headers: CORS });
+      return new Response(JSON.stringify({ hello: "두루맵 버스·제보·계정·철도 서버 v516", paths: ["/arr", "/stations", "/history?day=YYYY-MM-DD", "/history?day=&route=고양1000", "/gerr", "/days", "/test?key=(관리자)", "/trigger-menu?key=(관리자)", "/admin/recent|hide|unhide|count?key=(관리자)", "/menu-review?key=", "/menu-soldout", "/shuttle-checkin?route=", "/spot-report?site=sinchon&id=", "/cart?sem=2027-1", "/auth/config", "/auth/google", "/me", "/me/sync", "/live?site=sinchon", "/live/top", "/now", "/stop?ars=13821", "/line?rid=…", "/gnear?lat=&lon=", "/tnear?lat=&lon=", "/addr?q=","/rgeo?lat=&lon=","/corrprobe","/corrprobe?roads=봉담과천로","/corrauto?roads=신촌로,성산로", "/rtpick?nos=143:38955,160:34261", "/cov", "/odsid?n=", "/tsub?st=&ln=&rg=&week=", "/etalog?day=&route=", "/road?t=375_1269", "/event", "/busrep?no=", "/push/key", "/tnear?lat=&lon=", "/stoplist", "/cpseg?c=songdo", "/cpplan?c=songdo&dir=to&at=17:30", "/cpscore?c=m6724&route=인천M6724", "/rscol", "/cproad?c=songdo", "/corr?c=gyeongbu", "/posraw?route=6011", "/xbus", "/xbus?pair=exp:서울경부>부산", "/xtterm?n=동서울", "/xarr?op=GetExpBusTmnList&tmnNm=서울", "/xarr?svc=tsig&itstId=2459", "/sig?q=3665.11130,2459.11130", "/cctv?b=126.90,37.52,126.99,37.58", "/yro", "/qe?stn=서울역", "/odg?a=37.5658,126.9386&b=37.5551,126.9368", "/odq?a=37.5658,126.9386&b=37.5551,126.9368&d=wd", "/odx?a=37.5658,126.9386&b=36.3505,127.4378", "/xbarr?ai=NAEK010&bi=NAEK700", "/xbstat?ai=NAEK010&bi=NAEK700", "/subst?line=경의중앙선&stn=서강대", "/quota", "/opp", "/stoptt?ars=13149&no=7734", "/subrec", "/subrec?line=경의중앙선", "/nowrec", "/flight", "/flight?raw=1", "/flight?flt=KE123", "/etatrend?route=6011&ord=10", "/turn?route=6011", "/wxfc?pt=신촌", "/wxfc?pt=신촌&score=14"] }), { headers: CORS });
     } catch (e) {
       return new Response(JSON.stringify({ error: e.message }), { status: 500, headers: CORS });
     }
