@@ -4784,14 +4784,29 @@ async function korTtTick(env) {
   const d = await db(env); if (!d) return { skipped: "no_db" };
   try { return { kor: await korTtStore(env, d, kstDay(now)) }; } catch (e) { return { err: String(e.message || e).slice(0, 80) }; }
 }
+// ---- s502: 📅 기차가 많이 다니는 때를 골라 촘촘히 — 대피는 같은 선로의 기차 때문에 생기니까(운영자 아이디어)
+//   s503: 출퇴근(06~10시·17~21시)은 늘 2분, 그 밖은 4분이 기본(모두 420번)이고, 남는 횟수(SUBREC_BUDGET 기본 530번까지)를 그날 기차 시간표(kortt2)에서 용산~양평에 기차가 많은 2분 칸부터 나눠 줘요
+//   → 하루 총횟수가 새벽에 정해져서 저녁에 한도가 바닥나지 않아요. 시간표가 없는 날은 예전 방식(출퇴근 2분·그 밖 4분)
+//   기차마다 이 선로에 있는 때를 어림: 청량리·상봉 기준은 양평까지 35분, 용산·서울 기준은 청량리까지 20분
+let SUBPL = { day: "", s: null };
+function subPlan(tt, budget) {
+  const c = new Array(1440).fill(0); for (const [, , t, dir, st] of tt) { const w = st === "용산" || st === "서울" ? 20 : 35, a = dir === 0 ? t : t - w; for (let m = Math.max(0, a); m <= Math.min(1439, a + w); m++) c[m]++; }
+  const base = [], ex = []; for (let m = 0; m < 1440; m += 2) { const h = m / 60 | 0; if (h >= 1 && h < 5) continue; if (m % 4 === 0 || (h >= 6 && h < 10) || (h >= 17 && h < 21)) base.push(m); else ex.push([m, c[m] + c[m + 1]]); }
+  return new Set([...base, ...ex.filter((x) => x[1] >= 1).sort((a, b) => b[1] - a[1] || a[0] - b[0]).slice(0, Math.max(0, budget - base.length)).map((x) => x[0])]);
+}
+async function subPlanOf(env, day) {
+  if (SUBPL.day === day) return SUBPL.s;
+  try { const d = await db(env), r = d && await d.prepare(`SELECT v FROM rtcache WHERE k=?1`).bind("kortt2:" + day).first(), tt = r ? JSON.parse(r.v) : null; if (!Array.isArray(tt) || tt.length < 20) return null; SUBPL = { day, s: subPlan(tt, +env.SUBREC_BUDGET || 530) }; return SUBPL.s; } catch (e) { return null; }
+}
 async function subRecTick(env) {
   const key = env.SUBWAY_KEY || env.SEOUL_KEY; if (!key) return { skipped: "no_key" };
   const now = kstNow(), h = now.getUTCHours(), tmin = h * 60 + now.getUTCMinutes();
   if (h >= 1 && h < 5) return { skipped: true };
   // v388: 출퇴근 시간(06~10시·17~21시)은 2분, 그 밖엔 4분 — 대피(2분 넘게 정차)를 더 잘 잡으려고. 하루 약 420회
-  const peak = (h >= 6 && h < 10) || (h >= 17 && h < 21), iv = Math.max(2, peak ? (+env.SUBREC_IV_PEAK || 2) : (+env.SUBREC_IV || 4)); if (tmin % iv !== 0) return { skipped: "iv" };
+  const peak = (h >= 6 && h < 10) || (h >= 17 && h < 21), iv = Math.max(2, peak ? (+env.SUBREC_IV_PEAK || 2) : (+env.SUBREC_IV || 4)); if (tmin % 2) return { skipped: "iv" };
+  const pl = await subPlanOf(env, kstDay(now)); if (pl ? !pl.has(tmin) : tmin % iv !== 0) return { skipped: "iv" };
   const d = await db(env); if (!d) return { skipped: "no_db" };
-  const day = kstDay(now), cap = +env.SUBREC_DAILY || 480, ck = "subrec:" + day;
+  const day = kstDay(now), cap = +env.SUBREC_DAILY || 560, ck = "subrec:" + day;
   const c = await d.prepare(`SELECT v FROM rtcache WHERE k=?1`).bind(ck).first();
   const st = c ? JSON.parse(c.v) : { n: 0, err: 0 };
   const out = [];
@@ -4853,7 +4868,7 @@ async function subRecApi(req, env, url) {
   if (!line) {
     const c = await d.prepare(`SELECT v FROM rtcache WHERE k=?1`).bind("subrec:" + day).first();
     const n = await d.prepare(`SELECT route, COUNT(*) AS n FROM glog WHERE day=?1 AND (route>='지하철:' AND route<'지하철;') GROUP BY route`).bind(day).all();
-    return J({ ok: true, day, calls: c ? JSON.parse(c.v) : { n: 0 }, cap: +env.SUBREC_DAILY || 480, sb: JSON.parse(((await d.prepare(`SELECT v FROM rtcache WHERE k=?1`).bind("sbrec:" + day).first()) || {}).v || "null"), lines: String(env.SUBREC_LINES || "1063").split(",").map((x) => SUB_LINE[x.trim()] || x), snaps: n.results || [] });
+    return J({ ok: true, day, calls: c ? JSON.parse(c.v) : { n: 0 }, cap: +env.SUBREC_DAILY || 560, sb: JSON.parse(((await d.prepare(`SELECT v FROM rtcache WHERE k=?1`).bind("sbrec:" + day).first()) || {}).v || "null"), lines: String(env.SUBREC_LINES || "1063").split(",").map((x) => SUB_LINE[x.trim()] || x), snaps: n.results || [] });
   }
   const { results } = await d.prepare(`SELECT t, v FROM glog WHERE day=?1 AND route=?2 ORDER BY t`).bind(day, "지하철:" + line).all();
   const T = new Map();
@@ -4873,11 +4888,12 @@ async function subRecApi(req, env, url) {
 const SUBD_PRI = { 1: 0, 0: 1, 2: 2, 3: 3 }, SUBD_ADJ = { 1: 0, 0: 30, 2: -30, 3: 90 };
 // ---- s497: ⏸ 대피 찾기를 새로 — 전에는 「같은 역에서 2분 넘게 보인 열차」를 셌는데, 들어오고 나가는 시간까지 정차로 세서 평범한 정차가 섞이고 4분 간격으로 볼 때의 짧은 대피는 놓쳤어요.
 //   이제는 ① 그날 열차들로 역 사이 보통 걸리는 시간을 구하고(방향·급행 따로, 가운뎃값) ② 앞뒤로 확인된 두 역 사이가 보통보다 2분 넘게 더 걸린 곳만 남겨요
-//   두 역 사이에 역이 여럿이면: 오래 머문 게 보인 역 → 대피선이 있는 역(현장 확인: 중랑·서빙고·구리·도농·양정·상봉·망우, 덕소는 회차가 많아 맨 뒤 · 도심·양원·회기는 대피선이 없어 뺌) → 앞 역 순으로 고르고 「위치 추정」 표시(4번째 칸 1)
+//   두 역 사이에 역이 여럿이면: 오래 머문 게 보인 역 → 대피선이 있는 역(현장 확인: 중랑·서빙고·구리·용산·도농·양정·상봉·망우, 덕소는 회차가 많아 뒤 순위 · 용산은 승강장 1·2번에서 기다리는 동안 가운데 선로로 서울행 KTX가 지나가는 걸 현장에서 여러 번 확인 · 도심·양원·회기·응봉·한남·옥수·이촌은 대피선이 없어 뺌) → 앞 역 순으로 고르고 「위치 추정」 표시(4번째 칸 1)
 //   청량리는 앞뒤 복선이 비기를 기다리는 역이라 화면에서 「선로 대기」로 따로 보여요. 청량리인지 중랑인지 모르면 「청량리~중랑」으로 남겨요(중랑으로 몰지 않게)
 //   상봉·망우는 한 묶음(상봉 3번 승강장으로 들어가 망우 3번에서 기다려요)
 const SUB_KM = "문산-48 파주-43.9 월롱-41.7 금촌-37.6 금릉-35.5 운정-31.4 야당-29.5 탄현-27.4 일산-25.6 풍산-23.9 백마-22.3 곡산-20.7 대곡-18.9 능곡-17.3 행신-15.8 강매-14.9 한국항공대-12.4 수색-9.1 디지털미디어시티-8.5 가좌-6.8 홍대입구-5 서강대-3.6 공덕-2.5 효창공원앞-1.5 용산0 이촌1.1 서빙고2.5 한남4.6 옥수6.1 응봉7.9 왕십리9.1 청량리11.4 회기12.8 중랑14.5 상봉15.4 망우16 양원17.6 구리20.7 도농22.5 양정25.5 덕소27.7 도심29.2 팔당33.2 운길산39.1 양수41 신원45.4 국수48 아신51.9 오빈54.7 양평56.9 원덕62.4 용문66.9 지평70".split(" ").map((t) => { const m = /^(.*?)(-?[\d.]+)$/.exec(t); return [m[1], +m[2]]; });
-const SUB_IX = new Map(SUB_KM.map((x, i) => [x[0], i])), SUB_SIDE = ["중랑", "서빙고", "구리", "도농", "양정", "망우", "상봉", "덕소", "청량리"], SUB_NOSIDE = new Set(["도심", "양원", "회기"]), subNm = (n) => String(n || "").replace(/\(.*$/, "").replace(/역$/, "").trim();
+const SUB_IX = new Map(SUB_KM.map((x, i) => [x[0], i])), SUB_SIDE = ["중랑", "서빙고", "구리", "용산", "도농", "양정", "망우", "상봉", "덕소", "청량리"], SUB_NOSIDE = new Set(["도심", "양원", "회기", "응봉", "한남", "옥수", "이촌"]), subNm = (n) => String(n || "").replace(/\(.*$/, "").replace(/역$/, "").trim();
+//   효창공원앞→용산(용문 쪽): 서울역에서 뒤따라온 KTX를 먼저 보내려고 용산에 들어가기 전에 1분 넘게 멈춰요(운영자가 직접 타서 KTX 통과 영상과 「KTX 신호 대기」 안내방송으로 확인) → 「용산 진입 전」(5번째 칸 1)으로 세고, 여기만 1분부터 남겨요(이 구간이 평소보다 길면 거의 대피예요. 1분 반부터는 그대로 세고, 1분~1분 반은 화면에서 KTX 통과가 확인될 때만 써요)
 //   poll: 서울시 자료의 시각이 「상태가 바뀐 때」가 아니라 「확인한 때」로 오면 기다리는 도중에 본 시각이 도착으로 잡혀요 → 그 역 앞뒤를 합쳐서 봐요
 function subWaits(S, DW, from, to, poll) {
   const N = SUB_KM.length, T = new Map(), out = {};
@@ -4900,12 +4916,12 @@ function subWaits(S, DW, from, to, poll) {
     for (let pi = 0; pi < g.P.length; pi++) {
       if (used.has(pi)) continue; const p = g.P[pi], [a, , no] = p, nx = g.P[pi + 1], b2 = poll && nx && nx[2] === no && nx[3] === p[3] + 1 && E[pi] > 25 && E[pi + 1] > 25 && E[pi] + E[pi + 1] >= 120 && E[pi + 1] < 1500; let b = p[1], o = E[pi], only = -1;
       if (b2) { o += E[pi + 1]; only = b[0]; b = nx[1]; used.add(pi + 1); }
-      if (o < 120 || o > 1500) continue;
-      const cd = []; for (let k = a[0]; k < b[0] + (b[2] === 2 || (poll && only < 0) ? 1 : 0); k++) { if (only >= 0 && k !== only) continue; const i = g.e ? k : N - 1 - k, nm = SUB_KM[i][0]; if (SUB_NOSIDE.has(nm) || cov[Math.min(k, N - 2)].length < 3 || nm === subNm(from.get(no) && from.get(no)[0]) || nm === subNm(to.get(no))) continue; const w = k === a[0] ? DW.get(no + "|" + a[4]) : k === p[1][0] ? DW.get(no + "|" + p[1][4]) : null; cd.push([k, nm, w && w[1] - w[0] >= 150 ? 1 : 0]); }
+      if (o < (g.e && SUB_KM[a[3]][0] === "효창공원앞" && SUB_KM[b[3]][0] === "용산" ? 60 : 120) || o > 1500) continue;
+      const cd = []; for (let k = a[0]; k < b[0] + (b[2] === 2 || (poll && only < 0) ? 1 : 0); k++) { if (only >= 0 && k !== only) continue; const i = g.e ? k : N - 1 - k, nm = SUB_KM[i][0]; if (SUB_NOSIDE.has(nm) || cov[Math.min(k, N - 2)].length < 3 || nm === subNm(from.get(no) && from.get(no)[0]) || nm === subNm(to.get(no))) continue; const w = k === a[0] ? DW.get(no + "|" + a[4]) : k === p[1][0] ? DW.get(no + "|" + p[1][4]) : null; const pre = g.e && nm === "효창공원앞" ? 1 : 0; cd.push([k, pre ? "용산" : nm, w && w[1] - w[0] >= 150 ? 1 : 0, pre]); }
       if (!cd.length) continue;
       const seen = cd.find((x) => x[2]), c = seen || cd.filter((x) => SUB_SIDE.includes(x[1])).sort((x, y) => SUB_SIDE.indexOf(x[1]) - SUB_SIDE.indexOf(y[1]))[0] || cd[0], two = new Set(cd.map((x) => (x[1] === "망우" ? "상봉" : x[1])));
       let st = a[1]; for (let k = a[0]; k < c[0]; k++) st += r[k];
-      (out[no] || (out[no] = [])).push([c[1] === "상봉" || c[1] === "망우" ? "상봉·망우" : c[1] === "중랑" && !seen && cd.some((x) => x[1] === "청량리") ? "청량리~중랑" : c[1], Math.round(st), Math.round(o), seen || two.size < 2 ? 0 : 1]);
+      (out[no] || (out[no] = [])).push([c[1] === "상봉" || c[1] === "망우" ? "상봉·망우" : c[1] === "중랑" && !seen && cd.some((x) => x[1] === "청량리") ? "청량리~중랑" : c[1], Math.round(st + (c[3] ? r[c[0]] * 0.6 : 0)), Math.round(o), seen || two.size < 2 ? 0 : 1, c[3]]);
     }
   }
   return out;
@@ -4933,10 +4949,10 @@ async function subDaySum(d, line, day) {
 async function subDayStore(d, line, day) {
   const r = await subDaySum(d, line, day);
   if (!r.n && ((await d.prepare(`SELECT v FROM rtcache WHERE k=?1`).bind(`subdok3:${line}:${day}`).first()) || {}).v === "1") return 0;   // s497: 원본이 정리된 날은 예전 요약을 그대로 둬요
-  if (!r.n) { await d.prepare(`INSERT INTO rtcache (k, at, v) VALUES (?1, ?2, '0') ON CONFLICT(k) DO UPDATE SET at=?2, v='0'`).bind(`subdok5:${line}:${day}`, Date.now()).run().catch(() => {}); return 0; }   // 기록 없는 날도 표시해 두면 다시 안 뒤져요
+  if (!r.n) { await d.prepare(`INSERT INTO rtcache (k, at, v) VALUES (?1, ?2, '0') ON CONFLICT(k) DO UPDATE SET at=?2, v='0'`).bind(`subdok6:${line}:${day}`, Date.now()).run().catch(() => {}); return 0; }   // 기록 없는 날도 표시해 두면 다시 안 뒤져요
   const st = [...r.out.entries()].map(([nm, L]) => d.prepare(`INSERT INTO rtcache (k, at, v) VALUES (?1, ?2, ?3) ON CONFLICT(k) DO UPDATE SET at=?2, v=?3`).bind(`subd3:${line}:${nm}:${day}`, Date.now(), JSON.stringify(L)));
-  st.push(d.prepare(`INSERT INTO rtcache (k, at, v) VALUES (?1, ?2, ?3) ON CONFLICT(k) DO UPDATE SET at=?2, v=?3`).bind(`subdv5:${line}:${day}`, Date.now(), JSON.stringify(r.dv || {})));
-  st.push(d.prepare(`INSERT INTO rtcache (k, at, v) VALUES (?1, ?2, '1') ON CONFLICT(k) DO UPDATE SET at=?2`).bind(`subdok5:${line}:${day}`, Date.now()));
+  st.push(d.prepare(`INSERT INTO rtcache (k, at, v) VALUES (?1, ?2, ?3) ON CONFLICT(k) DO UPDATE SET at=?2, v=?3`).bind(`subdv6:${line}:${day}`, Date.now(), JSON.stringify(r.dv || {})));
+  st.push(d.prepare(`INSERT INTO rtcache (k, at, v) VALUES (?1, ?2, '1') ON CONFLICT(k) DO UPDATE SET at=?2`).bind(`subdok6:${line}:${day}`, Date.now()));
   for (let i = 0; i < st.length; i += 40) await d.batch(st.slice(i, i + 40));
   return r.n;
 }
@@ -4985,7 +5001,7 @@ async function subStApi(req, env, url) {
   let built = 0;
   const okOf = {};
   for (let i = 1; i <= nd; i++) {   // 최근 날부터 요약이 없으면 만들어요(한 번에 기록 있는 날 3일까지)
-    const day = kstDay(new Date(now.getTime() - i * 86400e3)), r = await d.prepare(`SELECT v FROM rtcache WHERE k=?1`).bind(`subdok5:${line}:${day}`).first();
+    const day = kstDay(new Date(now.getTime() - i * 86400e3)), r = await d.prepare(`SELECT v FROM rtcache WHERE k=?1`).bind(`subdok6:${line}:${day}`).first();
     if (r) { okOf[day] = r.v !== "0"; continue; }
     const r3 = await d.prepare(`SELECT v FROM rtcache WHERE k=?1`).bind(`subdok3:${line}:${day}`).first(); okOf[day] = !!r3 && r3.v === "1";   // s497: 새로 못 만든 날은 예전 도착 요약만 써요
     if (built >= 4 || (r3 && r3.v === "0")) continue;
@@ -4997,7 +5013,7 @@ async function subStApi(req, env, url) {
     // v495: 서울시 자료는 이름이 겹치는 역에 괄호를 붙여요(「신촌(경의중앙선)」·「양평(중앙선)」) → 같은 노선 안에서는 괄호 앞 이름만 같으면 그 역이에요
     const pk = `subd3:${line}:${stn}`, r = await d.prepare(`SELECT v FROM rtcache WHERE k=?1`).bind(`${pk}:${day}`).first() || ((await d.prepare(`SELECT k, v FROM rtcache WHERE k>=?1 AND k<?2`).bind(pk + "(", pk + ")").all()).results || []).find((x) => x.k.endsWith(":" + day)) || null;
     days.push(day);
-    const rv = await d.prepare(`SELECT v FROM rtcache WHERE k=?1`).bind(`subdv5:${line}:${day}`).first().catch(() => null); if (rv) { try { dvOut[day] = JSON.parse(rv.v); } catch (e) {} }
+    const rv = await d.prepare(`SELECT v FROM rtcache WHERE k=?1`).bind(`subdv6:${line}:${day}`).first().catch(() => null); if (rv) { try { dvOut[day] = JSON.parse(rv.v); } catch (e) {} }
     if (!r) continue;
     for (const [no, ud, sec, to, ex, fr, jr] of JSON.parse(r.v)) (out[no] || (out[no] = [])).push([day, sec, ud, to, ex, fr || "", jr == null ? null : jr]);
   }
@@ -7330,7 +7346,7 @@ async function pruneArc(env, d, now) {
   for (const r of results || []) {
     try {
       if (/^@/.test(r.route)) await stopDayArr(d, r.route.slice(1), r.day, td);
-      if (/^지하철:/.test(r.route)) { const ln = r.route.slice(4); if (!(await d.prepare(`SELECT 1 FROM rtcache WHERE k=?1`).bind(`subdok5:${ln}:${r.day}`).first())) await subDayStore(d, ln, r.day); }
+      if (/^지하철:/.test(r.route)) { const ln = r.route.slice(4); if (!(await d.prepare(`SELECT 1 FROM rtcache WHERE k=?1`).bind(`subdok6:${ln}:${r.day}`).first())) await subDayStore(d, ln, r.day); }
       const o = await env.ARC.head(arcKey(r.route, r.day)), c = await d.prepare(`SELECT COUNT(*) AS n FROM glog WHERE day=?1 AND route=?2`).bind(r.day, r.route).first();
       if (!o || +((o.customMetadata || {}).n) !== c.n) { await d.prepare(`UPDATE arc SET n=NULL WHERE route=?1 AND day=?2`).bind(r.route, r.day).run(); keep++; continue; }   // 다르면 다시 보관
       await d.prepare(`DELETE FROM glog WHERE day=?1 AND route=?2`).bind(r.day, r.route).run();
@@ -7397,7 +7413,7 @@ async function pruneOld(env) {
       await d.prepare(`DELETE FROM glog WHERE day=?1 AND route=?2`).bind(r.day, r.route).run(); del++; continue;
     }
     if (/^지하철:/.test(r.route)) {   // v385: 전철 위치 기록도 GitHub 백업이 없어요 → 역별 하루 요약(subd:)을 만든 뒤 원본만 지워요
-      try { const ln = r.route.slice(4); if (!(await d.prepare(`SELECT 1 FROM rtcache WHERE k=?1`).bind(`subdok5:${ln}:${r.day}`).first())) await subDayStore(d, ln, r.day); } catch (e) { keep++; continue; }
+      try { const ln = r.route.slice(4); if (!(await d.prepare(`SELECT 1 FROM rtcache WHERE k=?1`).bind(`subdok6:${ln}:${r.day}`).first())) await subDayStore(d, ln, r.day); } catch (e) { keep++; continue; }
       await d.prepare(`DELETE FROM glog WHERE day=?1 AND route=?2`).bind(r.day, r.route).run(); del++; continue;
     }
     const eta = /#eta$/.test(r.route), rn = r.route.replace(/#eta$/, "");   // v213: 공식 도착정보 기록은 history/<노선>/eta/<날짜>.json.gz 백업을 확인
@@ -7705,7 +7721,7 @@ export default {
       if (url.pathname === "/kfac") return await kfacApi(req, env, url);
       if (url.pathname === "/stop") return await busStopApi(req, env, url);
       if (url.pathname === "/line") return await busLineApi(req, env, url);
-      return new Response(JSON.stringify({ hello: "두루맵 버스·제보·계정·철도 서버 v500", paths: ["/arr", "/stations", "/history?day=YYYY-MM-DD", "/history?day=&route=고양1000", "/gerr", "/days", "/test?key=(관리자)", "/trigger-menu?key=(관리자)", "/admin/recent|hide|unhide|count?key=(관리자)", "/menu-review?key=", "/menu-soldout", "/shuttle-checkin?route=", "/spot-report?site=sinchon&id=", "/cart?sem=2027-1", "/auth/config", "/auth/google", "/me", "/me/sync", "/live?site=sinchon", "/live/top", "/now", "/stop?ars=13821", "/line?rid=…", "/gnear?lat=&lon=", "/tnear?lat=&lon=", "/addr?q=","/rgeo?lat=&lon=","/corrprobe","/corrprobe?roads=봉담과천로","/corrauto?roads=신촌로,성산로", "/rtpick?nos=143:38955,160:34261", "/cov", "/odsid?n=", "/tsub?st=&ln=&rg=&week=", "/etalog?day=&route=", "/road?t=375_1269", "/event", "/busrep?no=", "/push/key", "/tnear?lat=&lon=", "/stoplist", "/cpseg?c=songdo", "/cpplan?c=songdo&dir=to&at=17:30", "/cpscore?c=m6724&route=인천M6724", "/rscol", "/cproad?c=songdo", "/corr?c=gyeongbu", "/posraw?route=6011", "/xbus", "/xbus?pair=exp:서울경부>부산", "/xtterm?n=동서울", "/xarr?op=GetExpBusTmnList&tmnNm=서울", "/xarr?svc=tsig&itstId=2459", "/sig?q=3665.11130,2459.11130", "/cctv?b=126.90,37.52,126.99,37.58", "/yro", "/qe?stn=서울역", "/odg?a=37.5658,126.9386&b=37.5551,126.9368", "/odq?a=37.5658,126.9386&b=37.5551,126.9368&d=wd", "/odx?a=37.5658,126.9386&b=36.3505,127.4378", "/xbarr?ai=NAEK010&bi=NAEK700", "/xbstat?ai=NAEK010&bi=NAEK700", "/subst?line=경의중앙선&stn=서강대", "/quota", "/opp", "/stoptt?ars=13149&no=7734", "/subrec", "/subrec?line=경의중앙선", "/nowrec", "/flight", "/flight?raw=1", "/flight?flt=KE123", "/etatrend?route=6011&ord=10", "/turn?route=6011", "/wxfc?pt=신촌", "/wxfc?pt=신촌&score=14"] }), { headers: CORS });
+      return new Response(JSON.stringify({ hello: "두루맵 버스·제보·계정·철도 서버 v503", paths: ["/arr", "/stations", "/history?day=YYYY-MM-DD", "/history?day=&route=고양1000", "/gerr", "/days", "/test?key=(관리자)", "/trigger-menu?key=(관리자)", "/admin/recent|hide|unhide|count?key=(관리자)", "/menu-review?key=", "/menu-soldout", "/shuttle-checkin?route=", "/spot-report?site=sinchon&id=", "/cart?sem=2027-1", "/auth/config", "/auth/google", "/me", "/me/sync", "/live?site=sinchon", "/live/top", "/now", "/stop?ars=13821", "/line?rid=…", "/gnear?lat=&lon=", "/tnear?lat=&lon=", "/addr?q=","/rgeo?lat=&lon=","/corrprobe","/corrprobe?roads=봉담과천로","/corrauto?roads=신촌로,성산로", "/rtpick?nos=143:38955,160:34261", "/cov", "/odsid?n=", "/tsub?st=&ln=&rg=&week=", "/etalog?day=&route=", "/road?t=375_1269", "/event", "/busrep?no=", "/push/key", "/tnear?lat=&lon=", "/stoplist", "/cpseg?c=songdo", "/cpplan?c=songdo&dir=to&at=17:30", "/cpscore?c=m6724&route=인천M6724", "/rscol", "/cproad?c=songdo", "/corr?c=gyeongbu", "/posraw?route=6011", "/xbus", "/xbus?pair=exp:서울경부>부산", "/xtterm?n=동서울", "/xarr?op=GetExpBusTmnList&tmnNm=서울", "/xarr?svc=tsig&itstId=2459", "/sig?q=3665.11130,2459.11130", "/cctv?b=126.90,37.52,126.99,37.58", "/yro", "/qe?stn=서울역", "/odg?a=37.5658,126.9386&b=37.5551,126.9368", "/odq?a=37.5658,126.9386&b=37.5551,126.9368&d=wd", "/odx?a=37.5658,126.9386&b=36.3505,127.4378", "/xbarr?ai=NAEK010&bi=NAEK700", "/xbstat?ai=NAEK010&bi=NAEK700", "/subst?line=경의중앙선&stn=서강대", "/quota", "/opp", "/stoptt?ars=13149&no=7734", "/subrec", "/subrec?line=경의중앙선", "/nowrec", "/flight", "/flight?raw=1", "/flight?flt=KE123", "/etatrend?route=6011&ord=10", "/turn?route=6011", "/wxfc?pt=신촌", "/wxfc?pt=신촌&score=14"] }), { headers: CORS });
     } catch (e) {
       return new Response(JSON.stringify({ error: e.message }), { status: 500, headers: CORS });
     }
