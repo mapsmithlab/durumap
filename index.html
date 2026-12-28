@@ -66,7 +66,12 @@ button,input{font:inherit;color:inherit}
 .shl .ttrgc{display:flex!important;flex-wrap:wrap;gap:6px;padding:6px 0 4px!important;border:0!important}.shl .ttrgc button{display:inline-flex!important;max-width:100%;text-align:left;align-items:center;width:auto!important;margin:0!important;border:1px solid #cbd5e1!important;background:#fff!important;border-radius:999px!important;padding:5px 10px!important;font-size:12.5px!important;font-weight:500;cursor:pointer;color:#334155!important;min-height:0!important}.shl .ttrgc button small{margin-left:4px;color:#64748b;font-size:11px}.shl .ttrgc button i{font-style:normal;font-size:11px;color:#64748b;margin-left:4px}.shl .ttrgc button[aria-pressed=true] i{color:#c7d2fe}.shl .ttrl{display:inline-block!important;width:auto!important;padding:2px 8px!important;border:1px solid #cbd5e1!important;border-radius:10px;background:none;color:inherit;font-size:12px}.shl .ttct button{padding:4px 9px!important;font-size:12px!important}.shl .ttrgc button[aria-pressed=true]{background:#1e3a8a!important;border-color:#1e3a8a!important;color:#fff!important;font-weight:700}.shl .ttrgc button[aria-pressed=true] small{color:#c7d2fe}
 .odcard .rjgap{font-size:11.5px;color:#64748b}.odcard .rjgap.far{color:#b45309;font-weight:600}
 .odbar .xf0{min-width:3px!important;flex-grow:0!important;background:none!important}
-#sheet .kln .kbus{display:inline-flex!important;align-items:baseline;gap:3px;padding:1px 4px!important;line-height:1.25!important;max-width:none}#sheet .kln .kbus>*{flex:none}#sheet .kln li.klbus .klb{transform:translateY(11px);justify-content:flex-end}#sheet .kln .kbus .kbst{display:inline!important;font-size:11.5px!important;font-weight:800;color:#0f172a}#sheet .kln .kbus .kbno{font-size:10px;color:#64748b;font-weight:500}#sheet .kln .kbus .kblow{display:inline!important;font-size:9px!important}#sheet .kln .kbus.kbest{border-style:dashed}#sheet .kln .kbus.fol{border-color:#2563eb}.kbgrp{display:flex;flex-direction:column;align-items:flex-end}.kbmore{border:0;background:#1e293b;color:#fff;font:700 9.5px/14px system-ui,sans-serif;border-radius:7px;padding:0 5px;margin:-5px -3px 0 0;position:relative;z-index:2;cursor:pointer}.kbrest{display:none;flex-direction:column;align-items:flex-end}.kbgrp.open .kbrest{display:flex}#sheet .kln.kseg li .kld::before{background:linear-gradient(var(--s1,var(--c)) 50%,var(--s2,var(--c)) 50%)}#sheet .kln.kseg li:first-child .kld::before{background:var(--s2,var(--c))}#sheet .kln.kseg li:last-child .kld::before{background:var(--s1,var(--c))}#sheet .kln li:has(.kspd){content-visibility:visible;z-index:2}#sheet .kln .kspd{position:absolute;right:calc(100% - 2px);bottom:-7px;text-decoration:none;font:700 9px/14px system-ui,sans-serif;background:#fff;border-radius:6px;padding:0 3px;z-index:1;white-space:nowrap}#sheet .kln .kspd::after{content:'km/h';font-weight:500;font-size:8px;margin-left:1px;color:#94a3b8}</style>
+#sheet .kln .kbus{display:inline-flex!important;align-items:baseline;gap:3px;padding:1px 4px!important;line-height:1.25!important;max-width:none}#sheet .kln .kbus>*{flex:none}#sheet .kln li.klbus .klb{transform:translateY(11px);justify-content:flex-end}#sheet .kln .kbus .kbst{display:inline!important;font-size:11.5px!important;font-weight:800;color:#0f172a}#sheet .kln .kbus .kbno{font-size:10px;color:#64748b;font-weight:500}#sheet .kln .kbus .kblow{display:inline!important;font-size:9px!important}#sheet .kln .kbus.kbest{border-style:dashed}#sheet .kln .kbus.fol{border-color:#2563eb}.kbgrp{display:flex;flex-direction:column;align-items:flex-end}.kbmore{border:0;background:#1e293b;color:#fff;font:700 9.5px/14px system-ui,sans-serif;border-radius:7px;padding:0 5px;margin:-5px -3px 0 0;position:relative;z-index:2;cursor:pointer}.kbrest{display:none;flex-direction:column;align-items:flex-end}.kbgrp.open .kbrest{display:flex}#sheet .kln.kseg li .kld::before{background:linear-gradient(var(--s1,var(--c)) 50%,var(--s2,var(--c)) 50%)}#sheet .kln.kseg li:first-child .kld::before{background:var(--s2,var(--c))}#sheet .kln.kseg li:last-child .kld::before{background:var(--s1,var(--c))}#sheet .kln li:has(.kspd){content-visibility:visible;z-index:2}#sheet .kln .kspd{position:absolute;right:calc(100% - 2px);bottom:-7px;text-decoration:none;font:700 9px/14px system-ui,sans-serif;background:#fff;border-radius:6px;padding:0 3px;z-index:1;white-space:nowrap}#sheet .kln .kspd::after{content:'km/h';font-weight:500;font-size:8px;margin-left:1px;color:#94a3b8}
+#lastchip{position:fixed;z-index:1200;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));display:flex;max-width:min(92vw,460px);background:#fff;border-radius:999px;box-shadow:0 3px 14px rgba(0,30,80,.22);overflow:hidden;font-size:13px}
+#lastchip .go{display:flex;align-items:center;gap:6px;min-width:0;border:0;background:none;padding:12px 4px 12px 16px;color:#1f2937;white-space:nowrap;font:inherit;cursor:pointer}#lastchip .go b{color:#1257c4}#lastchip .go span{overflow:hidden;text-overflow:ellipsis;min-width:0}#lastchip .go small{color:#6b7280;flex:none}#lastchip .no{border:0;background:none;padding:0 14px;color:#6b7280;font:inherit;cursor:pointer}
+@media (min-width:901px){#lastchip{bottom:24px}}
+#rrecs:not(:empty){margin-top:8px}#rrecs .qh{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:#6b7280;padding:4px}#rrecs .qclr{border:0;background:none;color:#6b7280;font:inherit;padding:4px;cursor:pointer}#route:has(#rsum:not(:empty)) #rrecs{display:none}#rrecs .rrec{display:flex;gap:6px;width:100%;border:0;border-top:1px solid #eef1f6;background:none;padding:10px 4px;font:inherit;font-size:13.5px;color:#1f2937;text-align:left;cursor:pointer;min-width:0}#rrecs .rrec b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}#rrecs .rrec i{font-style:normal;color:#9aa3b2;flex:none}
+</style>
 <style id="v76">
 .kbh{font-size:21px;margin:2px 0 2px}.kbh small{font-size:13px;color:#64748b;font-weight:500}.kbs{color:#64748b;margin:0 0 8px;font-size:14px}
 .kbl2{list-style:none;margin:0;padding:0}.kbl2 li{border-top:1px solid #eef0f3}.kbl2 li:last-child{border-bottom:1px solid #eef0f3}
@@ -287,7 +292,7 @@ h1{font-size:22px;line-height:1.1;margin:0;font-weight:700}
 <header>
 <div class="top"><h1><span class="logo" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%"><rect width="100%" height="100%" rx="112" fill="#003876"/><g transform="translate(256 256) scale(1.0) translate(-256 -222)"><ellipse cx="256" cy="321" rx="168" ry="60" fill="none" stroke="#ffc928" stroke-width="23"/><path d="M256 353 L175.78 175.19 A88 88 0 1 1 336.22 175.19 Z" fill="#fff"/><circle cx="256" cy="182" r="35" fill="#003876"/><path d="M88 321 A168 60 0 0 0 424 321" fill="none" stroke="#ffc928" stroke-width="23" stroke-linecap="butt"/><circle cx="107" cy="349" r="21" fill="#fff" stroke="#ffc928" stroke-width="9"/></g></svg></span><span class="ttl">두루맵</span><span class="subttl" data-i18n="연대맵">연대맵</span></h1><span class="tag">비공식 프로토타입 · OSM 데이터</span></div>
 <div class="srow"><div class="sbox"><input id="q" type="search" placeholder="건물·강의실·편의시설 검색" data-i18n-ph="건물·강의실·편의시설 검색" autocomplete="off"><div id="res"></div></div><button id="rbtn" type="button" aria-label="길찾기" data-i18n-aria="길찾기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 9-9 9-9-9z"/><path d="M9.5 13.5V11a1 1 0 0 1 1-1H15"/><path d="M13 8l2 2-2 2"/></svg><span data-i18n="길찾기">길찾기</span></button><div class="lngw"><button id="lngbtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="언어" title="언어">KO</button><div id="lngmenu" role="menu" hidden><button type="button" data-l="ko" role="menuitem" lang="ko">한국어</button><button type="button" data-l="en" role="menuitem" lang="en">English</button><button type="button" data-l="ja" role="menuitem" lang="ja">日本語</button><button type="button" data-l="zh" role="menuitem" lang="zh">中文</button></div></div></div>
-<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기"><small class="ver17" data-i18n="개발자의 데이터 기여 SINCE 2017">개발자의 데이터 기여 SINCE 2017</small>SINCE 2026.12.14 · <b>v762</b></button>
+<button id="verbtn" type="button" class="ver" title="업데이트 기록 보기" data-i18n-title="업데이트 기록 보기"><small class="ver17" data-i18n="개발자의 데이터 기여 SINCE 2017">개발자의 데이터 기여 SINCE 2017</small>SINCE 2026.12.14 · <b>v763</b></button>
 </header>
 <style>
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg);scrollbar-width:none}
@@ -516,7 +521,7 @@ body.routing .legend{display:none}
  <div class="rexb" id="rex" style="display:none" role="group" aria-label="교통수단 포함·제외"><div class="rscope" role="tablist"><button type="button" data-sc="city" data-l="🏙 시내 교통">🏙 시내 교통</button><button type="button" data-sc="inter" data-l="🧳 시외 교통">🧳 시외 교통</button></div><small class="rscn"></small><small class="rexh">누를 때마다 자동 → 꼭 포함 → 제외</small><button type="button" data-x="ktx" data-l="🚄 KTX">🚄 KTX</button><button type="button" data-x="itx" data-l="🚆 ITX·새마을">🚆 ITX·새마을</button><button type="button" data-x="mgh" data-l="🚃 무궁화·누리로">🚃 무궁화·누리로</button><button type="button" data-x="xb" data-l="🚍 고속·시외">🚍 고속·시외</button><button type="button" data-x="metro" data-l="지하철·전철">지하철·전철</button><button type="button" data-x="bus" data-l="일반시내·마을버스">일반시내·마을버스</button><button type="button" data-x="gw" data-l="🚌 광역·좌석버스">🚌 광역·좌석버스</button><button type="button" data-x="sh" data-l="🚐 연세대 셔틀">🚐 연세대 셔틀</button><button type="button" data-x="air" data-l="✈️ 비행기">✈️ 비행기</button><button type="button" data-x="ship" data-l="🚢 선박">🚢 선박</button></div>
  <div class="seg rmode" id="rmode"><button data-m="short" aria-pressed="true" data-i18n="최단">최단</button><button data-m="indoor" aria-pressed="false" data-i18n="실내 우선">실내 우선</button><button data-m="nostairs" aria-pressed="false" data-i18n="계단 피하기">계단 피하기</button><button data-m="shade" aria-pressed="false" data-i18n="🌳 그늘로">🌳 그늘로</button><button data-m="sun" aria-pressed="false" data-i18n="☀️ 햇볕으로">☀️ 햇볕으로</button><button data-m="bright" aria-pressed="false" data-i18n="💡 밝은 길로">💡 밝은 길로</button><button data-m="dry" aria-pressed="false" data-i18n="☔ 비 안 맞는 길">☔ 비 안 맞는 길</button></div>
  <div id="dtbar"><button type="button" id="dtgo">🛒 <span data-i18n="가는 길에 들르기">가는 길에 들르기</span></button><button type="button" id="fpgo">💳 <span data-i18n="내 카드로 한 달 얼마?">내 카드로 한 달 얼마?</span></button></div><div id="dtpan" hidden></div><div id="fppan" hidden></div>
- <div id="rsum"></div>
+ <div id="rrecs"></div><div id="rsum"></div>
 </div>
 <div id="floorbar"><span></span><button type="button" data-i18n="전체 보기">전체 보기</button></div>
 </main>
@@ -1884,6 +1889,25 @@ const I18N={'앱에서는 내 위치를 서버로 보내지 않아요. 지도에
 '먼저 떠난 열차':["Trains that left first","先に出た列車","先出发的列车"],
 '분당선 방면':["For Bundang","盆唐方面","盆唐方向"],
 '청량리는 대피선으로 비켜 주는 역이 아니라, 앞뒤 복선이 비기를 기다리는 역이라 따로 세요(청량리~중랑 사이에서 늦어진 것 포함). ITX-청춘은 경의중앙선과 같은 승강장을 써서, 앞지른 게 아니라 앞서간 열차예요. 수인분당선은 2026.12.28부터 기록해요.':["At Cheongnyangni trains wait for the shared double track to clear, so these are counted separately (including delays before Jungnang). ITX-Cheongchun uses the same platforms, so it ran ahead rather than overtaking. Suin-Bundang trains are recorded from 2026.12.28.","清凉里は待避線ではなく前後の複線が空くのを待つ駅なので別に数えます（中浪までの遅れを含む）。ITX青春は同じホームを使うため、追い越しではなく先行列車です。水仁盆唐線は2026.12.28から記録しています。","清凉里不是避让站，而是等待前后复线空出，因此单独统计（含到中浪之间的延误）。ITX青春使用同一站台，属于先行列车而非超车。水仁盆唐线自2026.12.28起记录。"],
+'이어 보기':["Resume","続きを見る","继续查看"],
+'최근 길찾기':["Recent routes","最近の経路","最近路线"],
+'도착지를 골라 주세요':["Choose a destination","到着地を選んでください","请选择目的地"],
+'최근 길찾기 지우기':["Clear recent routes","最近の経路を削除","清除最近路线"],
+'보던 화면·최근 길 기억':["Remember last screen and routes","前の画面・最近の経路を記憶","记住上次画面和路线"],
+'기억':["Remember","記憶する","记住"],
+'이 기기에만 저장하고 서버로 보내지 않아요. 내 위치의 좌표는 저장하지 않아요. 여럿이 쓰는 컴퓨터에서는 꺼 두세요.':["Saved only on this device, never sent to the server. Your location coordinates are not saved. Turn this off on shared computers.","この端末にだけ保存し、サーバーには送りません。現在地の座標は保存しません。共用パソコンではオフにしてください。","仅保存在本设备，不会发送到服务器，也不保存您的位置坐标。共用电脑请关闭。"],
+'로그인 없이 백업':["Back up without signing in","ログインなしでバックアップ","无需登录备份"],
+'복구 링크 만들기':["Create recovery link","復元リンクを作成","生成恢复链接"],
+'시간표·일정·즐겨찾기를 링크 하나에 담아요. 나에게 보내 두면 브라우저 기록을 지우거나 폰을 바꿔도 링크를 눌러 되살릴 수 있어요. 링크를 가진 사람은 내용을 볼 수 있으니 남에게 보내지 마세요.':["Packs your timetable, events and favorites into one link. Send it to yourself to restore them after clearing browser data or changing phones. Anyone with the link can see the contents, so keep it private.","時間割・予定・お気に入りを1つのリンクに入れます。自分に送っておけば、ブラウザの履歴を消したり機種変更しても復元できます。リンクを持つ人は内容を見られるので他人に送らないでください。","将课表、日程和收藏放入一个链接。发给自己保存，清除浏览器数据或换手机后也能恢复。拥有链接的人可以看到内容，请勿发给他人。"],
+'아직 저장한 시간표나 즐겨찾기가 없어요':["No saved timetable or favorites yet","保存した時間割やお気に入りがありません","还没有保存的课表或收藏"],
+'담긴 내용이 많아서 링크로 만들 수 없어요. 로그인으로 옮겨 주세요':["Too much data for a link. Please sign in to sync instead","内容が多くリンクにできません。ログインして移してください","内容过多，无法生成链接。请登录同步"],
+'두루맵 복구 링크':["Durumap recovery link","ドゥルマップ復元リンク","Durumap恢复链接"],
+'복구 링크':["Recovery link","復元リンク","恢复链接"],
+'복구 링크를 복사했어요. 나에게 보내 두세요':["Recovery link copied. Send it to yourself","復元リンクをコピーしました。自分に送っておいてください","已复制恢复链接，请发给自己保存"],
+'시간표 {a}개 · 일정 {b}개 · 즐겨찾기 {c}개가 들어 있어요. 이 기기에 있는 것과 합쳐요.':["Contains {a} timetables, {b} events, {c} favorites. They will be merged with this device.","時間割{a}個・予定{b}個・お気に入り{c}個。この端末の内容と合わせます。","包含{a}个课表、{b}个日程、{c}个收藏，将与本设备合并。"],
+'이 기기에 되살리기':["Restore on this device","この端末に復元","恢复到本设备"],
+'되살렸어요':["Restored","復元しました","已恢复"],
+'복구 링크를 읽지 못했어요':["Could not read the recovery link","復元リンクを読めませんでした","无法读取恢复链接"],
 '정한 시각에 맞는 기차가 없어요. 먼 날짜는 시간표가 아직 안 나왔을 수 있어요':['No trains match that time. Timetables for later dates may not be out yet','指定した時刻に合う列車がありません。先の日付は時刻表がまだ出ていない場合があります','没有符合所选时间的列车。较远日期的时刻表可能尚未公布'],
 '정한 시각에 맞는 고속·시외버스가 없어요. 먼 날짜는 시간표가 아직 안 나왔을 수 있어요':['No intercity buses match that time. Timetables for later dates may not be out yet','指定した時刻に合う高速・市外バスがありません。先の日付は時刻表がまだ出ていない場合があります','没有符合所选时间的高速/市外巴士。较远日期的时刻表可能尚未公布'],
 '운항 정보에 없는 항로일 수도 있으니 선사에 확인해 주세요':['This route may be missing from the schedule data, so please check with the ferry operator','運航情報にない航路の可能性もあるので、船会社に確認してください','该航线可能未收录在班次信息中，请向船公司确认'],
@@ -1937,7 +1961,7 @@ let tiles=null,bLv=new Map(),floorLbl=null,scope='in',campus=null,cb=null,poiOn=
 const CAMPS={
  sinchon:{key:'sinchon',name:'신촌캠',data:'data.json',max:[[37.545,126.914],[37.587,126.958]],fit:[[37.5600,126.9320],[37.5725,126.9425]],ids:['relation/18619603','way/369559505'],menu:'sc',area:[126.925,37.55,126.95,37.58]},
  songdo:{key:'songdo',name:'송도캠',data:'data_songdo.json',max:[[37.366,126.648],[37.400,126.692]],fit:[[37.3770,126.6655],[37.3862,126.6808]],ids:['way/314908138'],menu:'kj',area:[126.655,37.37,126.69,37.395]}};
-const TT_HASH=location.hash.startsWith('#tt=')?location.hash:'';window.GA_HASH=location.hash==='#gaudit';
+const TT_HASH=location.hash.startsWith('#tt=')?location.hash:'',BK_HASH=location.hash.startsWith('#bk=')?location.hash:'';window.GA_HASH=location.hash==='#gaudit';
 // v75: 구글 로그인에서 돌아온 주소(#id_token=…)·카톡 밖으로 열기(#login)를 먼저 잡고 주소에서 지워요
 const ED_Q=/[?&]edit=1/.test(location.search);   // v273: 주소에 ?edit=1 이면 편집자 모드 (주소 정리 전에 읽어둬요)
 const AUTH_RET=(()=>{const h=location.hash;if(!/[#&](id_token|error)=/.test(h))return null;const q=new URLSearchParams(h.slice(1));try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}return {tok:q.get('id_token'),state:q.get('state'),err:q.get('error')}})();
@@ -1950,11 +1974,16 @@ new ResizeObserver(([entry])=>{document.querySelector('main').style.setProperty(
 map.attributionControl.setPrefix(false).addAttribution(`© <a href="https://www.openstreetmap.org/copyright" title="${tr('지도 데이터')} © OpenStreetMap ${tr('기여자')} (ODbL)">OpenStreetMap</a>`);   // v608: 출처는 한 줄 최소 표기(OSM 저작권 페이지 링크는 그대로)
 L.control.zoom({position:'bottomright'}).addTo(map);
 // v657: 🔄 이어 보기 — 폰이 메모리를 비우려고 탭을 껐다 켜도 보던 화면을 되살려요. 이 탭 안(sessionStorage)에만 잠깐 두고 서버로 보내지 않아요
-const RST0=(()=>{try{const s=JSON.parse(sessionStorage.getItem('ym_resume')||'null');if(!s||s.v!==1||Date.now()-s.t>3*36e5)return null;
- if(RSH0||GO0||TT_HASH||window.GA_HASH||AUTH_RET||LOGIN_HASH)return null;                       // 공유 링크·바로가기로 연 화면이 먼저
+const RSTS=(()=>{try{const s=JSON.parse(sessionStorage.getItem('ym_resume')||'null');if(!s||s.v!==1||Date.now()-s.t>3*36e5)return null;
+ if(RSH0||GO0||TT_HASH||BK_HASH||window.GA_HASH||AUTH_RET||LOGIN_HASH)return null;                       // 공유 링크·바로가기로 연 화면이 먼저
  const nt=(performance.getEntriesByType('navigation')[0]||{}).type;if(nt==='navigate'&&!document.wasDiscarded&&!(history.state&&history.state.yr))return null;   // 주소를 새로 쳐서 들어오면 처음 화면
  const k=+sessionStorage.getItem('ym_resume_try')||0;if(k>=2){sessionStorage.removeItem('ym_resume');sessionStorage.removeItem('ym_resume_try');return null}sessionStorage.setItem('ym_resume_try',k+1);   // 되살리다 두 번 연속 꺼지면 처음 화면으로
  return s}catch(e){return null}})();
+// v763: 탭이나 앱을 완전히 닫았다 다시 열어도 이어 보기 — 이 기기(localStorage)에만 두고 서버로 보내지 않아요. 「내 위치」는 좌표를 남기지 않고 표시만 해 뒀다가 열 때 다시 찾아요
+//   10분 안에 다시 열면 그대로 이어서, 그 뒤 3일까지는 「이어 보기」 버튼으로
+const LAST0=(()=>{try{if(RSTS||RSH0||GO0||TT_HASH||BK_HASH||window.GA_HASH||AUTH_RET||LOGIN_HASH||localStorage.getItem('ym_keep')==='"0"')return null;const s=JSON.parse(localStorage.getItem('ym_last')||'null');
+ if(!s||s.v!==1||!(s.r||s.s)||Date.now()-s.t>3*864e5)return null;s.k=(s.k||0)+1;localStorage.setItem('ym_last',JSON.stringify(s));return s}catch(e){return null}})();
+const RST0=RSTS||(LAST0&&Date.now()-LAST0.t<6e5&&LAST0.k<3?LAST0:null);
 if(RST0&&RST0.m)map.setView([RST0.m[0],RST0.m[1]],RST0.m[2],{animate:false});else map.fitBounds(CAMP.fit);
 {const ttl=document.querySelector('.top .ttl');if(ttl)ttl.textContent=tr(BRAND)}
 function campAt(ll){let best=null,bd=1e9;for(const c of Object.values(CAMPS)){const b=L.latLngBounds(c.fit),d=ll.distanceTo(b.getCenter());if(d<bd){bd=d;best=c}}return best}
@@ -10115,14 +10144,17 @@ function appInstall(){{const bn=document.getElementById('appban');if(bn)bn.remov
   ${note?`<p class="appwarn">⚠️ ${esc(tr(note))}</p>`:''}<ol class="apphow">${how}</ol>${inapp&&and?openBtns:''}
   <p class="setnote">${esc(tr(sam?'지금 쓰는 브라우저: 삼성 인터넷':inapp==='naver'?'지금 쓰는 곳: 네이버 앱':inapp==='kakao'?'지금 쓰는 곳: 카카오톡':inapp?'지금 쓰는 곳: 앱 안 브라우저':ios?'지금 쓰는 곳: 아이폰':'지금 쓰는 브라우저: 크롬 등'))}</p>`;
  s.style.display='block';s.querySelector('.x').onclick=()=>{s.style.display='none';s.dataset.k=''}}
-function appBanner(){try{if(isApp()||document.getElementById('appban')||localStorage.getItem('ym_appban')==='x'||innerWidth>900)return}catch(e){return}
+function appBanner(){if(document.getElementById('lastchip')){setTimeout(appBanner,6000);return}try{if(isApp()||document.getElementById('appban')||localStorage.getItem('ym_appban')==='x'||innerWidth>900)return}catch(e){return}
  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);if(!PWA.ev&&!ios)return;
  const b=document.createElement('div');b.id='appban';b.innerHTML=`<span>📲 ${esc(tr('두루맵을 앱처럼 설치하세요'))}</span><button type="button" class="go">${esc(tr('설치'))}</button><button type="button" class="no" aria-label="${esc(tr('닫기'))}">✕</button>`;
  document.body.appendChild(b);b.querySelector('.go').onclick=()=>{b.remove();appInstall()};b.querySelector('.no').onclick=()=>{b.remove();try{localStorage.setItem('ym_appban','x')}catch(e){}}}
 setTimeout(appBanner,8000);
 // 앱 바로가기(길게 누르기 메뉴): ?go=route|meal|shuttle
 // v657: 🔄 이어 보기 — 저장(화면을 벗어날 때)과 되살리기
-{let LS=null,busy=!!RST0;const slim=o=>{if(!o)return null;const q={};['name','lat','lon','ars','gsid','tc','tn'].forEach(k=>{if(o[k]!=null&&typeof o[k]!=='object')q[k]=o[k]});return q};
+function kpOn(){const v=lsGet('ym_keep',null);if(v!=null)return v==='1';try{return matchMedia('(pointer:coarse)').matches||isApp()||!!ACC.tok}catch(e){return false}}   // 여럿이 쓰는 컴퓨터를 생각해서 PC는 로그인했거나 설정에서 켰을 때만
+const isMeNm=n=>/^(내 위치|My location|現在地|我的位置)/.test(String(n||''))||String(n||'').startsWith(tr('내 위치'));
+const RPT=v=>!v?null:v.me||isMeNm(v.name)?{me:1}:v.ll?{n:v.name,y:+(+v.ll.lat).toFixed(6),x:+(+v.ll.lng).toFixed(6),...(v.side!=null?{sd:v.side}:{}),...(v.rm?{rm:v.rm}:{})}:null;
+{let LS=null,busy=!!RST0,pend=RST0?null:LAST0;const slim=o=>{if(!o)return null;const q={};['name','lat','lon','ars','gsid','tc','tn'].forEach(k=>{if(o[k]!=null&&typeof o[k]!=='object')q[k]=o[k]});return q};
  // 마지막으로 연 정보창을 기억해요
  {const f=bsSheet;bsSheet=function(o,re){if(!re)LS={k:'bs',o:slim(o),h:o&&o.name};return f.apply(this,arguments)}}
  {const f=stnSheet;stnSheet=function(s,li,tab){if(s)LS={k:'stn',ri:s.ri,li:li||0,tab:tab||'rt',h:s.n};return f.apply(this,arguments)}}
@@ -10138,20 +10170,23 @@ setTimeout(appBanner,8000);
    else if(k==='life'||k==='sh')s.s={k:'tab',id:k==='life'?'life':tb&&/^(bus|shuttle)$/.test(tb.dataset.tab)?tb.dataset.tab:'shuttle'};
    if(s.s)s.s.y=sh.scrollTop}
   if(watch!=null)s.g=follow?2:1;
-  sessionStorage.setItem('ym_resume',JSON.stringify(s));if(!(history.state&&history.state.yr))history.replaceState(Object.assign({},history.state,{yr:1}),'')}catch(e){}};
+  sessionStorage.setItem('ym_resume',JSON.stringify(s));if(!(history.state&&history.state.yr))history.replaceState(Object.assign({},history.state,{yr:1}),'');
+  if(kpOn()){if(!(pend&&!s.r&&!s.s)){const q=JSON.parse(JSON.stringify(s));if(q.r){q.r.a=RPT(R.a);q.r.b=RPT(R.b);q.r.v=RPT(R.v)}if(q.s)q.s.nm=(LS&&LS===s.s&&LS.h?String(LS.h):(sh.querySelector('h2')||{}).textContent||'').trim().slice(0,24);if(q.g||(q.r&&[q.r.a,q.r.b,q.r.v].some(v=>v&&v.me)))delete q.m;delete q.g;localStorage.setItem('ym_last',JSON.stringify(q))}}else localStorage.removeItem('ym_last')}catch(e){}};
  document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});addEventListener('pagehide',save);document.addEventListener('freeze',save);
  const wait=(f,ms)=>new Promise(ok=>{const t0=Date.now(),go=()=>{let v=false;try{v=f()}catch(e){}if(v||Date.now()-t0>ms)ok(!!v);else setTimeout(go,120)};go()});
  const scr=(el,y)=>{if(!(y>4))return;let off=false;const x=()=>{off=true};el.addEventListener('touchstart',x,{once:true,passive:true});wait(()=>off||el.scrollHeight-el.clientHeight>=y,9000).then(()=>{if(!off)el.scrollTop=y})};
- if(RST0)(async()=>{const S=RST0;let hit=false;const un=()=>{hit=true};['touchstart','mousedown','keydown'].forEach(e=>addEventListener(e,un,{capture:true,once:true,passive:true}));
+ const resume=async S=>{let hit=false;const un=()=>{hit=true};['touchstart','mousedown','keydown'].forEach(e=>addEventListener(e,un,{capture:true,once:true,passive:true}));
   try{await wait(()=>typeof data!=='undefined'&&data&&!$('#load'),25000);if(hit&&!S.r&&!S.s)return;
    const LL=q=>({name:q.n,ll:L.latLng(q.y,q.x),...(q.sd!=null?{side:q.sd}:{}),...(q.rm?{rm:q.rm}:{})});
+   const meA=async(q,w)=>{if(w!=='a'||APPNL)return;let ok=!!S.tap;if(!ok)try{ok=(await navigator.permissions.query({name:'geolocation'})).state==='granted'}catch(e){}if(ok)$('#rme').click()};
+   if(S.r&&['a','b','v'].some(k=>S.r[k]&&S.r[k].me)){const q=S.r;if(q.v&&q.v.me)q.v=null;if(q.b&&q.b.me)q.b=null;if(q.a&&q.a.me){q.a=null;q.meA=1}}
    if(S.r&&!(R.a||R.b)){const q=S.r;if(!document.body.classList.contains('routing'))$('#rbtn').click();
     R.type=q.type||'walk';R.typeUser=!!q.tu;document.querySelectorAll('#rtype button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.t===R.type)));
     if(q.mode){R.mode=q.mode;document.querySelectorAll('#rmode button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.m===R.mode)))}if(q.eng)window.ENG=q.eng;
     if(q.w>Date.now()){window.RWM=q.wm;RWP=new Date(q.w);setWhenMode(true)}
     if(q.v){$('#rvrow').hidden=false;$('#rvadd').hidden=true;const e=$('#rvstay');if(e&&q.st)e.value=q.st;R.v=LL(q.v);$('#rv').value=R.v.name}
     if(q.a&&q.b){R.a=LL(q.a);$('#ra').value=R.a.name;setEnd('b',LL(q.b));if(!q.min)setMin(false);await wait(()=>$('#rsum').childElementCount,9000);if(!hit){if(window.__rtStage)window.__rtStage(q.sg,false);scr($('#route'),q.y)}}
-    else if(q.a||q.b)setEnd(q.a?'a':'b',LL(q.a||q.b));
+    else{if(q.a||q.b)setEnd(q.a?'a':'b',LL(q.a||q.b));if(q.meA)await meA(q,'a')}
     try{document.activeElement.blur()}catch(e){}}
    else if(S.s&&$('#sheet').style.display!=='block'){const q=S.s;
     if(q.k==='bs')bsSheet(q.o);else if(q.k==='ln')lineSheet(q.o);
@@ -10163,9 +10198,45 @@ setTimeout(appBanner,8000);
    const mv=()=>{if(!hit&&S.m)map.setView([S.m[0],S.m[1]],S.m[2],{animate:false})};mv();setTimeout(mv,900);
    if(S.g&&watch==null&&navigator.permissions)navigator.permissions.query({name:'geolocation'}).then(p=>{if(p.state!=='granted'||watch!=null)return;$('#gps').click();firstFix=false;follow=S.g===2&&!S.r&&!S.s}).catch(()=>{});
    if(S.r||S.s)toast(tr('보던 화면을 이어서 열었어요'))}
-  catch(e){}finally{setTimeout(()=>{busy=false;if(document.hidden)save()},1200);setTimeout(()=>{try{sessionStorage.removeItem('ym_resume_try')}catch(e){}},8000)}})()}
+  catch(e){}finally{setTimeout(()=>{busy=false;if(document.hidden)save()},1200);setTimeout(()=>{try{sessionStorage.removeItem('ym_resume_try')}catch(e){}},8000)}};
+ if(RST0)resume(RST0);
+ // ↩ 이어 보기 버튼
+ else if(LAST0)wait(()=>typeof data!=='undefined'&&data&&!$('#load'),25000).then(()=>{const S=LAST0,open=()=>document.body.classList.contains('routing')||$('#sheet').style.display==='block';if(open()){pend=null;return}
+  const nmOf=v=>!v?'…':v.me?tr('내 위치'):v.n,t=S.r?nmOf(S.r.a)+' → '+nmOf(S.r.b):S.s.nm||'';if(!t){pend=null;return}
+  const b=document.createElement('div');b.id='lastchip';b.innerHTML=`<button type="button" class="go">↩ <b>${esc(tr('이어 보기'))}</b> <span>${esc(t)}</span> <small>${esc(agoTxt(S.t))}</small></button><button type="button" class="no" aria-label="${esc(tr('닫기'))}">✕</button>`;document.body.appendChild(b);
+  const rm=()=>{b.remove();clearInterval(iv)},iv=setInterval(()=>{if(open()){pend=null;rm()}},600);
+  b.querySelector('.go').onclick=()=>{rm();pend=null;busy=true;S.tap=1;resume(S)};b.querySelector('.no').onclick=()=>{rm();pend=null;try{localStorage.removeItem('ym_last')}catch(e){}};setTimeout(rm,20000)})}
+// 🕘 최근 길찾기 — 이 기기에만(최대 8개). 「내 위치」는 좌표 없이
+{const f=findRoute;findRoute=function(){try{if(R.a&&R.b&&!R._leg&&kpOn()){const o={a:RPT(R.a),b:RPT(R.b),v:RPT(R.v),ty:R.typeUser?R.type:'',t:Date.now()},k=x=>[x.a,x.b,x.v].map(v=>!v?'':v.me?'me':v.n).join('|');if(!(o.a.me&&o.b.me)&&!(o.v&&o.v.me)){const L=lsGet('ym_rrec',[]);lsSet('ym_rrec',[o,...(Array.isArray(L)?L:[]).filter(x=>x&&x.a&&x.b&&k(x)!==k(o))].slice(0,8))}}}catch(e){}return f.apply(this,arguments)}}
+function rrPaint(){const el=$('#rrecs');if(!el)return;const L=kpOn()&&!(R.a&&R.b)?lsGet('ym_rrec',[]):[];if(!Array.isArray(L)||!L.length){el.innerHTML='';return}const nmOf=v=>v.me?tr('내 위치'):v.n;
+ el.innerHTML=`<div class="qh"><span>🕘 ${esc(tr('최근 길찾기'))}</span><button type="button" class="qclr">${esc(tr('모두 지우기'))}</button></div>${L.slice(0,5).map((o,i)=>`<button type="button" class="rrec" data-i="${i}"><b>${esc(nmOf(o.a))}</b><i>→</i>${o.v?`<b>${esc(nmOf(o.v))}</b><i>→</i>`:''}<b>${esc(nmOf(o.b))}</b></button>`).join('')}`;
+ el.querySelector('.qclr').onclick=()=>{lsSet('ym_rrec',[]);rrPaint()};
+ el.querySelectorAll('.rrec').forEach(x=>x.onclick=()=>{const o=L[+x.dataset.i],LL=q=>({name:q.n,ll:L_.latLng(q.y,q.x),...(q.sd!=null?{side:q.sd}:{}),...(q.rm?{rm:q.rm}:{})});el.innerHTML='';R.a=R.b=null;
+  if(o.ty){R.type=o.ty;R.typeUser=true;document.querySelectorAll('#rtype button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===R.type)))}
+  if(o.v)setEnd('v',LL(o.v));if(!o.a.me)setEnd('a',LL(o.a));if(!o.b.me)setEnd('b',LL(o.b));if(o.a.me||o.b.me){if(o.a.me)$('#rme').click();else toast(tr('도착지를 골라 주세요'))}})}
+const L_=window.L;['rbtn','rx','rvx','rsw'].forEach(i=>{const e=$('#'+i);if(e)e.addEventListener('click',()=>setTimeout(rrPaint,30))});['ra','rb'].forEach(i=>$('#'+i).addEventListener('blur',()=>setTimeout(rrPaint,300)));
+// 🔗 복구 링크 — 시간표·일정·즐겨찾기를 주소(#bk=)에 압축해 담아요. 서버에 저장하지 않아서 로그인이 필요 없어요
+const BKK=['ym_tt','ym_cal','ym_favpl','ym_favrt','ym_fav_menu'];
+async function bkLink(){const d={};BKK.forEach(k=>{try{const v=localStorage.getItem(k);if(v&&v!=='[]')d[k]=JSON.parse(v)}catch(e){}});if(!Object.keys(d).length)return '';
+ let u8=new TextEncoder().encode(JSON.stringify({v:1,t:Date.now(),d})),pre='r';if(window.CompressionStream){try{u8=new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());pre='z'}catch(e){}}
+ return location.origin+location.pathname+'#bk='+pre+b64u.enc(u8)}
+async function bkRead(h){let u8=b64u.dec(h.slice(5));if(h[4]==='z')u8=new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+ const cl=(x,n)=>n>12?null:typeof x==='string'?x.replace(/[<>"`]/g,''):Array.isArray(x)?x.slice(0,2000).map(v=>cl(v,n+1)):x&&typeof x==='object'?Object.fromEntries(Object.entries(x).filter(([k])=>k!=='__proto__').map(([k,v])=>[cl(k,0),cl(v,n+1)])):x;   // 남이 만든 링크일 수도 있어서 태그로 쓰일 글자는 빼요
+ const o=JSON.parse(new TextDecoder().decode(u8));if(!o||o.v!==1||!o.d)throw new Error('v');const d={};BKK.forEach(k=>{const v=o.d[k];if(v==null||(k==='ym_tt'?!Array.isArray(v.list):!Array.isArray(v)))return;d[k]=cl(v,0)});return {t:+o.t||0,d}}
+async function bkShare(){const u=await bkLink();if(!u){toast(tr('아직 저장한 시간표나 즐겨찾기가 없어요'));return}if(u.length>12000){toast(tr('담긴 내용이 많아서 링크로 만들 수 없어요. 로그인으로 옮겨 주세요'));return}
+ try{if(navigator.share&&matchMedia('(pointer:coarse)').matches){await navigator.share({title:tr('두루맵 복구 링크'),url:u});return}}catch(e){if(e&&e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(u);toast(tr('복구 링크를 복사했어요. 나에게 보내 두세요'))}catch(e){prompt(tr('복구 링크'),u)}}
+if(BK_HASH){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}wait_bk()}
+function wait_bk(){if(typeof data==='undefined'||!data||document.getElementById('load')){setTimeout(wait_bk,250);return}
+ bkRead(BK_HASH).then(o=>{const n=k=>{const v=o.d[k];return !v?0:k==='ym_tt'?v.list.length:v.length},s=$('#sheet');s.dataset.k='bk';
+  s.innerHTML=`<button class="x" aria-label="${esc(tr('닫기'))}">✕</button><h2>🔗 ${esc(tr('두루맵 복구 링크'))}</h2><p>${esc(tr('시간표 {a}개 · 일정 {b}개 · 즐겨찾기 {c}개가 들어 있어요. 이 기기에 있는 것과 합쳐요.',{a:n('ym_tt'),b:n('ym_cal'),c:n('ym_favpl')+n('ym_favrt')+n('ym_fav_menu')}))}</p><p class="setnote">${esc(o.t?agoTxt(o.t):'')}</p><div class="setseg"><button type="button" id="bkgo">${esc(tr('이 기기에 되살리기'))}</button></div>`;
+  s.style.display='block';s.querySelector('.x').onclick=()=>{s.style.display='none';s.dataset.k=''};
+  $('#bkgo').onclick=()=>{Object.entries(o.d).forEach(([k,v])=>{let a=null;try{a=localStorage.getItem(k)}catch(e){}const m=syncMergeFirst(k,a,JSON.stringify(v));if(m!=null)lsSet(k,JSON.parse(m))});syncApplied(Object.keys(o.d));s.style.display='none';s.dataset.k='';toast(tr('되살렸어요'))}}).catch(()=>toast(tr('복구 링크를 읽지 못했어요')))}
+// 저장 공간이 모자랄 때 브라우저가 먼저 지우지 않게 부탁해요(물어보는 창이 뜨는 파이어폭스는 빼고)
+setTimeout(()=>{try{const t=lsGet('ym_tt',null);if(t&&t.list&&t.list.some(x=>x.c&&x.c.length)&&!/firefox/i.test(navigator.userAgent)&&navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}},6000);
 setTimeout(()=>{const g=GO0;if(g==='route'){const rb0=$('#rbtn');if(rb0&&!document.body.classList.contains('routing'))rb0.click();return}const t={meal:'meal',shuttle:'shuttle',tt:'tt'}[g];const b=t&&document.querySelector(`#tabbar [data-tab=${t}]`);if(b)b.click()},4000);
-const APP_V='v762',CHLOG=[
+const APP_V='v763',CHLOG=[
+  ['v763','사이트를 닫았다 다시 열어도 보던 화면이 이어져요. 10분 안에 열면 그대로, 그 뒤 3일까지는 「이어 보기」 버튼으로 열 수 있어요. 길찾기 창에는 최근에 찾은 길이 나와요. 로그인하지 않아도 시간표·일정·즐겨찾기를 「복구 링크」 하나에 담아 두었다가 되살릴 수 있어요(설정). 모두 쓰는 기기에만 저장돼요.'],
   ['v762','경의중앙선 「대피·기차」 탭에 「청량리 선로 대기」를 따로 보여줘요. KTX·ITX·무궁화·수인분당선 가운데 어떤 열차가 먼저 떠났는지도 적어요. 청량리까지 오가는 수인분당선 기록을 오늘부터 모으기 시작했어요.'],
   ['v761','경의중앙선 대피를 찾는 방법을 바꿨어요. 역에 머문 시간 대신 「역 사이가 그날 보통보다 2분 넘게 더 걸렸는지」로 세서, 평범한 정차가 대피로 섞이던 것을 줄이고 서빙고·중랑·구리의 짧은 대피도 더 잘 찾아요. 상봉·망우는 한 묶음으로 세고, 대피선이 없는 도심·양원·회기는 뺐어요.'],
   ['v760','경의중앙선 「대피·기차」 탭의 횟수를 「최근 7일 합계」와 「어제」로 나눠서 볼 수 있어요. 합계에는 하루 평균도 함께 적어요. 청량리행·용산행 열차의 방향을 반대로 봐서 다른 방향 기차와 짝짓던 것을 고쳤어요.'],
@@ -11115,7 +11186,9 @@ function showSet(){const s=$('#sheet');s.dataset.k='set';
  <h3 class="fvh">📈 ${esc(tr('담은 수 집계'))}</h3>${seg('cart',[['1',tr('참여')],['0',tr('안 함')]],cartOn()?'1':'0')}<p class="setnote">${esc(tr('시간표에 담은 과목의 학정번호만 무작위 기기 번호와 함께 보내요. 이름·학번은 보내지 않아요.'))}</p>
  <h3 class="fvh">📴 ${esc(tr('오프라인 지도'))}</h3><div id="offst" class="setnote">${esc(tr('확인하는 중…'))}</div><div class="setseg"><button type="button" id="offpack">${esc(tr('지금 지도 저장하기'))}</button></div>
  <p class="setnote">${esc(tr('축제·행사로 사람이 몰려 인터넷이 끊겨도 지도·교내 길찾기·시간표를 볼 수 있어요. 한 번 열어 본 곳의 배경지도도 저장돼요(버스 도착·날씨처럼 실시간 정보는 안 돼요).'))}</p>
- <h3 class="fvh">🗂 ${esc(tr('기록'))}</h3><div class="setseg"><button type="button" data-clr="rec">${esc(tr('최근 검색 지우기'))}</button><button type="button" data-clr="fav">${esc(tr('즐겨찾기 모두 지우기'))}</button></div>
+ <h3 class="fvh">🗂 ${esc(tr('기록'))}</h3><div class="setseg"><button type="button" data-clr="rec">${esc(tr('최근 검색 지우기'))}</button><button type="button" data-clr="fav">${esc(tr('즐겨찾기 모두 지우기'))}</button><button type="button" data-clr="rt">${esc(tr('최근 길찾기 지우기'))}</button></div>
+ <h3 class="fvh">↩ ${esc(tr('보던 화면·최근 길 기억'))}</h3>${seg('keep',[['1',tr('기억')],['0',tr('안 함')]],kpOn()?'1':'0')}<p class="setnote">${esc(tr('이 기기에만 저장하고 서버로 보내지 않아요. 내 위치의 좌표는 저장하지 않아요. 여럿이 쓰는 컴퓨터에서는 꺼 두세요.'))}</p>
+ <h3 class="fvh">🔗 ${esc(tr('로그인 없이 백업'))}</h3><div class="setseg"><button type="button" id="bkmk">${esc(tr('복구 링크 만들기'))}</button></div><p class="setnote">${esc(tr('시간표·일정·즐겨찾기를 링크 하나에 담아요. 나에게 보내 두면 브라우저 기록을 지우거나 폰을 바꿔도 링크를 눌러 되살릴 수 있어요. 링크를 가진 사람은 내용을 볼 수 있으니 남에게 보내지 마세요.'))}</p>
  <p class="setnote">${esc(tr(BRAND))} ${esc(APP_V)}</p>`;
  s.style.display='block';s.scrollTop=0;
  s.querySelector('.x').onclick=()=>{s.style.display='none';s.dataset.k=''};
@@ -11123,15 +11196,16 @@ function showSet(){const s=$('#sheet');s.dataset.k='set';
   if(k==='lang'){setLang(v);showSet();return}
   if(k==='camp'){lsSet(LSK.camp,v);if(v!==CAMP.key){const c=$('#campsw button[data-c="'+v+'"]');if(c)c.click()}}
   if(k==='wspd'){WSPD=+v;lsSet(LSK.wspd,WSPD);if(R.a&&R.b)findRoute()}
+  if(k==='keep'){lsSet('ym_keep',v);if(v==='0'){try{localStorage.removeItem('ym_last');localStorage.removeItem('ym_rrec')}catch(e){}}}
   if(k==='cart'){lsSet('ym_cart_on',v==='1');cartSync()}
   if(k==='rmode'){lsSet(LSK.rmode,v);R.mode=v;document.querySelectorAll('#rmode button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.m===v)));if(R.a&&R.b)findRoute()}
   b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));toast(tr('설정을 저장했어요'))});
- {const sa=$('#setacc');if(sa)sa.onclick=showAcc}offStat();const op=$('#offpack');if(op)op.onclick=()=>{op.disabled=true;op.textContent=tr('저장하는 중…');
+ {const sa=$('#setacc');if(sa)sa.onclick=showAcc}{const bk=$('#bkmk');if(bk)bk.onclick=bkShare}offStat();const op=$('#offpack');if(op)op.onclick=()=>{op.disabled=true;op.textContent=tr('저장하는 중…');
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
   swAsk('pack',120000).then(r=>{toast(r.fail?tr('{n}개 파일을 저장 못 했어요. 연결이 좋을 때 다시 눌러 주세요',{n:r.fail}):tr('오프라인 지도를 저장했어요'));offStat()})
   .catch(()=>toast(tr('이 브라우저에서는 오프라인 저장을 못 해요'))).finally(()=>{op.disabled=false;op.textContent=tr('지금 지도 저장하기')})};
  s.querySelectorAll('[data-clr]').forEach(b=>b.onclick=()=>{if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent=tr('한 번 더 누르면 지워요');return}
-  if(b.dataset.clr==='rec')lsSet(LSK.rec,[]);else{lsSet(LSK.fav,[]);lsSet(LSK.frt,[])}toast(tr('지웠어요'));showSet()});
+  if(b.dataset.clr==='rec')lsSet(LSK.rec,[]);else if(b.dataset.clr==='rt'){lsSet('ym_rrec',[]);try{localStorage.removeItem('ym_last')}catch(e){}}else{lsSet(LSK.fav,[]);lsSet(LSK.frt,[])}toast(tr('지웠어요'));showSet()});
  setTimeout(()=>map.invalidateSize(),0)}
 {const b=$('#setbtn');if(b)b.onclick=showSet}
 yrdLoad();setInterval(yrdLoad,10*60e3);
