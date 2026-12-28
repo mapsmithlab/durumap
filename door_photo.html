@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>출입구 사진 준비 · 두루맵</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;background:#f4f6fa;color:#1d2b45}
+main{max-width:640px;margin:0 auto;padding:14px 14px 60px}h1{font-size:20px;margin:4px 0 2px}p{margin:4px 0}.sub{color:#5b6576;font-size:13px}
+section{background:#fff;border:1px solid #dfe5ef;border-radius:14px;padding:12px;margin-top:12px}h2{font-size:16px;margin:0 0 8px}
+#map{height:300px;border-radius:10px}button,.file{min-height:46px;border:1px solid #c9d3e3;border-radius:12px;background:#fff;color:#1d2b45;font:600 15px inherit;font-family:inherit;padding:0 14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.pri{background:#1a56c4;border-color:#1a56c4;color:#fff}button:disabled{opacity:.45}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.row>*{flex:1 1 auto}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}input[type=search]{width:100%;min-height:46px;border:1px solid #c9d3e3;border-radius:12px;padding:0 12px;font:16px inherit;margin-top:8px}
+#list{max-height:250px;overflow:auto;margin-top:8px}#list button{width:100%;justify-content:space-between;text-align:left;border:0;border-bottom:1px solid #edf0f5;border-radius:0;font-weight:500;padding:6px 8px}#list button[aria-pressed=true]{background:#e6efff;font-weight:700}#list small{color:#5b6576;white-space:nowrap}
+#cv{width:100%;display:block;border-radius:10px;touch-action:none;background:#e8edf5}.seg button[aria-pressed=true]{background:#e6efff;border-color:#1a56c4;color:#1a56c4}
+#saved li{font-size:13px;word-break:break-all}a{color:#1a56c4}.warn{color:#a33b12;font-size:13px}
+</style></head><body><main>
+<h1>출입구 사진 준비</h1><p class="sub">사진은 이 화면 안에서만 줄이고 저장해요. 어디로도 보내지 않아요. 촬영 위치 같은 숨은 정보도 지워져요.</p>
+<section><h2>1. 어느 문인가요?</h2><div id="map"></div><div class="row"><button id="me" type="button">📍 내 주변 문 찾기</button></div><input id="q" type="search" placeholder="건물이나 문 이름 (예: 과학관)"><div id="list"></div></section>
+<section><h2>2. 사진 고르기</h2><p id="who" class="sub">먼저 문을 골라 주세요.</p><div class="row seg" id="kind"><button type="button" data-k="o" aria-pressed="true">밖에서 본 모습</button><button type="button" data-k="i" aria-pressed="false">안에서 본 모습</button></div>
+<div class="row"><label class="file pri" id="pick">📷 사진 찍기·고르기<input id="f" type="file" accept="image/*"></label></div></section>
+<section id="ed" hidden><h2>3. 얼굴·차 번호 가리기</h2><p class="sub">가릴 곳을 손가락으로 네모나게 끌면 흐려져요.</p><canvas id="cv"></canvas><div class="row"><button id="undo" type="button">되돌리기</button><button id="save" type="button" class="pri">저장하기</button></div><p id="msg" class="sub" role="status"></p></section>
+<section><h2>4. 올리기</h2><p class="sub">저장한 파일을 이름 그대로 <b>doors</b> 폴더에 올리면 끝이에요. 몇 분 뒤 길찾기에 나와요.</p><ol id="saved"></ol><div class="row"><a class="file pri" style="text-decoration:none" href="https://github.com/mapsmithlab/durumap/upload/main/doors" target="_blank" rel="noopener">GitHub doors 폴더 열기</a><button id="clr" type="button">목록 비우기</button></div></section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const SIDE=1080,GOAL=130000;let D=[],DONE={},cur=null,kind='o',here=null,img=null,cv=$('#cv'),cx=cv.getContext('2d'),UN=[];
+const LS={get(){try{return JSON.parse(localStorage.getItem('dp_saved')||'[]')}catch(e){return[]}},set(v){try{localStorage.setItem('dp_saved',JSON.stringify(v))}catch(e){}}};let SV=LS.get();
+const map=L.map('map',{zoomControl:true}).setView([37.5645,126.9385],16);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:20,maxNativeZoom:19,attribution:'© OpenStreetMap 기여자'}).addTo(map);
+const dist=(a,b)=>Math.hypot((a[0]-b[0])*110540,(a[1]-b[1])*111320*Math.cos(a[0]*Math.PI/180));
+const inR=(x,y,r)=>{let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const[a,b]=r[i],[p,q]=r[j];if((b>y)!==(q>y)&&x<(p-a)*(y-b)/(q-b)+a)c=!c}return c};
+const has=d=>(DONE[d.id]?(DONE[d.id].o||[]).length+(DONE[d.id].i||[]).length:0),names=d=>[...(DONE[d.id]?[...(DONE[d.id].o||[]),...(DONE[d.id].i||[])]:[]),...SV];
+async function boot(){$('#list').textContent='출입구를 불러오는 중이에요…';let F=[];for(const u of ['data.json','data_songdo.json'])try{F=F.concat((await(await fetch(u)).json()).features)}catch(e){}
+ try{DONE=(await(await fetch('doors/index.json',{cache:'no-cache'})).json()).d||{}}catch(e){}
+ const way=new Set();F.forEach(f=>{if(f.geometry.type==='LineString'&&f.properties.highway)f.geometry.coordinates.forEach(c=>way.add(c+''))});
+ const B=F.filter(f=>f.properties.building&&f.properties.name&&/Polygon/.test(f.geometry.type)).map(f=>{const R=(f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates).map(p=>p[0]),A=R.flat();return{n:f.properties.name.replace(/\s*\(\d+\)/,''),R,b:[Math.min(...A.map(c=>c[0])),Math.min(...A.map(c=>c[1])),Math.max(...A.map(c=>c[0])),Math.max(...A.map(c=>c[1]))]}});
+ const near=(x,y)=>{for(const b of B){if(x<b.b[0]-3e-5||x>b.b[2]+3e-5||y<b.b[1]-3e-5||y>b.b[3]+3e-5)continue;if(b.R.some(r=>r.some(c=>Math.abs(c[0]-x)<2e-6&&Math.abs(c[1]-y)<2e-6)||inR(x,y,r)))return b.n}return''};
+ D=F.filter(f=>f.geometry.type==='Point'&&(f.properties.entrance||f.properties.door)).map(f=>{const[x,y]=f.geometry.coordinates,p=f.properties;return{id:String(p.id).replace('node/',''),ll:[y,x],n:p.name||'',b:near(x,y),lv:p.level,w:way.has(x+','+y)}});
+ D.forEach(d=>{d.t=(d.n?(d.b&&!d.n.includes(d.b)?d.b+' · '+d.n:d.n):(d.b||'이름 없는 곳')+' · 이름 없는 문')+(d.lv!=null?` (${d.lv<0?'지하 '+-d.lv:d.lv}층)`:'');
+  d.m=L.circleMarker(d.ll,{radius:8,weight:2,color:'#fff',fillOpacity:.95,fillColor:col(d)}).addTo(map).on('click',()=>pick(d))});paint()}
+const col=d=>d===cur?'#d92d20':has(d)||SV.some(s=>s.startsWith(d.id))?'#16a34a':d.w?'#1a56c4':'#8a94a6';
+function paint(){const q=$('#q').value.replace(/\s/g,'').toLowerCase(),c=here||[map.getCenter().lat,map.getCenter().lng];const A=D.filter(d=>!q||(d.t+d.b).replace(/\s/g,'').toLowerCase().includes(q)).map(d=>({d,m:dist(c,d.ll)})).sort((a,b)=>a.m-b.m).slice(0,30);
+ $('#list').innerHTML=A.map(({d,m})=>`<button type="button" data-i="${d.id}" aria-pressed="${d===cur}"><span>${has(d)||SV.some(s=>s.startsWith(d.id))?'✅ ':''}${esc(d.t)}${d.w?'':' <small class="warn">길에 안 이어짐</small>'}</span><small>${Math.round(m)}m</small></button>`).join('')||'<p class="sub">맞는 출입구가 없어요.</p>'}
+function pick(d){const o=cur;cur=d;[o,d].forEach(x=>x&&x.m.setStyle({fillColor:col(x)}));map.panTo(d.ll);paint();$('#who').innerHTML=`<b>${esc(d.t)}</b>${has(d)?` · 이미 올린 사진 ${has(d)}장`:''}${d.w?'':'<br><span class="warn">이 문은 OSM에서 걷는 길과 이어져 있지 않아 길찾기에는 나오지 않을 수 있어요.</span>'}`}
+$('#list').onclick=e=>{const b=e.target.closest('[data-i]');if(b)pick(D.find(d=>d.id===b.dataset.i))};$('#q').oninput=paint;map.on('moveend',()=>{if(!here)paint()});map.on('dragstart',()=>{here=null});
+$('#me').onclick=()=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>{here=[p.coords.latitude,p.coords.longitude];map.setView(here,19);paint()},()=>alertMsg('위치를 못 받았어요. 지도에서 골라 주세요.'),{enableHighAccuracy:true,timeout:9000}):alertMsg('이 브라우저는 위치를 지원하지 않아요.');
+const alertMsg=t=>{$('#who').textContent=t};
+$('#kind').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;kind=b.dataset.k;$('#kind').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+$('#f').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const k=Math.min(1,SIDE/Math.max(im.naturalWidth,im.naturalHeight));cv.width=Math.round(im.naturalWidth*k);cv.height=Math.round(im.naturalHeight*k);cx.imageSmoothingQuality='high';cx.drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);img=true;UN=[];$('#ed').hidden=false;$('#msg').textContent='';$('#ed').scrollIntoView({behavior:'smooth'})};im.onerror=()=>alertMsg('이 사진은 열 수 없어요. JPG로 바꿔서 다시 골라 주세요.');im.src=u};
+let st=null,snap=null;const at=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
+cv.onpointerdown=e=>{st=at(e);snap=cx.getImageData(0,0,cv.width,cv.height);cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{if(!st)return;const p=at(e);cx.putImageData(snap,0,0);cx.lineWidth=3;cx.strokeStyle='#d92d20';cx.strokeRect(st[0],st[1],p[0]-st[0],p[1]-st[1])};
+cv.onpointercancel=()=>{if(st)cx.putImageData(snap,0,0);st=null};
+cv.onpointerup=e=>{if(!st)return;const p=at(e);cx.putImageData(snap,0,0);const x=Math.max(0,Math.floor(Math.min(st[0],p[0]))),y=Math.max(0,Math.floor(Math.min(st[1],p[1]))),w=Math.min(cv.width-x,Math.ceil(Math.abs(p[0]-st[0]))),h=Math.min(cv.height-y,Math.ceil(Math.abs(p[1]-st[1])));st=null;if(w<8||h<8)return;UN.push(snap);if(UN.length>6)UN.shift();mosaic(x,y,w,h)};
+function mosaic(x,y,w,h){const n=Math.max(1,Math.min(5,Math.round(w/14))),m=Math.max(1,Math.min(5,Math.round(h/14))),I=cx.getImageData(x,y,w,h).data;   // 알아볼 수 없게 최대 5×5칸 평균색으로
+ for(let j=0;j<m;j++)for(let i=0;i<n;i++){const x0=Math.floor(i*w/n),x1=Math.floor((i+1)*w/n),y0=Math.floor(j*h/m),y1=Math.floor((j+1)*h/m);let r=0,g=0,b=0,c=0;for(let v=y0;v<y1;v+=2)for(let u=x0;u<x1;u+=2){const k=(v*w+u)*4;r+=I[k];g+=I[k+1];b+=I[k+2];c++}cx.fillStyle=`rgb(${r/c|0},${g/c|0},${b/c|0})`;cx.fillRect(x+x0,y+y0,x1-x0,y1-y0)}}
+$('#undo').onclick=()=>{const s=UN.pop();if(s)cx.putImageData(s,0,0)};
+const blob=q=>new Promise(r=>cv.toBlob(r,'image/jpeg',q));
+function fname(){const U=new Set(names(cur)),base=cur.id+(kind==='i'?'-in':'');if(!U.has(base+'.jpg'))return base+'.jpg';for(let n=2;;n++){const f=base+(kind==='i'?'':'-')+n+'.jpg';if(!U.has(f))return f}}
+$('#save').onclick=async()=>{if(!cur){$('#msg').textContent='1번에서 문을 먼저 골라 주세요.';return}let b=null;for(const q of [.8,.72,.64,.56,.48]){b=await blob(q);if(b.size<=GOAL)break}const n=fname(),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),20000);SV.push(n);LS.set(SV);cur.m.setStyle({fillColor:col(cur)});paint();savedList();$('#msg').textContent=`저장했어요: ${n} (${Math.round(b.size/1000)}KB)`};
+function savedList(){$('#saved').innerHTML=SV.map(n=>{const d=D.find(d=>n.startsWith(d.id));return`<li>${esc(n)}${d?' · '+esc(d.t):''}</li>`}).join('')}
+$('#clr').onclick=()=>{SV=[];LS.set(SV);savedList();D.forEach(d=>d.m.setStyle({fillColor:col(d)}));paint()};
+boot().then(savedList);
+</script></body></html>
