@@ -8,7 +8,7 @@
 
 사용법: python scripts/bus_archive.py [--api URL] [--route 서대문03] [--offline]
 """
-import argparse, datetime as dt, gzip, hashlib, json, os, statistics, sys, time, urllib.parse, urllib.request
+import argparse, datetime as dt, gzip, hashlib, json, os, re, statistics, sys, time, urllib.parse, urllib.request
 
 API = "https://yonseimap-bus.mapsmithlab.workers.dev"
 START = dt.date(2026, 12, 13)
@@ -697,6 +697,130 @@ def trip_months(sdir, trips, stations, route, today):
         json.dump({"route": route, "months": have}, f, ensure_ascii=False, separators=(",", ":"))
 
 
+# ── v751: 📦 정류장 시간표 파일을 작게 — 내용은 그대로 두고 적는 방식만 바꿔요(읽는 쪽: index.html의 stUnz)
+#   {"z":1,"cats":{요일:"=다른요일"(표가 똑같을 때) | {"n":회차 수,"D":[날짜…],"k":{칸:"값,값,…"}}}}
+#   값 하나 = 회차 하나 · 빈칸 = 없음 · "값*개수" = 같은 값이 이어짐 · e·ess 등은 숫자 그대로
+#   lo·hi·d는 예상 시각(e)과의 차이×10, si는 s와의 차이, cg는 두 자리(도착 전·떠난 뒤). 딱 떨어지지 않으면 앞에 =를 붙이고 원래 값
+Z_PLAIN = ("e", "n", "ess", "sp", "sm", "smi", "lf", "cgo", "cgi", "new", "old", "p10", "p90")
+Z_DAY = ("d", "s", "si", "cg")
+
+
+def _num(v):
+    if isinstance(v, bool):
+        return str(int(v))
+    return str(int(v)) if float(v).is_integer() else repr(v)
+
+
+def _rel(v, base, k):
+    x = round((v - base) * k)
+    return str(x) if base is not None and round(base + x / k, 2) == v else "=" + _num(v)
+
+
+def _join(vals):
+    out, i = [], 0
+    while i < len(vals):
+        j = i
+        while j < len(vals) and vals[j] == vals[i]:
+            j += 1
+        out.append(f"{vals[i]}*{j - i}" if j - i > 2 else ",".join([vals[i]] * (j - i)))
+        i = j
+    return ",".join(out)
+
+
+def pack_rows(rows):
+    dates = sorted({ds for r in rows for k in Z_DAY for ds in (r.get(k) or {})})
+    col = {}
+    for i, r in enumerate(rows):
+        for k, v in r.items():
+            if k in Z_PLAIN:
+                col.setdefault(k, {})[i] = _num(v)
+            elif k in ("lo", "hi"):
+                col.setdefault(k, {})[i] = _rel(v, r["e"], 10)
+            elif k in Z_DAY:
+                for ds, x in v.items():
+                    t = (_rel(x, r["e"], 10) if k == "d" else f"{x[0]}{x[1]}" if k == "cg"
+                         else _rel(x, r["s"][ds], 1) if k == "si" and ds in (r.get("s") or {}) else "=" + _num(x) if k == "si" else _num(x))
+                    col.setdefault(k + str(dates.index(ds)), {})[i] = t
+            else:
+                raise ValueError("모르는 칸 " + k)
+    return {"n": len(rows), "D": dates, "k": {k: _join([c.get(i, "") for i in range(len(rows))]) for k, c in sorted(col.items())}}
+
+
+def unpack_rows(z):
+    rows = [{} for _ in range(z["n"])]
+    cols = {}
+    for k, s in z["k"].items():
+        L = []
+        for t in s.split(","):
+            v, _, c = t.partition("*")
+            L += [v] * int(c or 1)
+        cols[k] = L
+    order = [k for k in cols if k in Z_PLAIN] + [k for k in cols if k in ("lo", "hi")] + [f"{k}{i}" for k in Z_DAY for i in range(len(z["D"])) if f"{k}{i}" in cols]
+    for c in order:
+        for r, t in zip(rows, cols[c]):
+            if t == "":
+                continue
+            k = c if c in Z_PLAIN or c in ("lo", "hi") else c.rstrip("0123456789")
+            if k in Z_PLAIN:
+                r[k] = float(t); continue
+            ds = z["D"][int(c[len(k):])] if k in Z_DAY else None
+            if k == "cg":
+                x = [int(t[0]), int(t[1])]
+            elif k == "s":
+                x = float(t)
+            elif t[0] == "=":
+                x = float(t[1:])
+            else:
+                x = r["s"][ds] + int(t) if k == "si" else round(r["e"] + int(t) / 10, 2)
+            if ds is None:
+                r[k] = x
+            else:
+                r.setdefault(k, {})[ds] = x
+    return rows
+
+
+def pack_stop(j):
+    """줄인 모양. 되돌렸을 때 원래와 하나라도 다르면 원래 모양 그대로 돌려줘요(기록이 틀리게 남지 않게)"""
+    if j.get("z") or not isinstance(j.get("cats"), dict):
+        return j
+    try:
+        out, seen = {}, []
+        for c, rows in j["cats"].items():
+            m = next((c2 for c2 in seen if rows and j["cats"][c2] == rows), None)
+            if m:
+                out[c] = "=" + m
+                continue
+            seen.append(c)
+            out[c] = pack_rows(rows) if rows else 0
+            if rows and unpack_rows(out[c]) != rows:
+                raise ValueError("되돌린 값이 달라요 " + c)
+        return {**{k: v for k, v in j.items() if k != "cats"}, "z": 1, "cats": out}
+    except Exception as e:  # noqa: BLE001
+        print("줄이기 건너뜀:", j.get("route"), j.get("ord"), e)
+        return j
+
+
+def pack_all(root="stats"):
+    """예전 모양으로 남은 정류장 파일까지 모두 줄여요"""
+    n = a = b = 0
+    for d in sorted(os.listdir(root)) if os.path.isdir(root) else []:
+        for fn in os.listdir(os.path.join(root, d)) if os.path.isdir(os.path.join(root, d)) else []:
+            if not re.fullmatch(r"\d+\.json", fn):
+                continue
+            p = os.path.join(root, d, fn)
+            with open(p, encoding="utf-8") as f:
+                s = f.read()
+            if '"z":1' in s:
+                continue
+            t = json.dumps(pack_stop(json.loads(s)), ensure_ascii=False, separators=(",", ":"))
+            if len(t) < len(s):
+                n, a, b = n + 1, a + len(s), b + len(t)
+                with open(p, "w", encoding="utf-8") as f:
+                    f.write(t)
+    if n:
+        print(f"정류장 파일 {n}개 줄임: {a / 1e6:.1f}MB → {b / 1e6:.1f}MB")
+
+
 def build_stats(hdir, sdir, route):
     files = sorted(f for f in os.listdir(hdir) if f.endswith(".json") or f.endswith(".json.gz")) if os.path.isdir(hdir) else []
     days = {}       # 날짜 → {정류장순번: [분, ...]}
@@ -808,7 +932,7 @@ def build_stats(hdir, sdir, route):
             for h, x in hw[c].items():
                 regs.setdefault(c, {}).setdefault(h, []).append(x[2])
         with open(os.path.join(sdir, f"{o}.json"), "w", encoding="utf-8") as f:
-            json.dump({"route": route, "ord": o, "station": stations[o], "cats": res, "hw": hw, "eta": eper.get(str(o)) or None}, f, ensure_ascii=False, separators=(",", ":"))
+            json.dump(pack_stop({"route": route, "ord": o, "station": stations[o], "cats": res, "hw": hw, "eta": eper.get(str(o)) or None}), f, ensure_ascii=False, separators=(",", ":"))
     bt = backtest(per, obsof, stations, cat_days, today)
     reg = {c: {h: round(statistics.median(v), 2) for h, v in hs.items()} for c, hs in regs.items()}
     nveh = {}
@@ -956,6 +1080,10 @@ def main():
             archive_yro(a.api)
         except Exception as e:  # noqa: BLE001
             print("연세로 통제 기록 실패:", e)
+    try:
+        pack_all()
+    except Exception as e:  # noqa: BLE001
+        print("줄이기 실패:", e)
     if bad == len(routes):
         raise SystemExit(1)
 
