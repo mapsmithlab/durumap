@@ -3,7 +3,7 @@
 - --check 모드: OSM API에 "마지막 갱신 이후 이 범위에서 저장된 수정(changeset)이 있나?"만 물어봐요(몇 KB).
   있을 때만 Overpass에서 전체 데이터(약 17MB)를 받아요. 15분마다 돌려도 서버에 부담이 거의 없어요.
 - 모드 없이 실행하면 무조건 전체를 받아요(하루 1번 + 수동 실행). 지운 지물까지 확실히 정리돼요.
-- 받기 실패, 데이터가 잘린 경우(remark), 지물 수가 기존보다 크게 줄어든 경우에는 기존 data.json을 그대로 둡니다.
+- 받기 실패, 데이터가 잘린 경우(remark), 지물 수가 기존보다 크게 줄어든 경우, 지금 지도보다 옛 자료인 경우에는 기존 data.json을 그대로 둡니다.
 - 새 data.json을 덮어쓰기 **전에** 이전 파일과 비교해 새로 생긴/없어진/이름이 바뀐 곳을 poi_changelog.json에 남기고,
   그 달 스냅샷(snapshots/YYYY-MM/)이 없으면 만들어 둡니다(poi_changelog.py).
 - 사용법: python scripts/update_osm.py --out data.json
@@ -45,7 +45,36 @@ UA = "SinchonCampusMap-osm-bot/1.2 (+https://github.com/mapsmithlab/durumap; cha
 CHANGESETS = "https://api.openstreetmap.org/api/0.6/changesets"
 
 
-def fetch():
+def base_ts(t):
+    """'2026-12-28T05:40:34Z' → 초. 못 읽으면 None"""
+    import calendar
+    try:
+        return calendar.timegm(time.strptime(str(t)[:19], "%Y-%m-%dT%H:%M:%S"))
+    except ValueError:
+        return None
+
+
+def known_base(path):
+    """지금 data.json이 만들어진 OSM 기준 시각(없으면 None)"""
+    try:
+        return (json.load(open(path, encoding="utf-8")).get("meta") or {}).get("osm_base")
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def stale_why(new, old):
+    """2026.12.28: 예비 서버가 일주일 전 자료를 줘서 강의실이 통째로 사라졌던 일 → 지금 것보다 옛날이거나 3시간 넘게 뒤처진 자료는 안 받아요"""
+    n, o = base_ts(new), base_ts(old)
+    if n is None:
+        return "기준 시각이 없어요"
+    if o is not None and n < o:
+        return f"지금 지도({old})보다 옛 자료예요({new})"
+    if time.time() - n > 3 * 3600:
+        return f"3시간 넘게 뒤처진 자료예요({new})"
+    return ""
+
+
+def fetch(old_base=None):
     """v73: 서버 4곳을 돌아가며 시도. 한 번에 최대 4분, 실패하면 짧게 쉬고 다음 서버로.
     (예전엔 2곳 × 5분 대기 + 1~3분 휴식이라 20분 제한에 걸려 통째로 취소되곤 했어요)"""
     body = urllib.parse.urlencode({"data": QUERY}).encode()
@@ -65,6 +94,9 @@ def fetch():
                 raise RuntimeError("Overpass remark: " + d["remark"][:200])
             if len(d.get("elements", [])) < 200:
                 raise RuntimeError(f"요소가 너무 적어요({len(d.get('elements', []))}개) — 잘린 응답으로 봐요")
+            why = stale_why(d.get("osm3s", {}).get("timestamp_osm_base"), old_base)
+            if why:
+                raise RuntimeError(why + " — 다음 서버로")
             print(f"[시도 {i+1}] 성공 · {len(raw)//1024} KB", flush=True)
             return raw, d
         except Exception as e:  # noqa: BLE001
@@ -157,7 +189,7 @@ def main():
         if a.from_raw:
             raw = open(a.from_raw, "rb").read(); d = json.loads(raw)
         else:
-            raw, d = fetch()
+            raw, d = fetch(known_base(a.out))
         osm_time = d.get("osm3s", {}).get("timestamp_osm_base", "?")
         print("OSM 기준 시각:", osm_time, "· 요소", len(d.get("elements", [])))
         with tempfile.TemporaryDirectory() as td:
