@@ -7642,6 +7642,11 @@ async function sStations(env, name) {
   return v.st || [];
 }
 
+// ---- s517: 🔒 다른 사이트가 두루맵 서버를 가져다 쓰지 못하게 ----
+//   브라우저는 다른 주소의 사이트에서 부를 때 Origin을 꼭 붙여요 → 두루맵(durumap.com)이 아니면 403. Origin이 없는 요청(주소창에서 직접 열기, GitHub 봇, 같은 주소의 GET)은 그대로 받아요
+//   작정하고 Origin을 꾸며 보내는 것까지 막지는 못해요. 시험용 주소를 더 열려면 Cloudflare 변수 ORIGINS="https://a.b,https://c.d"
+const OKO = /^https:\/\/(www\.)?durumap\.com$/;
+const okOrigin = (o, env) => OKO.test(o) || String((env && env.ORIGINS) || "").split(",").some((x) => x.trim() && x.trim() === o);
 export default {
   async scheduled(event, env, ctx) {
     if (event.cron === "1-59/2 * * * *" || event.cron === env.TG_CRON) { ctx.waitUntil(collectTG(env, "odd")); return; }   // v217: 홀수 분 트리거 = TAGO 전용
@@ -7649,6 +7654,16 @@ export default {
     ctx.waitUntil(Promise.allSettled([collect(env), collectGG(env), collectTG(env, "even"), collectStops(env), rsCollect(env), trnTick(env), expTick(env), cpRoadTick(env), hwTick(env), tautoTick(env), tplTick(env), covTick(env), xbTick(env), xbaTick(env), preTick(env), qFlush(env, true), subRecTick(env), sbRecTick(env, kstNow()), korTtTick(env), tgpScanTick(env), nowRecTick(env), flTick(env), wxTick(env), arcTick(env), pruneOld(env), triggerMenuIfDue(env), pushTick(env), evLogTick(env), yroTick(env)]).then(() => qFlush(env, true)));   // v385: 연세로 통제 감지   // v330: 돌발 기록
   },
   async fetch(req, env, ctx) {
+    const o = req.headers.get("Origin"), self = new URL(req.url).origin;
+    if (o && o !== self && !okOrigin(o, env)) return new Response('{"ok":false,"error":"origin"}', { status: 403, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", Vary: "Origin" } });
+    const r = await mainFetch(req, env, ctx);
+    if (!r || r.webSocket || !r.headers.has("Access-Control-Allow-Origin")) return r;
+    const q = new Response(r.body, r);   // 저장된 답은 고칠 수 없어서 새로 감싸요
+    q.headers.set("Access-Control-Allow-Origin", o && o !== self ? o : "https://durumap.com"); q.headers.append("Vary", "Origin");
+    return q;
+  },
+};
+async function mainFetch(req, env, ctx) {
     if (ctx) try { ctx.waitUntil(qFlush(env)); } catch (e) {}
     try { await tautoLoad(env); } catch (e) {}   // v399: 자동 선정 노선도 /history 등에서 보이게(10분 저장)   // v385: 호출 수 세기(30초에 한 번 D1에 더해요)
     const url = new URL(req.url);
@@ -7916,9 +7931,8 @@ export default {
       if (url.pathname === "/kfac") return await kfacApi(req, env, url);
       if (url.pathname === "/stop") return await busStopApi(req, env, url);
       if (url.pathname === "/line") return await busLineApi(req, env, url);
-      return new Response(JSON.stringify({ hello: "두루맵 버스·제보·계정·철도 서버 v516", paths: ["/arr", "/stations", "/history?day=YYYY-MM-DD", "/history?day=&route=고양1000", "/gerr", "/days", "/test?key=(관리자)", "/trigger-menu?key=(관리자)", "/admin/recent|hide|unhide|count?key=(관리자)", "/menu-review?key=", "/menu-soldout", "/shuttle-checkin?route=", "/spot-report?site=sinchon&id=", "/cart?sem=2027-1", "/auth/config", "/auth/google", "/me", "/me/sync", "/live?site=sinchon", "/live/top", "/now", "/stop?ars=13821", "/line?rid=…", "/gnear?lat=&lon=", "/tnear?lat=&lon=", "/addr?q=","/rgeo?lat=&lon=","/corrprobe","/corrprobe?roads=봉담과천로","/corrauto?roads=신촌로,성산로", "/rtpick?nos=143:38955,160:34261", "/cov", "/odsid?n=", "/tsub?st=&ln=&rg=&week=", "/etalog?day=&route=", "/road?t=375_1269", "/event", "/busrep?no=", "/push/key", "/tnear?lat=&lon=", "/stoplist", "/cpseg?c=songdo", "/cpplan?c=songdo&dir=to&at=17:30", "/cpscore?c=m6724&route=인천M6724", "/rscol", "/cproad?c=songdo", "/corr?c=gyeongbu", "/posraw?route=6011", "/xbus", "/xbus?pair=exp:서울경부>부산", "/xtterm?n=동서울", "/xarr?op=GetExpBusTmnList&tmnNm=서울", "/xarr?svc=tsig&itstId=2459", "/sig?q=3665.11130,2459.11130", "/cctv?b=126.90,37.52,126.99,37.58", "/yro", "/qe?stn=서울역", "/odg?a=37.5658,126.9386&b=37.5551,126.9368", "/odq?a=37.5658,126.9386&b=37.5551,126.9368&d=wd", "/odx?a=37.5658,126.9386&b=36.3505,127.4378", "/xbarr?ai=NAEK010&bi=NAEK700", "/xbstat?ai=NAEK010&bi=NAEK700", "/subst?line=경의중앙선&stn=서강대", "/quota", "/opp", "/stoptt?ars=13149&no=7734", "/subrec", "/subrec?line=경의중앙선", "/nowrec", "/flight", "/flight?raw=1", "/flight?flt=KE123", "/etatrend?route=6011&ord=10", "/turn?route=6011", "/wxfc?pt=신촌", "/wxfc?pt=신촌&score=14"] }), { headers: CORS });
+      return new Response(JSON.stringify({ hello: "두루맵 버스·제보·계정·철도 서버 v517", paths: ["/arr", "/stations", "/history?day=YYYY-MM-DD", "/history?day=&route=고양1000", "/gerr", "/days", "/test?key=(관리자)", "/trigger-menu?key=(관리자)", "/admin/recent|hide|unhide|count?key=(관리자)", "/menu-review?key=", "/menu-soldout", "/shuttle-checkin?route=", "/spot-report?site=sinchon&id=", "/cart?sem=2027-1", "/auth/config", "/auth/google", "/me", "/me/sync", "/live?site=sinchon", "/live/top", "/now", "/stop?ars=13821", "/line?rid=…", "/gnear?lat=&lon=", "/tnear?lat=&lon=", "/addr?q=","/rgeo?lat=&lon=","/corrprobe","/corrprobe?roads=봉담과천로","/corrauto?roads=신촌로,성산로", "/rtpick?nos=143:38955,160:34261", "/cov", "/odsid?n=", "/tsub?st=&ln=&rg=&week=", "/etalog?day=&route=", "/road?t=375_1269", "/event", "/busrep?no=", "/push/key", "/tnear?lat=&lon=", "/stoplist", "/cpseg?c=songdo", "/cpplan?c=songdo&dir=to&at=17:30", "/cpscore?c=m6724&route=인천M6724", "/rscol", "/cproad?c=songdo", "/corr?c=gyeongbu", "/posraw?route=6011", "/xbus", "/xbus?pair=exp:서울경부>부산", "/xtterm?n=동서울", "/xarr?op=GetExpBusTmnList&tmnNm=서울", "/xarr?svc=tsig&itstId=2459", "/sig?q=3665.11130,2459.11130", "/cctv?b=126.90,37.52,126.99,37.58", "/yro", "/qe?stn=서울역", "/odg?a=37.5658,126.9386&b=37.5551,126.9368", "/odq?a=37.5658,126.9386&b=37.5551,126.9368&d=wd", "/odx?a=37.5658,126.9386&b=36.3505,127.4378", "/xbarr?ai=NAEK010&bi=NAEK700", "/xbstat?ai=NAEK010&bi=NAEK700", "/subst?line=경의중앙선&stn=서강대", "/quota", "/opp", "/stoptt?ars=13149&no=7734", "/subrec", "/subrec?line=경의중앙선", "/nowrec", "/flight", "/flight?raw=1", "/flight?flt=KE123", "/etatrend?route=6011&ord=10", "/turn?route=6011", "/wxfc?pt=신촌", "/wxfc?pt=신촌&score=14"] }), { headers: CORS });
     } catch (e) {
       return new Response(JSON.stringify({ error: e.message }), { status: 500, headers: CORS });
     }
-  },
-};
+}
