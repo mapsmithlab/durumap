@@ -4864,6 +4864,42 @@ async function subDayStore(d, line, day) {
   for (let i = 0; i < st.length; i += 40) await d.batch(st.slice(i, i + 40));
   return r.n;
 }
+// ---- s496: 🚄 경의중앙선과 같은 선로를 쓰는 코레일 기차의 「실제」 역별 도착·출발 — 코레일 지난 운행정보(trn_stn, 다음 날 새벽에 받아요)에서 이 선로의 역만 모아요
+//   GET /subkr?days=28 → {ok, days:[날짜], K:{날짜:[[열차번호, 등급, 시발, 종착, 종착역 지연 분|null, [[역, 도착 분, 출발 분, 시간표 분|null]…]]…]}}
+const KRSH = ["서울", "행신", "용산", "옥수", "왕십리", "청량리", "상봉", "망우", "덕소", "양평", "용문", "지평", "석불", "일신", "매곡", "양동", "삼산", "서원주", "만종", "횡성", "둔내"], KRSH_ON = new Set(["행신", "옥수", "왕십리", "청량리", "상봉", "망우", "덕소", "양평", "용문"]);
+async function subKrApi(req, env, url) {
+  const d = await db(env); if (!d) return NO_DB();
+  const nd = Math.min(42, Math.max(3, +url.searchParams.get("days") || 28)), now = kstNow(), from = [kstDay(new Date(now.getTime() - nd * 86400e3)), "2026-12-22"].sort()[1], fy = from.replace(/-/g, "");
+  const V = await rtCached(d, "subkr1:" + from + ":" + kstDay(now) + ":" + (now.getUTCHours() / 3 | 0), 3 * 3600e3, async () => {
+    const { results } = await d.prepare(`SELECT stn, ymd, v FROM trn_stn WHERE stn IN (${KRSH.map((_, i) => "?" + (i + 2)).join(",")}) AND ymd>=?1`).bind(fy, ...KRSH).all();
+    const GR = {}, PT = {}; for (const x of (await d.prepare(`SELECT k, v FROM rtcache WHERE k>=?1 AND k<'kortt2;'`).bind("kortt2:" + from).all()).results || []) { let a = []; try { a = JSON.parse(x.v); } catch (e) {} for (const [no, g, t, , st] of Array.isArray(a) ? a : []) { GR[+no] = g; PT[x.k.slice(7) + "|" + +no + "|" + st] = t; } }
+    const M = new Map(); for (const r of results || []) { const day = r.ymd.slice(0, 4) + "-" + r.ymd.slice(4, 6) + "-" + r.ymd.slice(6); let a = []; try { a = JSON.parse(r.v); } catch (e) {} for (const [no, ar, dp, , f, t] of a) { const k = day + "|" + no, o = M.get(k) || M.set(k, { day, no, f, t, s: [], on: 0 }).get(k); o.s.push([r.stn, ar, dp, PT[k + "|" + r.stn] ?? null]); if (KRSH_ON.has(r.stn)) o.on = 1; } }
+    const L = [...M.values()].filter((x) => x.on && x.s.length > 1), nos = [...new Set(L.map((x) => String(x.no)))], DL = {};
+    for (let i = 0; i < nos.length; i += 80) { const c = nos.slice(i, i + 80); for (const x of (await d.prepare(`SELECT no, ymd, dl FROM trn_day WHERE ymd>=?1 AND no IN (${c.map((_, j) => "?" + (j + 2)).join(",")})`).bind(fy, ...c).all()).results || []) DL[x.ymd + "|" + x.no] = x.dl; }
+    const K = {}; for (const x of L) { x.s.sort((p, q) => (p[1] ?? p[2]) - (q[1] ?? q[2])); (K[x.day] || (K[x.day] = [])).push([x.no, GR[x.no] || "", x.f, x.t, DL[x.day.replace(/-/g, "") + "|" + x.no] ?? null, x.s]); }
+    for (const a of Object.values(K)) a.sort((p, q) => (p[5][0][2] ?? p[5][0][1]) - (q[5][0][2] ?? q[5][0][1]));
+    return { days: Object.keys(K).sort(), K };
+  });
+  return J({ ok: !V.err, err: V.err, days: V.days || [], K: V.K || {} }, 200, V.err ? "no-store" : "public, max-age=1800");
+}
+// GET /subpax?stn=신촌 → 역 시간대별 승차·하차(하루 평균, 지난달) — 서울 열린데이터광장 CardSubwayTime(교통카드). 경의중앙선 열차 혼잡도는 공개된 자료가 없어서 「역이 붐비는 시간」으로 대신해요
+async function subPaxApi(req, env, url) {
+  const d = await db(env); if (!d) return NO_DB();
+  const stn = String(url.searchParams.get("stn") || "").replace(/역$/, "").slice(0, 20); if (!stn) return J({ ok: false, error: "stn" }, 400);
+  const V = await rtCached(d, "subpax1", 5 * 86400e3, async () => {
+    if (!env.SEOUL_KEY) throw new Error("no_key"); const now = kstNow(); let why = "";
+    for (let b = 1; b <= 4; b++) {
+      const m = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - b, 1)), ym = m.toISOString().slice(0, 7), nd = new Date(Date.UTC(m.getUTCFullYear(), m.getUTCMonth() + 1, 0)).getUTCDate();
+      const j = await getJson(`${SEOUL_BASE(env)}/${env.SEOUL_KEY}/json/CardSubwayTime/1/1000/${ym.replace("-", "")}`), rows = (j && j.CardSubwayTime && j.CardSubwayTime.row) || [];
+      if (!rows.length) { why = JSON.stringify(j).slice(0, 80); continue; }
+      const S = {}; for (const r of rows) { const ln = String(r.SBWY_ROUT_LN_NM || r.LINE_NUM || ""); if (!/경의|중앙|경원/.test(ln)) continue; const n = String(r.STTN || r.SUB_STA_NM || "").replace(/\(.*$/, "").replace(/역$/, "").trim(), o = S[n] || (S[n] = [Array(24).fill(0), Array(24).fill(0)]); for (const [k, v] of Object.entries(r)) { const q = /^HR_(\d+)_GET_(ON|OFF)_NOPE$/.exec(k); if (q) o[q[2] === "ON" ? 0 : 1][+q[1] % 24] += (+v || 0) / nd; } }
+      for (const o of Object.values(S)) for (const a of o) a.forEach((v, i) => { a[i] = Math.round(v); });
+      if (Object.keys(S).length && Object.values(S).some((o) => o[0].some((v) => v))) return { ym, S }; why = "칸 이름이 달라요 " + Object.keys(rows[0]).slice(0, 6).join(",");
+    }
+    throw new Error("자료 없음 " + why);
+  });
+  const x = V.S && V.S[stn]; return J({ ok: !!x, ym: V.ym || null, on: x ? x[0] : null, off: x ? x[1] : null, why: x ? undefined : String(V.err || "이 역 자료 없음").split(env.SEOUL_KEY || "\u0000").join("***") }, 200, x ? "public, max-age=86400" : "no-store");
+}
 // GET /subst?line=경의중앙선&stn=서강대&days=28 → {ok, line, stn, days:[{day, has}], today, rec:{열차번호:[[날짜, 도착 초, 상하행, 종착, 급행]...]}}
 async function subStApi(req, env, url) {
   const d = await db(env); if (!d) return NO_DB();
@@ -7532,6 +7568,8 @@ export default {
       if (url.pathname === "/flight") return await flApi(req, env, url);   // v372: 항공 운항 기록
       if (url.pathname === "/nowrec") return await nowRecApi(req, env, url);   // v371: 따릉이·인구 기록
       if (url.pathname === "/subrec") return await subRecApi(req, env, url);
+      if (url.pathname === "/subkr") return await subKrApi(req, env, url);   // s496
+      if (url.pathname === "/subpax") return await subPaxApi(req, env, url);   // s496
       if (url.pathname === "/subst") return await subStApi(req, env, url);   // v385: 전철 정시성 기록·분석   // v370: 전철 열차 위치 기록
       if (url.pathname === "/xbus") return await xbApi(req, env, url);
       if (url.pathname === "/xtterm") return await xtTermApi(req, env, url);   // v380: 터미널 출발 시간표   // v369: 고속·시외 시간표 이력
@@ -7590,7 +7628,7 @@ export default {
       if (url.pathname === "/kfac") return await kfacApi(req, env, url);
       if (url.pathname === "/stop") return await busStopApi(req, env, url);
       if (url.pathname === "/line") return await busLineApi(req, env, url);
-      return new Response(JSON.stringify({ hello: "두루맵 버스·제보·계정·철도 서버 v495", paths: ["/arr", "/stations", "/history?day=YYYY-MM-DD", "/history?day=&route=고양1000", "/gerr", "/days", "/test?key=(관리자)", "/trigger-menu?key=(관리자)", "/admin/recent|hide|unhide|count?key=(관리자)", "/menu-review?key=", "/menu-soldout", "/shuttle-checkin?route=", "/spot-report?site=sinchon&id=", "/cart?sem=2027-1", "/auth/config", "/auth/google", "/me", "/me/sync", "/live?site=sinchon", "/live/top", "/now", "/stop?ars=13821", "/line?rid=…", "/gnear?lat=&lon=", "/tnear?lat=&lon=", "/addr?q=","/rgeo?lat=&lon=","/corrprobe","/corrprobe?roads=봉담과천로","/corrauto?roads=신촌로,성산로", "/rtpick?nos=143:38955,160:34261", "/cov", "/odsid?n=", "/tsub?st=&ln=&rg=&week=", "/etalog?day=&route=", "/road?t=375_1269", "/event", "/busrep?no=", "/push/key", "/tnear?lat=&lon=", "/stoplist", "/cpseg?c=songdo", "/cpplan?c=songdo&dir=to&at=17:30", "/cpscore?c=m6724&route=인천M6724", "/rscol", "/cproad?c=songdo", "/corr?c=gyeongbu", "/posraw?route=6011", "/xbus", "/xbus?pair=exp:서울경부>부산", "/xtterm?n=동서울", "/xarr?op=GetExpBusTmnList&tmnNm=서울", "/xarr?svc=tsig&itstId=2459", "/sig?q=3665.11130,2459.11130", "/cctv?b=126.90,37.52,126.99,37.58", "/yro", "/qe?stn=서울역", "/odg?a=37.5658,126.9386&b=37.5551,126.9368", "/odq?a=37.5658,126.9386&b=37.5551,126.9368&d=wd", "/odx?a=37.5658,126.9386&b=36.3505,127.4378", "/xbarr?ai=NAEK010&bi=NAEK700", "/xbstat?ai=NAEK010&bi=NAEK700", "/subst?line=경의중앙선&stn=서강대", "/quota", "/opp", "/stoptt?ars=13149&no=7734", "/subrec", "/subrec?line=경의중앙선", "/nowrec", "/flight", "/flight?raw=1", "/flight?flt=KE123", "/etatrend?route=6011&ord=10", "/turn?route=6011", "/wxfc?pt=신촌", "/wxfc?pt=신촌&score=14"] }), { headers: CORS });
+      return new Response(JSON.stringify({ hello: "두루맵 버스·제보·계정·철도 서버 v496", paths: ["/arr", "/stations", "/history?day=YYYY-MM-DD", "/history?day=&route=고양1000", "/gerr", "/days", "/test?key=(관리자)", "/trigger-menu?key=(관리자)", "/admin/recent|hide|unhide|count?key=(관리자)", "/menu-review?key=", "/menu-soldout", "/shuttle-checkin?route=", "/spot-report?site=sinchon&id=", "/cart?sem=2027-1", "/auth/config", "/auth/google", "/me", "/me/sync", "/live?site=sinchon", "/live/top", "/now", "/stop?ars=13821", "/line?rid=…", "/gnear?lat=&lon=", "/tnear?lat=&lon=", "/addr?q=","/rgeo?lat=&lon=","/corrprobe","/corrprobe?roads=봉담과천로","/corrauto?roads=신촌로,성산로", "/rtpick?nos=143:38955,160:34261", "/cov", "/odsid?n=", "/tsub?st=&ln=&rg=&week=", "/etalog?day=&route=", "/road?t=375_1269", "/event", "/busrep?no=", "/push/key", "/tnear?lat=&lon=", "/stoplist", "/cpseg?c=songdo", "/cpplan?c=songdo&dir=to&at=17:30", "/cpscore?c=m6724&route=인천M6724", "/rscol", "/cproad?c=songdo", "/corr?c=gyeongbu", "/posraw?route=6011", "/xbus", "/xbus?pair=exp:서울경부>부산", "/xtterm?n=동서울", "/xarr?op=GetExpBusTmnList&tmnNm=서울", "/xarr?svc=tsig&itstId=2459", "/sig?q=3665.11130,2459.11130", "/cctv?b=126.90,37.52,126.99,37.58", "/yro", "/qe?stn=서울역", "/odg?a=37.5658,126.9386&b=37.5551,126.9368", "/odq?a=37.5658,126.9386&b=37.5551,126.9368&d=wd", "/odx?a=37.5658,126.9386&b=36.3505,127.4378", "/xbarr?ai=NAEK010&bi=NAEK700", "/xbstat?ai=NAEK010&bi=NAEK700", "/subst?line=경의중앙선&stn=서강대", "/quota", "/opp", "/stoptt?ars=13149&no=7734", "/subrec", "/subrec?line=경의중앙선", "/nowrec", "/flight", "/flight?raw=1", "/flight?flt=KE123", "/etatrend?route=6011&ord=10", "/turn?route=6011", "/wxfc?pt=신촌", "/wxfc?pt=신촌&score=14"] }), { headers: CORS });
     } catch (e) {
       return new Response(JSON.stringify({ error: e.message }), { status: 500, headers: CORS });
     }
