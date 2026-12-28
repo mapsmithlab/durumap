@@ -65,13 +65,17 @@ jobs:
             osm_state_songdo.json
           key: osm-state2-${{ github.run_id }}
 
+      - name: 첫 화면용 작은 파일 만들기(캠퍼스 경계 안만)
+        if: always()
+        run: python scripts/data_in.py
+
       - name: 바뀌었으면 커밋
         id: commit
         if: always()
         run: |
           # 아직 없는 파일(첫 실행·수집 실패)은 빼고, 있는 것만 스테이징합니다
           paths=()
-          for p in data.json data_songdo.json poi_changelog.json; do [ -f "$p" ] && paths+=("$p"); done
+          for p in data.json data_songdo.json data_in.json poi_changelog.json; do [ -f "$p" ] && paths+=("$p"); done
           [ -d snapshots ] && paths+=(snapshots)
           if [ ${#paths[@]} -eq 0 ]; then
             echo "커밋할 파일 없음"
