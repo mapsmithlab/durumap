@@ -7,6 +7,10 @@
   {
    "id": "story",
    "name": "만든 이야기"
+  },
+  {
+   "id": "hf0bgb",
+   "name": "잡담"
   }
  ],
  "posts": [
@@ -63,5 +67,6 @@
    "img": "https://durumap.com/blog/underground-rooms/og.png",
    "thumb": "<svg viewBox=\"0 0 440 250\" role=\"img\" aria-label=\"건물 단면 그림. 지하층이 땅 위 건물보다 넓어서, 지하 강의실이 건물 윤곽선 바깥 땅속에 있어요.\" fill=\"currentColor\" font-size=\"14\">\n<rect x=\"0\" y=\"120\" width=\"440\" height=\"130\" fill=\"var(--soil)\"/><path d=\"M0 120H440\" stroke=\"currentColor\" stroke-width=\"2\"/>\n<rect x=\"130\" y=\"24\" width=\"150\" height=\"96\" fill=\"var(--bg)\" stroke=\"var(--mark)\" stroke-width=\"3\"/><path d=\"M130 56H280M130 88H280\" stroke=\"var(--mark)\" stroke-width=\"1.5\"/>\n<text x=\"205\" y=\"78\" text-anchor=\"middle\" font-weight=\"700\">땅 위 건물</text>\n<rect x=\"60\" y=\"132\" width=\"320\" height=\"62\" fill=\"var(--bg)\" stroke=\"var(--mark)\" stroke-width=\"3\"/><path d=\"M130 132V194M205 132V194M280 132V194\" stroke=\"var(--mark)\" stroke-width=\"1.5\"/>\n<rect x=\"282\" y=\"134\" width=\"96\" height=\"58\" fill=\"#ffd257\"/><text x=\"330\" y=\"168\" text-anchor=\"middle\" font-weight=\"700\" fill=\"#0b1c33\">강의실</text>\n<text x=\"205\" y=\"222\" text-anchor=\"middle\">지하층은 땅 위 건물보다 넓어요</text>\n<path d=\"M130 120V200M280 120V200\" stroke=\"#d9480f\" stroke-width=\"3\" stroke-dasharray=\"2 7\" stroke-linecap=\"round\"/><text x=\"296\" y=\"50\" fill=\"var(--warn)\" font-weight=\"700\">예전에 찾던 범위</text><path d=\"M336 58L284 128\" stroke=\"#d9480f\" stroke-width=\"2\"/></svg>"
   }
- ]
+ ],
+ "cover": ""
 }
