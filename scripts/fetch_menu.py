@@ -171,8 +171,11 @@ def build(week, now, page_dates=frozenset()):
                 if cls == "sc":
                     total += len(items)
                 R["days"][days[i].isoformat()] = items
+    # 방학 주간에는 한 식당(어울샘 하루 3개)만 올라오기도 해요. 예전엔 20개보다 적으면 오류로 보고 통째로 버려서 그 식당이 빠졌어요
+    if total == 0:
+        raise ValueError("신촌캠 메뉴가 하나도 없어요 - 아직 올라오지 않은 것으로 보고 저장하지 않아요")
     if total < 20:
-        raise ValueError(f"신촌캠 메뉴가 너무 적어요({total}개) - 수집 오류로 보고 저장하지 않아요")
+        log(f"신촌캠 메뉴가 적어요({total}개) - 올라온 식당만 반영하고 나머지는 지금 것을 그대로 둬요")
     week_dates = set(days)
     verified = None
     note = ""
@@ -219,6 +222,20 @@ def archive_to(menu, adir):
         return None
 
 
+def keep_old(new, old):
+    """같은 주 안에서 학교 페이지가 어떤 식당만 갑자기 비면, 아까 받아 둔 그 식당 식단을 지우지 않습니다."""
+    if not old or old.get("week_start") != new["week_start"]:
+        return
+    for k, O in (old.get("restaurants") or {}).items():
+        if O.get("manual") or O.get("stale") or not any((O.get("days") or {}).values()):
+            continue
+        R = new["restaurants"].get(k)
+        if R is None or not any(R["days"].values()):
+            new["restaurants"][k] = json.loads(json.dumps(O))
+            log(f"{k}: 이번에는 비어 있어서 아까 받은 식단을 그대로 둬요")
+    new["count"] = sum(len(v) for r in new["restaurants"].values() if r.get("campus", "sc") == "sc" for v in r["days"].values())
+
+
 def load_manual(path, monday):
     """식당에 붙은 식단표를 보고 직접 적은 식단(menu_manual.json)에서 이번 주 것만"""
     try:
@@ -243,6 +260,9 @@ def apply_manual(menu, manual, monday):
         R["days"] = {d: list(m["days"].get(d) or []) for d in days}
         R.pop("stale", None)
         R["manual"] = m.get("src") or "식당 게시 식단표"
+        for x in ("name", "hours", "info"):   # 식단표에 적힌 방학 운영시간 같은 것도 같이(학교 페이지에 그 식당이 아예 없을 때 빈칸이 되지 않게)
+            if m.get(x):
+                R[x] = m[x]
         used.append(k)
     if used:
         menu["source"] = "연세대학교 공식 홈페이지 주간식단 (" + ", ".join(f"{k}: {menu['restaurants'][k]['manual']}" for k in used) + ")"
@@ -326,6 +346,7 @@ def main():
         log(f"실패 - 기존 {a.out}는 그대로 둡니다: {e}")
         return 1
 
+    keep_old(new, old)
     h = content_hash(new)
     new["hash"] = h
     # 식당별 지문: 새 주가 됐는데 특정 식당만 지난주 메뉴 그대로인지 확인하려고 저장
