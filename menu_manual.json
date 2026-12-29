@@ -1002,6 +1002,250 @@
      ],
      "2027-01-03": []
     }
+   },
+   "어울샘": {
+    "src": "학교 앱 식단표",
+    "days": {
+     "2026-12-28": [
+      {
+       "c": "1층 중식",
+       "ko": "국, 배추버섯불고기, 온두부양념장, 떡볶이, 무생채, 김/간장, 계란후라이, 김치, 숭늉, 배추쌈",
+       "en": "Soup, Napa Cabbage & Mushroom Bulgogi, Warm Tofu with Seasoning Sauce, Tteokbokki (Spicy Rice Cakes), Spicy Radish Salad, Roasted Seaweed / Soy Sauce, Fried Egg, Kimchi, Scorched Rice Tea, Napa Cabbage Wraps",
+       "p": 7900,
+       "meal": [
+        "l"
+       ]
+      },
+      {
+       "c": "2층 중식",
+       "ko": "국, 마파두부덮밥, 소세지어묵버섯야채볶음, 버섯크림파스타, 제육불고기, 햄버섯야채솥밥, 샐러드/쌈야채, 계란후라이, 볶음숙주, 김치, 단무지무침, 숭늉",
+       "en": "Soup, Mapo Tofu Rice (Spicy Tofu over Rice), Stir-Fried Sausage, Fish Cake, Mushroom & Vegetables, Mushroom Cream Pasta, Spicy Pork Bulgogi, Ham, Mushroom & Vegetable Pot Rice, Salad / Ssam Vegetables (Lettuce Wraps), Fried Egg, Stir-Fried Bean Sprouts, Kimchi, Seasoned Pickled Radish, Scorched Rice Tea",
+       "p": 7000,
+       "meal": [
+        "l"
+       ]
+      },
+      {
+       "c": "2층 석식",
+       "ko": "국, 마파두부덮밥, 모듬튀김, 얼큰볶음대파라면, 제육불고기, 햄버섯야채솥밥, 샐러드/쌈야채, 계란후라이, 볶음숙주, 김치, 단무지무침, 숭늉",
+       "en": "Soup, Mapo Tofu Rice (Spicy Tofu over Rice), Assorted Fried Snacks, Spicy Stir-Fried Green Onion Ramen, Spicy Pork Bulgogi, Ham, Mushroom & Vegetable Pot Rice, Salad / Ssam Vegetables (Lettuce Wraps), Fried Egg, Stir-Fried Bean Sprouts, Kimchi, Seasoned Pickled Radish, Scorched Rice Tea",
+       "p": 7000,
+       "meal": [
+        "d"
+       ]
+      }
+     ],
+     "2026-12-29": [
+      {
+       "c": "1층 중식",
+       "ko": "부대김치찌개, 콘샐러드, 비빔국수, 배추나물, 콩자반, 계란후라이, 김치, 숭늉, 배추쌈",
+       "en": "Army Base Kimchi Stew (Budae-jjigae), Corn Salad, Spicy Mixed Noodles (Bibim-guksu), Seasoned Napa Cabbage, Sweet Braised Black Beans, Fried Egg, Kimchi, Scorched Rice Tea, Napa Cabbage Wraps",
+       "p": 7900,
+       "meal": [
+        "l"
+       ]
+      },
+      {
+       "c": "2층 중식",
+       "ko": "국, 닭죽, 대패삼겹두부조림, 제육고추장크림파스타, 제육불고기, 샐러드/쌈야채, 계란후라이, 볶음숙주, 김치, 단무지무침, 숭늉",
+       "en": "Soup, Chicken Porridge, Braised Thin-Sliced Pork Belly & Tofu, Spicy Pork Gochujang Cream Pasta, Spicy Pork Bulgogi, Salad / Ssam Vegetables (Lettuce Wraps), Fried Egg, Stir-Fried Bean Sprouts, Kimchi, Seasoned Pickled Radish, Scorched Rice Tea",
+       "p": 7000,
+       "meal": [
+        "l"
+       ]
+      },
+      {
+       "c": "2층 석식",
+       "ko": "국, 닭죽, 닭다리살김치버섯볶음, 해산물오일파스타, 제육불고기, 샐러드/쌈야채, 계란후라이, 볶음숙주, 김치, 단무지무침, 숭늉",
+       "en": "Soup, Chicken Porridge, Stir-Fried Chicken Thigh, Kimchi & Mushrooms, Seafood Oil Pasta, Spicy Pork Bulgogi, Salad / Ssam Vegetables (Lettuce Wraps), Fried Egg, Stir-Fried Bean Sprouts, Kimchi, Seasoned Pickled Radish, Scorched Rice Tea",
+       "p": 7000,
+       "meal": [
+        "d"
+       ]
+      }
+     ],
+     "2026-12-30": [
+      {
+       "c": "1층 중식",
+       "ko": "국, 소고기버섯콩나물밥, 소세지두부조림, 호박죽, 어묵볶음, 콩자반, 계란장조림, 김치, 숭늉, 양파",
+       "en": "Soup, Beef, Mushroom & Bean Sprout Rice, Braised Sausage & Tofu, Pumpkin Porridge, Stir-Fried Fish Cake, Sweet Braised Black Beans, Soy-Braised Eggs, Kimchi, Scorched Rice Tea, Onions",
+       "p": 7900,
+       "meal": [
+        "l"
+       ]
+      },
+      {
+       "c": "2층 중식",
+       "ko": "국, 카레덮밥, 모듬튀김, 얼큰볶음대파라면, 제육불고기, 샐러드/쌈야채, 계란후라이, 볶음숙주, 김치, 단무지무침, 숭늉",
+       "en": "Soup, Curry Rice, Assorted Fried Snacks, Spicy Stir-Fried Green Onion Ramen, Spicy Pork Bulgogi, Salad / Ssam Vegetables (Lettuce Wraps), Fried Egg, Stir-Fried Bean Sprouts, Kimchi, Seasoned Pickled Radish, Scorched Rice Tea",
+       "p": 7000,
+       "meal": [
+        "l"
+       ]
+      },
+      {
+       "c": "2층 석식",
+       "ko": "국, 카레덮밥, 소세지어묵버섯야채볶음, 버섯크림파스타, 제육불고기, 샐러드/쌈야채, 계란후라이, 볶음숙주, 김치, 단무지무침, 숭늉",
+       "en": "Soup, Curry Rice, Stir-Fried Sausage, Fish Cake, Mushroom & Vegetables, Mushroom Cream Pasta, Spicy Pork Bulgogi, Salad / Ssam Vegetables (Lettuce Wraps), Fried Egg, Stir-Fried Bean Sprouts, Kimchi, Seasoned Pickled Radish, Scorched Rice Tea",
+       "p": 7000,
+       "meal": [
+        "d"
+       ]
+      }
+     ],
+     "2026-12-31": [
+      {
+       "c": "1층 중식",
+       "ko": "국, 닭볶음탕, 숙주어묵찜, 양배추쌈, 콩나물무침, 김/간장, 계란후라이, 김치, 숭늉, 양파",
+       "en": "Soup, Dak-bokkeum-tang (Spicy Braised Chicken), Steamed Bean Sprouts & Fish Cake, Steamed Cabbage Wraps, Seasoned Bean Sprouts, Roasted Seaweed / Soy Sauce, Fried Egg, Kimchi, Scorched Rice Tea, Onions",
+       "p": 7900,
+       "meal": [
+        "l"
+       ]
+      },
+      {
+       "c": "2층 중식",
+       "ko": "국, 짜장덮밥, 닭다리살김치버섯볶음, 해산물오일파스타, 제육불고기, 햄버섯야채솥밥, 샐러드/쌈야채, 계란후라이, 볶음숙주, 김치, 단무지무침, 숭늉",
+       "en": "Soup, Jajang Rice (Black Bean Sauce over Rice), Stir-Fried Chicken Thigh, Kimchi & Mushrooms, Seafood Oil Pasta, Spicy Pork Bulgogi, Ham, Mushroom & Vegetable Pot Rice, Salad / Ssam Vegetables (Lettuce Wraps), Fried Egg, Stir-Fried Bean Sprouts, Kimchi, Seasoned Pickled Radish, Scorched Rice Tea",
+       "p": 7000,
+       "meal": [
+        "l"
+       ]
+      },
+      {
+       "c": "2층 석식",
+       "ko": "국, 짜장덮밥, 대패삼겹두부조림, 제육고추장크림파스타, 제육불고기, 샐러드/쌈야채, 계란후라이, 볶음숙주, 김치, 단무지무침, 숭늉",
+       "en": "Soup, Jajang Rice (Black Bean Sauce over Rice), Braised Thin-Sliced Pork Belly & Tofu, Spicy Pork Gochujang Cream Pasta, Spicy Pork Bulgogi, Salad / Ssam Vegetables (Lettuce Wraps), Fried Egg, Stir-Fried Bean Sprouts, Kimchi, Seasoned Pickled Radish, Scorched Rice Tea",
+       "p": 7000,
+       "meal": [
+        "d"
+       ]
+      }
+     ]
+    }
+   },
+   "무악2학사": {
+    "src": "무악학사 주간식단표",
+    "hours": "■ 방학중 운영시간\n조식 : 미운영\n중식 : 11:30~13:30\n석식 : 17:00~18:30",
+    "days": {
+     "2026-12-28": [
+      {
+       "c": "중식(일반식)",
+       "ko": "(뚝)닭볶음탕*당면사리, 쌀밥, 해물완자튀김*케찹, 참나물무생채, 양파초절임, 배추김치",
+       "en": "",
+       "p": null,
+       "meal": [
+        "l"
+       ]
+      },
+      {
+       "c": "중식(특식)",
+       "ko": "팟타이, 채소춘권, 단무지, 온육수",
+       "en": "",
+       "p": null,
+       "meal": [
+        "l"
+       ]
+      },
+      {
+       "c": "석식",
+       "ko": "마라두부덮밥, 계란팟국, 양파링튀김*타르타르, 양배추샐러드*드레싱, 단무지, 사과푸딩",
+       "en": "",
+       "p": null,
+       "meal": [
+        "d"
+       ]
+      }
+     ],
+     "2026-12-29": [
+      {
+       "c": "중식(일반식)",
+       "ko": "김치잔치국수, 셀프김쌈밥*참치소스, 만두찜*초간장, 깍두기",
+       "en": "",
+       "p": null,
+       "meal": [
+        "l"
+       ]
+      },
+      {
+       "c": "중식(특식)",
+       "ko": "고추마요순살치킨, 감자튀김, 후리가케양념밥, 제로콜라(라임), 무피클",
+       "en": "",
+       "p": null,
+       "meal": [
+        "l"
+       ]
+      },
+      {
+       "c": "석식",
+       "ko": "(뚝)가츠동, 쌀밥, 타코야끼(3), 실곤약고추장무침, 배추김치, 요구르트",
+       "en": "",
+       "p": null,
+       "meal": [
+        "d"
+       ]
+      }
+     ],
+     "2026-12-30": [
+      {
+       "c": "중식(일반식)",
+       "ko": "제육덮밥, 유채된장국, 김말이튀김, 감자채볶음, 배추김치",
+       "en": "",
+       "p": null,
+       "meal": [
+        "l"
+       ]
+      },
+      {
+       "c": "중식(특식)",
+       "ko": "닭칼국수, 모듬채소전(2), 쌀밥, 배추김치",
+       "en": "",
+       "p": null,
+       "meal": [
+        "l"
+       ]
+      },
+      {
+       "c": "석식",
+       "ko": "(뚝)가래떡왕만두김치전골, 쌀밥, 계란찜, 시금치나물, 콩나물무침, 깍두기",
+       "en": "",
+       "p": null,
+       "meal": [
+        "d"
+       ]
+      }
+     ],
+     "2026-12-31": [
+      {
+       "c": "중식(일반식)",
+       "ko": "전주식비빔밥*계란후라이, 미역국, 꼬마돈가스*케첩, 느타리버섯무침, 고들빼기무침, 배추김치",
+       "en": "",
+       "p": null,
+       "meal": [
+        "l"
+       ]
+      },
+      {
+       "c": "중식(특식)",
+       "ko": "봉골레파스타, 러스크, 제로콜라(라임), 모둠샐러드*드레싱, 오이피클",
+       "en": "",
+       "p": null,
+       "meal": [
+        "l"
+       ]
+      },
+      {
+       "c": "석식",
+       "ko": "고기짬뽕밥, 쌀밥, 사모사, 게맛살겨자냉채, 단무지, 람부탄",
+       "en": "",
+       "p": null,
+       "meal": [
+        "d"
+       ]
+      }
+     ]
+    },
+    "info": "위치: 무악2학사 지하1층 학생식당\n원산지 및 알레르기 성분 고지 : 매장 내 별도 표기"
    }
   }
  }
