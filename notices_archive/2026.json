@@ -1,5 +1,5 @@
 {
-"count": 90,
+"count": 91,
 "items": {
 "944606": {
 "cat": "장학",
@@ -696,6 +696,14 @@
 "first_seen": "2026-12-31",
 "title": "학내 주요 정보 시스템 접속 안내(Notice on Access for Major University Information Systems)",
 "url": "https://www.yonsei.ac.kr/bbs/sc/58/945099/artclView.do"
+},
+"945117": {
+"cat": "일반",
+"date": "2026-12-31",
+"dept": "",
+"first_seen": "2026-12-31",
+"title": "Notice on Restricted Access to Campus Information Systems",
+"url": "https://www.yonsei.ac.kr/bbs/sc/58/945117/artclView.do"
 },
 "945140": {
 "cat": "장학",
