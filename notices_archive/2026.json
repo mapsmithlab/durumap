@@ -1,5 +1,5 @@
 {
-"count": 87,
+"count": 90,
 "items": {
 "944606": {
 "cat": "장학",
@@ -286,7 +286,10 @@
 "date": "2026-12-04",
 "dept": "교무처 학사지원팀",
 "first_seen": "2026-12-14",
-"title": "2027학년도 1학기 캠퍼스내 융복합전공(연계전공/융합전공) 신청 안내",
+"title": "2027학년도 1학기 캠퍼스내 융복합전공(연계전공/융합전공) 신청 안내(신청기간 연장)",
+"title_history": [
+"2027학년도 1학기 캠퍼스내 융복합전공(연계전공/융합전공) 신청 안내"
+],
 "url": "https://www.yonsei.ac.kr/bbs/sc/58/944803/artclView.do"
 },
 "944804": {
@@ -294,7 +297,10 @@
 "date": "2026-12-04",
 "dept": "교무처 학사지원팀",
 "first_seen": "2026-12-14",
-"title": "2027학년도 1학기 졸업예정자 복수전공 신청 안내",
+"title": "2027학년도 1학기 졸업예정자 복수전공 신청 안내(신청기간 연장)",
+"title_history": [
+"2027학년도 1학기 졸업예정자 복수전공 신청 안내"
+],
 "url": "https://www.yonsei.ac.kr/bbs/sc/58/944804/artclView.do"
 },
 "944806": {
@@ -302,7 +308,10 @@
 "date": "2026-12-04",
 "dept": "교무처 학사지원팀",
 "first_seen": "2026-12-14",
-"title": "2027학년도 1학기 캠퍼스내 복수전공 신청 안내",
+"title": "2027학년도 1학기 캠퍼스내 복수전공 신청 안내(신청기간 연장)",
+"title_history": [
+"2027학년도 1학기 캠퍼스내 복수전공 신청 안내"
+],
 "url": "https://www.yonsei.ac.kr/bbs/sc/58/944806/artclView.do"
 },
 "944807": {
@@ -310,7 +319,10 @@
 "date": "2026-12-04",
 "dept": "교무처 학사지원팀",
 "first_seen": "2026-12-14",
-"title": "2027학년도 1학기 AI융합심화전공 신청 안내",
+"title": "2027학년도 1학기 AI융합심화전공 신청 안내(신청기간 연장)",
+"title_history": [
+"2027학년도 1학기 AI융합심화전공 신청 안내"
+],
 "url": "https://www.yonsei.ac.kr/bbs/sc/58/944807/artclView.do"
 },
 "944809": {
@@ -641,6 +653,22 @@
 "title": "[앵커사업단] 2026년 제1회 (예비)스타트업 「i-MAKE7 캠프」 참여자 모집 안내(~1/7)",
 "url": "https://www.yonsei.ac.kr/bbs/sc/58/945086/artclView.do"
 },
+"945088": {
+"cat": "일반",
+"date": "2026-12-24",
+"dept": "",
+"first_seen": "2026-12-31",
+"title": "개인정보 유출 사실 안내 및 사과문",
+"url": "https://www.yonsei.ac.kr/bbs/sc/58/945088/artclView.do"
+},
+"945090": {
+"cat": "모집",
+"date": "2026-12-26",
+"dept": "",
+"first_seen": "2026-12-31",
+"title": "[융합과학기술원 앵커사업단] 2026 보물섬 로컬 비즈 LAB 참가팀 모집 | 팀 당 최고 200만원 지원",
+"url": "https://www.yonsei.ac.kr/bbs/sc/58/945090/artclView.do"
+},
 "945091": {
 "cat": "장학",
 "date": "2026-12-23",
@@ -672,6 +700,14 @@
 "first_seen": "2026-12-23",
 "title": "[융합과학기술원 앵커사업단] 2026 보물섬 로컬 비즈 LAB 참가팀 모집 | 팀 당 최고 200만원 지원",
 "url": "https://www.yonsei.ac.kr/bbs/sc/58/945095/artclView.do"
+},
+"945099": {
+"cat": "일반",
+"date": "2026-12-27",
+"dept": "",
+"first_seen": "2026-12-31",
+"title": "학내 주요 정보 시스템 접속 안내(Notice on Access for Major University Information Systems)",
+"url": "https://www.yonsei.ac.kr/bbs/sc/58/945099/artclView.do"
 },
 "945140": {
 "cat": "장학",
