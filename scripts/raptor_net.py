@@ -189,6 +189,78 @@ def match_all(seqs, S):
     return pos, {"노선순서로": n1, "같은ID로": add, "바로잡음": fix}
 
 
+# v926용: 🌊 강원 동해안(강릉·동해·속초·삼척) — 정부 실시간 버스 자료(TAGO)에 없는 도시라 정류장 좌표 파일에도 없어요
+#   → 노선·정류장 순서는 국토부 자료에서, 좌표는 OSM 버스정류장(ⓒ OpenStreetMap 기여자, ODbL)에서 이름과 순서로 맞춰 붙여요
+#   좌표를 못 붙인 정류장은 빼요(어림한 자리는 넣지 않아요). 결과: net/east.json(노선망) · net/east_meta.json(붙인 비율)
+EAST = {"51150": "강릉시", "51170": "동해시", "51210": "속초시", "51230": "삼척시"}
+EAST_BOX = (36.95, 128.35, 38.65, 129.45)   # 남, 서, 북, 동
+
+
+def east_stops(S):
+    from update_rail import overpass
+    b = ",".join(map(str, EAST_BOX))
+    q = (f'[out:json][timeout:180];(node["highway"="bus_stop"]({b});nw["public_transport"="platform"]["bus"="yes"]({b});'
+         f'nw["public_transport"="platform"]["highway"="platform"]({b}););out center tags;')
+    O, noname = {}, 0
+    for e in overpass(q, "동해안 OSM 버스정류장"):
+        t = e.get("tags") or {}; c = e.get("center") or e
+        nm = (t.get("name:ko") or t.get("name") or "").strip()
+        if not nm:
+            noname += 1; continue
+        O[f"o{e['type'][0]}{e['id']}"] = (nm, round(c["lat"], 6), round(c["lon"], 6))
+    n_osm = len(O)
+    for k, (nm, y, x) in S.items():   # 이웃 시·군(양양·태백 등)은 기존 정류장 파일 좌표도 같이 써요
+        if EAST_BOX[0] < y < EAST_BOX[2] and EAST_BOX[1] < x < EAST_BOX[3]:
+            O["g" + k] = (nm, y, x)
+    return O, n_osm, noname
+
+
+def make_east(rows, S):
+    mine = {r[0] for r in rows if str(r[6]) in EAST}
+    R0 = defaultdict(list); where = {}
+    for rid, seq, no, nm, sid, snm, sgg, mns in rows:
+        if rid in mine and str(mns or "B") == "B":
+            R0[rid].append((int(seq), str(sid), snm, str(no), nm)); where[str(sid)] = (snm, str(sgg))
+    print(f"5) 동해안: 노선 {len(R0):,}개 · 정류장 {len(where):,}곳", flush=True)
+    if not R0:
+        raise RuntimeError("서버 자료에 강릉·동해·속초·삼척 노선이 없어요(/rscol 확인)")
+    O, n_osm, noname = east_stops(S)
+    todo = {rid: [(sid, snm) for (_, sid, snm, *_r) in sorted(L)] for rid, L in R0.items()}
+    pos, stat = match_all(todo, O)
+    vote = defaultdict(Counter)
+    for (rid, i), k in pos.items(): vote[todo[rid][i][0]][k] += 1
+    at = {sid: v.most_common(1)[0][0] for sid, v in vote.items()}
+    ids = {}; I, N, Y, X = [], [], [], []
+    def six(sid):
+        if sid not in ids:
+            _, y, x = O[at[sid]]; ids[sid] = len(I); I.append("EGS" + re.sub(r"[^0-9A-Za-z]", "", sid)); N.append(str(where[sid][0]).replace("|", "/")); Y.append(round(y * 1e5)); X.append(round(x * 1e5))
+        return ids[sid]
+    r_out, q_out, seen = [], [], set()
+    for rid, L in sorted(R0.items()):
+        L.sort(); seq = [six(sid) for (_, sid, *_r) in L if sid in at]
+        seq = [v for i, v in enumerate(seq) if not i or v != seq[i - 1]]
+        if len(seq) < 2 or len(seq) < len(L) * 0.4: continue   # 절반도 못 붙인 노선은 중간이 너무 비어서 안 써요
+        key = (L[0][3], tuple(seq))
+        if key in seen: continue
+        seen.add(key); v = 0; d = []
+        for j in seq: d.append(j - v); v = j
+        q_out.append(d); r_out.append(["EGB" + re.sub(r"[^0-9A-Za-z]", "", str(rid)), 0, L[0][3] or L[0][4], "일반버스", "", "", L[0][2], L[-1][2], 0, 0, 0, 0])
+    cell = sorted({f"{Y[i] // 10000}_{X[i] // 10000}" for i in range(len(I))})
+    now = int(time.time() * 1000)
+    by = {}
+    for g, nm in EAST.items():
+        A = [sid for sid, (_, sg) in where.items() if sg == g]; by[nm] = f"{sum(s in at for s in A)}/{len(A)}"
+    lost = Counter(snm for L in R0.values() for (_, sid, snm, *_r) in L if sid not in at)
+    meta = {"made": time.strftime("%Y-%m-%d %H:%M", time.gmtime(time.time() + 9 * 3600)), "노선(전체)": len(R0), "노선(쓸 수 있음)": len(r_out), "정류장 좌표 붙음(시별)": by,
+            "OSM 정류장(이름 있음)": n_osm, "OSM 정류장(이름 없음)": noname, "붙인방법": stat, "안목 지나는 노선": sorted({L[0][3] for rid, L in R0.items() if any("안목" in x[2] and x[1] in at for x in L)}),
+            "많이 못 붙인 이름": [f"{k} {v}" for k, v in lost.most_common(60)]}
+    with open(f"{OUT}/east.json", "w", encoding="utf-8") as f:
+        json.dump({"ok": True, "v": 1, "at": now, "c": ["32999"], "cc": ["32999"], "g": cell, "h": "EGS", "s": {"i": ",".join(I), "n": "|".join(N), "m": "," * max(0, len(I) - 1), "y": Y, "x": X, "c": "0" * len(I)}, "r": r_out, "q": q_out}, f, ensure_ascii=False, separators=(",", ":"))
+    with open(f"{OUT}/east_meta.json", "w", encoding="utf-8") as f:
+        json.dump(meta, f, ensure_ascii=False, indent=1)
+    print(json.dumps({k: v for k, v in meta.items() if k != "많이 못 붙인 이름"}, ensure_ascii=False, indent=1), flush=True)
+
+
 def main():
     if not STOPS_URL:
         raise SystemExit("STOPS_URL(전국 버스정류장 위치정보 파일 주소)가 필요해요")
@@ -251,6 +323,9 @@ def main():
     with open(f"{OUT}/meta.json", "w", encoding="utf-8") as f:
         json.dump(meta, f, ensure_ascii=False, indent=1)
     print(json.dumps({k: v for k, v in meta.items() if k not in ("못붙인표본", "많이못붙인이름")}, ensure_ascii=False), flush=True)
+    try: make_east(rows, S)
+    except Exception as e:  # noqa: BLE001 — 동해안이 실패해도 위의 전국 파일은 그대로 저장돼요
+        print("::warning::동해안 노선망을 못 만들었어요:", str(e)[:300], flush=True)
 
 
 if __name__ == "__main__":
